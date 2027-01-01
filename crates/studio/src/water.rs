@@ -84,7 +84,7 @@ pub(crate) fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
     let water = Water::of(tree, h);
     match key {
         "wave_length" | "wave_direction" | "wave_speed" | "wave_sharpness" => water.height > 0.0,
-        "buoyancy" | "drag" | "collision_mask" => water.floats,
+        "buoyancy" | "drag" => water.floats,
         _ => true,
     }
 }
@@ -161,6 +161,7 @@ pub(crate) fn sections() -> Vec<Section> {
                 number("buoyancy", "Lifts", between(0.0, 100.0, 0.01), like.push),
                 number("drag", "Slows", between(0.0, 100.0, 0.01), like.drag),
                 spec("flow", "Current", Field::Vec3, Variant::Vec3(like.flow)),
+                spec("splashes", "Splashes", Field::Bool, Variant::Bool(true)),
                 layer_set("collision_mask", "Looks at", 1),
             ],
         },

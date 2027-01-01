@@ -645,6 +645,7 @@ Intersection	Leikkaus
 Inverse	Käänteinen
 Inverse Square	Käänteinen neliö
 Is on	On päällä
+Is pointed at	Tuntee osoittimen
 Island	Saari
 It cannot be moved there	Sinne ei voi siirtää
 It ends	Se päättyy
@@ -676,6 +677,7 @@ Keeps it in	Pitää sisällä
 Keeps its size	Pitää kokonsa
 Keeps shape	Pitää muodon
 Keeps step	Pitää tahdin
+Keeps the drag	Seuraa vetoa
 Kept between two; between 0 and 1 when they are not given	Pidetään kahden välissä; 0:n ja 1:n välissä, jos niitä ei anneta
 Keyboard focus	Näppäimistön kohdistus
 Keyboard shortcuts	Pikanäppäimet
@@ -768,6 +770,7 @@ Maximize	Suurenna
 Maximize First	Suurenna ensin
 Maximized	Suurennettu
 Maximum	Enintään
+Measured by	Mitataan
 Medium	Keskikokoinen
 Meets areas	Osuu alueisiin
 Meets bodies	Osuu kappaleisiin
@@ -857,6 +860,7 @@ Number	Luku
 OK button	OK-painike
 Occlusion Culling Buffer	Peittymisen karsintapuskuri
 Off	Pois
+Off centre	Sivuun siirretty
 Offset	Siirtymä
 Offsets	Siirtymät
 OmniLight3D Cluster	OmniLight3D-klusteri
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Valitse yksi lisää
 Pick with a box in 3D	Valitse kehyksellä 3D:ssä
 Picture	Kuva
+Picture shift	Kuvan siirto
 Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Pallon pinta
 Spin	Pyörähdys
 Spin (°/s)	Pyöriminen (°/s)
 Spin over life	Pyöriminen eliniän aikana
+Splashes	Roiskuu
 SpotLight3D Cluster	SpotLight3D-klusteri
 Spread	Levitys
 Spread evenly	Jaa tasaisesti
@@ -1508,6 +1514,7 @@ What is over the whole number	Kokonaisluvun ylittävä osa
 What is square to both	Kumpaankin kohtisuora
 What it knows	Mitä se tietää
 What it sets	Mitä se asettaa
+What the camera looks at through a place of the screen	Mitä kamera katsoo ruudun kohdan läpi
 What the game prints appears here	Pelin tulostus näkyy tässä
 Wheel	Pyörä
 When Moved (Fast)	Liikkuessa (nopea)
@@ -1516,6 +1523,7 @@ When Paused	Tauolla
 When Touched	Kosketettaessa
 When Visible	Kun näkyvissä
 When the node enters the game	Kun solmu tulee peliin
+Where on the screen a place of the scene is seen	Missä kohdassa ruutua kohtauksen paikka näkyy
 Where the node is	Missä solmu on
 Where the pointer is	Missä osoitin on
 Where they grow	Missä ne kasvavat

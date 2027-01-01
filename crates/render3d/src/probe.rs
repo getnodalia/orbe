@@ -345,11 +345,10 @@ fn camera(from: Vec3, (ahead, up): (Vec3, Vec3), reach: f32, layers: u32) -> Cam
     Camera3d {
         world,
         fov_y: 2.0 * SPAN.atan(),
-        tall: None,
-        drawn_back: 0.0,
         near: 0.02,
         far: if reach > 0.02 { reach } else { 10_000.0 },
         layers,
+        ..Camera3d::default()
     }
 }
 

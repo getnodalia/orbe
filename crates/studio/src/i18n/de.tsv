@@ -645,6 +645,7 @@ Intersection	Schnittmenge
 Inverse	Invers
 Inverse Square	Inverses Quadrat
 Is on	Ist ein
+Is pointed at	Spürt den Zeiger
 Island	Insel
 It cannot be moved there	Dorthin kann es nicht verschoben werden
 It ends	Es endet
@@ -676,6 +677,7 @@ Keeps it in	Hält es innen
 Keeps its size	Behält seine Größe
 Keeps shape	Hält Form
 Keeps step	Hält Schritt
+Keeps the drag	Hält das Ziehen
 Kept between two; between 0 and 1 when they are not given	Zwischen zwei Grenzen gehalten; ohne Angabe zwischen 0 und 1
 Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastenkürzel
@@ -768,6 +770,7 @@ Maximize	Maximieren
 Maximize First	Zuerst maximieren
 Maximized	Maximiert
 Maximum	Maximum
+Measured by	Gemessen an
 Medium	Mittel
 Meets areas	Trifft Bereiche
 Meets bodies	Trifft Körper
@@ -857,6 +860,7 @@ Number	Zahl
 OK button	OK-Schaltfläche
 Occlusion Culling Buffer	Okklusions-Culling-Puffer
 Off	Aus
+Off centre	Versetzt
 Offset	Versatz
 Offsets	Versätze
 OmniLight3D Cluster	OmniLight3D-Cluster
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Einen weiteren wählen
 Pick with a box in 3D	Mit einem Rahmen in 3D wählen
 Picture	Bild
+Picture shift	Bildversatz
 Piece	Teil
 Pieces	Teile
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Kugeloberfläche
 Spin	Drehen
 Spin (°/s)	Drehung (°/s)
 Spin over life	Drehung über die Lebensdauer
+Splashes	Spritzt
 SpotLight3D Cluster	SpotLight3D-Cluster
 Spread	Streuung
 Spread evenly	Gleichmäßig verteilen
@@ -1508,6 +1514,7 @@ What is over the whole number	Was über die ganze Zahl hinausgeht
 What is square to both	Was senkrecht auf beiden steht
 What it knows	Was es kennt
 What it sets	Was es festlegt
+What the camera looks at through a place of the screen	Was die Kamera durch eine Stelle des Bildschirms anblickt
 What the game prints appears here	Was das Spiel ausgibt, erscheint hier
 Wheel	Rad
 When Moved (Fast)	Bei Bewegung (schnell)
@@ -1516,6 +1523,7 @@ When Paused	Bei Pause
 When Touched	Bei Berührung
 When Visible	Wenn sichtbar
 When the node enters the game	Wenn der Knoten ins Spiel kommt
+Where on the screen a place of the scene is seen	Wo auf dem Bildschirm ein Ort der Szene zu sehen ist
 Where the node is	Wo der Knoten ist
 Where the pointer is	Wo sich der Zeiger befindet
 Where they grow	Wo sie wachsen

@@ -834,6 +834,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         });
     }
     out.extend(physical::sections(kind));
+    out.extend(physical::pointing(kind));
     out.extend(emitters::sections(kind));
     match kind {
         "TouchScreenButton" => out.push(Section {
@@ -1418,7 +1419,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "projection",
                     "Picture",
-                    Field::IntChoice(&[("0", "Perspective"), ("1", "Flat")]),
+                    Field::IntChoice(&[("0", "Perspective"), ("1", "Flat"), ("2", "Off centre")]),
                     Variant::Int(0),
                 ),
                 spec(
@@ -1432,6 +1433,30 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Field of view",
                     between(2.0, 178.0, 0.25),
                     Variant::Float(70.0),
+                ),
+                spec(
+                    "frustum_offset",
+                    "Picture shift",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::ZERO),
+                ),
+                spec(
+                    "keep_aspect",
+                    "Measured by",
+                    Field::IntChoice(&[("1", "Vertical"), ("0", "Horizontal")]),
+                    Variant::Int(1),
+                ),
+                spec(
+                    "h_offset",
+                    "To the right",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Up",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
                 ),
                 spec(
                     "near",
@@ -2554,6 +2579,20 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         ("Label3D", "width") => {
             matches!(tree.property(h, "autowrap_mode"), Some(Variant::Int(1..)))
+        }
+        // A flat camera shows a size, the others an angle; one whose picture is off its centre
+        // may be given either.
+        ("Camera3D", "size" | "fov" | "frustum_offset") => {
+            let way = match tree.property(h, "projection") {
+                Some(Variant::Int(n)) => *n,
+                _ => 0,
+            };
+            let sized = way == 1 || way == 2 && tree.property(h, "size").is_some();
+            match key {
+                "size" => sized,
+                "fov" => !sized,
+                _ => way == 2,
+            }
         }
         // How far a camera lets what it follows go, when it does.
         ("Camera2D", "drag_left_margin" | "drag_right_margin") => {

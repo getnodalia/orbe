@@ -82,8 +82,8 @@ pub use projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES, 
 pub use raster::{finish, glow_of, out_of_sight, render3d};
 pub use scatter::{portrait, LEAF, OTHER};
 pub use scene::{
-    build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, piece_objects,
-    tall_of, Camera3d, Casts, Facing, Material, Object, Scene3d, Showing, ALL_LAYERS, LAYERS,
+    build_scene3d, build_scene3d_with, camera_of, drawing_order, model_paths, node_triangles,
+    piece_objects, Camera3d, Casts, Facing, Material, Object, Scene3d, Showing, ALL_LAYERS, LAYERS,
     MAX_OBJECTS, TALL,
 };
 pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};

@@ -646,16 +646,11 @@ fn opaque(c: Color) -> [f32; 4] {
 /// Fills the target with the sky, seen along the way of each sample.
 fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Target) {
     let (width, height, top) = (target.width.max(1), target.height as f32, target.top);
-    let camera = &view.camera.world;
-    let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
-    let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
-    // A flat picture sees one place of the sky; it is given the sky of a camera with an angle.
-    let high = (view.camera.fov_y / 2.0).tan();
-    let across = high * view.lens.up / view.lens.across;
+    let [right, up, middle] = view.camera.sky_axes(view.lens.up / view.lens.across);
     for (i, px) in target.color.iter_mut().enumerate() {
         let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
         let y = 1.0 - ((top + i / width) as f32 + 0.5) / height * 2.0;
-        let towards = right * (x * across) + up * (y * high) + forward;
+        let towards = right * x + up * y + middle;
         let [r, g, b] = seen(sky, panorama, towards);
         *px = [r, g, b, 1.0];
     }
@@ -726,7 +721,7 @@ pub fn render3d(
     let mut eye = None;
     if let Some(camera) = &scene.camera {
         let aspect = width as f32 / height as f32;
-        if let (Some(lens), Some(view_matrix)) = (camera.lens(aspect), camera.world.inverse()) {
+        if let (Some(lens), Some(view_matrix)) = (camera.lens(aspect), camera.inside()) {
             let rig = rig(scene, aspect);
             let maps = Maps::new(scene, &moves, &rig);
             let exposure = finite_or_zero(scene.environment.exposure).max(0.0);

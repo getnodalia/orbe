@@ -40,15 +40,65 @@ impl Camera3d {
         self.world.transform_point(Vec3::new(0.0, 0.0, -back))
     }
 
+    /// What half the height of a picture `aspect` times as wide as it is high covers, one unit away
+    /// from the camera. For a flat one, this is only for the sky.
+    pub fn high(&self, aspect: f32) -> f32 {
+        (self.fov_y / 2.0).tan() / self.narrow(aspect)
+    }
+
+    /// How much of the world fits from the bottom to the top of such a picture, when it is flat.
+    pub fn tall_on(&self, aspect: f32) -> Option<f32> {
+        self.tall.map(|tall| tall / self.narrow(aspect))
+    }
+
+    /// What its angle and size are divided by to measure them from top to bottom.
+    fn narrow(&self, aspect: f32) -> f32 {
+        if self.keep_width {
+            aspect
+        } else {
+            1.0
+        }
+    }
+
+    /// World to view space, where the middle of the picture is straight ahead along -Z even when
+    /// the camera looks past it.
+    pub fn inside(&self) -> Option<Mat4> {
+        let [x, y] = self.shift;
+        let mut slant = Mat4::IDENTITY;
+        if self.tall.is_none() {
+            slant.cols[2] = [x, y, 1.0, 0.0];
+        }
+        Some(slant * self.world.inverse()?)
+    }
+
+    /// The ways to the right edge, to the top edge and to the middle of a picture `aspect` times
+    /// as wide as it is high, for what is as far as the sky. A flat picture sees one place of it;
+    /// it is given the sky of a camera with an angle.
+    pub fn sky_axes(&self, aspect: f32) -> [Vec3; 3] {
+        let [x, y] = if self.tall.is_none() {
+            self.shift
+        } else {
+            [0.0; 2]
+        };
+        let high = self.high(aspect);
+        [
+            Vec3::X * (high * aspect),
+            Vec3::Y * high,
+            Vec3::new(x, y, -1.0),
+        ]
+        .map(|v| self.world.transform_vector(v))
+    }
+
     /// What lays the world on a picture `aspect` times as wide as it is high. `None` for a camera
     /// that cannot see.
     pub fn lens(&self, aspect: f32) -> Option<Lens> {
         let (near, far) = (self.near, self.far);
         let wide = self.fov_y > 0.0 && self.fov_y < std::f32::consts::PI;
-        let tall = self.tall.unwrap_or(1.0);
+        let tall = self.tall_on(aspect).unwrap_or(1.0);
         let fits = near > 0.0 && far > near && far.is_finite();
         let whole = tall > 0.0 && tall.is_finite() && aspect > 0.0 && aspect.is_finite();
-        if !(wide && fits && whole) {
+        let straight = self.shift.iter().all(|s| s.is_finite());
+        if !(wide && fits && whole && straight) {
             return None;
         }
         let eye = self.world.transform_point(Vec3::ZERO);
@@ -57,7 +107,7 @@ impl Camera3d {
         let up = if flat {
             2.0 / tall
         } else {
-            1.0 / (self.fov_y / 2.0).tan()
+            1.0 / self.high(aspect)
         };
         let over = if flat { 1.0 } else { far };
         Some(Lens {
@@ -192,6 +242,55 @@ mod tests {
         let ray = flat.ray(1.0, 0.5, 1.0).unwrap();
         assert!((ray.origin - Vec3::new(5.0, 2.0, 5.0)).length() < 1e-5);
         assert!((ray.direction + Vec3::Z).length() < 1e-5);
+    }
+
+    #[test]
+    fn a_camera_that_keeps_the_width_shows_as_much_to_the_sides_on_any_picture() {
+        for camera in cameras() {
+            let wide = Camera3d {
+                keep_width: true,
+                ..camera
+            };
+            let square = camera.lens(1.0).unwrap();
+            for aspect in [0.5, 1.0, 2.0] {
+                let lens = wide.lens(aspect).unwrap();
+                assert!((lens.across - square.across).abs() < 1e-5);
+                assert!((lens.up - square.up * aspect).abs() < 1e-5);
+            }
+        }
+    }
+
+    #[test]
+    fn a_camera_looks_past_the_middle_without_turning() {
+        let [camera, _] = cameras();
+        let aside = Camera3d {
+            shift: [0.5, -0.25],
+            ..camera
+        };
+        // What is straight ahead at any distance moves by as much, and lines that go away from
+        // the camera do not lean.
+        for away in [2.0, 20.0] {
+            let middle = Vec3::new(1.0 + away * 0.5, 2.0 - away * 0.25, 5.0 - away);
+            let (u, v) = aside.project(middle, 1.5).unwrap();
+            assert!((u - 0.5).abs() < 1e-5 && (v - 0.5).abs() < 1e-5, "{u} {v}");
+        }
+        let ray = aside.ray(0.2, 0.7, 1.5).unwrap();
+        let (u, v) = aside
+            .project(ray.origin + ray.direction * 9.0, 1.5)
+            .unwrap();
+        assert!((u - 0.2).abs() < 1e-5 && (v - 0.7).abs() < 1e-5, "{u} {v}");
+        let to_clip = crate::view_projection(&aside, 1.5).unwrap();
+        let clip = clip_space(&to_clip, ray.origin + ray.direction * 9.0);
+        assert!((clip[0] / clip[3] + 0.6).abs() < 1e-5);
+        // The sky is seen along the same ways.
+        let [right, up, middle] = aside.sky_axes(1.5);
+        let way = (right * -0.6 + up * -0.4 + middle).normalized().unwrap();
+        assert!((way - ray.direction).length() < 1e-5);
+        let bad = Camera3d {
+            shift: [f32::NAN, 0.0],
+            ..camera
+        };
+        assert!(bad.lens(1.0).is_none());
     }
 
     #[test]

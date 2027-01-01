@@ -645,6 +645,7 @@ Intersection	Průnik
 Inverse	Inverzní
 Inverse Square	Inverzní čtverec
 Is on	Je zapnuto
+Is pointed at	Vnímá kurzor
 Island	Ostrov
 It cannot be moved there	Tam to nelze přesunout
 It ends	Skončí
@@ -676,6 +677,7 @@ Keeps it in	Drží uvnitř
 Keeps its size	Zachová velikost
 Keeps shape	Drží tvar
 Keeps step	Drží krok
+Keeps the drag	Drží tažení
 Kept between two; between 0 and 1 when they are not given	Omezeno mezi dvěma; mezi 0 a 1, když nejsou zadány
 Keyboard focus	Fokus klávesnice
 Keyboard shortcuts	Klávesové zkratky
@@ -768,6 +770,7 @@ Maximize	Maximalizovat
 Maximize First	Nejprve maximalizovat
 Maximized	Maximalizováno
 Maximum	Maximum
+Measured by	Měří se podle
 Medium	Střední
 Meets areas	Naráží na oblasti
 Meets bodies	Naráží na tělesa
@@ -857,6 +860,7 @@ Number	Číslo
 OK button	Tlačítko OK
 Occlusion Culling Buffer	Vyrovnávací paměť pro vyřazení zakrytého
 Off	Vypnuto
+Off centre	Mimo střed
 Offset	Posun
 Offsets	Odsazení
 OmniLight3D Cluster	Shluk OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Vybrat další
 Pick with a box in 3D	Výběr rámečkem ve 3D
 Picture	Obraz
+Picture shift	Posun obrazu
 Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Povrch koule
 Spin	Otáčení
 Spin (°/s)	Otáčení (°/s)
 Spin over life	Otáčení během života
+Splashes	Šplouchání
 SpotLight3D Cluster	Shluk SpotLight3D
 Spread	Rozptyl
 Spread evenly	Rozmístit rovnoměrně
@@ -1508,6 +1514,7 @@ What is over the whole number	Co přebývá nad celé číslo
 What is square to both	Co je kolmé na oba
 What it knows	Co ví
 What it sets	Co nastavuje
+What the camera looks at through a place of the screen	Na co se kamera dívá skrz místo na obrazovce
 What the game prints appears here	Zde se zobrazí, co hra vypisuje
 Wheel	Kolo
 When Moved (Fast)	Při pohybu (rychlé)
@@ -1516,6 +1523,7 @@ When Paused	Při pozastavení
 When Touched	Při dotyku
 When Visible	Když je viditelné
 When the node enters the game	Když uzel vstoupí do hry
+Where on the screen a place of the scene is seen	Kde na obrazovce je vidět místo scény
 Where the node is	Kde je uzel
 Where the pointer is	Kde je ukazatel
 Where they grow	Kde rostou

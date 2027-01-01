@@ -645,6 +645,7 @@ Intersection	التقاطع
 Inverse	عكسي
 Inverse Square	مربع عكسي
 Is on	مفعّل
+Is pointed at	يستجيب للمؤشر
 Island	جزيرة
 It cannot be moved there	لا يمكن نقله إلى هناك
 It ends	تنتهي
@@ -676,6 +677,7 @@ Keeps it in	يبقيه في الداخل
 Keeps its size	تحفظ حجمها
 Keeps shape	يحفظ شكله
 Keeps step	يحافظ على الخطوة
+Keeps the drag	يتبع السحب
 Kept between two; between 0 and 1 when they are not given	محصور بين حدين؛ بين 0 و1 إن لم يُذكرا
 Keyboard focus	تركيز لوحة المفاتيح
 Keyboard shortcuts	اختصارات لوحة المفاتيح
@@ -768,6 +770,7 @@ Maximize	تكبير
 Maximize First	تكبير أولًا
 Maximized	مكبّر
 Maximum	الأقصى
+Measured by	يقاس حسب
 Medium	متوسط
 Meets areas	يلامس المناطق
 Meets bodies	يلامس الأجسام
@@ -857,6 +860,7 @@ Number	رقم
 OK button	زر موافق
 Occlusion Culling Buffer	مخزن الحجب المؤقت
 Off	إيقاف
+Off centre	غير متمركزة
 Offset	الإزاحة
 Offsets	الإزاحات
 OmniLight3D Cluster	عنقود OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	تحديد عقدة أخرى
 Pick with a box in 3D	التحديد بإطار في العرض ثلاثي الأبعاد
 Picture	الصورة
+Picture shift	إزاحة الصورة
 Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	سطح الكرة
 Spin	دوران
 Spin (°/s)	الدوران (°/ث)
 Spin over life	الدوران خلال العمر
+Splashes	رذاذ
 SpotLight3D Cluster	عنقود SpotLight3D
 Spread	الانتشار
 Spread evenly	توزيع بالتساوي
@@ -1508,6 +1514,7 @@ What is over the whole number	ما يزيد على العدد الصحيح
 What is square to both	العمودي على كليهما
 What it knows	ما تعرفه
 What it sets	ما تضبطه
+What the camera looks at through a place of the screen	ما تنظر إليه الكاميرا عبر موضع من الشاشة
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة
 Wheel	العجلة
 When Moved (Fast)	عند التحريك (سريع)
@@ -1516,6 +1523,7 @@ When Paused	عند الإيقاف المؤقت
 When Touched	عند اللمس
 When Visible	عند الظهور
 When the node enters the game	عند دخول العقدة إلى اللعبة
+Where on the screen a place of the scene is seen	أين يُرى موضع من المشهد على الشاشة
 Where the node is	مكان العقدة
 Where the pointer is	حيث يقع المؤشر
 Where they grow	أين تنمو

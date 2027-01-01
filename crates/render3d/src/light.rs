@@ -553,11 +553,11 @@ fn near_slices(scene: &Scene3d, aspect: f32, around: (Vec3, f32)) -> Vec<(Vec3, 
         return Vec::new();
     };
     let wide = 1.0 + aspect * aspect;
-    if let Some(tall) = camera.tall {
+    if let Some(tall) = camera.tall_on(aspect) {
         return flat_slices(eye, forward, (tall * 0.5).powi(2) * wide, camera, around);
     }
-    let tan = (camera.fov_y / 2.0).tan();
-    let slant = tan * tan * wide;
+    let [x, y] = camera.shift;
+    let slant = (camera.high(aspect) * wide.sqrt() + x.hypot(y)).powi(2);
     let far = ((around.0 - eye).length() + around.1).min(camera.far);
     let start = ((around.0 - eye).length() - around.1)
         .max(camera.near)

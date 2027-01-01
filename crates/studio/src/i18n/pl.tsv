@@ -645,6 +645,7 @@ Intersection	Przecięcie
 Inverse	Odwrotny
 Inverse Square	Odwrotność kwadratu
 Is on	Jest włączony
+Is pointed at	Czuje wskaźnik
 Island	Wyspa
 It cannot be moved there	Nie można tam przenieść
 It ends	Kończy się
@@ -676,6 +677,7 @@ Keeps it in	Trzyma w środku
 Keeps its size	Zachowuje rozmiar
 Keeps shape	Trzyma kształt
 Keeps step	Trzyma krok
+Keeps the drag	Śledzi przeciąganie
 Kept between two; between 0 and 1 when they are not given	Utrzymane między dwiema granicami; między 0 a 1, gdy ich nie podano
 Keyboard focus	Fokus klawiatury
 Keyboard shortcuts	Skróty klawiaturowe
@@ -768,6 +770,7 @@ Maximize	Maksymalizuj
 Maximize First	Najpierw maksymalizuj
 Maximized	Zmaksymalizowany
 Maximum	Maksimum
+Measured by	Mierzone wg
 Medium	Średni
 Meets areas	Trafia w obszary
 Meets bodies	Trafia w ciała
@@ -857,6 +860,7 @@ Number	Liczba
 OK button	Przycisk OK
 Occlusion Culling Buffer	Bufor occlusion culling
 Off	Wyłączony
+Off centre	Poza środkiem
 Offset	Przesunięcie
 Offsets	Odsunięcia
 OmniLight3D Cluster	Klaster OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Wybierz jeszcze jeden
 Pick with a box in 3D	Wybór ramką w 3D
 Picture	Obraz
+Picture shift	Przesunięcie
 Piece	Element
 Pieces	Części
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Powierzchnia kuli
 Spin	Obrót wokół osi
 Spin (°/s)	Wirowanie (°/s)
 Spin over life	Wirowanie w czasie życia
+Splashes	Rozpryski
 SpotLight3D Cluster	Klaster SpotLight3D
 Spread	Rozproszenie
 Spread evenly	Rozłóż równomiernie
@@ -1508,6 +1514,7 @@ What is over the whole number	Reszta ponad liczbę całkowitą
 What is square to both	Co jest prostopadłe do obu
 What it knows	Co zna
 What it sets	Co ustawia
+What the camera looks at through a place of the screen	Na co patrzy kamera przez punkt ekranu
 What the game prints appears here	Tutaj pojawia się to, co drukuje gra
 Wheel	Koło
 When Moved (Fast)	Po przesunięciu (szybki)
@@ -1516,6 +1523,7 @@ When Paused	Po wstrzymaniu
 When Touched	Po dotknięciu
 When Visible	Gdy widoczny
 When the node enters the game	Gdy węzeł wchodzi do gry
+Where on the screen a place of the scene is seen	Gdzie na ekranie widać miejsce sceny
 Where the node is	Gdzie jest węzeł
 Where the pointer is	Tam, gdzie znajduje się wskaźnik
 Where they grow	Gdzie rosną

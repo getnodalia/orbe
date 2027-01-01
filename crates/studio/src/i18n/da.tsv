@@ -645,6 +645,7 @@ Intersection	Skæring
 Inverse	Omvendt
 Inverse Square	Omvendt kvadrat
 Is on	Er tændt
+Is pointed at	Mærker markøren
 Island	Ø
 It cannot be moved there	Den kan ikke flyttes derhen
 It ends	Den slutter
@@ -676,6 +677,7 @@ Keeps it in	Holder det inde
 Keeps its size	Beholder størrelsen
 Keeps shape	Holder form
 Keeps step	Holder trit
+Keeps the drag	Følger trækket
 Kept between two; between 0 and 1 when they are not given	Holdt mellem to; mellem 0 og 1, når de ikke er givet
 Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastaturgenveje
@@ -768,6 +770,7 @@ Maximize	Maksimér
 Maximize First	Maksimér først
 Maximized	Maksimeret
 Maximum	Maksimum
+Measured by	Måles efter
 Medium	Medium
 Meets areas	Rammer områder
 Meets bodies	Rammer legemer
@@ -857,6 +860,7 @@ Number	Tal
 OK button	OK-knap
 Occlusion Culling Buffer	Buffer til occlusion culling
 Off	Fra
+Off centre	Forskudt
 Offset	Forskydning
 Offsets	Forskydninger
 OmniLight3D Cluster	OmniLight3D-klynge
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Vælg en til
 Pick with a box in 3D	Vælg med en ramme i 3D
 Picture	Billede
+Picture shift	Billedets skift
 Piece	Brik
 Pieces	Stykker
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Kugleoverflade
 Spin	Spin
 Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation gennem livet
+Splashes	Plask
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
 Spread evenly	Fordel jævnt
@@ -1508,6 +1514,7 @@ What is over the whole number	Det, der er over det hele tal
 What is square to both	Det, der er vinkelret på begge
 What it knows	Hvad det kender
 What it sets	Hvad det sætter
+What the camera looks at through a place of the screen	Hvad kameraet ser på gennem et sted på skærmen
 What the game prints appears here	Det, spillet udskriver, vises her
 Wheel	Hjul
 When Moved (Fast)	Ved flytning (hurtig)
@@ -1516,6 +1523,7 @@ When Paused	Når på pause
 When Touched	Når berørt
 When Visible	Når synlig
 When the node enters the game	Når noden kommer ind i spillet
+Where on the screen a place of the scene is seen	Hvor på skærmen et sted i scenen ses
 Where the node is	Hvor noden er
 Where the pointer is	Hvor markøren er
 Where they grow	Hvor de gror

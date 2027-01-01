@@ -153,6 +153,8 @@ pub struct Water {
     pub floats: bool,
     /// How much it pushes up what is under it: with 1, things float half in it.
     pub push: f32,
+    /// Whether what falls in it throws it up.
+    pub splashes: bool,
     /// How much it slows what moves through it.
     pub drag: f32,
     /// Where it takes what floats, in metres each second, in its own space.
@@ -181,6 +183,7 @@ impl Default for Water {
             foam: 0.5,
             floats: true,
             push: 1.0,
+            splashes: true,
             drag: 1.0,
             flow: Vec3::ZERO,
             mask: 1,
@@ -229,6 +232,7 @@ impl Water {
             ripples: number("ripples", usual.ripples, 0.0, 1.0),
             foam: number("foam", usual.foam, 0.0, 1.0),
             floats: !matches!(tree.property(h, "floats"), Some(Variant::Bool(false))),
+            splashes: !matches!(tree.property(h, "splashes"), Some(Variant::Bool(false))),
             push: number("buoyancy", usual.push, 0.0, 100.0),
             drag: number("drag", usual.drag, 0.0, 100.0),
             flow: match tree.property(h, "flow") {

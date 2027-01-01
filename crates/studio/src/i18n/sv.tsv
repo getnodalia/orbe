@@ -645,6 +645,7 @@ Intersection	Snitt
 Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Är på
+Is pointed at	Känner pekaren
 Island	Ö
 It cannot be moved there	Det går inte att flytta dit
 It ends	Den slutar
@@ -676,6 +677,7 @@ Keeps it in	Håller inne
 Keeps its size	Behåller sin storlek
 Keeps shape	Håller formen
 Keeps step	Håller takten
+Keeps the drag	Följer draget
 Kept between two; between 0 and 1 when they are not given	Hålls mellan två; mellan 0 och 1 när de inte anges
 Keyboard focus	Tangentbordsfokus
 Keyboard shortcuts	Kortkommandon
@@ -768,6 +770,7 @@ Maximize	Maximera
 Maximize First	Maximera först
 Maximized	Maximerad
 Maximum	Högst
+Measured by	Mäts efter
 Medium	Medel
 Meets areas	Träffar områden
 Meets bodies	Träffar kroppar
@@ -857,6 +860,7 @@ Number	Tal
 OK button	OK-knapp
 Occlusion Culling Buffer	Ocklusionsbuffer
 Off	Av
+Off centre	Förskjuten
 Offset	Förskjutning
 Offsets	Förskjutningar
 OmniLight3D Cluster	OmniLight3D-kluster
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Välj en till
 Pick with a box in 3D	Välj med en ram i 3D
 Picture	Bild
+Picture shift	Bildförskjutning
 Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Sfärisk yta
 Spin	Snurra
 Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation under livet
+Splashes	Stänker
 SpotLight3D Cluster	SpotLight3D-kluster
 Spread	Spridning
 Spread evenly	Fördela jämnt
@@ -1508,6 +1514,7 @@ What is over the whole number	Det som är över heltalet
 What is square to both	Det som är vinkelrätt mot båda
 What it knows	Vad det känner till
 What it sets	Vad det ställer in
+What the camera looks at through a place of the screen	Vad kameran ser på genom en plats på skärmen
 What the game prints appears here	Det spelet skriver ut visas här
 Wheel	Hjul
 When Moved (Fast)	Vid flyttning (snabb)
@@ -1516,6 +1523,7 @@ When Paused	När pausad
 When Touched	När den vidrörs
 When Visible	När synlig
 When the node enters the game	När noden kommer in i spelet
+Where on the screen a place of the scene is seen	Var på skärmen en plats i scenen syns
 Where the node is	Var noden är
 Where the pointer is	Där pekaren är
 Where they grow	Var de växer

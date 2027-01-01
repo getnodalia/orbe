@@ -645,6 +645,7 @@ Intersection	交差
 Inverse	逆
 Inverse Square	逆二乗
 Is on	オンかどうか
+Is pointed at	ポインターに反応
 Island	島
 It cannot be moved there	そこには移動できません
 It ends	消える時
@@ -676,6 +677,7 @@ Keeps it in	内側に保つ
 Keeps its size	大きさを保つ
 Keeps shape	形を保つ
 Keeps step	歩調を保つ
+Keeps the drag	ドラッグを追う
 Kept between two; between 0 and 1 when they are not given	2つの値の間に収める。指定がなければ0〜1
 Keyboard focus	キーボードフォーカス
 Keyboard shortcuts	キーボードショートカット
@@ -768,6 +770,7 @@ Maximize	最大化
 Maximize First	先に最大化
 Maximized	最大化済み
 Maximum	最大
+Measured by	測る向き
 Medium	中
 Meets areas	エリアに当たる
 Meets bodies	物体に当たる
@@ -857,6 +860,7 @@ Number	数値
 OK button	OKボタン
 Occlusion Culling Buffer	オクルージョンカリングバッファー
 Off	オフ
+Off centre	中心をずらす
 Offset	オフセット
 Offsets	オフセット
 OmniLight3D Cluster	OmniLight3D クラスター
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	もう一つ選ぶ
 Pick with a box in 3D	3D で枠を引いて選ぶ
 Picture	画面
+Picture shift	画像のずれ
 Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	球面
 Spin	回転
 Spin (°/s)	回転 (°/秒)
 Spin over life	寿命中の回転
+Splashes	水しぶき
 SpotLight3D Cluster	SpotLight3D クラスター
 Spread	広がり
 Spread evenly	均等に配置
@@ -1508,6 +1514,7 @@ What is over the whole number	整数を超えた部分
 What is square to both	両方に垂直な向き
 What it knows	使える値
 What it sets	設定できるもの
+What the camera looks at through a place of the screen	画面のある位置からカメラが見ているもの
 What the game prints appears here	ゲームの出力がここに表示されます
 Wheel	車輪
 When Moved (Fast)	移動時（高速）
@@ -1516,6 +1523,7 @@ When Paused	一時停止時
 When Touched	タッチ時
 When Visible	表示時
 When the node enters the game	ノードがゲームに入ったとき
+Where on the screen a place of the scene is seen	シーンの場所が画面のどこに見えるか
 Where the node is	ノードの位置
 Where the pointer is	ポインターのある位置
 Where they grow	生える場所

@@ -645,6 +645,7 @@ Intersection	교차
 Inverse	역
 Inverse Square	역제곱
 Is on	켜짐
+Is pointed at	포인터에 반응
 Island	섬
 It cannot be moved there	그곳으로는 이동할 수 없습니다
 It ends	끝날 때
@@ -676,6 +677,7 @@ Keeps it in	안에 유지
 Keeps its size	크기를 유지함
 Keeps shape	모양 유지
 Keeps step	걸음 맞추기
+Keeps the drag	드래그 유지
 Kept between two; between 0 and 1 when they are not given	두 값 사이로 제한, 지정하지 않으면 0~1
 Keyboard focus	키보드 포커스
 Keyboard shortcuts	키보드 단축키
@@ -768,6 +770,7 @@ Maximize	최대화
 Maximize First	먼저 최대화
 Maximized	최대화됨
 Maximum	최댓값
+Measured by	측정 기준
 Medium	중간
 Meets areas	영역에 닿음
 Meets bodies	물체에 닿음
@@ -857,6 +860,7 @@ Number	숫자
 OK button	확인 버튼
 Occlusion Culling Buffer	오클루전 컬링 버퍼
 Off	끔
+Off centre	중심 이탈
 Offset	오프셋
 Offsets	오프셋
 OmniLight3D Cluster	OmniLight3D 클러스터
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	하나 더 선택
 Pick with a box in 3D	3D에서 상자로 선택
 Picture	화면
+Picture shift	화면 이동
 Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	구 표면
 Spin	회전
 Spin (°/s)	회전 (°/초)
 Spin over life	수명 동안의 회전
+Splashes	물보라
 SpotLight3D Cluster	SpotLight3D 클러스터
 Spread	확산
 Spread evenly	고르게 배치
@@ -1508,6 +1514,7 @@ What is over the whole number	정수를 넘는 부분
 What is square to both	둘 모두에 수직인 방향
 What it knows	아는 것
 What it sets	정하는 것
+What the camera looks at through a place of the screen	화면의 한 지점을 통해 카메라가 보는 것
 What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다
 Wheel	바퀴
 When Moved (Fast)	이동 시 (빠름)
@@ -1516,6 +1523,7 @@ When Paused	일시 정지 시
 When Touched	터치 시
 When Visible	보일 때
 When the node enters the game	노드가 게임에 들어올 때
+Where on the screen a place of the scene is seen	장면의 한 곳이 화면 어디에 보이는지
 Where the node is	노드의 위치
 Where the pointer is	포인터가 있는 곳
 Where they grow	자라는 곳

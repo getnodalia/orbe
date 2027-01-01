@@ -645,6 +645,7 @@ Intersection	გადაკვეთა
 Inverse	შებრუნებული
 Inverse Square	შებრუნებული კვადრატი
 Is on	ჩართულია
+Is pointed at	გრძნობს კურსორს
 Island	კუნძული
 It cannot be moved there	იქ ვერ გადაიტანება
 It ends	სრულდება
@@ -676,6 +677,7 @@ Keeps it in	შიგნით ტოვებს
 Keeps its size	ინარჩუნებს ზომას
 Keeps shape	ფორმას ინახავს
 Keeps step	ნაბიჯს ინარჩუნებს
+Keeps the drag	მიჰყვება გადათრევას
 Kept between two; between 0 and 1 when they are not given	ორ ზღვარს შორის; თუ არ არის მითითებული, 0-სა და 1-ს შორის
 Keyboard focus	კლავიატურის ფოკუსი
 Keyboard shortcuts	კლავიატურის მალსახმობები
@@ -768,6 +770,7 @@ Maximize	მაქსიმიზაცია
 Maximize First	ჯერ მაქსიმიზაცია
 Maximized	მაქსიმიზებული
 Maximum	მაქსიმუმი
+Measured by	იზომება
 Medium	საშუალო
 Meets areas	ეხება არეებს
 Meets bodies	ეხება სხეულებს
@@ -857,6 +860,7 @@ Number	რიცხვი
 OK button	ღილაკი OK
 Occlusion Culling Buffer	ოკლუზიური კულინგის ბუფერი
 Off	გამორთული
+Off centre	აცდენილი
 Offset	წანაცვლება
 Offsets	წანაცვლებები
 OmniLight3D Cluster	OmniLight3D კლასტერი
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	კიდევ ერთის არჩევა
 Pick with a box in 3D	ჩარჩოთი არჩევა 3D-ში
 Picture	გამოსახულება
+Picture shift	სურათის ძვრა
 Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	სფეროს ზედაპირი
 Spin	ტრიალი
 Spin (°/s)	ბრუნვა (°/წმ)
 Spin over life	ბრუნვა სიცოცხლის განმავლობაში
+Splashes	შხეფები
 SpotLight3D Cluster	SpotLight3D კლასტერი
 Spread	გაფანტვა
 Spread evenly	თანაბრად განაწილება
@@ -1508,6 +1514,7 @@ What is over the whole number	რაც მთელ რიცხვს აღ�
 What is square to both	ორივეს მართობული
 What it knows	რა იცის
 What it sets	რას აყენებს
+What the camera looks at through a place of the screen	რას უყურებს კამერა ეკრანის წერტილიდან
 What the game prints appears here	აქ გამოჩნდება თამაშის მიერ დაბეჭდილი
 Wheel	თვალი
 When Moved (Fast)	გადატანისას (სწრაფი)
@@ -1516,6 +1523,7 @@ When Paused	შეჩერებისას
 When Touched	შეხებისას
 When Visible	როცა ჩანს
 When the node enters the game	როცა კვანძი თამაშში შემოდის
+Where on the screen a place of the scene is seen	ეკრანის რომელ ადგილას ჩანს სცენის წერტილი
 Where the node is	სად არის კვანძი
 Where the pointer is	სად არის მაჩვენებელი
 Where they grow	სად იზრდება

@@ -645,6 +645,7 @@ Intersection	Сечение
 Inverse	Обратен
 Inverse Square	Обратен квадрат
 Is on	Включено
+Is pointed at	Усеща курсора
 Island	Остров
 It cannot be moved there	Не може да се премести там
 It ends	Свършва
@@ -676,6 +677,7 @@ Keeps it in	Държи го вътре
 Keeps its size	Пази размера си
 Keeps shape	Пази форма
 Keeps step	Пази крачката
+Keeps the drag	Следи влаченето
 Kept between two; between 0 and 1 when they are not given	Ограничено между две стойности; между 0 и 1, ако не са дадени
 Keyboard focus	Фокус на клавиатурата
 Keyboard shortcuts	Клавишни комбинации
@@ -768,6 +770,7 @@ Maximize	Максимизирай
 Maximize First	Първо максимизирай
 Maximized	Максимизиран
 Maximum	Максимум
+Measured by	Мери се по
 Medium	Средно
 Meets areas	Среща зони
 Meets bodies	Среща тела
@@ -857,6 +860,7 @@ Number	Число
 OK button	Бутон OK
 Occlusion Culling Buffer	Буфер за отсичане на закритото
 Off	Изключено
+Off centre	Извън центъра
 Offset	Отместване
 Offsets	Отмествания
 OmniLight3D Cluster	Клъстер на OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Избор на още един
 Pick with a box in 3D	Избор с рамка в 3D
 Picture	Картина
+Picture shift	Отместване
 Piece	Част
 Pieces	Части
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Повърхност на сфера
 Spin	Въртене
 Spin (°/s)	Въртене (°/с)
 Spin over life	Въртене през живота
+Splashes	Пръски
 SpotLight3D Cluster	Клъстер на SpotLight3D
 Spread	Разпръскване
 Spread evenly	Равномерно разпределяне
@@ -1508,6 +1514,7 @@ What is over the whole number	Остатъкът над цялото число
 What is square to both	Перпендикулярното на двете
 What it knows	Какво знае
 What it sets	Какво задава
+What the camera looks at through a place of the screen	Какво гледа камерата през място на екрана
 What the game prints appears here	Тук се показва това, което играта извежда
 Wheel	Колело
 When Moved (Fast)	При преместване (бързо)
@@ -1516,6 +1523,7 @@ When Paused	При пауза
 When Touched	При докосване
 When Visible	Когато е видим
 When the node enters the game	Когато възелът влезе в играта
+Where on the screen a place of the scene is seen	Къде на екрана се вижда място от сцената
 Where the node is	Къде е възелът
 Where the pointer is	Където е показалецът
 Where they grow	Къде растат

@@ -645,6 +645,7 @@ Intersection	Giao
 Inverse	Nghịch đảo
 Inverse Square	Bình phương nghịch đảo
 Is on	Đang bật
+Is pointed at	Nhận con trỏ
 Island	Đảo
 It cannot be moved there	Không thể di chuyển đến đó
 It ends	Nó kết thúc
@@ -676,6 +677,7 @@ Keeps it in	Giữ bên trong
 Keeps its size	Giữ nguyên cỡ
 Keeps shape	Giữ hình
 Keeps step	Giữ nhịp bước
+Keeps the drag	Theo thao tác kéo
 Kept between two; between 0 and 1 when they are not given	Giữ giữa hai giới hạn; giữa 0 và 1 khi không cho
 Keyboard focus	Tiêu điểm bàn phím
 Keyboard shortcuts	Phím tắt
@@ -768,6 +770,7 @@ Maximize	Phóng to
 Maximize First	Phóng to trước
 Maximized	Đã phóng to
 Maximum	Tối đa
+Measured by	Đo theo
 Medium	Trung bình
 Meets areas	Chạm vùng
 Meets bodies	Chạm vật thể
@@ -857,6 +860,7 @@ Number	Số
 OK button	Nút OK
 Occlusion Culling Buffer	Bộ đệm loại bỏ khuất
 Off	Tắt
+Off centre	Lệch tâm
 Offset	Độ lệch
 Offsets	Độ lệch
 OmniLight3D Cluster	Cụm OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Chọn thêm một nút
 Pick with a box in 3D	Chọn bằng khung trong 3D
 Picture	Hình ảnh
+Picture shift	Dịch khung hình
 Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Bề mặt hình cầu
 Spin	Quay
 Spin (°/s)	Xoay (°/s)
 Spin over life	Xoay theo vòng đời
+Splashes	Bắn nước
 SpotLight3D Cluster	Cụm SpotLight3D
 Spread	Lan rộng
 Spread evenly	Chia đều
@@ -1508,6 +1514,7 @@ What is over the whole number	Phần vượt quá số nguyên
 What is square to both	Hướng vuông góc với cả hai
 What it knows	Những gì nó biết
 What it sets	Những gì nó đặt
+What the camera looks at through a place of the screen	Thứ camera nhìn qua một điểm trên màn hình
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
 Wheel	Bánh xe
 When Moved (Fast)	Khi di chuyển (Nhanh)
@@ -1516,6 +1523,7 @@ When Paused	Khi tạm dừng
 When Touched	Khi chạm
 When Visible	Khi hiển thị
 When the node enters the game	Khi nút vào trò chơi
+Where on the screen a place of the scene is seen	Một nơi trong cảnh hiện ở đâu trên màn hình
 Where the node is	Nút ở đâu
 Where the pointer is	Vị trí con trỏ
 Where they grow	Nơi chúng mọc

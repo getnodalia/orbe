@@ -645,6 +645,7 @@ Intersection	Intersection
 Inverse	Inverse
 Inverse Square	Carré inverse
 Is on	Est activé
+Is pointed at	Sent le pointeur
 Island	Île
 It cannot be moved there	Impossible de le déplacer là
 It ends	Elle finit
@@ -676,6 +677,7 @@ Keeps it in	Garde dedans
 Keeps its size	Garde sa taille
 Keeps shape	Garde sa forme
 Keeps step	Garde le pas
+Keeps the drag	Suit le glisser
 Kept between two; between 0 and 1 when they are not given	Gardé entre deux limites ; entre 0 et 1 si elles ne sont pas données
 Keyboard focus	Focus du clavier
 Keyboard shortcuts	Raccourcis clavier
@@ -768,6 +770,7 @@ Maximize	Maximiser
 Maximize First	Maximiser d'abord
 Maximized	Maximisée
 Maximum	Maximum
+Measured by	Mesurée par
 Medium	Moyen
 Meets areas	Touche les zones
 Meets bodies	Touche les corps
@@ -857,6 +860,7 @@ Number	Nombre
 OK button	Bouton OK
 Occlusion Culling Buffer	Tampon de découpe par occlusion
 Off	Désactivé
+Off centre	Décentrée
 Offset	Décalage
 Offsets	Décalages
 OmniLight3D Cluster	Cluster OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	En choisir un de plus
 Pick with a box in 3D	Choisir avec un cadre en 3D
 Picture	Image
+Picture shift	Décalage
 Piece	Pièce
 Pieces	Morceaux
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Surface de la sphère
 Spin	Rotation
 Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation au cours de la vie
+Splashes	Éclabousse
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Dispersion
 Spread evenly	Répartir également
@@ -1508,6 +1514,7 @@ What is over the whole number	Ce qui dépasse du nombre entier
 What is square to both	Ce qui est perpendiculaire aux deux
 What it knows	Ce qu’il connaît
 What it sets	Ce qu’il règle
+What the camera looks at through a place of the screen	Ce que la caméra regarde à travers un point de l'écran
 What the game prints appears here	Ce que le jeu affiche apparaît ici
 Wheel	Roue
 When Moved (Fast)	Lors du déplacement (rapide)
@@ -1516,6 +1523,7 @@ When Paused	En pause
 When Touched	Au toucher
 When Visible	Quand visible
 When the node enters the game	Quand le nœud entre dans le jeu
+Where on the screen a place of the scene is seen	Où l'on voit à l'écran un lieu de la scène
 Where the node is	Où est le nœud
 Where the pointer is	Là où se trouve le pointeur
 Where they grow	Où elles poussent

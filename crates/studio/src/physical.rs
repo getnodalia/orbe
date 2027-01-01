@@ -108,6 +108,19 @@ pub(crate) fn reach() -> Section {
     }
 }
 
+/// How a body or an area takes the pointer; none for any other kind.
+pub(crate) fn pointing(kind: &str) -> Option<Section> {
+    let flat = orbe_classes::is_a(kind, "CollisionObject2D");
+    let specs = if flat {
+        vec![switch("input_pickable", "Is pointed at", false)]
+    } else {
+        vec![switch("input_ray_pickable", "Is pointed at", true)]
+    };
+    let feels = flat || orbe_classes::is_a(kind, "CollisionObject3D");
+    let held = switch("input_capture_on_drag", "Keeps the drag", false);
+    feels.then(|| titled("Mouse", specs.into_iter().chain([held]).collect()))
+}
+
 pub(crate) fn surface() -> [Spec; 2] {
     [
         number("friction", "Friction", 10.0, 0.01, 0.4),

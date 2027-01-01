@@ -40,7 +40,9 @@ impl Camera3d {
             });
         }
         let origin = lens.eye;
-        let toward = self.world.transform_point(Vec3::new(x, y, -1.0));
+        let toward =
+            self.world
+                .transform_point(Vec3::new(x + self.shift[0], y + self.shift[1], -1.0));
         let direction = (toward - origin).normalized()?;
         Some(Ray { origin, direction })
     }
@@ -55,7 +57,7 @@ impl Camera3d {
     /// camera that is not a place to look from.
     pub fn view(&self, aspect: f32) -> Option<View> {
         Some(View {
-            inside: self.world.inverse()?,
+            inside: self.inside()?,
             lens: self.lens(aspect)?,
         })
     }

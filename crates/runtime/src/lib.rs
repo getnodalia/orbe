@@ -38,6 +38,8 @@
 //! | `apply_torque_impulse(path, impulse)` | Turns a rigid body at once: a number in 2D, a `vec3` in 3D |
 //! | `ray(from, to)`, `ray(from, to, mask)` | The first body between two places of the scene: `{node, position, normal}`, or `nil`. `vec2`s look among 2D bodies and `vec3`s among 3D ones |
 //! | `mouse()` | The mouse position as a `vec2` |
+//! | `screen_ray()`, `screen_ray(place)` | What the 3D camera looks at through the mouse or another place of the screen, as `{from, to}` for `ray`; `nil` without a camera |
+//! | `on_screen(place)` | Where on the screen a `vec3` of the scene is seen, also past its edges, or `nil` when it is behind the camera |
 //! | `mouse_moved()` | How far the mouse has gone since the last update, also while its pointer is captured |
 //! | `mouse_mode(mode)` | What the pointer does: `"visible"`, `"hidden"`, `"captured"` (unseen and still, for looking around) or `"confined"` (it cannot leave the window); without a mode, which it is |
 //! | `set_cursor(shape)` | The shape of the pointer, by its name on the web: `"crosshair"`, `"pointer"`, `"grab"`, `"wait"`…; `nil` leaves it to what is under it |
@@ -64,6 +66,7 @@ mod characters;
 mod controls;
 mod deep;
 mod dropdown;
+mod eye;
 mod fields;
 mod flat;
 mod gearbox;
@@ -77,6 +80,7 @@ mod paints;
 mod pause;
 mod picker;
 mod po;
+mod pointing;
 mod rays;
 mod reach;
 mod remote;
@@ -88,6 +92,7 @@ mod solids;
 mod sound;
 mod space;
 mod spawning;
+mod splash;
 mod states;
 mod tiles;
 mod timers;
@@ -129,6 +134,7 @@ pub use sound::{SoundChange, SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
+use splash::Splashes;
 pub use states::{
     state_value, Ask, Change, Group, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE,
     STATES,
@@ -216,6 +222,7 @@ pub struct Game {
     navigation: Navigation,
     animations: Animations,
     area_events: Vec<AreaEvent>,
+    splashes: Splashes,
     scenes: Scenes,
     orders: Orders,
     /// How long the animations of the models last.
@@ -245,6 +252,7 @@ pub struct Game {
     /// Whether `pause(true)` holds the game.
     paused: bool,
     touch: touch::Touch,
+    pointing: pointing::Pointing,
     /// What the scripts want of the pointer and of the keyboard.
     wants: Wants,
 }
@@ -1098,6 +1106,26 @@ impl Host for NodeHost<'_> {
                     _ => return bad(),
                 }))
             }
+            ("screen_ray", 0 | 1) => {
+                let at = match args.first() {
+                    None => self.input.mouse_position(),
+                    Some(Variant::Vec2(at)) => *at,
+                    _ => return bad(),
+                };
+                let way = eye::through(self.tree, at);
+                Some(Ok(way.map_or(Variant::Nil, |(from, to)| {
+                    let ends = [("from", from), ("to", to)];
+                    let ends = ends.map(|(key, v)| (key.to_string(), Variant::Vec3(v)));
+                    Variant::Dict(ends.into_iter().collect())
+                })))
+            }
+            ("on_screen", 1) => match args.first() {
+                Some(Variant::Vec3(place)) => {
+                    let at = eye::seen_at(self.tree, *place);
+                    Some(Ok(at.map_or(Variant::Nil, Variant::Vec2)))
+                }
+                _ => bad(),
+            },
             ("mouse", 0) => Some(Ok(Variant::Vec2(self.input.mouse_position()))),
             ("mouse_moved", 0) => Some(Ok(Variant::Vec2(self.input.mouse_moved()))),
             ("mouse_mode", 0) => Some(Ok(Variant::from(self.wants.mouse.name()))),
@@ -1285,6 +1313,7 @@ impl Game {
             locale: String::new(),
             paused: false,
             touch: touch::Touch::default(),
+            pointing: pointing::Pointing::default(),
             wants: Wants::default(),
             timers: Timers::default(),
             controls: Controls::default(),
@@ -1298,6 +1327,7 @@ impl Game {
             navigation: Navigation::default(),
             animations: Animations::default(),
             area_events: Vec::new(),
+            splashes: Splashes::default(),
             players: Vec::new(),
             scripts: Vec::new(),
             ranks: 0,
@@ -1484,6 +1514,7 @@ impl Game {
         self.navigation = Navigation::default();
         self.animations = Animations::default();
         self.area_events = Vec::new();
+        self.splashes.clear();
         self.players = Vec::new();
         self.scene_number = next_scene_number();
         self.scripts.retain_mut(|s| match moved.get(&s.node) {
@@ -1818,6 +1849,18 @@ impl Game {
         }
         called.extend(found);
         called.extend(heard);
+        let pointer = pointing::Pointer {
+            flat: self.pointer.unwrap_or(self.input.mouse_position()),
+            deep: eye::through(&self.tree, self.input.mouse_position()),
+            taken: captured || self.wants.under.is_some(),
+        };
+        called.extend(self.pointing.step(
+            &mut self.tree,
+            &self.deep,
+            &pointer,
+            &self.events,
+            &still,
+        ));
         let online: Vec<_> = self
             .net
             .poll()
@@ -1894,7 +1937,8 @@ impl Game {
                 touched.extend(self.flat.step(&mut self.tree));
                 vehicles::drive(&mut self.deep.bodies, &mut self.tree);
                 let now = end - f64::from(left) * STEP;
-                water::lift(&mut self.deep.bodies, &mut self.tree, now);
+                let dips = water::lift(&mut self.deep.bodies, &mut self.tree, now);
+                touched.extend(self.splashes.look(&mut self.tree, &dips, now));
                 touched.extend(self.deep.step(&mut self.tree));
                 let (deep, shaper) = (&mut self.deep.bodies, self.shaper.as_ref());
                 self.softs.step(deep, &mut self.tree, shaper);
@@ -2117,6 +2161,8 @@ mod navigation_tests;
 mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
+#[cfg(test)]
+mod pointing_tests;
 #[cfg(test)]
 mod reach_tests;
 #[cfg(test)]

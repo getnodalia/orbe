@@ -195,11 +195,17 @@ impl Object {
 pub struct Camera3d {
     /// Camera to world transform.
     pub world: Mat4,
-    /// Vertical field of view in radians.
+    /// Field of view from the bottom of the picture to its top, in radians.
     pub fov_y: f32,
     /// How much of the world fits from the bottom of the picture to its top, for a camera that
     /// shows things as large wherever they stand; `fov_y` is then only for the sky.
     pub tall: Option<f32>,
+    /// Whether `fov_y` and `tall` are measured from side to side instead, so that what is seen to
+    /// the sides stays the same whatever the shape of the picture.
+    pub keep_width: bool,
+    /// How far to the right and up the middle of the picture is from straight ahead, one unit away
+    /// from the camera. Nothing for a flat camera.
+    pub shift: [f32; 2],
     /// How far a flat camera was drawn back from where it is taken to stand, so that nothing it
     /// shows is cut. What depends on the distance is measured from there.
     pub drawn_back: f32,
@@ -217,6 +223,8 @@ impl Default for Camera3d {
             world: Mat4::IDENTITY,
             fov_y: 70f32.to_radians(),
             tall: None,
+            keep_width: false,
+            shift: [0.0; 2],
             drawn_back: 0.0,
             near: 0.05,
             far: 4000.0,
@@ -344,11 +352,51 @@ pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Arc<Mesh>> {
 }
 
 /// How much of the world a `Camera3D` shows from bottom to top when its `projection` is flat (1).
-pub fn tall_of(tree: &SceneTree, h: Handle<Node>) -> Option<f32> {
+fn tall_of(tree: &SceneTree, h: Handle<Node>) -> Option<f32> {
     let flat = float(tree, h, "projection").is_some_and(|p| p == 1.0);
     let size = float(tree, h, "size").filter(|s| *s > 0.0);
     flat.then(|| size.unwrap_or(TALL))
 }
+
+/// What a `Camera3D` that stands at `world` sees the scene through.
+pub fn camera_of(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Camera3d {
+    let d = Camera3d::default();
+    let mut fov_y = float(tree, h, "fov")
+        .filter(|f| *f > 1.0 && *f < 179.0)
+        .map_or(d.fov_y, f32::to_radians);
+    let near = float(tree, h, "near")
+        .filter(|n| *n > 0.0)
+        .unwrap_or(d.near);
+    let far = float(tree, h, "far")
+        .filter(|f| *f > near)
+        .unwrap_or(d.far.max(near * 2.0));
+    let mut shift = [0.0; 2];
+    if float(tree, h, "projection") == Some(OFF_CENTRE) {
+        // Both are told as they are on the near plane.
+        if let Some(Variant::Vec2(off)) = tree.property(h, "frustum_offset") {
+            shift = [off.x, off.y].map(|v| if v.is_finite() { v / near } else { 0.0 });
+        }
+        if let Some(size) = float(tree, h, "size").filter(|s| *s > 0.0 && s.is_finite()) {
+            fov_y = (2.0 * (size / near / 2.0).atan()).clamp(0.001, 179f32.to_radians());
+        }
+    }
+    let moved = |key| float(tree, h, key).filter(|v| v.is_finite()).unwrap_or(0.0);
+    let aside = Vec3::new(moved("h_offset"), moved("v_offset"), 0.0);
+    Camera3d {
+        world: world * Mat4::from_translation(aside),
+        fov_y,
+        tall: tall_of(tree, h),
+        keep_width: float(tree, h, "keep_aspect") == Some(0.0),
+        shift,
+        drawn_back: 0.0,
+        near,
+        far,
+        layers: layers(tree, h, "cull_mask", ALL_LAYERS),
+    }
+}
+
+/// The `projection` of a camera whose picture is not straight ahead of it.
+const OFF_CENTRE: f32 = 2.0;
 
 /// The order to draw the objects of a scene in: those that hide what is behind them as they come,
 /// and then the see-through ones, from the farthest to the nearest.
@@ -1373,25 +1421,7 @@ pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::
                 if scene.camera.is_none()
                     && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false))) =>
             {
-                let d = Camera3d::default();
-                let fov = float(tree, h, "fov")
-                    .filter(|f| *f > 1.0 && *f < 179.0)
-                    .map_or(d.fov_y, f32::to_radians);
-                let near = float(tree, h, "near")
-                    .filter(|n| *n > 0.0)
-                    .unwrap_or(d.near);
-                let far = float(tree, h, "far")
-                    .filter(|f| *f > near)
-                    .unwrap_or(d.far.max(near * 2.0));
-                scene.camera = Some(Camera3d {
-                    world,
-                    fov_y: fov,
-                    tall: tall_of(tree, h),
-                    drawn_back: 0.0,
-                    near,
-                    far,
-                    layers: layers(tree, h, "cull_mask", ALL_LAYERS),
-                });
+                scene.camera = Some(camera_of(tree, h, world));
             }
             probe::KIND if scene.probes.len() < MAX_PROBES => {
                 scene.probes.push(probe::read(tree, h, world));
@@ -1434,7 +1464,7 @@ pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::
 mod tests {
     use super::*;
     use orbe_collision::space::{parent_transform, world_transform};
-    use orbe_math::Quat;
+    use orbe_math::{Quat, Vec2};
 
     fn tree() -> (SceneTree, Handle<Node>) {
         let t = SceneTree::new("World", "Node3D").unwrap();
@@ -1711,6 +1741,35 @@ mod tests {
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
+    }
+
+    #[test]
+    fn a_camera_is_moved_aside_and_looks_past_its_middle() {
+        let (mut t, root) = tree();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        for (key, value) in [
+            ("position", Variant::Vec3(Vec3::new(0.0, 1.0, 0.0))),
+            ("h_offset", Variant::Float(2.0)),
+            ("v_offset", Variant::Float(-3.0)),
+            ("fov", Variant::Float(90.0)),
+            ("near", Variant::Float(0.5)),
+            ("keep_aspect", Variant::Int(0)),
+            ("frustum_offset", Variant::Vec2(Vec2::new(0.25, 0.5))),
+        ] {
+            t.set_property(eye, key, value).unwrap();
+        }
+        let camera = |t: &SceneTree| build_scene3d(t).camera.unwrap();
+        let seen = camera(&t);
+        let stands = seen.world.transform_point(Vec3::ZERO);
+        assert!((stands - Vec3::new(2.0, -2.0, 0.0)).length() < 1e-6);
+        assert!((seen.high(2.0) - 0.5).abs() < 1e-6);
+        // The shift is only for the kind of camera that has one.
+        assert_eq!(seen.shift, [0.0; 2]);
+        t.set_property(eye, "projection", Variant::Int(2)).unwrap();
+        assert_eq!(camera(&t).shift, [0.5, 1.0]);
+        // Its size is that of the near plane.
+        t.set_property(eye, "size", Variant::Float(0.5)).unwrap();
+        assert!((camera(&t).high(1.0) - 0.5).abs() < 1e-6);
     }
 
     #[test]

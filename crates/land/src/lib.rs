@@ -12,11 +12,13 @@ mod code;
 mod holes;
 mod shape;
 mod sow;
+mod splash;
 mod water;
 
 pub use holes::{fan, left};
 pub use shape::{Form, Stroke, Tool};
 pub use sow::{is_seed, seeds, sown_on, Plant, Scatter, Sown, DENSEST, SCATTER};
+pub use splash::{Splash, SPLASHES};
 pub use water::{Water, Waves, WATER, WAVES, WIDEST};
 
 use orbe_core::{Handle, Variant};

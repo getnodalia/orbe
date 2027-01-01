@@ -645,6 +645,7 @@ Intersection	Intersezione
 Inverse	Inversa
 Inverse Square	Quadrato inverso
 Is on	È attivo
+Is pointed at	Sente il puntatore
 Island	Isola
 It cannot be moved there	Non può essere spostato lì
 It ends	Finisce
@@ -676,6 +677,7 @@ Keeps it in	Tiene dentro
 Keeps its size	Mantiene le dimensioni
 Keeps shape	Tiene la forma
 Keeps step	Tiene il passo
+Keeps the drag	Segue il trascinamento
 Kept between two; between 0 and 1 when they are not given	Tenuto tra due limiti; tra 0 e 1 se non sono dati
 Keyboard focus	Focus della tastiera
 Keyboard shortcuts	Scorciatoie da tastiera
@@ -768,6 +770,7 @@ Maximize	Massimizza
 Maximize First	Massimizza per primo
 Maximized	Massimizzato
 Maximum	Massimo
+Measured by	Si misura per
 Medium	Medio
 Meets areas	Tocca le aree
 Meets bodies	Tocca i corpi
@@ -857,6 +860,7 @@ Number	Numero
 OK button	Pulsante OK
 Occlusion Culling Buffer	Buffer di occlusion culling
 Off	Disattivato
+Off centre	Decentrata
 Offset	Scostamento
 Offsets	Scostamenti
 OmniLight3D Cluster	Cluster OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Scegliere un altro
 Pick with a box in 3D	Scegliere con un riquadro in 3D
 Picture	Immagine
+Picture shift	Spostamento
 Piece	Pezzo
 Pieces	Pezzi
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Superficie sferica
 Spin	Gira
 Spin (°/s)	Rotazione (°/s)
 Spin over life	Rotazione durante la vita
+Splashes	Schizzi
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Diffusione
 Spread evenly	Distribuisci uniformemente
@@ -1508,6 +1514,7 @@ What is over the whole number	Ciò che supera il numero intero
 What is square to both	Ciò che è perpendicolare a entrambi
 What it knows	Cosa conosce
 What it sets	Cosa imposta
+What the camera looks at through a place of the screen	Ciò che la camera guarda attraverso un punto dello schermo
 What the game prints appears here	Qui appare ciò che il gioco stampa
 Wheel	Ruota
 When Moved (Fast)	Quando spostato (veloce)
@@ -1516,6 +1523,7 @@ When Paused	Quando in pausa
 When Touched	Quando toccato
 When Visible	Quando visibile
 When the node enters the game	Quando il nodo entra nel gioco
+Where on the screen a place of the scene is seen	Dove si vede sullo schermo un luogo della scena
 Where the node is	Dove si trova il nodo
 Where the pointer is	Dove si trova il puntatore
 Where they grow	Dove crescono

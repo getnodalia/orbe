@@ -9,7 +9,7 @@ use crate::model::{Blend, Skin};
 use crate::scene::{is_on, string_of, Camera3d, Casts, Material, Object, Scene3d, Showing};
 use orbe_collision::space::world_transform;
 use orbe_core::Handle;
-use orbe_land::{Water, WATER, WAVES};
+use orbe_land::{Splash, Water, WATER, WAVES};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_paint::{Paint, Values};
 use orbe_render::Coat;
@@ -223,7 +223,7 @@ fn of(tree: &SceneTree, h: Handle<Node>, world: &Mat4) -> (Water, Vec3) {
 }
 
 /// The paint of its surface.
-fn coat(water: &Water, flow: Vec3, eye: Option<Vec3>) -> Option<Arc<Coat>> {
+fn coat(water: &Water, rings: &[Splash], flow: Vec3, eye: Option<Vec3>) -> Option<Arc<Coat>> {
     static OWN: OnceLock<Option<Arc<Paint>>> = OnceLock::new();
     let paint = OWN
         .get_or_init(|| Paint::parse(PAINT).ok().map(Arc::new))
@@ -241,11 +241,13 @@ fn coat(water: &Water, flow: Vec3, eye: Option<Vec3>) -> Option<Arc<Coat>> {
         (["along1", "along2"], &waves.along),
         (["tall1", "tall2"], &waves.tall),
         (["beat1", "beat2"], &waves.beat),
-        (["begin1", "begin2"], &waves.begin),
     ] {
         for (name, second) in names.into_iter().zip([false, true]) {
             values.set(paint, name, half(all, second));
         }
+    }
+    for (name, ring) in ["ring1", "ring2", "ring3"].into_iter().zip(rings) {
+        values.set(paint, name, [ring.x, ring.z, ring.time, ring.tall]);
     }
     let look = [waves.round, water.clarity, water.bends, water.ripples];
     values.set(paint, "water", look);
@@ -297,7 +299,7 @@ fn lay(
 pub(crate) fn objects(tree: &SceneTree, h: Handle<Node>, world: Mat4, layers: u32) -> Vec<Object> {
     let (water, flow) = of(tree, h, &world);
     let skin = Skin {
-        coat: coat(&water, flow, None),
+        coat: coat(&water, &Splash::all(tree, h), flow, None),
         blend: Blend::Mix,
         double_sided: true,
         passing: true,
@@ -332,7 +334,7 @@ pub(crate) fn lay_out(tree: &SceneTree, scene: &mut Scene3d) {
             // Another paint may be over it.
             if string_of(tree, h, orbe_render::PAINT).is_none() {
                 let eye = camera.tall.is_none().then(|| camera.stand());
-                skin.coat = coat(&water, flow, eye);
+                skin.coat = coat(&water, &Splash::all(tree, h), flow, eye);
             }
             Some(lay(h, world, &squares, &skin, &first.showing))
         });
@@ -487,6 +489,42 @@ mod tests {
         let object = &scene.objects[0];
         assert!(object.skin.coat.is_some() && object.skin.see_through());
         assert!(crate::flows(&t, &crate::Models::default()));
+    }
+
+    #[test]
+    fn a_ring_spreads_over_still_water_and_goes() {
+        let still = [("wave_height", 0.0), ("ripples", 0.0)];
+        let still = still.map(|(k, v)| (k, Variant::Float(v)));
+        let (mut t, h) = pool(
+            Vec3::new(0.0, 6.0, 0.0),
+            std::f32::consts::FRAC_PI_2,
+            &still,
+        );
+        floor(&mut t, 3.0);
+        let seen = |t: &SceneTree, time: f32| {
+            let mut scene = prepare(t, &Orbit::default(), false);
+            scene.time = time;
+            let black = Color::new(0.0, 0.0, 0.0, 1.0);
+            let picture = render3d(&scene, 64, 64, black).unwrap();
+            (0..32)
+                .map(|x| i32::from(picture.pixel(x, 32).unwrap()[1]))
+                .collect::<Vec<_>>()
+        };
+        let before = seen(&t, 0.0);
+        let (x, z, time, tall) = (0.0, 0.0, 10.0, 0.3);
+        Splash { x, z, time, tall }.add(&mut t, h);
+        // How far from the middle the water has changed the most, which is white at first.
+        let changed = |time: f32| {
+            let now = seen(&t, time);
+            let off = |(a, b): (&i32, &i32)| (a - b).abs();
+            now.iter().zip(&before).map(off).collect::<Vec<_>>()
+        };
+        assert!(changed(9.5).iter().all(|d| *d == 0));
+        assert!(changed(10.2)[30] > 20, "{:?}", changed(10.2));
+        let edge = |all: &[i32]| all.iter().position(|d| *d > 1).map(|x| 32 - x);
+        let (soon, later) = (edge(&changed(10.2)), edge(&changed(11.2)));
+        assert!(soon > Some(0) && later > soon, "{soon:?} {later:?}");
+        assert!(changed(15.5).iter().all(|d| *d == 0));
     }
 
     #[test]

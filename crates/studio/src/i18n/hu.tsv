@@ -645,6 +645,7 @@ Intersection	Metszet
 Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
+Is pointed at	Érzi a mutatót
 Island	Sziget
 It cannot be moved there	Oda nem lehet áthelyezni
 It ends	Véget ér
@@ -676,6 +677,7 @@ Keeps it in	Bent tartja
 Keeps its size	Megtartja a méretét
 Keeps shape	Alaktartó
 Keeps step	Tartja a lépést
+Keeps the drag	Követi a húzást
 Kept between two; between 0 and 1 when they are not given	Két határ között tartva; ha nincs megadva, 0 és 1 között
 Keyboard focus	Billentyűzetfókusz
 Keyboard shortcuts	Billentyűparancsok
@@ -768,6 +770,7 @@ Maximize	Maximalizálás
 Maximize First	Először maximalizálás
 Maximized	Maximalizálva
 Maximum	Legnagyobb
+Measured by	Mérés alapja
 Medium	Közepes
 Meets areas	Területeket érint
 Meets bodies	Testeket érint
@@ -857,6 +860,7 @@ Number	Szám
 OK button	OK gomb
 Occlusion Culling Buffer	Takarás-kizárási puffer
 Off	Ki
+Off centre	Eltolt
 Offset	Eltolás
 Offsets	Eltolások
 OmniLight3D Cluster	OmniLight3D-klaszter
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Még egy kijelölése
 Pick with a box in 3D	Kijelölés kerettel 3D-ben
 Picture	Kép
+Picture shift	Kép eltolása
 Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Gömbfelület
 Spin	Pörgetés
 Spin (°/s)	Forgás (°/s)
 Spin over life	Forgás az élettartam során
+Splashes	Fröccsen
 SpotLight3D Cluster	SpotLight3D-klaszter
 Spread	Szóródás
 Spread evenly	Egyenletes elosztás
@@ -1508,6 +1514,7 @@ What is over the whole number	Ami az egész számon felül marad
 What is square to both	Ami mindkettőre merőleges
 What it knows	Amit ismer
 What it sets	Amit beállít
+What the camera looks at through a place of the screen	Mit néz a kamera a képernyő egy pontján át
 What the game prints appears here	Ide kerül, amit a játék kiír
 Wheel	Kerék
 When Moved (Fast)	Mozgatáskor (gyors)
@@ -1516,6 +1523,7 @@ When Paused	Szüneteltetéskor
 When Touched	Érintéskor
 When Visible	Ha látható
 When the node enters the game	Amikor a csomópont belép a játékba
+Where on the screen a place of the scene is seen	Hol látszik a képernyőn a jelenet egy pontja
 Where the node is	Hol van a csomópont
 Where the pointer is	Ahol a mutató van
 Where they grow	Hol nőnek

@@ -10,8 +10,10 @@ param tall1 = vec4(0, 0, 0, 0)
 param tall2 = vec4(0, 0, 0, 0)
 param beat1 = vec4(0, 0, 0, 0)
 param beat2 = vec4(0, 0, 0, 0)
-param begin1 = vec4(0, 0, 0, 0)
-param begin2 = vec4(0, 0, 0, 0)
+# The last three things that fell in it: where (x and z), when and how high the ring was.
+param ring1 = vec4(0, 0, 0, 0)
+param ring2 = vec4(0, 0, 0, 0)
+param ring3 = vec4(0, 0, 0, 0)
 # How round waves go, how far water is seen through, how much it bends and how much it ripples.
 param water = vec4(0, 4, 0.4, 0.5)
 # How much foam there is, and where the water goes.
@@ -21,6 +23,9 @@ param eye = vec4(0, 0, 0, 0)
 param shallow = color("#40938f")
 param deep = color("#0b3b49")
 
+# Where each wave begins, as in orbe_land.
+let begin1 = vec4(0, 2.1, 4.4, 1.3)
+let begin2 = vec4(5.6, 3.2, 0.7, 4.9)
 let many1 = sqrt(across1 * across1 + along1 * along1) + vec4(0.00001, 0.00001, 0.00001, 0.00001)
 let many2 = sqrt(across2 * across2 + along2 * along2) + vec4(0.00001, 0.00001, 0.00001, 0.00001)
 let at1 = across1 * world.x + along1 * world.z - beat1 * time + begin1
@@ -70,8 +75,21 @@ let bump1 = vec2(noise(p1 + vec3(0.2, 0, 0)) - n1, noise(p1 + vec3(0, 0.2, 0)) -
 let bump2 = vec2(noise(p2 + vec3(0.2, 0, 0)) - n2, noise(p2 + vec3(0, 0.2, 0)) - n2) * size2
 let bump3 = vec2(noise(p3 + vec3(0.2, 0, 0)) - n3, noise(p3 + vec3(0, 0.2, 0)) - n3) * size3
 let ripple = (bump1 * 0.45 + bump2 * 0.5 + bump3 * 0.4) * water.w
-let slope_x = wave_x + ripple.x
-let slope_z = wave_z + ripple.y
+
+# Rings that spread from what fell in it, all three at once.
+let ring_x = world.x - vec3(ring1.x, ring2.x, ring3.x)
+let ring_z = world.z - vec3(ring1.y, ring2.y, ring3.y)
+let ring_age = time - vec3(ring1.z, ring2.z, ring3.z)
+let ring_far = sqrt(ring_x * ring_x + ring_z * ring_z) + vec3(0.001, 0.001, 0.001)
+let ring_tall = vec3(ring1.w, ring2.w, ring3.w) * clamp(ring_age * 1000) * clamp(1 - ring_age * 0.2)
+let ring_front = ring_far - ring_age * 1.5
+let ring_wide = ring_front / (ring_age * 0.28 + 0.3)
+let ring_rise = ring_tall * exp(0 - ring_wide * ring_wide - ring_age * 0.45) * clamp(2 - dot_size * 9)
+let ring_lean = ring_rise * sin(ring_front * 8) * 5
+let ring_patch = ring_far / (min(ring_age, vec3(0.7, 0.7, 0.7)) * 1.5 + ring_tall * 1.2 + 0.1)
+let churned = ring_tall * 3.4 * exp(0 - ring_patch * ring_patch) * clamp(1 - ring_age * 0.4) + ring_rise * 1.5 * cos(ring_front * 8)
+let slope_x = wave_x + ripple.x + dot(ring_lean, ring_x / ring_far)
+let slope_z = wave_z + ripple.y + dot(ring_lean, ring_z / ring_far)
 let facing_up = normalize(vec3(slope_x, max(1 - squeeze * water.x, 0.3), slope_z))
 normal = facing_up * side
 
@@ -101,7 +119,8 @@ let grain = noise(vec3(gone.x * 3.1, gone.y * 3.1, time * 0.35)) * 0.6 + noise(v
 let shore = 1 - smooth(0, 0.34, depth + sin(time * 0.9 + n1 * 9) * 0.05)
 let broken = smooth(0.1, 0.38, squeeze + (n1 - 0.5) * 0.2) * clamp(1.6 - dot_size * 0.3)
 let wet = max(shore, broken) * (1 - below)
-let foam = smooth(1 - wet, 1.2 - wet, grain) * clamp(more.x * 2)
+let froth = clamp(churned.x + churned.y + churned.z) * (1 - below)
+let foam = max(smooth(1 - wet, 1.2 - wet, grain) * clamp(more.x * 2), smooth(1 - froth, 1.45 - froth, grain))
 
 let window = smooth(0.58, 0.72, facing)
 let clear = mix(left * (1 - edge), vec3(1, 1, 1) * window, below)

@@ -645,6 +645,7 @@ Intersection	交集
 Inverse	反向
 Inverse Square	平方反比
 Is on	已开启
+Is pointed at	响应指针
 Island	岛屿
 It cannot be moved there	无法移动到那里
 It ends	结束时
@@ -676,6 +677,7 @@ Keeps it in	保持在内部
 Keeps its size	保持大小
 Keeps shape	保持形状
 Keeps step	保持步伐
+Keeps the drag	跟随拖动
 Kept between two; between 0 and 1 when they are not given	限制在两者之间；未给出时在 0 到 1 之间
 Keyboard focus	键盘焦点
 Keyboard shortcuts	键盘快捷键
@@ -768,6 +770,7 @@ Maximize	最大化
 Maximize First	优先最大化
 Maximized	已最大化
 Maximum	最大值
+Measured by	测量方向
 Medium	中
 Meets areas	碰到区域
 Meets bodies	碰到物体
@@ -857,6 +860,7 @@ Number	数字
 OK button	确定按钮
 Occlusion Culling Buffer	遮挡剔除缓冲区
 Off	关
+Off centre	偏心
 Offset	偏移
 Offsets	偏移量
 OmniLight3D Cluster	OmniLight3D 簇
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	再选一个
 Pick with a box in 3D	在 3D 中框选
 Picture	画面
+Picture shift	画面偏移
 Piece	部件
 Pieces	段数
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	球面
 Spin	旋转
 Spin (°/s)	旋转 (°/秒)
 Spin over life	随生命旋转
+Splashes	溅水
 SpotLight3D Cluster	SpotLight3D 簇
 Spread	扩散
 Spread evenly	均匀分布
@@ -1508,6 +1514,7 @@ What is over the whole number	超出整数的部分
 What is square to both	与两者垂直的方向
 What it knows	它可用的值
 What it sets	它设置的内容
+What the camera looks at through a place of the screen	相机透过屏幕某处看到的东西
 What the game prints appears here	游戏输出的内容显示在这里
 Wheel	车轮
 When Moved (Fast)	移动时（快）
@@ -1516,6 +1523,7 @@ When Paused	暂停时
 When Touched	被触摸时
 When Visible	可见时
 When the node enters the game	节点进入游戏时
+Where on the screen a place of the scene is seen	场景中的位置在屏幕上的何处
 Where the node is	节点所在的位置
 Where the pointer is	指针所在位置
 Where they grow	生长的地方

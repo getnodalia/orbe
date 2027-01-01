@@ -645,6 +645,7 @@ Intersection	Interseção
 Inverse	Inverso
 Inverse Square	Quadrado inverso
 Is on	Está ativado
+Is pointed at	Sente o ponteiro
 Island	Ilha
 It cannot be moved there	Não pode ser movido para lá
 It ends	Acaba
@@ -676,6 +677,7 @@ Keeps it in	Mantém dentro
 Keeps its size	Mantém o tamanho
 Keeps shape	Mantém a forma
 Keeps step	Mantém o passo
+Keeps the drag	Segue o arraste
 Kept between two; between 0 and 1 when they are not given	Mantido entre dois limites; entre 0 e 1 quando não são dados
 Keyboard focus	Foco do teclado
 Keyboard shortcuts	Atalhos de teclado
@@ -768,6 +770,7 @@ Maximize	Maximizar
 Maximize First	Maximizar primeiro
 Maximized	Maximizado
 Maximum	Máximo
+Measured by	Medida por
 Medium	Médio
 Meets areas	Toca áreas
 Meets bodies	Toca corpos
@@ -857,6 +860,7 @@ Number	Número
 OK button	Botão OK
 Occlusion Culling Buffer	Buffer de occlusion culling
 Off	Desativado
+Off centre	Descentrada
 Offset	Deslocamento
 Offsets	Deslocamentos
 OmniLight3D Cluster	Cluster de OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Escolher mais um
 Pick with a box in 3D	Escolher com um quadro em 3D
 Picture	Imagem
+Picture shift	Deslocamento
 Piece	Peça
 Pieces	Pedaços
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Superfície da esfera
 Spin	Girar
 Spin (°/s)	Giro (°/s)
 Spin over life	Giro ao longo da vida
+Splashes	Respinga
 SpotLight3D Cluster	Cluster de SpotLight3D
 Spread	Dispersão
 Spread evenly	Distribuir igualmente
@@ -1508,6 +1514,7 @@ What is over the whole number	O que passa do número inteiro
 What is square to both	O que é perpendicular aos dois
 What it knows	O que conhece
 What it sets	O que define
+What the camera looks at through a place of the screen	O que a câmera olha através de um ponto da tela
 What the game prints appears here	O que o jogo imprimir aparece aqui
 Wheel	Roda
 When Moved (Fast)	Ao mover (rápido)
@@ -1516,6 +1523,7 @@ When Paused	Quando pausado
 When Touched	Quando tocado
 When Visible	Quando visível
 When the node enters the game	Quando o nó entra no jogo
+Where on the screen a place of the scene is seen	Onde na tela se vê um lugar da cena
 Where the node is	Onde está o nó
 Where the pointer is	Onde está o ponteiro
 Where they grow	Onde crescem

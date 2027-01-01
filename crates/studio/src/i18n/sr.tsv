@@ -645,6 +645,7 @@ Intersection	Пресек
 Inverse	Инверзно
 Inverse Square	Инверзни квадрат
 Is on	Укључено је
+Is pointed at	Осећа показивач
 Island	Острво
 It cannot be moved there	Тамо се не може померити
 It ends	Заврши
@@ -676,6 +677,7 @@ Keeps it in	Држи унутра
 Keeps its size	Задржава величину
 Keeps shape	Чува облик
 Keeps step	Држи корак
+Keeps the drag	Прати превлачење
 Kept between two; between 0 and 1 when they are not given	Ограничено између два; између 0 и 1 ако нису дати
 Keyboard focus	Фокус тастатуре
 Keyboard shortcuts	Пречице на тастатури
@@ -768,6 +770,7 @@ Maximize	Увећај
 Maximize First	Увећај прво
 Maximized	Увећано
 Maximum	Највише
+Measured by	Мери се по
 Medium	Средње
 Meets areas	Додирује области
 Meets bodies	Додирује тела
@@ -857,6 +860,7 @@ Number	Број
 OK button	Дугме У реду
 Occlusion Culling Buffer	Бафер оклузионог одсецања
 Off	Искључено
+Off centre	Ван средишта
 Offset	Помак
 Offsets	Помаци
 OmniLight3D Cluster	Кластер OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Изабери још један
 Pick with a box in 3D	Избор оквиром у 3D
 Picture	Слика
+Picture shift	Померај слике
 Piece	Део
 Pieces	Делови
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Површина сфере
 Spin	Окретање
 Spin (°/s)	Обртање (°/с)
 Spin over life	Обртање током живота
+Splashes	Прскање
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Ширење
 Spread evenly	Распореди равномерно
@@ -1508,6 +1514,7 @@ What is over the whole number	Остатак изнад целог броја
 What is square to both	Оно што је нормално на оба
 What it knows	Шта зна
 What it sets	Шта поставља
+What the camera looks at through a place of the screen	Шта камера гледа кроз место на екрану
 What the game prints appears here	Овде се приказује оно што игра исписује
 Wheel	Точак
 When Moved (Fast)	При померању (брзо)
@@ -1516,6 +1523,7 @@ When Paused	Када је паузирано
 When Touched	Када се дотакне
 When Visible	Када је видљиво
 When the node enters the game	Када чвор уђе у игру
+Where on the screen a place of the scene is seen	Где се на екрану види место из сцене
 Where the node is	Где је чвор
 Where the pointer is	Где је показивач
 Where they grow	Где расту

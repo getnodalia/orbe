@@ -1873,7 +1873,7 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
     let Some(camera) = &scene.camera else {
         return None;
     };
-    let (Some(lens), Some(view)) = (camera.lens(aspect), camera.world.inverse()) else {
+    let (Some(lens), Some(view)) = (camera.lens(aspect), camera.inside()) else {
         return None;
     };
     let eye = lens.eye;
@@ -1919,7 +1919,6 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
             .zip(beside)
             .flat_map(|([r, g, b], w)| [*r, *g, *b, w]),
     );
-    let axis = |v: Vec3| camera.world.transform_point(v) - eye;
     let contact = env.contact.map_or([0.0; 2], |c| {
         [
             finite(c.radius, 0.0).max(0.0),
@@ -1927,13 +1926,8 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
         ]
     });
     let [reach, strength] = contact;
-    // A flat picture sees one place of the sky; it is given the sky of a camera with an angle.
-    let high = (camera.fov_y / 2.0).tan();
-    for (v, w) in [
-        (axis(Vec3::X) * (aspect * high), reach),
-        (axis(Vec3::Y) * high, strength),
-        (axis(-Vec3::Z), far_reach),
-    ] {
+    let [right, up, middle] = camera.sky_axes(aspect);
+    for (v, w) in [(right, reach), (up, strength), (middle, far_reach)] {
         out.extend([v.x, v.y, v.z, w]);
     }
     let start = out.len();

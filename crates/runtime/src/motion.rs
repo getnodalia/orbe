@@ -57,6 +57,7 @@
 //! top of a model `_layer_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
+use crate::eye::Eye;
 use crate::states;
 use orbe_collision::route;
 use orbe_core::{Handle, Variant};
@@ -882,41 +883,14 @@ fn noticed_3d(
 ) -> Option<&'static str> {
     let (least, most) = view?;
     let size = most - least;
-    let now = crate::sound::listener(tree).is_some_and(|camera| {
-        let Some(into) = orbe_collision::space::world_transform(tree, camera).inverse() else {
-            return false;
-        };
-        let fov = number(tree, camera, "fov", 70.0);
-        let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
-        let near = number(tree, camera, "near", 0.05).max(0.001) as f32;
-        let far = number(tree, camera, "far", 4000.0) as f32;
-        let tall = ((fov as f32).to_radians() / 2.0).tan();
-        // A flat one sees as far to the sides wherever a thing stands.
-        let flat = number(tree, camera, "projection", 0.0) == 1.0;
-        let seen = number(tree, camera, "size", 10.0) as f32;
-        let seen = if seen > 0.0 { seen } else { 10.0 };
-        let (tall, still) = if flat { (seen / 2.0, 1.0) } else { (tall, 0.0) };
-        let wide = tall * (size.x / size.y.max(1.0));
-        let reach = |p: Vec3| still - p.z * (1.0 - still);
+    let now = Eye::of(tree, size.x / size.y.max(1.0)).is_some_and(|eye| {
         let world = orbe_collision::space::world_transform(tree, h);
         let [x, y, z, w, height, d] = noticed_box(tree, h);
         let corners: [Vec3; 8] = std::array::from_fn(|i| {
             let at = |bit: usize, low: f32, long: f32| if i & bit == 0 { low } else { low + long };
-            let corner = Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d));
-            into.transform_point(world.transform_point(corner))
+            world.transform_point(Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d)))
         });
-        // How far past each side a corner is; the camera looks down its own -Z.
-        let sides: [&dyn Fn(Vec3) -> f32; 6] = [
-            &|p| p.z + near,
-            &|p| -p.z - far,
-            &|p| p.x - reach(p) * wide,
-            &|p| -p.x - reach(p) * wide,
-            &|p| p.y - reach(p) * tall,
-            &|p| -p.y - reach(p) * tall,
-        ];
-        !sides
-            .iter()
-            .any(|past| corners.iter().all(|c| past(*c) > 0.0))
+        !eye.misses(&corners)
     });
     seen_now(tree, h, now)
 }

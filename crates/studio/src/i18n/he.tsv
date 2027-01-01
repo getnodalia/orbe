@@ -645,6 +645,7 @@ Intersection	חיתוך
 Inverse	הפוך
 Inverse Square	ריבוע הפוך
 Is on	מופעל
+Is pointed at	חש את הסמן
 Island	אי
 It cannot be moved there	אי אפשר להזיז לשם
 It ends	הוא נגמר
@@ -676,6 +677,7 @@ Keeps it in	שומר בפנים
 Keeps its size	שומר על גודלו
 Keeps shape	שומר צורה
 Keeps step	שומר על הצעד
+Keeps the drag	עוקב אחר גרירה
 Kept between two; between 0 and 1 when they are not given	מוחזק בין שני גבולות; בין 0 ל-1 כשלא צוינו
 Keyboard focus	מיקוד מקלדת
 Keyboard shortcuts	קיצורי מקלדת
@@ -768,6 +770,7 @@ Maximize	הגדלה למקסימום
 Maximize First	הגדלה למקסימום קודם
 Maximized	מוגדל למקסימום
 Maximum	מרבי
+Measured by	נמדד לפי
 Medium	בינוני
 Meets areas	פוגע באזורים
 Meets bodies	פוגע בגופים
@@ -857,6 +860,7 @@ Number	מספר
 OK button	כפתור אישור
 Occlusion Culling Buffer	מאגר חיתוך הסתרות
 Off	כבוי
+Off centre	מוסטת
 Offset	היסט
 Offsets	היסטים
 OmniLight3D Cluster	אשכול OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	בחירת צומת נוסף
 Pick with a box in 3D	בחירה במסגרת בתלת־ממד
 Picture	תמונה
+Picture shift	הסטת התמונה
 Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	משטח כדור
 Spin	סחרור
 Spin (°/s)	סיבוב (°/שנ׳)
 Spin over life	סיבוב לאורך החיים
+Splashes	התזות
 SpotLight3D Cluster	אשכול SpotLight3D
 Spread	פיזור
 Spread evenly	פיזור אחיד
@@ -1508,6 +1514,7 @@ What is over the whole number	מה שמעבר למספר השלם
 What is square to both	מה שמאונך לשניהם
 What it knows	מה הוא יודע
 What it sets	מה הוא קובע
+What the camera looks at through a place of the screen	במה המצלמה מביטה דרך מקום במסך
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
 Wheel	גלגל
 When Moved (Fast)	בזמן הזזה (מהיר)
@@ -1516,6 +1523,7 @@ When Paused	במצב השהיה
 When Touched	בעת מגע
 When Visible	כשגלוי
 When the node enters the game	כשהצומת נכנס למשחק
+Where on the screen a place of the scene is seen	היכן על המסך נראה מקום בסצנה
 Where the node is	היכן הצומת
 Where the pointer is	היכן שנמצא הסמן
 Where they grow	היכן הם גדלים

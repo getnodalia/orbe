@@ -38,9 +38,10 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "item_selected" | "multi_selected" | "tab_changed" => "index",
         "id_pressed" => "id",
         "meta_clicked" => "meta",
+        "input_event" => "event",
         "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
         | "sound_finished" | "layer_finished" | "state_changed" | "path_finished" | "confirmed"
-        | "canceled" | "released" => "",
+        | "mouse_entered" | "mouse_exited" | "canceled" | "released" => "",
         custom => {
             // A script's own signal carries a value when it emits one.
             let with_value = format!("emit(\"{custom}\",");
@@ -77,7 +78,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "LineEdit" => &["text_submitted", "text_changed"],
         "TextEdit" | "CodeEdit" => &["text_changed"],
         "TabContainer" | "TabBar" => &["tab_changed"],
-        "Area2D" | "Area3D" => &["entered", "exited"],
+        "Area2D" | "Area3D" | "Water3D" => &["entered", "exited"],
         "VisibleOnScreenNotifier2D"
         | "VisibleOnScreenNotifier3D"
         | "VisibleOnScreenEnabler2D"
@@ -91,6 +92,10 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         _ => &[],
     };
     let mut all: Vec<String> = own.iter().map(|s| s.to_string()).collect();
+    let feels = |base| orbe_classes::is_a(kind, base);
+    if feels("CollisionObject2D") || feels("CollisionObject3D") {
+        all.extend(["mouse_entered", "mouse_exited", "input_event"].map(String::from));
+    }
     // `emit("name"` written in the node's script.
     let squeezed = code.replace(' ', "");
     for rest in squeezed.split("emit(\"").skip(1) {
@@ -373,8 +378,20 @@ mod tests {
         let code = "fn a() { emit (\"opened\", 1) emit(\"shut\") }";
         assert_eq!(
             signals_of("Area2D", code),
-            ["entered", "exited", "opened", "shut", "ready"]
+            [
+                "entered",
+                "exited",
+                "mouse_entered",
+                "mouse_exited",
+                "input_event",
+                "opened",
+                "shut",
+                "ready"
+            ]
         );
+        assert_eq!(signals_of("RigidBody3D", "").len(), 4);
+        assert_eq!(signals_of("Water3D", ""), ["entered", "exited", "ready"]);
+        assert_eq!(parameters("input_event", code), "event");
         assert_eq!(parameters("opened", code), "value");
         assert_eq!(parameters("shut", code), "");
         assert_eq!(parameters("entered", code), "path");

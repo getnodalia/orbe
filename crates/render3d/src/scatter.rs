@@ -240,11 +240,10 @@ pub fn portrait(plant: Plant, colors: [Color; 2]) -> Scene3d {
         camera: Some(Camera3d {
             world: world * Mat4::from_translation(Vec3::new(0.0, 0.0, away)),
             fov_y,
-            tall: None,
-            drawn_back: 0.0,
             near: 0.02,
             far: 200.0,
             layers: u32::MAX,
+            ..Camera3d::default()
         }),
         ambient: Color::new(0.5, 0.5, 0.5, 1.0),
         ..Scene3d::default()

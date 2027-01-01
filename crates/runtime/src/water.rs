@@ -5,6 +5,7 @@
 //! `collision_mask`.
 
 use crate::bodies::{bits, Bodies, STEP};
+use crate::splash::Dip;
 use crate::vehicles::value;
 use orbe_collision::space::world_transform;
 use orbe_core::{Handle, Variant};
@@ -20,6 +21,7 @@ const SLOWS: (f32, f32) = (0.8, 3.0);
 
 /// A water of the scene as it is now.
 struct Sea {
+    node: Handle<Node>,
     water: Water,
     waves: Waves,
     world: Mat4,
@@ -35,6 +37,7 @@ impl Sea {
         let water = Water::of(tree, h);
         let flow = world.transform_vector(water.flow);
         Some(Sea {
+            node: h,
             waves: water.waves().carried(flow),
             water,
             world,
@@ -161,36 +164,64 @@ fn pushes(sea: &Sea, body: &Body, (fall, floats): (f32, f32), time: f32) -> Vec<
         .collect()
 }
 
-/// Lifts every body that is in some water of the scene, for the step about to run at `time`.
-pub(crate) fn lift(bodies: &mut Bodies<World>, tree: &mut SceneTree, time: f64) {
-    let all = seas(tree, |w| w.floats && w.mask != 0);
+/// How far a body goes from its place: down, up and, as if it were round, to its sides.
+fn reach(body: &Body) -> (f32, f32, f32) {
+    let all = parts(body.pieces(), body.rotation());
+    let far = |way: Vec3| {
+        let side =
+            |p: &Part| p.middle.dot(way) + p.sides.iter().map(|s| s.dot(way).abs()).sum::<f32>();
+        all.iter().map(side).fold(0.0, f32::max)
+    };
+    let wide = (far(Vec3::X) + far(-Vec3::X)) * (far(Vec3::Z) + far(-Vec3::Z));
+    (far(-Vec3::Y), far(Vec3::Y), wide.max(0.0).sqrt() * 0.5)
+}
+
+/// Lifts every body that is in some water of the scene, for the step about to run at `now`, and
+/// says how each is beside the waters that look at it.
+pub(crate) fn lift(bodies: &mut Bodies<World>, tree: &mut SceneTree, now: f64) -> Vec<Dip> {
+    let all = seas(tree, |w| w.mask != 0);
+    let mut dips = Vec::new();
     if all.is_empty() {
-        return;
+        return dips;
     }
-    let time = time as f32;
+    let time = now as f32;
     for h in tree.subtree(tree.root()) {
         let kind = tree.node(h).map(Node::kind);
-        if !matches!(kind, Some("RigidBody3D" | "VehicleBody3D")) {
+        let walks = kind == Some("CharacterBody3D");
+        if !walks && !matches!(kind, Some("RigidBody3D" | "VehicleBody3D")) {
             continue;
         }
         let layers = bits(tree, h, "collision_layer");
         let Some(id) = bodies.body_of(tree, h) else {
             continue;
         };
-        let Some(body) = bodies.world.body(id).filter(|b| b.mass() > 0.0) else {
+        let Some(body) = bodies.world.body(id) else {
             continue;
         };
         let fall = (-bodies.world.gravity().y).max(0.0) * value(tree, h, "gravity_scale", 1.0);
         let floats = value(tree, h, "buoyancy", 1.0).clamp(0.0, 100.0);
         // Only the water it is deepest in holds it.
-        let held = all
-            .iter()
-            .filter(|sea| sea.water.mask & layers != 0)
-            .filter_map(|sea| Some((sea, sea.surface(body.position(), time)?)))
-            .max_by(|a, b| a.1.total_cmp(&b.1))
+        let deepest = |wanted: &dyn Fn(&&Sea) -> bool| {
+            all.iter()
+                .filter(|sea| sea.water.mask & layers != 0)
+                .filter(wanted)
+                .filter_map(|sea| Some((sea, sea.surface(body.position(), time)?)))
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+        };
+        dips.push(Dip {
+            body: h,
+            place: body.position(),
+            reach: reach(body),
+            water: deepest(&|_| true).map(|(sea, y)| (sea.node, y)),
+        });
+        if walks || body.mass() <= 0.0 {
+            continue;
+        }
+        let held = deepest(&|sea| sea.water.floats)
             .map(|(sea, _)| pushes(sea, body, (fall, floats), time));
         for (push, at) in held.into_iter().flatten() {
             bodies.push(tree, h, push, Some(at));
         }
     }
+    dips
 }

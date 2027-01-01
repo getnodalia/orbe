@@ -2660,6 +2660,7 @@ pub(crate) const CLASSES: &[Class] = &[
         Prop { name: "buoyancy", kind: Float, default: "1.0", options: "" },
         Prop { name: "drag", kind: Float, default: "1.0", options: "" },
         Prop { name: "flow", kind: Vector3, default: "Vector3(0, 0, 0)", options: "" },
+        Prop { name: "splashes", kind: Bool, default: "true", options: "" },
         Prop { name: "collision_mask", kind: Int, default: "1", options: "" },
     ] },
     Class { name: "Window", parent: "Viewport", instantiable: true, props: &[

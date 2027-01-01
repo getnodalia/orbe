@@ -202,13 +202,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     ),
     (
         "Camera3D",
-        &[
-            "keep_aspect",
-            "environment",
-            "compositor",
-            "doppler_tracking",
-            "frustum_offset",
-        ],
+        &["environment", "compositor", "doppler_tracking"],
     ),
     (
         "CanvasGroup",
@@ -268,19 +262,8 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "auto_brace_completion_pairs",
         ],
     ),
-    (
-        "CollisionObject2D",
-        &["disable_mode", "collision_priority", "input_pickable"],
-    ),
-    (
-        "CollisionObject3D",
-        &[
-            "disable_mode",
-            "collision_priority",
-            "input_ray_pickable",
-            "input_capture_on_drag",
-        ],
-    ),
+    ("CollisionObject2D", &["disable_mode", "collision_priority"]),
+    ("CollisionObject3D", &["disable_mode", "collision_priority"]),
     ("CollisionPolygon3D", &["debug_color", "debug_fill"]),
     ("CollisionShape2D", &["debug_color"]),
     ("CollisionShape3D", &["debug_color", "debug_fill"]),

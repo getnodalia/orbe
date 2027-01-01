@@ -645,6 +645,7 @@ Intersection	Intersecție
 Inverse	Invers
 Inverse Square	Pătrat invers
 Is on	Este activat
+Is pointed at	Simte indicatorul
 Island	Insulă
 It cannot be moved there	Nu poate fi mutat acolo
 It ends	Se termină
@@ -676,6 +677,7 @@ Keeps it in	Ține înăuntru
 Keeps its size	Își păstrează mărimea
 Keeps shape	Păstrează forma
 Keeps step	Ține pasul
+Keeps the drag	Urmează tragerea
 Kept between two; between 0 and 1 when they are not given	Ținut între două limite; între 0 și 1 când nu sunt date
 Keyboard focus	Focalizarea tastaturii
 Keyboard shortcuts	Scurtături de tastatură
@@ -768,6 +770,7 @@ Maximize	Maximizează
 Maximize First	Maximizează primul
 Maximized	Maximizat
 Maximum	Maxim
+Measured by	Măsurată după
 Medium	Mediu
 Meets areas	Atinge zone
 Meets bodies	Atinge corpuri
@@ -857,6 +860,7 @@ Number	Număr
 OK button	Buton OK
 Occlusion Culling Buffer	Buffer de culling de ocluzie
 Off	Oprit
+Off centre	Descentrată
 Offset	Decalaj
 Offsets	Decalaje
 OmniLight3D Cluster	Cluster OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Alege încă unul
 Pick with a box in 3D	Alege cu un cadru în 3D
 Picture	Imagine
+Picture shift	Deplasare
 Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Suprafață sferică
 Spin	Rotire
 Spin (°/s)	Rotire (°/s)
 Spin over life	Rotire pe durata vieții
+Splashes	Stropi
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Răspândire
 Spread evenly	Distribuie uniform
@@ -1508,6 +1514,7 @@ What is over the whole number	Ce trece peste numărul întreg
 What is square to both	Ce este perpendicular pe ambele
 What it knows	Ce cunoaște
 What it sets	Ce stabilește
+What the camera looks at through a place of the screen	La ce se uită camera printr-un punct al ecranului
 What the game prints appears here	Aici apare ce afișează jocul
 Wheel	Roată
 When Moved (Fast)	La mutare (rapid)
@@ -1516,6 +1523,7 @@ When Paused	Când este pus pe pauză
 When Touched	Când este atins
 When Visible	Când este vizibil
 When the node enters the game	Când nodul intră în joc
+Where on the screen a place of the scene is seen	Unde pe ecran se vede un loc din scenă
 Where the node is	Unde este nodul
 Where the pointer is	Unde se află cursorul
 Where they grow	Unde cresc

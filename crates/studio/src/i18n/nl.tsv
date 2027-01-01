@@ -645,6 +645,7 @@ Intersection	Doorsnede
 Inverse	Omgekeerd
 Inverse Square	Omgekeerd kwadraat
 Is on	Staat aan
+Is pointed at	Voelt de aanwijzer
 Island	Eiland
 It cannot be moved there	Het kan daar niet worden verplaatst
 It ends	Het eindigt
@@ -676,6 +677,7 @@ Keeps it in	Houdt het binnen
 Keeps its size	Houdt zijn grootte
 Keeps shape	Houdt vorm
 Keeps step	Houdt de pas
+Keeps the drag	Volgt het slepen
 Kept between two; between 0 and 1 when they are not given	Tussen twee grenzen gehouden; tussen 0 en 1 als ze niet zijn gegeven
 Keyboard focus	Toetsenbordfocus
 Keyboard shortcuts	Sneltoetsen
@@ -768,6 +770,7 @@ Maximize	Maximaliseren
 Maximize First	Eerst maximaliseren
 Maximized	Gemaximaliseerd
 Maximum	Maximum
+Measured by	Gemeten naar
 Medium	Gemiddeld
 Meets areas	Raakt gebieden
 Meets bodies	Raakt lichamen
@@ -857,6 +860,7 @@ Number	Getal
 OK button	OK-knop
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Uit
+Off centre	Uit het midden
 Offset	Verschuiving
 Offsets	Verschuivingen
 OmniLight3D Cluster	OmniLight3D-cluster
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Nog een kiezen
 Pick with a box in 3D	Kiezen met een kader in 3D
 Picture	Beeld
+Picture shift	Beeldverschuiving
 Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Boloppervlak
 Spin	Draaien
 Spin (°/s)	Draaiing (°/s)
 Spin over life	Draaiing tijdens het leven
+Splashes	Spettert
 SpotLight3D Cluster	SpotLight3D-cluster
 Spread	Spreiding
 Spread evenly	Gelijk verdelen
@@ -1508,6 +1514,7 @@ What is over the whole number	Wat boven het gehele getal uitkomt
 What is square to both	Wat loodrecht op beide staat
 What it knows	Wat het kent
 What it sets	Wat het instelt
+What the camera looks at through a place of the screen	Waar de camera naar kijkt door een plek op het scherm
 What the game prints appears here	Wat het spel afdrukt, verschijnt hier
 Wheel	Wiel
 When Moved (Fast)	Bij verplaatsing (snel)
@@ -1516,6 +1523,7 @@ When Paused	Bij pauze
 When Touched	Bij aanraking
 When Visible	Wanneer zichtbaar
 When the node enters the game	Wanneer de node het spel binnenkomt
+Where on the screen a place of the scene is seen	Waar op het scherm een plek van de scène te zien is
 Where the node is	Waar de node is
 Where the pointer is	Waar de aanwijzer is
 Where they grow	Waar ze groeien

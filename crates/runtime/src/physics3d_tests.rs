@@ -1097,6 +1097,53 @@ fn bodies_float_half_sunk_and_as_well_as_they_say() {
 }
 
 #[test]
+fn what_falls_in_the_water_is_told_and_throws_it_up() {
+    let says =
+        "fn _entered(path) { print(\"in \" + path) }\nfn _exited(path) { print(\"out \" + path) }";
+    let high = ("position", v(0.0, 6.0, 0.0));
+    let drops = |g: &Game| {
+        let sea = g.tree().find(g.tree().root(), "Sea").unwrap();
+        g.tree().node(sea).unwrap().children().len()
+    };
+    let rings = |g: &Game| {
+        let sea = g.tree().find(g.tree().root(), "Sea").unwrap();
+        orbe_land::Splash::all(g.tree(), sea)
+    };
+    let (mut g, body) = afloat(&[("script", text(says))], std::slice::from_ref(&high));
+    go(&mut g, 30);
+    assert!(g.log().is_empty() && drops(&g) == 0 && rings(&g).is_empty());
+    // It falls in, comes up and stays: it is told once.
+    go(&mut g, 70);
+    assert_eq!(g.log(), ["in Crate"]);
+    assert_eq!(drops(&g), 1);
+    let first = rings(&g)[0];
+    assert!(first.tall > 0.2 && first.x.abs() < 0.1, "{first:?}");
+    go(&mut g, 500);
+    assert_eq!(g.log(), ["in Crate"]);
+    assert_eq!(drops(&g), 0);
+    g.tree_mut()
+        .set_property(body, "position", v(0.0, 9.0, 0.0))
+        .unwrap();
+    go(&mut g, 2);
+    assert_eq!(g.log(), ["in Crate", "out Crate"]);
+    // A water without splashes still tells, and one that looks at other layers does not.
+    let quiet = [("script", text(says)), ("splashes", Variant::Bool(false))];
+    let (mut g, _) = afloat(&quiet, std::slice::from_ref(&high));
+    go(&mut g, 100);
+    assert_eq!(g.log(), ["in Crate"]);
+    assert!(drops(&g) == 0 && rings(&g).is_empty());
+    let blind = [("script", text(says)), ("collision_mask", Variant::Int(4))];
+    let (mut g, _) = afloat(&blind, &[high]);
+    go(&mut g, 100);
+    assert!(g.log().is_empty() && drops(&g) == 0);
+    // What begins in the water has not fallen in it.
+    let (mut g, _) = afloat(&[("script", text(says))], &[("position", v(0.0, 0.0, 0.0))]);
+    go(&mut g, 30);
+    assert_eq!(g.log(), ["in Crate"]);
+    assert!(rings(&g).is_empty());
+}
+
+#[test]
 fn a_current_takes_what_floats_along() {
     let (mut g, body) = afloat(&[("flow", v(2.0, 0.0, 0.0))], &[]);
     go(&mut g, 900);

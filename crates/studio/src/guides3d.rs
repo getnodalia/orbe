@@ -184,13 +184,17 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
         }
         // What it sees, as far as the first few units of it.
         "Camera3D" => {
-            let tall = orbe_render3d::tall_of(tree, h);
-            let fov = number("fov", 70.0);
-            let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
+            let camera = orbe_render3d::camera_of(tree, h, world);
+            let at = camera.world.transform_point(Vec3::ZERO);
+            let tall = camera.tall_on(WIDE);
             let far = number("far", 4000.0).clamp(0.01, 3.0);
-            let half = match tall {
-                Some(tall) => tall / 2.0,
-                None => far * (fov.to_radians() / 2.0).tan(),
+            let half = tall.map_or(far * camera.high(WIDE), |tall| tall / 2.0);
+            // The middle of its picture, which may not be straight ahead.
+            let [aside, above] = camera.shift;
+            let ahead = if tall.is_some() {
+                ahead
+            } else {
+                ahead + x * aside + y * above
             };
             let corner = |a: f32, b: f32| x * (half * WIDE * a) + y * (half * b);
             let corners = [

@@ -645,6 +645,7 @@ Intersection	Перетин
 Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
+Is pointed at	Відчуває курсор
 Island	Острів
 It cannot be moved there	Туди не можна перемістити
 It ends	Закінчується
@@ -676,6 +677,7 @@ Keeps it in	Тримає всередині
 Keeps its size	Зберігає розмір
 Keeps shape	Тримає форму
 Keeps step	Тримає крок
+Keeps the drag	Стежить за тягою
 Kept between two; between 0 and 1 when they are not given	У межах двох значень; від 0 до 1, якщо їх не задано
 Keyboard focus	Фокус клавіатури
 Keyboard shortcuts	Комбінації клавіш
@@ -768,6 +770,7 @@ Maximize	Розгорнути
 Maximize First	Розгорнути першим
 Maximized	Розгорнуто
 Maximum	Найбільше
+Measured by	Вимірюється за
 Medium	Середній
 Meets areas	Торкається зон
 Meets bodies	Торкається тіл
@@ -857,6 +860,7 @@ Number	Число
 OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер відсіювання оклюзією
 Off	Вимкнено
+Off centre	Зміщена
 Offset	Зміщення
 Offsets	Відступи
 OmniLight3D Cluster	Кластер OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Вибрати ще один
 Pick with a box in 3D	Вибрати рамкою в 3D
 Picture	Зображення
+Picture shift	Зсув кадру
 Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Поверхня сфери
 Spin	Обертання
 Spin (°/s)	Обертання (°/с)
 Spin over life	Обертання протягом життя
+Splashes	Бризки
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Розкид
 Spread evenly	Розподілити рівномірно
@@ -1508,6 +1514,7 @@ What is over the whole number	Залишок понад ціле число
 What is square to both	Те, що перпендикулярне до обох
 What it knows	Що він знає
 What it sets	Що він задає
+What the camera looks at through a place of the screen	На що дивиться камера крізь точку екрана
 What the game prints appears here	Тут з'являється те, що виводить гра
 Wheel	Колесо
 When Moved (Fast)	Під час переміщення (швидко)
@@ -1516,6 +1523,7 @@ When Paused	Коли призупинено
 When Touched	Коли торкаються
 When Visible	Коли видимий
 When the node enters the game	Коли вузол входить у гру
+Where on the screen a place of the scene is seen	Де на екрані видно місце сцени
 Where the node is	Де розташований вузол
 Where the pointer is	Де покажчик
 Where they grow	Де вони ростуть

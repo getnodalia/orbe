@@ -645,6 +645,7 @@ Intersection	Irisan
 Inverse	Terbalik
 Inverse Square	Kuadrat terbalik
 Is on	Sedang aktif
+Is pointed at	Bisa ditunjuk
 Island	Pulau
 It cannot be moved there	Tidak dapat dipindahkan ke sana
 It ends	Berakhir
@@ -676,6 +677,7 @@ Keeps it in	Tahan di dalam
 Keeps its size	Tetap ukurannya
 Keeps shape	Jaga bentuk
 Keeps step	Jaga langkah
+Keeps the drag	Ikuti seretan
 Kept between two; between 0 and 1 when they are not given	Dijaga di antara dua batas; antara 0 dan 1 bila tidak diberikan
 Keyboard focus	Fokus papan ketik
 Keyboard shortcuts	Pintasan keyboard
@@ -768,6 +770,7 @@ Maximize	Maksimalkan
 Maximize First	Maksimalkan dulu
 Maximized	Dimaksimalkan
 Maximum	Maksimum
+Measured by	Diukur dari
 Medium	Sedang
 Meets areas	Mengenai area
 Meets bodies	Mengenai benda
@@ -857,6 +860,7 @@ Number	Angka
 OK button	Tombol OK
 Occlusion Culling Buffer	Buffer occlusion culling
 Off	Mati
+Off centre	Tak di tengah
 Offset	Offset
 Offsets	Jarak geser
 OmniLight3D Cluster	Kluster OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Pilih satu lagi
 Pick with a box in 3D	Pilih dengan kotak di 3D
 Picture	Gambar
+Picture shift	Geseran gambar
 Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Permukaan bola
 Spin	Putar
 Spin (°/s)	Putaran (°/d)
 Spin over life	Putaran sepanjang umur
+Splashes	Percikan
 SpotLight3D Cluster	Kluster SpotLight3D
 Spread	Sebaran
 Spread evenly	Sebar merata
@@ -1508,6 +1514,7 @@ What is over the whole number	Sisa di atas bilangan bulat
 What is square to both	Yang tegak lurus pada keduanya
 What it knows	Yang diketahui
 What it sets	Yang diatur
+What the camera looks at through a place of the screen	Yang dilihat kamera melalui suatu titik layar
 What the game prints appears here	Yang dicetak game muncul di sini
 Wheel	Roda
 When Moved (Fast)	Saat dipindahkan (Cepat)
@@ -1516,6 +1523,7 @@ When Paused	Saat dijeda
 When Touched	Saat disentuh
 When Visible	Saat terlihat
 When the node enters the game	Saat node masuk ke game
+Where on the screen a place of the scene is seen	Di mana suatu tempat di adegan terlihat di layar
 Where the node is	Letak node
 Where the pointer is	Tempat penunjuk berada
 Where they grow	Tempat tumbuh

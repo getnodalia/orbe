@@ -29,7 +29,7 @@ fn scattered((x, y): (usize, usize)) -> usize {
 /// World to clip space for a camera whose picture is `aspect` times as wide as it is high, depth
 /// from 0 to 1. Nothing when the camera cannot see.
 pub fn view_projection(camera: &Camera3d, aspect: f32) -> Option<Mat4> {
-    Some(camera.lens(aspect)?.projection() * camera.world.inverse()?)
+    Some(camera.lens(aspect)?.projection() * camera.inside()?)
 }
 
 /// The depth of a picture and how to look things up in it.

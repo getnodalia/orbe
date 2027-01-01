@@ -645,6 +645,7 @@ Intersection	Presjek
 Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
+Is pointed at	Osjeća pokazivač
 Island	Ostrvo
 It cannot be moved there	Ne može se tamo premjestiti
 It ends	Završi
@@ -676,6 +677,7 @@ Keeps it in	Drži unutra
 Keeps its size	Zadržava veličinu
 Keeps shape	Čuva oblik
 Keeps step	Drži korak
+Keeps the drag	Prati povlačenje
 Kept between two; between 0 and 1 when they are not given	Ograničeno između dva; između 0 i 1 ako nisu dati
 Keyboard focus	Fokus tastature
 Keyboard shortcuts	Tastaturne prečice
@@ -768,6 +770,7 @@ Maximize	Maksimiziraj
 Maximize First	Prvo maksimiziraj
 Maximized	Maksimizirano
 Maximum	Najviše
+Measured by	Mjeri se po
 Medium	Srednje
 Meets areas	Dodiruje oblasti
 Meets bodies	Dodiruje tijela
@@ -857,6 +860,7 @@ Number	Broj
 OK button	Dugme U redu
 Occlusion Culling Buffer	Bafer za odbacivanje zaklonjenog
 Off	Isključeno
+Off centre	Van središta
 Offset	Pomak
 Offsets	Pomaci
 OmniLight3D Cluster	Klaster za OmniLight3D
@@ -955,6 +959,7 @@ Pick a state or an arrow. Drag from the dot of a state to another to join them.	
 Pick one more	Odaberi još jedan
 Pick with a box in 3D	Odabir okvirom u 3D
 Picture	Slika
+Picture shift	Pomak slike
 Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
@@ -1207,6 +1212,7 @@ Sphere Surface	Površina sfere
 Spin	Rotiranje
 Spin (°/s)	Vrtnja (°/s)
 Spin over life	Vrtnja tokom života
+Splashes	Prskanje
 SpotLight3D Cluster	Klaster za SpotLight3D
 Spread	Raspršenje
 Spread evenly	Rasporedi ravnomjerno
@@ -1508,6 +1514,7 @@ What is over the whole number	Ostatak iznad cijelog broja
 What is square to both	Ono što je okomito na oba
 What it knows	Šta zna
 What it sets	Šta postavlja
+What the camera looks at through a place of the screen	Šta kamera gleda kroz mjesto na ekranu
 What the game prints appears here	Ovdje se prikazuje ono što igra ispisuje
 Wheel	Točak
 When Moved (Fast)	Pri pomjeranju (brzo)
@@ -1516,6 +1523,7 @@ When Paused	Pri pauzi
 When Touched	Pri dodiru
 When Visible	Kad je vidljivo
 When the node enters the game	Kad čvor uđe u igru
+Where on the screen a place of the scene is seen	Gdje se na ekranu vidi mjesto iz scene
 Where the node is	Gdje je čvor
 Where the pointer is	Gdje je pokazivač
 Where they grow	Gdje rastu
