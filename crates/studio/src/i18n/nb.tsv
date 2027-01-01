@@ -271,6 +271,7 @@ Clip the text	Kutt teksten
 Clockwise	Med klokken
 Clockwise and Counter Clockwise	Med og mot klokken
 Close	Lukk
+Close the holes of a terrain	Lukker hullene i et terreng
 Closed	Lukket
 Clouds	Skyer
 Collision	Kollisjon
@@ -893,6 +894,8 @@ Open Any	Åpne hva som helst
 Open File	Åpne fil
 Open Files	Åpne filer
 Open Folder	Åpne mappe
+Open a hole in a terrain	Åpner et hull i et terreng
+Open holes, or close them with Ctrl (H)	Åpne hull, eller lukk dem med Ctrl (H)
 Open the mixer	Åpne mikseren
 Opened {}	{} åpnet
 Orbe cannot read that picture	Orbe kan ikke lese det bildet

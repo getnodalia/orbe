@@ -47,15 +47,18 @@ pub(crate) enum Brush {
     Roughen,
     /// Lays the layer chosen, or the first while Ctrl is held.
     Paint,
+    /// Opens holes, or closes them while Ctrl is held.
+    Open,
 }
 
 impl Brush {
-    const ALL: [Brush; 5] = [
+    const ALL: [Brush; 6] = [
         Brush::Raise,
         Brush::Smooth,
         Brush::Flatten,
         Brush::Roughen,
         Brush::Paint,
+        Brush::Open,
     ];
 
     fn icon(self) -> &'static str {
@@ -65,6 +68,7 @@ impl Brush {
             Brush::Flatten => "align-bottom",
             Brush::Roughen => "waveform",
             Brush::Paint => "brush",
+            Brush::Open => "hole",
         }
     }
 
@@ -75,6 +79,7 @@ impl Brush {
             Brush::Flatten => "Flatten (F)",
             Brush::Roughen => "Roughen (N)",
             Brush::Paint => "Paint the layer (P)",
+            Brush::Open => "Open holes, or close them with Ctrl (H)",
         }
     }
 
@@ -85,6 +90,7 @@ impl Brush {
             Brush::Flatten => egui::Key::F,
             Brush::Roughen => egui::Key::N,
             Brush::Paint => egui::Key::P,
+            Brush::Open => egui::Key::H,
         }
     }
 }
@@ -183,6 +189,8 @@ impl Ground {
                 layer: if other { 0 } else { self.layer },
                 by: (might * (seconds * 12.0).max(0.25)).min(1.0),
             },
+            Brush::Open if other => Tool::Close,
+            Brush::Open => Tool::Open,
         };
         (1..=many as usize)
             .map(|i| Stroke {
@@ -344,7 +352,7 @@ impl Studio {
         }
     }
 
-    /// B, M, F, N and P take the brushes, `[` and `]` change their size, and W, E, R and V go back
+    /// B, M, F, N, P and H take the brushes, `[` and `]` change their size, and W, E, R and V go back
     /// to moving the terrain, while the pointer is over the view.
     pub(super) fn ground_keys(&self, ui: &Ui, view: &egui::Response, actions: &mut Vec<Action>) {
         if self.terrain_here().is_none() || !view.hovered() || ui.ctx().egui_wants_keyboard_input()
@@ -431,7 +439,11 @@ impl Studio {
         };
         ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
         let p = &look.palette;
-        let digs = other && brush == Brush::Raise;
+        let digs = match brush {
+            Brush::Raise => other,
+            Brush::Open => !other,
+            _ => false,
+        };
         let tint = color(if digs {
             p.status_danger_fg
         } else {
@@ -447,9 +459,11 @@ impl Studio {
         };
         let radius = self.ground.radius as f32;
         on.draw(at, radius, egui::Stroke::new(2.0, tint));
-        // Where it still does half of what it does in the middle.
-        let soft = egui::Stroke::new(1.0, tint.gamma_multiply(0.5));
-        on.draw(at, radius * 0.5, soft);
+        if brush != Brush::Open {
+            // Where it still does half of what it does in the middle.
+            let soft = egui::Stroke::new(1.0, tint.gamma_multiply(0.5));
+            on.draw(at, radius * 0.5, soft);
+        }
     }
 
     /// The buttons of the brushes, after those that move the terrain.

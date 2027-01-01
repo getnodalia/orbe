@@ -271,6 +271,7 @@ Clip the text	Leikkaa teksti
 Clockwise	Myötäpäivään
 Clockwise and Counter Clockwise	Myötä- ja vastapäivään
 Close	Sulje
+Close the holes of a terrain	Sulkee maaston reiät
 Closed	Suljettu
 Clouds	Pilvet
 Collision	Törmäys
@@ -893,6 +894,8 @@ Open Any	Avaa mikä tahansa
 Open File	Avaa tiedosto
 Open Files	Avaa tiedostot
 Open Folder	Avaa kansio
+Open a hole in a terrain	Avaa reiän maastoon
+Open holes, or close them with Ctrl (H)	Avaa reikiä tai sulje ne Ctrl-näppäimellä (H)
 Open the mixer	Avaa mikseri
 Opened {}	Avattu: {}
 Orbe cannot read that picture	Orbe ei voi lukea tätä kuvaa

@@ -271,6 +271,7 @@ Clip the text	截斷文字
 Clockwise	順時針
 Clockwise and Counter Clockwise	順時針和逆時針
 Close	關閉
+Close the holes of a terrain	封閉地形的洞
 Closed	已關閉
 Clouds	雲
 Collision	碰撞
@@ -893,6 +894,8 @@ Open Any	開啟任意
 Open File	開啟檔案
 Open Files	開啟檔案
 Open Folder	開啟資料夾
+Open a hole in a terrain	在地形上打開一個洞
+Open holes, or close them with Ctrl (H)	打開洞口，按 Ctrl 封閉 (H)
 Open the mixer	開啟混音器
 Opened {}	已開啟 {}
 Orbe cannot read that picture	Orbe 無法讀取該圖片

@@ -271,6 +271,7 @@ Clip the text	Taglia il testo
 Clockwise	In senso orario
 Clockwise and Counter Clockwise	In senso orario e antiorario
 Close	Chiudi
+Close the holes of a terrain	Chiude i buchi di un terreno
 Closed	Chiuso
 Clouds	Nuvole
 Collision	Collisione
@@ -893,6 +894,8 @@ Open Any	Apri qualsiasi
 Open File	Apri file
 Open Files	Apri file
 Open Folder	Apri cartella
+Open a hole in a terrain	Apre un buco in un terreno
+Open holes, or close them with Ctrl (H)	Apri buchi, o chiudili con Ctrl (H)
 Open the mixer	Apri il mixer
 Opened {}	{} aperto
 Orbe cannot read that picture	Orbe non riesce a leggere questa immagine

@@ -271,6 +271,7 @@ Clip the text	Utnij tekst
 Clockwise	Zgodnie z ruchem wskazówek zegara
 Clockwise and Counter Clockwise	Zgodnie i przeciwnie do ruchu wskazówek zegara
 Close	Zamknij
+Close the holes of a terrain	Zamyka dziury w terenie
 Closed	Zamknięty
 Clouds	Chmury
 Collision	Kolizja
@@ -893,6 +894,8 @@ Open Any	Otwórz dowolny
 Open File	Otwórz plik
 Open Files	Otwórz pliki
 Open Folder	Otwórz folder
+Open a hole in a terrain	Otwiera dziurę w terenie
+Open holes, or close them with Ctrl (H)	Otwórz dziury lub zamknij je z Ctrl (H)
 Open the mixer	Otwórz mikser
 Opened {}	Otwarto {}
 Orbe cannot read that picture	Orbe nie może odczytać tego obrazu

@@ -985,6 +985,66 @@ fn _process(dt) {
     assert!(said.contains("1 to 4"), "{said}");
 }
 
+#[test]
+fn a_ball_falls_through_a_hole_in_the_ground_and_not_through_a_closed_one() {
+    let mut t = world();
+    let ground = add(&mut t, "Ground", "Terrain3D", &[("side", num(64.0))]);
+    let mut land = orbe_land::Land::made(orbe_land::Form::Hills, 64, 64.0, 2.0, 1.0, 5);
+    let hole = orbe_land::Stroke {
+        at: orbe_math::Vec3::new(10.0, 0.0, 10.0),
+        radius: 3.0,
+        tool: Tool::Open,
+    };
+    assert!(land.brush(&hole, 64.0));
+    t.set_property(ground, orbe_land::LAND, orbe_land::kept(land))
+        .unwrap();
+    let ball = |t: &mut SceneTree, name: &str, x: f32, z: f32| {
+        let set = [
+            ("shape", text("sphere")),
+            ("radius", num(0.4)),
+            ("position", v(x, 8.0, z)),
+        ];
+        add(t, name, "RigidBody3D", &set)
+    };
+    let through = ball(&mut t, "Through", 10.0, 10.0);
+    let edge = ball(&mut t, "Edge", 10.0, 14.5);
+    let other = ball(&mut t, "Other", -20.0, -20.0);
+    let root = t.root();
+    let script = r#"
+let n = 0
+fn _process(dt) {
+    n = n + 1
+    if n == 2 {
+        print([ground_height("Ground", vec3(10, 0, 10)), ground_layer("Ground", vec3(10, 0, 10))])
+        open_ground("Ground", vec3(-20, 0, -20), 4)
+        print(ground_height("Ground", vec3(-20, 0, -20)))
+    }
+    if n == 120 {
+        close_ground("Ground", vec3(-20, 0, -20), 6)
+        set("Other", "position", vec3(-20, 8, -20))
+        set("Other", "linear_velocity", vec3(0, 0, 0))
+    }
+}
+"#;
+    t.set_property(root, "script", text(script)).unwrap();
+    let mut g = run(t);
+    go(&mut g, 110);
+    assert_eq!(g.log(), ["[nil, nil]", "nil"]);
+    let high = |g: &Game, h| vec_of(g, h, "position").y;
+    assert!(high(&g, through) < -1.0, "{}", high(&g, through));
+    assert!(high(&g, other) < -1.0, "{}", high(&g, other));
+    // The others lie on the ground, which closing a hole brings back as it was.
+    let lies = |g: &Game, h| {
+        let at = vec_of(g, h, "position");
+        let under = orbe_land::of(g.tree(), ground).height(at, 64.0).unwrap();
+        let over = at.y - under;
+        assert!((0.3..0.6).contains(&over), "{at:?} {under}");
+    };
+    lies(&g, edge);
+    go(&mut g, 110);
+    lies(&g, other);
+}
+
 /// Still water of 40 by 40 metres with a box of half a metre each way around its middle over it.
 fn afloat(water: &[(&str, Variant)], set: &[(&str, Variant)]) -> (Game, Handle<Node>) {
     let mut t = world();

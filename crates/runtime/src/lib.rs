@@ -22,11 +22,12 @@
 //! | `path_nearest(path, place)` | How far along it the place nearest to that one is |
 //! | `set_land(path, cell, land)` | Puts a land of the sheet in a cell, with the edges it asks for there and around |
 //! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
-//! | `ground_height(path, place)` | How high the ground of a `Terrain3D` is at a place of the scene, or `nil` outside it |
+//! | `ground_height(path, place)` | How high the ground of a `Terrain3D` is at a place of the scene, or `nil` outside it and in its holes |
 //! | `ground_layer(path, place)` | The layer there is most of there, from 1 to 4, or `nil` |
 //! | `water_height(place)` | How high the waves of a `Water3D` are over or under a place of the scene, or `nil` where there is no water |
 //! | `shape_ground(path, place, radius, metres)` | Raises the ground around a place by these metres in the middle, or digs when they are less than 0 |
 //! | `paint_ground(path, place, radius, layer)` | Lays a layer of the ground over the others around a place |
+//! | `open_ground(path, place, radius)`, `close_ground(path, place, radius)` | Opens a hole in the ground around a place, or closes those there are |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -971,6 +972,24 @@ impl Host for NodeHost<'_> {
                     if let (Some(h), Tool::Raise(_)) = (h, tool) {
                         self.orders.grounds.insert(h);
                     }
+                    Variant::Nil
+                }))
+            }
+            ("open_ground" | "close_ground", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(place)), Some(radius)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2).and_then(Variant::as_float),
+                ) else {
+                    return bad();
+                };
+                let tool = match name {
+                    "open_ground" => Tool::Open,
+                    _ => Tool::Close,
+                };
+                let done = ground::work(self.tree, self.node, path, (*place, radius), tool);
+                Some(done.map(|h| {
+                    self.orders.grounds.extend(h);
                     Variant::Nil
                 }))
             }

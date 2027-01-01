@@ -271,6 +271,7 @@ Clip the text	Обрізати текст
 Clockwise	За годинниковою стрілкою
 Clockwise and Counter Clockwise	За годинниковою та проти годинникової стрілки
 Close	Закрити
+Close the holes of a terrain	Закриває діри рельєфу
 Closed	Закрито
 Clouds	Хмари
 Collision	Зіткнення
@@ -893,6 +894,8 @@ Open Any	Відкрити будь-який
 Open File	Відкрити файл
 Open Files	Відкрити файли
 Open Folder	Відкрити папку
+Open a hole in a terrain	Відкриває діру в рельєфі
+Open holes, or close them with Ctrl (H)	Відкрити діри або закрити їх з Ctrl (H)
 Open the mixer	Відкрити мікшер
 Opened {}	Відкрито: {}
 Orbe cannot read that picture	Orbe не може прочитати це зображення

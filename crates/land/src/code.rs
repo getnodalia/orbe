@@ -149,6 +149,14 @@ impl Land {
             }
             out.rest();
         }
+        if self.has_holes() {
+            out.out.push(';');
+            let open: Vec<i64> = self.open.iter().map(|v| i64::from(*v)).collect();
+            for (i, v) in open.iter().enumerate() {
+                out.put(v - guess(&open, i, across));
+            }
+            out.rest();
+        }
         out.out
     }
 
@@ -163,9 +171,9 @@ impl Land {
             return None;
         }
         let across = cells + 1;
-        let mut plane = |most: i64| -> Option<Vec<i64>> {
+        let plane = |text: &str, most: i64| -> Option<Vec<i64>> {
             let mut from = Reader {
-                from: parts.next()?.as_bytes().iter(),
+                from: text.as_bytes().iter(),
                 zeros: 0,
             };
             let mut out = Vec::with_capacity(across * across);
@@ -178,10 +186,16 @@ impl Land {
             }
             Some(out)
         };
-        let heights = plane(steps(TALLEST))?;
-        let (b, c, d) = (plane(255)?, plane(255)?, plane(255)?);
+        let heights = plane(parts.next()?, steps(TALLEST))?;
+        let mut shares = || plane(parts.next()?, 255);
+        let (b, c, d) = (shares()?, shares()?, shares()?);
+        // Only those with holes say where.
+        let open = match parts.next() {
+            Some(text) => plane(text, 255)?,
+            None => Vec::new(),
+        };
         let byte = |v: &i64| u8::try_from(*v).unwrap_or(0);
-        Some(Land {
+        let mut land = Land {
             cells,
             heights: heights.iter().map(|v| *v as f32 / STEPS).collect(),
             layers: b
@@ -190,6 +204,9 @@ impl Land {
                 .zip(&d)
                 .map(|((b, c), d)| [byte(b), byte(c), byte(d)])
                 .collect(),
-        })
+            open: open.iter().map(byte).collect(),
+        };
+        land.trim();
+        Some(land)
     }
 }

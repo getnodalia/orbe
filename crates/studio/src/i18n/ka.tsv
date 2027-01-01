@@ -271,6 +271,7 @@ Clip the text	ტექსტის მოჭრა
 Clockwise	საათის ისრის მიმართულებით
 Clockwise and Counter Clockwise	საათის ისრის მიმართულებით და საწინააღმდეგოდ
 Close	დახურვა
+Close the holes of a terrain	ხურავს რელიეფის ხვრელებს
 Closed	დახურული
 Clouds	ღრუბლები
 Collision	შეჯახება
@@ -893,6 +894,8 @@ Open Any	ნებისმიერის გახსნა
 Open File	ფაილის გახსნა
 Open Files	ფაილების გახსნა
 Open Folder	საქაღალდის გახსნა
+Open a hole in a terrain	ხსნის ხვრელს რელიეფში
+Open holes, or close them with Ctrl (H)	ხვრელების გახსნა, ან დახურვა Ctrl-ით (H)
 Open the mixer	მიქსერის გახსნა
 Opened {}	გახსნილია {}
 Orbe cannot read that picture	Orbe ამ სურათს ვერ კითხულობს

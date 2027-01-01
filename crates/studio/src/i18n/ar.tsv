@@ -271,6 +271,7 @@ Clip the text	قص النص
 Clockwise	باتجاه عقارب الساعة
 Clockwise and Counter Clockwise	باتجاه عقارب الساعة وعكسه
 Close	إغلاق
+Close the holes of a terrain	يغلق ثقوب التضاريس
 Closed	مغلق
 Clouds	غيوم
 Collision	تصادم
@@ -893,6 +894,8 @@ Open Any	فتح أي
 Open File	فتح ملف
 Open Files	فتح الملفات
 Open Folder	فتح مجلد
+Open a hole in a terrain	يفتح ثقبًا في التضاريس
+Open holes, or close them with Ctrl (H)	افتح ثقوبًا، أو أغلقها مع Ctrl (H)
 Open the mixer	فتح المازج
 Opened {}	فُتح {}
 Orbe cannot read that picture	لا يستطيع Orbe قراءة هذه الصورة

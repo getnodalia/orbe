@@ -271,6 +271,7 @@ Clip the text	Szöveg levágása
 Clockwise	Óramutató járásával megegyező
 Clockwise and Counter Clockwise	Óramutató járásával megegyező és ellentétes
 Close	Bezárás
+Close the holes of a terrain	Bezárja a terep lyukait
 Closed	Zárva
 Clouds	Felhők
 Collision	Ütközés
@@ -893,6 +894,8 @@ Open Any	Bármelyik megnyitása
 Open File	Fájl megnyitása
 Open Files	Fájlok megnyitása
 Open Folder	Mappa megnyitása
+Open a hole in a terrain	Lyukat nyit a terepen
+Open holes, or close them with Ctrl (H)	Lyukak nyitása, vagy zárása Ctrl-lal (H)
 Open the mixer	A keverő megnyitása
 Opened {}	Megnyitva: {}
 Orbe cannot read that picture	Az Orbe nem tudja beolvasni ezt a képet

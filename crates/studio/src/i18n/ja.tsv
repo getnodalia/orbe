@@ -271,6 +271,7 @@ Clip the text	テキストを切る
 Clockwise	時計回り
 Clockwise and Counter Clockwise	時計回りと反時計回り
 Close	閉じる
+Close the holes of a terrain	地形の穴を閉じる
 Closed	閉
 Clouds	雲
 Collision	衝突
@@ -893,6 +894,8 @@ Open Any	任意を開く
 Open File	ファイルを開く
 Open Files	ファイルを開く
 Open Folder	フォルダーを開く
+Open a hole in a terrain	地形に穴を開ける
+Open holes, or close them with Ctrl (H)	穴を開ける、Ctrlで閉じる (H)
 Open the mixer	ミキサーを開く
 Opened {}	{}を開きました
 Orbe cannot read that picture	Orbe はこの画像を読み込めません

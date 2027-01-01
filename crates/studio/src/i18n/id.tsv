@@ -271,6 +271,7 @@ Clip the text	Potong teks
 Clockwise	Searah jarum jam
 Clockwise and Counter Clockwise	Searah dan berlawanan jarum jam
 Close	Tutup
+Close the holes of a terrain	Menutup lubang-lubang medan
 Closed	Tertutup
 Clouds	Awan
 Collision	Tabrakan
@@ -893,6 +894,8 @@ Open Any	Buka apa pun
 Open File	Buka berkas
 Open Files	Buka berkas
 Open Folder	Buka folder
+Open a hole in a terrain	Membuka lubang di medan
+Open holes, or close them with Ctrl (H)	Buka lubang, atau tutup dengan Ctrl (H)
 Open the mixer	Buka mixer
 Opened {}	{} dibuka
 Orbe cannot read that picture	Orbe tidak dapat membaca gambar itu

@@ -271,6 +271,7 @@ Clip the text	Klipp texten
 Clockwise	Medsols
 Clockwise and Counter Clockwise	Medsols och motsols
 Close	Stäng
+Close the holes of a terrain	Stänger hålen i en terräng
 Closed	Stängd
 Clouds	Moln
 Collision	Kollision
@@ -893,6 +894,8 @@ Open Any	Öppna valfri
 Open File	Öppna fil
 Open Files	Öppna filer
 Open Folder	Öppna mapp
+Open a hole in a terrain	Öppnar ett hål i en terräng
+Open holes, or close them with Ctrl (H)	Öppna hål, eller stäng dem med Ctrl (H)
 Open the mixer	Öppna mixern
 Opened {}	Öppnade {}
 Orbe cannot read that picture	Orbe kan inte läsa den bilden

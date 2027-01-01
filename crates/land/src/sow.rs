@@ -253,6 +253,9 @@ impl Scatter {
             if any(5) >= (much * 1.25 - 0.12) {
                 continue;
             }
+            if land.missing(cx, cz) {
+                continue;
+            }
             let high = land.drawn(cx, cz);
             if !(self.heights.0..=self.heights.1).contains(&high) {
                 continue;

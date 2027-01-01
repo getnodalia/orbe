@@ -271,6 +271,7 @@ Clip the text	Cortar o texto
 Clockwise	Sentido horário
 Clockwise and Counter Clockwise	Sentido horário e anti-horário
 Close	Fechar
+Close the holes of a terrain	Fecha os buracos de um terreno
 Closed	Fechado
 Clouds	Nuvens
 Collision	Colisão
@@ -893,6 +894,8 @@ Open Any	Abrir qualquer
 Open File	Abrir arquivo
 Open Files	Abrir arquivos
 Open Folder	Abrir pasta
+Open a hole in a terrain	Abre um buraco num terreno
+Open holes, or close them with Ctrl (H)	Abrir buracos, ou fechá-los com Ctrl (H)
 Open the mixer	Abrir o mixer
 Opened {}	{} aberto
 Orbe cannot read that picture	O Orbe não consegue ler essa imagem

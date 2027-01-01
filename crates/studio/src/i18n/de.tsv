@@ -271,6 +271,7 @@ Clip the text	Text abschneiden
 Clockwise	Im Uhrzeigersinn
 Clockwise and Counter Clockwise	Im und gegen den Uhrzeigersinn
 Close	Schließen
+Close the holes of a terrain	Schließt die Löcher eines Geländes
 Closed	Geschlossen
 Clouds	Wolken
 Collision	Kollision
@@ -893,6 +894,8 @@ Open Any	Beliebiges öffnen
 Open File	Datei öffnen
 Open Files	Dateien öffnen
 Open Folder	Ordner öffnen
+Open a hole in a terrain	Öffnet ein Loch in einem Gelände
+Open holes, or close them with Ctrl (H)	Löcher öffnen oder mit Strg schließen (H)
 Open the mixer	Mischpult öffnen
 Opened {}	{} geöffnet
 Orbe cannot read that picture	Orbe kann dieses Bild nicht lesen

@@ -27,6 +27,10 @@ pub enum Tool {
         /// How much, from 0 to 1.
         by: f32,
     },
+    /// Opens a hole as wide as the brush.
+    Open,
+    /// Closes the holes there are.
+    Close,
 }
 
 /// One dab of a brush.
@@ -130,6 +134,9 @@ impl Land {
         let across = self.cells + 1;
         let to = |v: f32| (v + side * 0.5) / step;
         let (mx, mz, reach) = (to(at.x), to(at.z), radius / step);
+        if matches!(tool, Tool::Open | Tool::Close) {
+            return self.pierce((mx, mz), reach, tool);
+        }
         let most = self.cells as f32;
         let range = |m: f32| {
             let from = (m - reach).ceil().clamp(0.0, most + 1.0) as usize;
@@ -176,6 +183,7 @@ impl Land {
                         let by = (by * force).clamp(0.0, 1.0);
                         lay(layers, layer.min(LAYERS - 1), by);
                     }
+                    Tool::Open | Tool::Close => {}
                 }
                 *h = if h.is_finite() {
                     h.clamp(-TALLEST, TALLEST)

@@ -271,6 +271,7 @@ Clip the text	Odsijeci tekst
 Clockwise	U smjeru kazaljke na satu
 Clockwise and Counter Clockwise	U smjeru i suprotno od kazaljke
 Close	Zatvori
+Close the holes of a terrain	Zatvara rupe u terenu
 Closed	Zatvoreno
 Clouds	Oblaci
 Collision	Sudar
@@ -893,6 +894,8 @@ Open Any	Otvori bilo koji
 Open File	Otvori datoteku
 Open Files	Otvori datoteke
 Open Folder	Otvori fasciklu
+Open a hole in a terrain	Otvara rupu u terenu
+Open holes, or close them with Ctrl (H)	Otvori rupe ili ih zatvori uz Ctrl (H)
 Open the mixer	Otvori mikser
 Opened {}	Otvoreno: {}
 Orbe cannot read that picture	Orbe ne može pročitati tu sliku

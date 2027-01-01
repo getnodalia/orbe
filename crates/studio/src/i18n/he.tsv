@@ -271,6 +271,7 @@ Clip the text	חיתוך הטקסט
 Clockwise	בכיוון השעון
 Clockwise and Counter Clockwise	בכיוון השעון ונגדו
 Close	סגור
+Close the holes of a terrain	סוגר את החורים בשטח
 Closed	סגור
 Clouds	עננים
 Collision	התנגשות
@@ -893,6 +894,8 @@ Open Any	פתיחת כל אחד
 Open File	פתיחת קובץ
 Open Files	פתיחת קבצים
 Open Folder	פתיחת תיקייה
+Open a hole in a terrain	פותח חור בשטח
+Open holes, or close them with Ctrl (H)	פתיחת חורים, או סגירתם עם Ctrl (H)
 Open the mixer	פתיחת המיקסר
 Opened {}	נפתח: {}
 Orbe cannot read that picture	Orbe לא יכול לקרוא את התמונה הזו

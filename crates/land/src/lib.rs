@@ -6,13 +6,15 @@
 //!
 //! - `side`: how long each side is, in metres (128);
 //! - `detail`: how many cells there are along each side: 64, 128, 256 or 512 (128);
-//! - `land`: the heights and the layers, as [`Land::encode`] writes them; flat without it.
+//! - `land`: the heights, the layers and the holes, as [`Land::encode`] writes them; flat without it.
 
 mod code;
+mod holes;
 mod shape;
 mod sow;
 mod water;
 
+pub use holes::{fan, left};
 pub use shape::{Form, Stroke, Tool};
 pub use sow::{is_seed, seeds, sown_on, Plant, Scatter, Sown, DENSEST, SCATTER};
 pub use water::{Water, Waves, WATER, WAVES, WIDEST};
@@ -51,6 +53,19 @@ pub struct Land {
     /// How much there is of the second, the third and the fourth layer at each point; the first is
     /// what is left.
     layers: Vec<[u8; 3]>,
+    /// How open the ground is at each point, where one half or more is a hole; nothing when there
+    /// is none.
+    open: Vec<u8>,
+}
+
+/// What four numbers around a cell are inside it, on the two triangles it is drawn with, which
+/// meet between the second and the third.
+pub(crate) fn between([a, b, c, d]: [f32; 4], fx: f32, fz: f32) -> f32 {
+    if fx + fz <= 1.0 {
+        a + (b - a) * fx + (c - a) * fz
+    } else {
+        d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
+    }
 }
 
 impl Land {
@@ -62,6 +77,7 @@ impl Land {
             cells,
             heights: vec![0.0; points],
             layers: vec![[0; 3]; points],
+            open: Vec::new(),
         }
     }
 
@@ -82,7 +98,9 @@ impl Land {
 
     /// Whether it has never been shaped nor painted.
     pub fn is_bare(&self) -> bool {
-        self.heights.iter().all(|h| *h == 0.0) && self.layers.iter().all(|l| *l == [0; 3])
+        !self.has_holes()
+            && self.heights.iter().all(|h| *h == 0.0)
+            && self.layers.iter().all(|l| *l == [0; 3])
     }
 
     /// The lowest and the highest point.
@@ -107,6 +125,17 @@ impl Land {
             let (x, z) = ((i % across) as f32 * step, (i / across) as f32 * step);
             *h = self.smooth(x, z);
             *l = self.mixed(x, z).map(|v| (v * 255.0).round() as u8);
+        }
+        if self.has_holes() {
+            let places = 0..across * across;
+            let open = places.map(|i| {
+                let (x, z) = ((i % across) as f32 * step, (i / across) as f32 * step);
+                let (at, fx, fz) = self.around(x, z);
+                let of = |i: usize| self.open.get(i).map_or(0.0, |v| f32::from(*v));
+                between(at.map(of), fx, fz).round() as u8
+            });
+            out.open = open.collect();
+            out.trim();
         }
         out
     }
@@ -134,13 +163,11 @@ impl Land {
     /// The height of the ground as it is drawn, at a place given in cells.
     fn drawn(&self, x: f32, z: f32) -> f32 {
         let (at, fx, fz) = self.around(x, z);
-        let [a, b, c, d] = at.map(|i| self.heights.get(i).copied().unwrap_or(0.0));
-        // Each cell is two triangles that meet between b and c.
-        if fx + fz <= 1.0 {
-            a + (b - a) * fx + (c - a) * fz
-        } else {
-            d + (c - d) * (1.0 - fx) + (b - d) * (1.0 - fz)
-        }
+        between(
+            at.map(|i| self.heights.get(i).copied().unwrap_or(0.0)),
+            fx,
+            fz,
+        )
     }
 
     /// How much there is of each layer but the first, from 0 to 1, at a place given in cells.
@@ -172,7 +199,7 @@ impl Land {
     }
 
     /// The height of the ground over or under `at`, in the terrain's own space, when the terrain
-    /// is `side` metres long. `None` outside.
+    /// is `side` metres long; what it would be when there is a hole. `None` outside.
     pub fn height(&self, at: Vec3, side: f32) -> Option<f32> {
         let (x, z) = self.place(at, side)?;
         Some(self.drawn(x, z))

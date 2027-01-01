@@ -271,6 +271,7 @@ Clip the text	Изрязване на текста
 Clockwise	По часовниковата стрелка
 Clockwise and Counter Clockwise	По и обратно на часовниковата стрелка
 Close	Затвори
+Close the holes of a terrain	Затваря дупките в терена
 Closed	Затворено
 Clouds	Облаци
 Collision	Сблъсък
@@ -893,6 +894,8 @@ Open Any	Отвори всеки
 Open File	Отвори файл
 Open Files	Отвори файлове
 Open Folder	Отвори папка
+Open a hole in a terrain	Отваря дупка в терена
+Open holes, or close them with Ctrl (H)	Отваряне на дупки или затваряне с Ctrl (H)
 Open the mixer	Отваряне на смесителя
 Opened {}	Отворено: {}
 Orbe cannot read that picture	Orbe не може да прочете това изображение

@@ -84,6 +84,13 @@ fn prints(land: &Arc<Land>, step: f32) -> Arc<Prints> {
                 land.point(x, z).to_bits().hash(&mut hasher);
             }
         }
+        if land.has_holes() {
+            for z in z0..=z0 + SQUARE {
+                for x in x0..=x0 + SQUARE {
+                    land.open(x, z).to_bits().hash(&mut hasher);
+                }
+            }
+        }
         hasher.finish()
     });
     let mut hasher = DefaultHasher::new();
@@ -167,6 +174,14 @@ impl Square<'_> {
         self.land.normal(self.x0 + x, self.z0 + z, self.step)
     }
 
+    /// Whether there is a hole in it or on its edge. Then none of its cells go together, nor those
+    /// of the square beyond that edge, so the hole keeps its shape.
+    fn holed(&self) -> bool {
+        let all = |from: usize| from..=from + SQUARE;
+        self.land.has_holes()
+            && all(self.z0).any(|z| all(self.x0).any(|x| self.land.open(x, z) >= 0.5))
+    }
+
     /// Its triangles. The points of an edge go to those the coarser square beyond it has, so there
     /// is never a gap between the two.
     fn mesh(&self, coarse: Coarse) -> Option<Arc<Mesh>> {
@@ -185,6 +200,8 @@ impl Square<'_> {
             let (mut places, mut normals) =
                 (Vec::with_capacity(points), Vec::with_capacity(points));
             let mut uvs = Vec::with_capacity(points);
+            let mut open = Vec::new();
+            let holed = self.holed();
             let uv = |v: usize| (v as f32 + 0.5) / (self.land.cells() + 1) as f32;
             for z in (0..=long).step_by(own) {
                 for x in (0..=wide).step_by(own) {
@@ -201,9 +218,12 @@ impl Square<'_> {
                     places.push(self.place(x, z));
                     normals.push(self.normal(x, z));
                     uvs.push([uv(self.x0 + x), uv(self.z0 + z)]);
+                    if holed {
+                        open.push(self.land.open(self.x0 + x, self.z0 + z));
+                    }
                 }
             }
-            let mut corners = Vec::with_capacity((across - 1) * (down - 1) * 6);
+            let mut triangles = Vec::with_capacity((across - 1) * (down - 1) * 2);
             let at = |i: usize| places.get(i).copied();
             for z in 0..down - 1 {
                 for x in 0..across - 1 {
@@ -212,11 +232,21 @@ impl Square<'_> {
                     for [a, b, c] in [[a, c, b], [b, c, c + 1]] {
                         // Those with two corners in one place are nothing.
                         if at(a) != at(b) && at(b) != at(c) && at(c) != at(a) {
-                            corners.extend([a as u32, b as u32, c as u32]);
+                            triangles.push([a, b, c]);
                         }
                     }
                 }
             }
+            if holed {
+                let mut points = Points {
+                    places,
+                    normals,
+                    uvs,
+                };
+                triangles = points.cut(&open, triangles);
+                (places, normals, uvs) = (points.places, points.normals, points.uvs);
+            }
+            let corners = triangles.into_iter().flatten().map(|i| i as u32).collect();
             Mesh::new(places, normals, corners)
                 .and_then(|m| m.with_uvs(uvs))
                 .ok()
@@ -264,6 +294,48 @@ impl Square<'_> {
             y + (by - y) * fx + (cy - y) * fz,
             n + (bn - n) * fx + (cn - n) * fz,
         )
+    }
+}
+
+/// The points of a square that is being cut.
+struct Points {
+    places: Vec<Vec3>,
+    normals: Vec<Vec3>,
+    uvs: Vec<[f32; 2]>,
+}
+
+impl Points {
+    /// What is left of `triangles` when each point is as open as `open` says, with new points
+    /// where the edges of the holes cross them.
+    fn cut(&mut self, open: &[f32], triangles: Vec<[usize; 3]>) -> Vec<[usize; 3]> {
+        let mut out = Vec::with_capacity(triangles.len());
+        for corners in triangles {
+            let shares = corners.map(|i| open.get(i).copied().unwrap_or(0.0));
+            let left = orbe_land::left(shares);
+            let left: Vec<usize> = left.iter().filter_map(|c| self.add(corners, *c)).collect();
+            out.extend(orbe_land::fan(&left));
+        }
+        out
+    }
+
+    /// The point that has `shares` of each of these three: one of them, or a new one.
+    fn add(&mut self, corners: [usize; 3], shares: [f32; 3]) -> Option<usize> {
+        let whole = corners.iter().zip(shares).find(|(_, share)| *share == 1.0);
+        if let Some((i, _)) = whole {
+            return Some(*i);
+        }
+        let (mut place, mut normal, mut uv) = (Vec3::ZERO, Vec3::ZERO, [0.0; 2]);
+        for (i, share) in corners.into_iter().zip(shares) {
+            place = place + *self.places.get(i)? * share;
+            normal = normal + *self.normals.get(i)? * share;
+            for (to, v) in uv.iter_mut().zip(self.uvs.get(i)?) {
+                *to += v * share;
+            }
+        }
+        self.places.push(place);
+        self.normals.push(normal.normalized().unwrap_or(Vec3::Y));
+        self.uvs.push(uv);
+        Some(self.places.len() - 1)
     }
 }
 
@@ -320,6 +392,9 @@ fn thin_one(tree: &SceneTree, h: Handle<Node>, camera: &Camera3d, drawn: &mut [O
     let chosen: Vec<usize> = squares
         .iter()
         .map(|square| {
+            if square.holed() {
+                return 1;
+            }
             let Some(rough) = square.rough() else {
                 return 1;
             };
@@ -468,19 +543,7 @@ pub(crate) fn objects(
 /// The triangles of the terrain `h`, in its own space.
 pub(crate) fn triangles(tree: &SceneTree, h: Handle<Node>) -> Vec<[Vec3; 3]> {
     let (land, side) = (orbe_land::of(tree, h), orbe_land::side(tree, h));
-    let (cells, step) = (land.cells(), side / land.cells() as f32);
-    let at = |x: usize, z: usize| {
-        let out = |v: usize| v as f32 * step - side * 0.5;
-        Vec3::new(out(x), land.point(x as isize, z as isize), out(z))
-    };
-    let mut out = Vec::with_capacity(cells * cells * 2);
-    for z in 0..cells {
-        for x in 0..cells {
-            let (b, c) = (at(x + 1, z), at(x, z + 1));
-            out.extend([[at(x, z), c, b], [b, c, at(x + 1, z + 1)]]);
-        }
-    }
-    out
+    land.triangles((0, 0), land.cells(), side)
 }
 
 #[cfg(test)]
@@ -596,6 +659,43 @@ mod tests {
         }
         assert!(counts.windows(2).all(|w| w[0] > w[1]), "{counts:?}");
         assert!(counts[0] < 256 * 256 * 2 && counts[3] < 2000, "{counts:?}");
+    }
+
+    #[test]
+    fn a_hole_keeps_its_shape_from_near_and_far() {
+        let mut land = Land::made(Form::Hills, 128, 128.0, 20.0, 1.0, 3);
+        // One in the middle of a square, and one on the corner of four.
+        let holes = [Vec3::new(17.0, 0.0, 15.0), Vec3::ZERO];
+        for at in holes {
+            let (radius, tool) = (5.0, Tool::Open);
+            land.brush(&Stroke { at, radius, tool }, 128.0);
+        }
+        let (mut t, h) = scene(Some(land));
+        let root = t.root();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        let gone = 2.0 * std::f32::consts::PI * 25.0;
+        for away in [0.0, 300.0, 9000.0] {
+            let place = Variant::Vec3(Vec3::new(0.0, 60.0, away));
+            t.set_property(eye, "position", place).unwrap();
+            let drawn = crate::prepare(&t, &crate::Orbit::default(), false).objects;
+            let mut covered = 0.0;
+            for [a, b, c] in corners(&drawn) {
+                covered += (b - a).cross(c - a).y * 0.5;
+                let middle = (a + b + c) * (1.0 / 3.0);
+                for at in holes {
+                    let far = (middle.x - at.x).hypot(middle.z - at.z);
+                    assert!(far > 4.9, "{away} {middle:?}");
+                }
+            }
+            let missing = 128.0 * 128.0 - covered;
+            assert!((missing / gone - 1.0).abs() < 0.03, "{missing} {gone}");
+        }
+        // The same is left for what walks over it.
+        let walked: f32 = triangles(&t, h)
+            .iter()
+            .map(|[a, b, c]| (*b - *a).cross(*c - *a).y * 0.5)
+            .sum();
+        assert!((128.0 * 128.0 - walked - gone).abs() < 4.0, "{walked}");
     }
 
     #[test]

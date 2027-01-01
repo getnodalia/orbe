@@ -271,6 +271,7 @@ Clip the text	Metni kırp
 Clockwise	Saat yönünde
 Clockwise and Counter Clockwise	Saat yönünde ve saat yönünün tersine
 Close	Kapat
+Close the holes of a terrain	Arazideki delikleri kapatır
 Closed	Kapalı
 Clouds	Bulutlar
 Collision	Çarpışma
@@ -893,6 +894,8 @@ Open Any	Herhangi birini aç
 Open File	Dosya aç
 Open Files	Dosyaları aç
 Open Folder	Klasör aç
+Open a hole in a terrain	Arazide bir delik açar
+Open holes, or close them with Ctrl (H)	Delik aç, Ctrl ile kapat (H)
 Open the mixer	Mikseri aç
 Opened {}	{} açıldı
 Orbe cannot read that picture	Orbe bu resmi okuyamıyor

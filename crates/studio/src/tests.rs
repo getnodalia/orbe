@@ -2974,6 +2974,31 @@ fn a_stroke_shapes_the_ground_and_is_one_step_back() {
 }
 
 #[test]
+fn a_brush_opens_holes_and_closes_them() {
+    use crate::app::ground::{Act, Brush};
+    use orbe_land::{Stroke, Tool};
+    use orbe_math::Vec3;
+    let (ctx, mut s, ground) = terrain_scene();
+    let hole = |s: &Studio| orbe_land::of(s.editor.tree(), ground).is_hole(Vec3::ZERO, 128.0);
+    let dab = |tool: Tool| {
+        let (at, radius) = (Vec3::ZERO, 10.0);
+        Action::Ground(Act::Dab(vec![Stroke { at, radius, tool }]))
+    };
+    s.apply(Action::Ground(Act::Take(Some(Brush::Open))));
+    s.apply(dab(Tool::Open));
+    s.apply(Action::EndDrag);
+    assert!(hole(&s));
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    s.apply(dab(Tool::Close));
+    s.apply(Action::EndDrag);
+    assert!(!hole(&s));
+    s.apply(Action::Undo);
+    assert!(hole(&s));
+}
+
+#[test]
 fn a_landscape_is_made_rained_on_and_taken_back() {
     use crate::app::ground::Act;
     use orbe_land::Form;

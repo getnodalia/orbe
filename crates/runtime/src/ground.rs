@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! `ground_height`, `ground_layer`, `shape_ground` and `paint_ground`: what scripts ask of a
-//! `Terrain3D` and do to it. Places are in the scene, and layers go from 1 to 4.
+//! `ground_height`, `ground_layer`, `shape_ground`, `paint_ground`, `open_ground` and
+//! `close_ground`: what scripts ask of a `Terrain3D` and do to it. Places are in the scene, and layers go from 1 to 4.
 
 use orbe_collision::space::world_transform;
 use orbe_core::{Handle, Variant};
@@ -28,7 +28,7 @@ fn terrain(
     Ok((h, world, at))
 }
 
-/// How high the ground is over or under a place, or `nil` outside the terrain.
+/// How high the ground is over or under a place, or `nil` outside the terrain and in its holes.
 pub(crate) fn height(
     tree: &SceneTree,
     from: Handle<Node>,
@@ -36,14 +36,15 @@ pub(crate) fn height(
     place: Vec3,
 ) -> Result<Variant, String> {
     let (h, world, at) = terrain(tree, from, path, place)?;
-    let high = orbe_land::of(tree, h).height(at, orbe_land::side(tree, h));
+    let (land, side) = (orbe_land::of(tree, h), orbe_land::side(tree, h));
+    let high = land.height(at, side).filter(|_| !land.is_hole(at, side));
     Ok(high.map_or(Variant::Nil, |y| {
         let on = world.transform_point(Vec3::new(at.x, y, at.z));
         Variant::Float(f64::from(on.y))
     }))
 }
 
-/// The layer there is most of at a place, or `nil` outside the terrain.
+/// The layer there is most of at a place, or `nil` outside the terrain and in its holes.
 pub(crate) fn layer(
     tree: &SceneTree,
     from: Handle<Node>,
@@ -51,11 +52,12 @@ pub(crate) fn layer(
     place: Vec3,
 ) -> Result<Variant, String> {
     let (h, _, at) = terrain(tree, from, path, place)?;
-    let layer = orbe_land::of(tree, h).layer(at, orbe_land::side(tree, h));
+    let (land, side) = (orbe_land::of(tree, h), orbe_land::side(tree, h));
+    let layer = land.layer(at, side).filter(|_| !land.is_hole(at, side));
     Ok(layer.map_or(Variant::Nil, |n| Variant::Int(n as i64 + 1)))
 }
 
-/// Raises the ground around a place, or lays a layer there. The terrain, whose bodies have to be
+/// Raises the ground around a place, lays a layer there, or opens or closes a hole. The terrain, whose bodies have to be
 /// made again, when it changed.
 pub(crate) fn work(
     tree: &mut SceneTree,

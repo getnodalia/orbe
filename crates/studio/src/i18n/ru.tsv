@@ -271,6 +271,7 @@ Clip the text	Обрезать текст
 Clockwise	По часовой стрелке
 Clockwise and Counter Clockwise	По часовой и против часовой стрелки
 Close	Закрыть
+Close the holes of a terrain	Закрывает дыры ландшафта
 Closed	Закрыто
 Clouds	Облака
 Collision	Столкновение
@@ -893,6 +894,8 @@ Open Any	Открыть любой
 Open File	Открыть файл
 Open Files	Открыть файлы
 Open Folder	Открыть папку
+Open a hole in a terrain	Открывает дыру в ландшафте
+Open holes, or close them with Ctrl (H)	Открыть дыры или закрыть их с Ctrl (H)
 Open the mixer	Открыть микшер
 Opened {}	Открыто: {}
 Orbe cannot read that picture	Orbe не может прочитать это изображение

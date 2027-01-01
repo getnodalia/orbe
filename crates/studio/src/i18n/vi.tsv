@@ -271,6 +271,7 @@ Clip the text	Cắt văn bản
 Clockwise	Theo chiều kim đồng hồ
 Clockwise and Counter Clockwise	Theo và ngược chiều kim đồng hồ
 Close	Đóng
+Close the holes of a terrain	Đóng các lỗ của địa hình
 Closed	Đã đóng
 Clouds	Mây
 Collision	Va chạm
@@ -893,6 +894,8 @@ Open Any	Mở bất kỳ
 Open File	Mở tệp
 Open Files	Mở các tệp
 Open Folder	Mở thư mục
+Open a hole in a terrain	Mở một lỗ trên địa hình
+Open holes, or close them with Ctrl (H)	Mở lỗ, hoặc đóng lại với Ctrl (H)
 Open the mixer	Mở bàn trộn
 Opened {}	Đã mở {}
 Orbe cannot read that picture	Orbe không đọc được hình ảnh đó

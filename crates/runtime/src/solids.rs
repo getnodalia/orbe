@@ -112,34 +112,55 @@ pub(crate) fn lay(tree: &mut SceneTree, h: Handle<Node>) {
         .flat_map(|z| (0..blocks).map(move |x| (z, x)))
         .enumerate()
     {
-        let heights = (0..=PATCH).flat_map(|z| {
-            let land = &land;
-            (0..=PATCH).map(move |x| {
-                let high = land.point((bx * PATCH + x) as isize, (bz * PATCH + z) as isize);
-                Variant::Float(f64::from(high))
-            })
-        });
         let name = match i {
             0 => BODY.to_string(),
             n => format!("{BODY}{}", n + 1),
         };
-        let heights = Variant::Array(heights.collect());
-        if let Some(body) = tree.child_named(h, &name) {
-            if tree.property(body, "map_data") != Some(&heights) {
-                let _ = tree.set_property(body, "map_data", heights);
+        let (x0, z0) = (bx * PATCH, bz * PATCH);
+        let body = match tree.child_named(h, &name) {
+            Some(body) => body,
+            None => {
+                let middle = |b: usize| (b as f32 + 0.5) * PATCH as f32 * step - side * 0.5;
+                let shape = [
+                    ("map_width", Variant::Int(PATCH as i64 + 1)),
+                    ("map_step", Variant::Float(f64::from(step))),
+                    (
+                        "position",
+                        Variant::Vec3(Vec3::new(middle(bx), 0.0, middle(bz))),
+                    ),
+                ];
+                let Some(body) = still(tree, h, &name, shape) else {
+                    return;
+                };
+                body
             }
-            continue;
+        };
+        let points = || (0..=PATCH).flat_map(|z| (0..=PATCH).map(move |x| (x0 + x, z0 + z)));
+        // A block with a hole is its triangles, and the others the heights of their points.
+        let holed = land.has_holes() && points().any(|(x, z)| land.open(x, z) >= 0.5);
+        let (kind, key, data): (_, _, Vec<Variant>) = if holed {
+            let back = match tree.property(body, "position") {
+                Some(Variant::Vec3(p)) => *p,
+                _ => Vec3::ZERO,
+            };
+            let corners = land.triangles((x0, z0), PATCH, side).into_iter().flatten();
+            let faces = corners.map(|p| Variant::Vec3(p - back)).collect();
+            ("concave", "faces", faces)
+        } else {
+            let heights = points().map(|(x, z)| {
+                let high = land.point(x as isize, z as isize);
+                Variant::Float(f64::from(high))
+            });
+            ("heightmap", "map_data", heights.collect())
+        };
+        for (key, value) in [
+            (key, Variant::Array(data)),
+            ("shape", Variant::Str(kind.into())),
+        ] {
+            if tree.property(body, key) != Some(&value) {
+                let _ = tree.set_property(body, key, value);
+            }
         }
-        let middle = |b: usize| (b as f32 + 0.5) * PATCH as f32 * step - side * 0.5;
-        let place = Vec3::new(middle(bx), 0.0, middle(bz));
-        let shape = [
-            ("shape", Variant::Str("heightmap".into())),
-            ("map_width", Variant::Int(PATCH as i64 + 1)),
-            ("map_step", Variant::Float(f64::from(step))),
-            ("map_data", heights),
-            ("position", Variant::Vec3(place)),
-        ];
-        still(tree, h, &name, shape);
     }
 }
 

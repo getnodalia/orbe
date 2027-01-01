@@ -271,6 +271,7 @@ Clip the text	Tekst afkappen
 Clockwise	Met de klok mee
 Clockwise and Counter Clockwise	Met en tegen de klok in
 Close	Sluiten
+Close the holes of a terrain	Sluit de gaten van een terrein
 Closed	Gesloten
 Clouds	Wolken
 Collision	Botsing
@@ -893,6 +894,8 @@ Open Any	Alles openen
 Open File	Bestand openen
 Open Files	Bestanden openen
 Open Folder	Map openen
+Open a hole in a terrain	Opent een gat in een terrein
+Open holes, or close them with Ctrl (H)	Gaten openen, of sluiten met Ctrl (H)
 Open the mixer	Mengpaneel openen
 Opened {}	{} geopend
 Orbe cannot read that picture	Orbe kan die afbeelding niet lezen

@@ -271,6 +271,7 @@ Clip the text	텍스트 자르기
 Clockwise	시계 방향
 Clockwise and Counter Clockwise	시계 방향 및 반시계 방향
 Close	닫기
+Close the holes of a terrain	지형의 구멍을 막습니다
 Closed	닫힘
 Clouds	구름
 Collision	충돌
@@ -893,6 +894,8 @@ Open Any	아무거나 열기
 Open File	파일 열기
 Open Files	파일 열기
 Open Folder	폴더 열기
+Open a hole in a terrain	지형에 구멍을 뚫습니다
+Open holes, or close them with Ctrl (H)	구멍 뚫기, Ctrl로 막기 (H)
 Open the mixer	믹서 열기
 Opened {}	{} 열림
 Orbe cannot read that picture	Orbe가 이 그림을 읽을 수 없습니다
