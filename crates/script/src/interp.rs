@@ -5,7 +5,7 @@ use crate::parser::{BinOp, ClassDef, Expr, ExprKind, FnDef, Script, Stmt, StmtKi
 use crate::trace::{Call, Step, Stop};
 use crate::ScriptError;
 use orbe_core::Variant;
-use orbe_math::{Vec2, Vec3};
+use orbe_math::{Color, Vec2, Vec3};
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -283,11 +283,12 @@ fn parts_of(v: &Variant) -> Option<(Vec<f64>, usize)> {
     match v {
         Variant::Vec2(v) => Some((vec![v.x.into(), v.y.into()], 2)),
         Variant::Vec3(v) => Some((vec![v.x.into(), v.y.into(), v.z.into()], 3)),
+        Variant::Color(c) => Some((vec![c.r.into(), c.g.into(), c.b.into(), c.a.into()], 4)),
         other => num(other).map(|n| (vec![n], 1)),
     }
 }
 
-/// A number or a vector of `kind` components made of `parts`.
+/// A number, a colour or a vector of `kind` components made of `parts`.
 fn of_parts(parts: &[f64], kind: usize, line: u32) -> Res<Variant> {
     if !parts.iter().all(|p| (*p as f32).is_finite()) {
         return finite(f64::NAN, line);
@@ -296,6 +297,12 @@ fn of_parts(parts: &[f64], kind: usize, line: u32) -> Res<Variant> {
     Ok(match kind {
         2 => Variant::Vec2(Vec2::new(part(0) as f32, part(1) as f32)),
         3 => Variant::Vec3(Vec3::new(part(0) as f32, part(1) as f32, part(2) as f32)),
+        4 => Variant::Color(Color::new(
+            part(0) as f32,
+            part(1) as f32,
+            part(2) as f32,
+            part(3) as f32,
+        )),
         _ => Variant::Float(part(0)),
     })
 }
@@ -1067,7 +1074,7 @@ impl Ctx<'_> {
                     return fail("expects a number to go by");
                 };
                 let (Some((x, kind)), Some((y, other))) = (parts_of(a), parts_of(b)) else {
-                    return fail("expects numbers or vectors");
+                    return fail("expects numbers, vectors or colours");
                 };
                 if kind != other {
                     return fail("expects two of a kind");

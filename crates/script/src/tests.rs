@@ -543,3 +543,38 @@ fn an_angle_goes_the_short_way_round() {
         Variant::Float(360.0)
     );
 }
+
+#[test]
+fn colours_are_made_mixed_and_read() {
+    let parts = |expr: &str| match global(&format!("let x = {expr}"), "x") {
+        Variant::Color(c) => [c.r, c.g, c.b, c.a].map(|v| (v * 100.0).round() / 100.0),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(parts("color(1, 0.5, 0)"), [1.0, 0.5, 0.0, 1.0]);
+    assert_eq!(parts("color(1, 0.5, 0, 0.25)"), [1.0, 0.5, 0.0, 0.25]);
+    // Written as a picker does, it is turned to light.
+    assert_eq!(parts("color(\"#ff8000\")"), [1.0, 0.22, 0.0, 1.0]);
+    assert_eq!(parts("hsv(1.0 / 3.0, 1, 1)"), [0.0, 1.0, 0.0, 1.0]);
+    assert_eq!(
+        parts("lerp(color(0, 0, 0, 0), color(1, 1, 0), 0.5)"),
+        [0.5, 0.5, 0.0, 0.5]
+    );
+    assert_eq!(
+        global("let x = color(0.5, 0, 0).r", "x"),
+        Variant::Float(0.5)
+    );
+    for bad in [
+        "color(\"red\")",
+        "color(1, 2)",
+        "hsv(1, 2, \"a\")",
+        "cross(1, 2)",
+    ] {
+        assert!(run(&format!("let x = {bad}")).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_cross_stands_out_of_both() {
+    let x = global("let x = cross(vec3(1, 0, 0), vec3(0, 1, 0))", "x");
+    assert_eq!(x, Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, 1.0)));
+}
