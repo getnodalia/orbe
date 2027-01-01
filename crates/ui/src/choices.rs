@@ -163,6 +163,7 @@ pub(crate) fn button_min(tree: &SceneTree, h: Handle<Node>, own: Vec2) -> Vec2 {
         let width = bar_titles(tree, h).iter().map(|t| t.width).sum();
         return vec_max(own, Vec2::new(width, font_size(tree, h) * 1.25 + 12.0));
     }
+    let own = crate::pictures::beside(tree, h, own);
     if tree.node(h).map(Node::kind) != Some("OptionButton") {
         return own;
     }

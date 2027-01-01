@@ -19,6 +19,7 @@ mod arrange;
 mod choices;
 mod controls;
 mod picker;
+mod pictures;
 mod rich;
 mod text;
 mod theme;
@@ -202,7 +203,12 @@ pub fn layout(tree: &SceneTree) -> Layout {
         } else {
             placed.size.x
         };
-        if (flows || wraps(tree, h)) && length > 0.0 {
+        let length = pictures::across(tree, h).map_or(length, |tall| match tall {
+            true => placed.size.y,
+            false => placed.size.x,
+        });
+        let follows = flows || wraps(tree, h) || pictures::across(tree, h).is_some();
+        if follows && length > 0.0 {
             widths.insert(h, length);
         }
     }
@@ -447,9 +453,8 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         let text = text_size(tree, h, 0.0, 0.0);
         let gap = if text.x > 0.0 { CHECK_GAP } else { 0.0 };
         Vec2::new(mark + gap + text.x, fs * 1.25 + 8.0)
-    } else if kind == "TextureButton" {
-        // Its pictures are not known here.
-        Vec2::ZERO
+    } else if let Some(room) = pictures::min(tree, h, widths.get(&h).copied()) {
+        room
     } else if orbe_classes::is_a(kind, "BaseButton") {
         // The room the usual box leaves, or what a theme says.
         let [l, t, r, b] = padding(tree, h, "normal").unwrap_or([16.0, 8.0, 16.0, 8.0]);

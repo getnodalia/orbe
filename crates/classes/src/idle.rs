@@ -1219,7 +1219,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "structured_text_bidi_override_options",
         ],
     ),
-    ("TextureButton", &["ignore_texture_size"]),
     (
         "TextureProgressBar",
         &[
@@ -1229,7 +1228,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "stretch_margin_bottom",
         ],
     ),
-    ("TextureRect", &["expand_mode"]),
     (
         "TileMap",
         &[

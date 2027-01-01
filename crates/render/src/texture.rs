@@ -4,6 +4,7 @@
 use crate::coat::Coat;
 use crate::font::Font;
 use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
+use orbe_math::Vec2;
 use orbe_scene::Letters;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -346,6 +347,8 @@ pub struct Textures {
     fonts: Fonts,
     /// Who measures the letters of those fonts, once there is one.
     letters: Option<Letters>,
+    /// How big each picture is, for the controls that are as big as theirs.
+    sizes: Arc<BTreeMap<String, Vec2>>,
     /// Text already drawn, so a label that does not change is not filled again every frame.
     text: Arc<Mutex<TextCache>>,
     /// Pixels of the picture for each of the scene's, when not one.
@@ -385,6 +388,13 @@ impl Textures {
     pub fn insert(&mut self, path: &str, texture: Texture) -> bool {
         if self.map.len() >= MAX_TEXTURES && !self.map.contains_key(path) {
             return false;
+        }
+        let size = Vec2::new(texture.width() as f32, texture.height() as f32);
+        if self.sizes.get(path) != Some(&size) {
+            Arc::make_mut(&mut self.sizes).insert(path.to_string(), size);
+        }
+        if self.letters.is_none() {
+            self.measure();
         }
         self.map.insert(path.to_string(), Arc::new(texture));
         true
@@ -467,9 +477,11 @@ impl Textures {
         &self.fonts
     }
 
-    /// Who measures the letters of these fonts, for [`orbe_scene::SceneTree::set_letters`].
+    /// Who measures the letters of these fonts and these pictures, for
+    /// [`orbe_scene::SceneTree::set_letters`].
     pub fn letters(&self) -> Option<Letters> {
-        self.letters.clone()
+        let letters = self.letters.clone()?;
+        Some(letters.with_pictures(Arc::clone(&self.sizes)))
     }
 
     /// Says how many pixels of the picture each of the scene's takes (see

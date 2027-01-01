@@ -82,9 +82,10 @@ impl Node {
 /// is not known.
 type Measuring = dyn Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync;
 
-/// What tells how big the letters of the fonts are, so that a control is as big as its text.
+/// What tells how big the letters of the fonts and the pictures are, so that a control is as big
+/// as what it shows.
 #[derive(Clone)]
-pub struct Letters(Arc<Measuring>);
+pub struct Letters(Arc<Measuring>, Arc<BTreeMap<String, Vec2>>);
 
 impl Letters {
     /// Measures with `how`: given the path of a font, empty when none is named, and a text, how
@@ -92,12 +93,17 @@ impl Letters {
     pub fn new(
         how: impl Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync + 'static,
     ) -> Letters {
-        Letters(Arc::new(how))
+        Letters(Arc::new(how), Arc::default())
+    }
+
+    /// The same, which also knows how big each of these pictures is.
+    pub fn with_pictures(self, sizes: Arc<BTreeMap<String, Vec2>>) -> Letters {
+        Letters(self.0, sizes)
     }
 
     /// Whether both measure the same way.
     pub fn same(&self, other: &Letters) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
+        Arc::ptr_eq(&self.0, &other.0) && Arc::ptr_eq(&self.1, &other.1)
     }
 }
 
@@ -195,6 +201,11 @@ impl SceneTree {
     /// named, and how tall a line is, for letters of size 1.
     pub fn measured(&self, path: &str, text: &str) -> Option<(Vec<f32>, f32)> {
         (self.letters.as_ref()?.0)(path, text)
+    }
+
+    /// How big the picture at `path` is in pixels, once somebody who has it says so.
+    pub fn picture_size(&self, path: &str) -> Option<Vec2> {
+        self.letters.as_ref()?.1.get(path).copied()
     }
 
     /// Sets what the texts of the controls say: each key and its words.
