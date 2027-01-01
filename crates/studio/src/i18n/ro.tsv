@@ -66,6 +66,7 @@ Add action	Adaugă acțiune
 Add animation	Adaugă animație
 Add autoload	Adaugă autoload
 Add bus	Adaugă magistrală
+Add colours	Adaugă culori
 Add effect	Adaugă efect
 Add item	Adaugă element
 Add key	Adaugă cheie
@@ -129,6 +130,7 @@ Assertive	Asertiv
 Assistant	Asistent
 At its end	La final
 At most	Cel mult
+At once	Dintr-odată
 At rest	În repaus
 At the end	La sfârșit
 At the end and expand	La sfârșit și extinde
@@ -239,6 +241,7 @@ Change a property of a node	Schimbă o proprietate a unui nod
 Change a setting of the custom material of a node	Schimbă o setare a materialului propriu al unui nod
 Change the game's language	Schimbă limba jocului
 Change the shape of the pointer	Schimbă forma indicatorului
+Changes	Se schimbă
 Changes (1/s)	Schimbări (1/s)
 Character	Caracter
 Characters After Shaping	Caractere după formatare
@@ -289,11 +292,13 @@ Convex solid	Solid convex
 Conveyor	Bandă transportoare
 Copy	Copiază
 Corner	Colț
+Corner colours	Culori colțuri
 Corners	Colțuri
 Corridorfunnel	Corridorfunnel
 Could not start the export	Exportul nu a putut porni
 Counter Clockwise	Invers acelor de ceas
 Cover	Acoperire
+Covers colour	Acoperă culoarea
 Create	Creează
 Create an animation to move the nodes beside this player	Creează o animație care mută nodurile de lângă acest player de animație
 Cross	Cruce
@@ -318,6 +323,7 @@ Damps going out	Amortizare la destindere
 Dark	Întunecat
 Darken corners	Întunecă colțurile
 Dead zone	Zonă moartă
+Decal	Abțibild
 Decal Atlas	Atlas de decalcomanii
 Decal Cluster	Cluster de decalcomanii
 Default	Implicit
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapid)
 Fade in and out	Intrare și ieșire
 Fades	Se stinge
+Fades downwards	Se stinge în jos
+Fades from	Pălește de la
+Fades upwards	Se stinge în sus
 Fades with distance	Slăbește cu distanța
 Far	Îndepărtat
 Feet on the ground	Picioarele pe sol
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Lin de la 0 la 1 când x mer
 From one to the other	De la unul la celălalt
 From the bone	De la osul
 From, to	De la, până la
+Front	Față
 Frozen	Înghețat
 Frustum	Trunchi de piramidă
 Full	Complet
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Dă stratului o textură s
 Give the signal and the function a name	Dă un nume semnalului și funcției
 Gives every point handles to shape the curve with; a double click does it with one	Dă fiecărui punct mânere pentru a modela curba; dublu clic o face pentru unul singur
 Glass	Sticlă
+Glow map	Hartă strălucire
 Glyphs (Layout Direction)	Glife (direcția de așezare)
 Glyphs (Left-to-Right)	Glife (stânga-dreapta)
 Glyphs (Right-to-Left)	Glife (dreapta-stânga)
@@ -509,6 +520,8 @@ Goes by	Se ia după
 Goes into	Intră în
 Goes to	Merge la
 Goes to…	Trece la…
+Gone in	Dispare în
+Gradient	Degrade
 Gravity	Gravitație
 Green	Verde
 Grid	Grilă
@@ -527,6 +540,7 @@ Handle	Mâner
 Hears here	Aude de aici
 Height	Înălțime
 Height Controls Width	Înălțimea determină lățimea
+Height seen	Înălțime văzută
 Held by	Ținut de
 Help	Ajutor
 Help Menu	Meniul de ajutor
@@ -651,6 +665,7 @@ Let a held game go on	Lasă jocul oprit să continue
 Lets it through	Îl lasă să treacă
 Letter size	Mărimea literelor
 Level	Orizontal
+Lies on layers	Pe straturi
 Lifetime	Durată de viață
 Light	Lumină
 Light Only	Doar lumină
@@ -671,12 +686,15 @@ Lines	Linii
 List	Listă
 Listen	Ascultă
 Listen to a signal of a node	Ascultă un semnal al unui nod
+Little by little	Puțin câte puțin
 Loading banner	Banner de încărcare
 Local Billboard	Billboard local
 Logarithmic	Logaritmic
 Longest text	Cel mai lung text
 Look	Privire
 Look at what is picked	Privește ce este ales
+Look from the front, the right or above	Privește din față, din dreapta sau de sus
+Look from the other side	Privește din partea opusă
 Looks	Privește
 Looks at	Privește spre
 Looks from	Privește din
@@ -693,6 +711,8 @@ Make states from its animations	Creează stări din animații
 Makes a terrain of three by three tiles from this one	Face un teren din trei pe trei dale începând cu aceasta
 Map of animations	Harta animațiilor
 Margin	Margine
+Margin far	Margine departe
+Margin near	Margine aproape
 Marked text	Text marcat
 Mass	Masă
 Material	Material
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Un pixel din ce se desenează, ca pa
 One raised to the other	Unul ridicat la celălalt
 One shot	Lovitură unică
 One way	Sens unic
+Only facing	Doar din față
 Only from above	Doar de sus
 Only rows of numbers have curves	Doar rândurile cu numere au curbe
 Only the view	Doar vederea
 Only this one	Doar aceasta
+Opacity	Opacitate
 Opaque	Opac
 Opaque Pre-Pass	Pre-pas opac
 Open	Deschide
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Alege un nod din scenă sau din vizualiz
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Alege o stare sau o săgeată. Trage de la punctul unei stări la alta pentru a le uni.
 Pick one more	Alege încă unul
 Pick with a box in 3D	Alege cu un cadru în 3D
+Picture	Imagine
 Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Ține minte
 Remove	Elimină
 Remove a point	Elimină un punct
 Remove bus	Elimină magistrala
+Remove colour	Elimină culoarea
 Remove condition	Elimină condiția
 Rename	Redenumește
 Renamed; {} scenes updated	Redenumit; {} scene actualizate
@@ -983,6 +1007,7 @@ Rotation	Rotație
 Rotation Only	Doar rotație
 Roughness	Rugozitate
 Round	Rotund
+Roundness	Rotunjime
 Row	Rând
 Rows	Rânduri
 Runs	Rulează
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
 Seconds	Secunde
 Seconds since the game began	Secunde de la începerea jocului
 See-through	Translucid
+Seen from	Se vede de la
+Seen up to	Se vede până la
 Sees layers	Vede straturile
 Sees up to	Vede până la
 Segment	Segment
@@ -1040,6 +1067,7 @@ Shadow Atlas	Atlas de umbre
 Shadow colour	Culoarea umbrei
 Shadow moved	Umbră deplasată
 Shadow softness	Finețea umbrei
+Shadow up to	Umbră până la
 Shadows	Umbre
 Shadows Only	Doar umbre
 Shake the gamepads, or one of them	Face gamepadurile, sau unul dintre ele, să vibreze
@@ -1047,6 +1075,7 @@ Shape	Formă
 Shape keys	Chei de formă
 Share of room	Parte din spațiu
 Sharp	Ascuțit
+Sharp up to	Vârf maxim
 Shift time	Timp de schimbare
 Show	Arată
 Show Active Only	Arată doar cele active
@@ -1099,9 +1128,11 @@ Spin (°/s)	Rotire (°/s)
 Spin over life	Rotire pe durata vieții
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Răspândire
+Spread evenly	Distribuie uniform
 Spreads light	Distribuie lumina
 Spring	Arc
 Sprite	Sprite
+Square	Pătrat
 Start	Start
 Start a sound, fading in	Pornește un sunet treptat
 Start from the beginning	Ia de la început
@@ -1133,6 +1164,7 @@ Straight	Drept
 Straighten	Îndreaptă
 Stream	Flux
 Strength	Intensitate
+Strength and brightness	Intensitate și luminozitate
 Stretch	Întinde
 Sub Thread	Fir secundar
 Subdivide	Subdivizează
@@ -1140,6 +1172,7 @@ Subtract	Scade
 Subtraction	Scădere
 Suffix	Sufix
 Surface	Suprafață
+Surface map	Hartă suprafață
 Surround	Înconjurător
 Suspension	Suspensie
 Swap the docks	Inversează panourile
@@ -1302,6 +1335,7 @@ Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
 Turbulence	Turbulență
 Turn a node to face a point	Rotește un nod spre un punct
+Turn round	Inversează
 Turn the piece (T)	Rotește piesa (T)
 Turned (°)	Înclinare (°)
 Turned about the origin	Rotit în jurul originii
@@ -1397,11 +1431,13 @@ While playing, {}	În timpul redării, {}
 Whole numbers	Numere întregi
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea
+Width curve	Curba lățimii
 Wind	Vânt
 Window Menu	Meniul Fereastră
 Window controls	Comenzi ale ferestrei
 Windowed	În fereastră
 Wireframe	Structură de sârmă
+With or without perspective	Cu sau fără perspectivă
 With the keyboard	Cu tastatura
 Without effect yet	Încă fără efect
 Without sky	Fără cer

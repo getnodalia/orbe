@@ -66,6 +66,7 @@ Add action	동작 추가
 Add animation	애니메이션 추가
 Add autoload	자동 로드 추가
 Add bus	버스 추가
+Add colours	색 추가
 Add effect	효과 추가
 Add item	항목 추가
 Add key	키 추가
@@ -129,6 +130,7 @@ Assertive	적극적
 Assistant	어시스턴트
 At its end	끝날 때
 At most	최대
+At once	한 번에
 At rest	정지 상태
 At the end	끝에서
 At the end and expand	끝에서 확장
@@ -239,6 +241,7 @@ Change a property of a node	노드의 속성 변경
 Change a setting of the custom material of a node	노드의 사용자 재질 설정 바꾸기
 Change the game's language	게임 언어 바꾸기
 Change the shape of the pointer	포인터 모양 바꾸기
+Changes	전환
 Changes (1/s)	변화 (1/s)
 Character	문자
 Characters After Shaping	형성 후 문자
@@ -289,11 +292,13 @@ Convex solid	볼록 솔리드
 Conveyor	컨베이어
 Copy	복사
 Corner	모서리
+Corner colours	모서리 색
 Corners	모서리
 Corridorfunnel	Corridorfunnel
 Could not start the export	내보내기를 시작할 수 없습니다
 Counter Clockwise	반시계 방향
 Cover	덮기
+Covers colour	색 덮기
 Create	만들기
 Create an animation to move the nodes beside this player	이 플레이어 옆의 노드를 움직이는 애니메이션 만들기
 Cross	십자
@@ -318,6 +323,7 @@ Damps going out	이완 감쇠
 Dark	어둡게
 Darken corners	모서리 어둡게
 Dead zone	데드존
+Decal	데칼
 Decal Atlas	데칼 아틀라스
 Decal Cluster	데칼 클러스터
 Default	기본값
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (느림)
 FXAA (Fast)	FXAA (빠름)
 Fade in and out	페이드 인/아웃
 Fades	사라짐
+Fades downwards	아래로 흐려짐
+Fades from	흐려지는 곳
+Fades upwards	위로 흐려짐
 Fades with distance	거리에 따라 약해짐
 Far	먼
 Feet on the ground	발을 바닥에
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	x가 하나에서 다른 하
 From one to the other	하나에서 다른 하나로
 From the bone	시작 뼈
 From, to	시작, 끝
+Front	앞
 Frozen	고정됨
 Frustum	절두체
 Full	전체
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	인스펙터에서 레이�
 Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
 Gives every point handles to shape the curve with; a double click does it with one	모든 점에 곡선을 다듬는 핸들을 붙입니다. 두 번 클릭하면 한 점에만 붙습니다
 Glass	유리
+Glow map	발광 맵
 Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
 Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
@@ -509,6 +520,8 @@ Goes by	기준 소리
 Goes into	보낼 곳
 Goes to	목표
 Goes to…	다음으로…
+Gone in	사라지는 거리
+Gradient	그라데이션
 Gravity	중력
 Green	녹색
 Grid	격자
@@ -527,6 +540,7 @@ Handle	손잡이
 Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
+Height seen	보이는 높이
 Held by	고정 위치
 Help	도움말
 Help Menu	도움말 메뉴
@@ -651,6 +665,7 @@ Let a held game go on	멈춘 게임 계속하기
 Lets it through	통과시킴
 Letter size	글자 크기
 Level	수평
+Lies on layers	적용 레이어
 Lifetime	수명
 Light	빛
 Light Only	빛만
@@ -671,12 +686,15 @@ Lines	줄
 List	목록
 Listen	듣기
 Listen to a signal of a node	노드의 시그널 듣기
+Little by little	조금씩
 Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
 Logarithmic	로그
 Longest text	최대 글자 수
 Look	시선
 Look at what is picked	선택한 것 보기
+Look from the front, the right or above	앞, 오른쪽 또는 위에서 보기
+Look from the other side	반대쪽에서 보기
 Looks	보기
 Looks at	바라보는 곳
 Looks from	보는 위치
@@ -693,6 +711,8 @@ Make states from its animations	애니메이션으로 상태 만들기
 Makes a terrain of three by three tiles from this one	이 타일부터 3×3 타일로 지형 만들기
 Map of animations	애니메이션 맵
 Margin	여백
+Margin far	먼 여백
+Margin near	가까운 여백
 Marked text	선택한 텍스트
 Mass	질량
 Material	재질
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	그려지는 것의 한 픽셀, uv�
 One raised to the other	하나를 다른 하나로 거듭제곱
 One shot	한 번 재생
 One way	단방향
+Only facing	마주볼 때만
 Only from above	위에서만
 Only rows of numbers have curves	숫자 행에만 곡선이 있습니다
 Only the view	뷰만 보기
 Only this one	이것만 듣기
+Opacity	불투명도
 Opaque	불투명
 Opaque Pre-Pass	불투명 사전 패스
 Open	열기
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	씬이나 뷰에서 노드를 고르세�
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	상태나 화살표를 고르세요. 한 상태의 점에서 다른 상태로 끌면 이어집니다.
 Pick one more	하나 더 선택
 Pick with a box in 3D	3D에서 상자로 선택
+Picture	화면
 Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	기억함
 Remove	제거
 Remove a point	점 제거
 Remove bus	버스 제거
+Remove colour	색 제거
 Remove condition	조건 제거
 Rename	이름 바꾸기
 Renamed; {} scenes updated	이름 바뀜; 씬 {}개 업데이트됨
@@ -983,6 +1007,7 @@ Rotation	회전
 Rotation Only	회전만
 Roughness	거칠기
 Round	둥글게
+Roundness	둥글기
 Row	행
 Rows	행
 Runs	실행 조건
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds	초
 Seconds since the game began	게임 시작 후 경과 초
 See-through	반투명
+Seen from	보이기 시작
+Seen up to	보이는 끝
 Sees layers	보는 레이어
 Sees up to	보이는 거리
 Segment	세그먼트
@@ -1040,6 +1067,7 @@ Shadow Atlas	그림자 아틀라스
 Shadow colour	그림자 색
 Shadow moved	그림자 이동
 Shadow softness	그림자 부드러움
+Shadow up to	그림자 거리
 Shadows	그림자
 Shadows Only	그림자만
 Shake the gamepads, or one of them	게임패드 전부 또는 하나를 진동시킵니다
@@ -1047,6 +1075,7 @@ Shape	형태
 Shape keys	셰이프 키
 Share of room	공간 비율
 Sharp	날카롭게
+Sharp up to	뾰족함 한계
 Shift time	변속 시간
 Show	표시
 Show Active Only	활성 항목만 표시
@@ -1099,9 +1128,11 @@ Spin (°/s)	회전 (°/초)
 Spin over life	수명 동안의 회전
 SpotLight3D Cluster	SpotLight3D 클러스터
 Spread	확산
+Spread evenly	고르게 배치
 Spreads light	빛 분산
 Spring	스프링
 Sprite	스프라이트
+Square	사각
 Start	시작
 Start a sound, fading in	소리를 서서히 켜기
 Start from the beginning	처음부터 재생
@@ -1133,6 +1164,7 @@ Straight	직선
 Straighten	펴기
 Stream	스트림
 Strength	강도
+Strength and brightness	채도와 밝기
 Stretch	늘이기
 Sub Thread	하위 스레드
 Subdivide	세분화
@@ -1140,6 +1172,7 @@ Subtract	빼기
 Subtraction	빼기
 Suffix	접미사
 Surface	표면
+Surface map	표면 맵
 Surround	서라운드
 Suspension	서스펜션
 Swap the docks	패널 좌우 바꾸기
@@ -1302,6 +1335,7 @@ Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
 Turbulence	난류
 Turn a node to face a point	노드를 한 점을 향해 돌립니다
+Turn round	뒤집기
 Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)
 Turned about the origin	원점을 중심으로 회전
@@ -1397,11 +1431,13 @@ While playing, {}	재생 중, {}
 Whole numbers	정수만
 Width	너비
 Width Controls Height	너비가 높이를 제어
+Width curve	너비 곡선
 Wind	바람
 Window Menu	창 메뉴
 Window controls	창 컨트롤
 Windowed	창 모드
 Wireframe	와이어프레임
+With or without perspective	원근감 켜기 또는 끄기
 With the keyboard	키보드 사용 중
 Without effect yet	아직 효과 없음
 Without sky	하늘 제외

@@ -96,7 +96,8 @@ var<private> coat_here: VertexOut;
 
 fn under(at: vec2<f32>) -> vec4<f32> {
     let dims = vec2<i32>(textureDimensions(tex));
-    let f = clamp(at, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0)) * vec2<f32>(dims);
+    let held = clamp(at, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0));
+    let f = select(held, fract(at), TILED) * vec2<f32>(dims);
     var t: vec4<f32>;
     if (SMOOTH) { t = smooth_at(tex, f, dims); } else { t = texel(tex, vec2<i32>(floor(f)), dims); }
     return vec4<f32>(t.rgb * coat_here.color.rgb, t.a);
@@ -126,7 +127,8 @@ fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
 "#;
 
 fn source(paint: &Paint, filter: Filter) -> String {
-    let smooth = format!("\nconst SMOOTH: bool = {};\n", filter == Filter::Linear);
+    let (smooth, tiled) = (filter.is_smooth(), filter.is_tiled());
+    let smooth = format!("\nconst SMOOTH: bool = {smooth};\nconst TILED: bool = {tiled};\n");
     [GROUP, &smooth, paint.wgsl(), SHADER].concat()
 }
 

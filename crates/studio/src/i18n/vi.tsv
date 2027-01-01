@@ -66,6 +66,7 @@ Add action	Thêm hành động
 Add animation	Thêm hoạt ảnh
 Add autoload	Thêm autoload
 Add bus	Thêm bus
+Add colours	Thêm màu
 Add effect	Thêm hiệu ứng
 Add item	Thêm mục
 Add key	Thêm khóa
@@ -129,6 +130,7 @@ Assertive	Quyết đoán
 Assistant	Trợ lý
 At its end	Khi kết thúc
 At most	Nhiều nhất
+At once	Ngay lập tức
 At rest	Đang nghỉ
 At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
@@ -239,6 +241,7 @@ Change a property of a node	Đổi một thuộc tính của nút
 Change a setting of the custom material of a node	Đổi một thiết lập của vật liệu tùy chỉnh trên một nút
 Change the game's language	Đổi ngôn ngữ trò chơi
 Change the shape of the pointer	Đổi hình con trỏ
+Changes	Thay đổi
 Changes (1/s)	Thay đổi (1/s)
 Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
@@ -289,11 +292,13 @@ Convex solid	Khối lồi
 Conveyor	Băng chuyền
 Copy	Sao chép
 Corner	Góc
+Corner colours	Màu các góc
 Corners	Các góc
 Corridorfunnel	Corridorfunnel
 Could not start the export	Không thể bắt đầu xuất
 Counter Clockwise	Ngược chiều kim đồng hồ
 Cover	Phủ
+Covers colour	Phủ màu
 Create	Tạo
 Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
 Cross	Chữ thập
@@ -318,6 +323,7 @@ Damps going out	Giảm chấn khi giãn
 Dark	Tối
 Darken corners	Làm tối các góc
 Dead zone	Vùng chết
+Decal	Hình dán
 Decal Atlas	Atlas decal
 Decal Cluster	Cụm decal
 Default	Mặc định
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (Chậm)
 FXAA (Fast)	FXAA (Nhanh)
 Fade in and out	Hiện và mờ dần
 Fades	Mờ dần
+Fades downwards	Mờ dần xuống
+Fades from	Mờ từ
+Fades upwards	Mờ dần lên
 Fades with distance	Yếu dần theo khoảng cách
 Far	Xa
 Feet on the ground	Chân chạm đất
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Nhẹ nhàng từ 0 đến 1
 From one to the other	Từ cái này sang cái kia
 From the bone	Từ xương
 From, to	Từ, đến
+Front	Trước
 Frozen	Đóng băng
 Frustum	Hình chóp cụt
 Full	Đầy đủ
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Gán cho lớp một kết
 Give the signal and the function a name	Đặt tên cho tín hiệu và hàm
 Gives every point handles to shape the curve with; a double click does it with one	Cho mỗi điểm tay nắm để tạo hình đường cong; nhấp đúp chỉ làm với một điểm
 Glass	Kính
+Glow map	Bản đồ phát sáng
 Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
@@ -509,6 +520,8 @@ Goes by	Dựa theo
 Goes into	Đi vào
 Goes to	Đi tới
 Goes to…	Chuyển sang…
+Gone in	Mất sau
+Gradient	Chuyển màu
 Gravity	Trọng lực
 Green	Xanh lá
 Grid	Lưới
@@ -527,6 +540,7 @@ Handle	Tay nắm
 Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
+Height seen	Chiều cao nhìn thấy
 Held by	Giữ ở
 Help	Trợ giúp
 Help Menu	Menu trợ giúp
@@ -651,6 +665,7 @@ Let a held game go on	Cho trò chơi đang dừng chạy tiếp
 Lets it through	Cho chuột đi qua
 Letter size	Cỡ chữ
 Level	Nằm ngang
+Lies on layers	Trên lớp
 Lifetime	Vòng đời
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
@@ -671,12 +686,15 @@ Lines	Các đường
 List	Danh sách
 Listen	Nghe
 Listen to a signal of a node	Lắng nghe một tín hiệu của nút
+Little by little	Từng chút một
 Loading banner	Biểu ngữ tải
 Local Billboard	Billboard cục bộ
 Logarithmic	Logarit
 Longest text	Văn bản dài nhất
 Look	Ánh nhìn
 Look at what is picked	Nhìn vào phần đã chọn
+Look from the front, the right or above	Nhìn từ phía trước, bên phải hoặc phía trên
+Look from the other side	Nhìn từ phía đối diện
 Looks	Nhìn
 Looks at	Nhìn về phía
 Looks from	Nhìn từ
@@ -693,6 +711,8 @@ Make states from its animations	Tạo trạng thái từ các hoạt ảnh
 Makes a terrain of three by three tiles from this one	Tạo địa hình ba nhân ba ô gạch bắt đầu từ ô này
 Map of animations	Bản đồ hoạt ảnh
 Margin	Lề
+Margin far	Lề xa
+Margin near	Lề gần
 Marked text	Văn bản được chọn
 Mass	Khối lượng
 Material	Vật liệu
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Một điểm ảnh của thứ đư
 One raised to the other	Số này lũy thừa số kia
 One shot	Phát một lần
 One way	Một chiều
+Only facing	Chỉ mặt đối diện
 Only from above	Chỉ từ trên
 Only rows of numbers have curves	Chỉ các hàng số mới có đường cong
 Only the view	Chỉ khung nhìn
 Only this one	Chỉ bus này
+Opacity	Độ mờ đục
 Opaque	Đục
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc tr
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Chọn một trạng thái hoặc mũi tên. Kéo từ chấm của trạng thái này sang trạng thái khác để nối chúng.
 Pick one more	Chọn thêm một nút
 Pick with a box in 3D	Chọn bằng khung trong 3D
+Picture	Hình ảnh
 Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Ghi nhớ
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
 Remove bus	Xóa bus
+Remove colour	Xóa màu
 Remove condition	Bỏ điều kiện
 Rename	Đổi tên
 Renamed; {} scenes updated	Đã đổi tên; đã cập nhật {} cảnh
@@ -983,6 +1007,7 @@ Rotation	Xoay
 Rotation Only	Chỉ xoay
 Roughness	Độ nhám
 Round	Tròn
+Roundness	Độ tròn
 Row	Hàng
 Rows	Các hàng
 Runs	Chạy
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
 Seconds	Giây
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
 See-through	Trong suốt
+Seen from	Thấy từ
+Seen up to	Thấy đến
 Sees layers	Thấy các lớp
 Sees up to	Nhìn xa đến
 Segment	Đoạn
@@ -1040,6 +1067,7 @@ Shadow Atlas	Atlas bóng
 Shadow colour	Màu bóng
 Shadow moved	Độ lệch bóng
 Shadow softness	Độ mềm của bóng
+Shadow up to	Bóng đến
 Shadows	Bóng
 Shadows Only	Chỉ bóng
 Shake the gamepads, or one of them	Làm rung các tay cầm, hoặc một trong số đó
@@ -1047,6 +1075,7 @@ Shape	Hình
 Shape keys	Khóa hình dạng
 Share of room	Phần chỗ trống
 Sharp	Sắc nét
+Sharp up to	Nhọn tối đa
 Shift time	Thời gian sang số
 Show	Hiển thị
 Show Active Only	Chỉ hiển thị những cái đang hoạt động
@@ -1099,9 +1128,11 @@ Spin (°/s)	Xoay (°/s)
 Spin over life	Xoay theo vòng đời
 SpotLight3D Cluster	Cụm SpotLight3D
 Spread	Lan rộng
+Spread evenly	Chia đều
 Spreads light	Phân bổ ánh sáng
 Spring	Lò xo
 Sprite	Sprite
+Square	Vuông
 Start	Bắt đầu
 Start a sound, fading in	Phát một âm thanh, lớn dần
 Start from the beginning	Bắt đầu lại từ đầu
@@ -1133,6 +1164,7 @@ Straight	Thẳng
 Straighten	Làm thẳng
 Stream	Luồng
 Strength	Cường độ
+Strength and brightness	Độ đậm và độ sáng
 Stretch	Kéo giãn
 Sub Thread	Luồng phụ
 Subdivide	Chia nhỏ
@@ -1140,6 +1172,7 @@ Subtract	Trừ
 Subtraction	Phép trừ
 Suffix	Hậu tố
 Surface	Bề mặt
+Surface map	Bản đồ bề mặt
 Surround	Xung quanh
 Suspension	Hệ thống treo
 Swap the docks	Đổi chỗ hai bảng
@@ -1302,6 +1335,7 @@ Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
 Turbulence	Nhiễu loạn
 Turn a node to face a point	Xoay một nút hướng về một điểm
+Turn round	Đảo chiều
 Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)
 Turned about the origin	Xoay quanh gốc tọa độ
@@ -1397,11 +1431,13 @@ While playing, {}	Khi đang phát, {}
 Whole numbers	Số nguyên
 Width	Chiều rộng
 Width Controls Height	Chiều rộng quyết định chiều cao
+Width curve	Đường cong rộng
 Wind	Gió
 Window Menu	Menu cửa sổ
 Window controls	Điều khiển cửa sổ
 Windowed	Chế độ cửa sổ
 Wireframe	Khung dây
+With or without perspective	Có hoặc không có phối cảnh
 With the keyboard	Với bàn phím
 Without effect yet	Chưa có tác dụng
 Without sky	Không có trời

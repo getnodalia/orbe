@@ -66,6 +66,7 @@ Add action	Přidat akci
 Add animation	Přidat animaci
 Add autoload	Přidat automatické načtení
 Add bus	Přidat sběrnici
+Add colours	Přidat barvy
 Add effect	Přidat efekt
 Add item	Přidat položku
 Add key	Přidat klíč
@@ -129,6 +130,7 @@ Assertive	Důrazné
 Assistant	Asistent
 At its end	Na konci
 At most	Nejvýše
+At once	Najednou
 At rest	V klidu
 At the end	Na konci
 At the end and expand	Na konci a roztáhnout
@@ -239,6 +241,7 @@ Change a property of a node	Změnit vlastnost uzlu
 Change a setting of the custom material of a node	Změní nastavení vlastního materiálu uzlu
 Change the game's language	Změnit jazyk hry
 Change the shape of the pointer	Změní tvar ukazatele
+Changes	Změna
 Changes (1/s)	Změny (1/s)
 Character	Znak
 Characters After Shaping	Znaky po tvarování
@@ -289,11 +292,13 @@ Convex solid	Konvexní těleso
 Conveyor	Dopravník
 Copy	Kopírovat
 Corner	Roh
+Corner colours	Barvy rohů
 Corners	Rohy
 Corridorfunnel	Corridorfunnel
 Could not start the export	Export nelze spustit
 Counter Clockwise	Proti směru hodinových ručiček
 Cover	Pokrytí
+Covers colour	Kryje barvu
 Create	Vytvořit
 Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
 Cross	Kříž
@@ -318,6 +323,7 @@ Damps going out	Tlumení při roztažení
 Dark	Tmavé
 Darken corners	Ztmavit rohy
 Dead zone	Mrtvá zóna
+Decal	Obtisk
 Decal Atlas	Atlas nálepek
 Decal Cluster	Shluk nálepek
 Default	Výchozí
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (pomalé)
 FXAA (Fast)	FXAA (rychlé)
 Fade in and out	Náběh a doznění
 Fades	Mizí
+Fades downwards	Slábne dolů
+Fades from	Slábne od
+Fades upwards	Slábne nahoru
 Fades with distance	Slábne se vzdáleností
 Far	Daleko
 Feet on the ground	Nohy na zemi
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 pozvolna, jak x jd
 From one to the other	Od jednoho k druhému
 From the bone	Od kosti
 From, to	Od, do
+Front	Zepředu
 Frozen	Zmrazeno
 Frustum	Komolý jehlan
 Full	Plné
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru
 Give the signal and the function a name	Pojmenujte signál a funkci
 Gives every point handles to shape the curve with; a double click does it with one	Dá každému bodu táhla k tvarování křivky; dvojklik to udělá u jednoho
 Glass	Sklo
+Glow map	Mapa záře
 Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
@@ -509,6 +520,8 @@ Goes by	Řídí se
 Goes into	Vede do
 Goes to	Jde na
 Goes to…	Přejde do…
+Gone in	Zmizí za
+Gradient	Přechod
 Gravity	Gravitace
 Green	Zelená
 Grid	Mřížka
@@ -527,6 +540,7 @@ Handle	Táhlo
 Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
+Height seen	Viditelná výška
 Held by	Drží za
 Help	Nápověda
 Help Menu	Nabídka Nápověda
@@ -651,6 +665,7 @@ Let a held game go on	Pustit pozastavenou hru dál
 Lets it through	Propustí ji
 Letter size	Velikost písma
 Level	Vodorovně
+Lies on layers	Na vrstvách
 Lifetime	Životnost
 Light	Světlo
 Light Only	Pouze světlo
@@ -671,12 +686,15 @@ Lines	Čáry
 List	Seznam
 Listen	Poslechnout
 Listen to a signal of a node	Poslouchat signál uzlu
+Little by little	Postupně
 Loading banner	Banner načítání
 Local Billboard	Lokální billboard
 Logarithmic	Logaritmické
 Longest text	Nejdelší text
 Look	Pohled
 Look at what is picked	Podívat se na výběr
+Look from the front, the right or above	Pohled zepředu, zprava nebo shora
+Look from the other side	Pohled z druhé strany
 Looks	Dívá se
 Looks at	Dívá se na
 Looks from	Dívá se z
@@ -693,6 +711,8 @@ Make states from its animations	Vytvořit stavy z animací
 Makes a terrain of three by three tiles from this one	Vytvoří terén ze tří krát tří dlaždic od této
 Map of animations	Mapa animací
 Margin	Okraj
+Margin far	Okraj daleko
+Margin near	Okraj blízko
 Marked text	Označený text
 Mass	Hmotnost
 Material	Materiál
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Jeden pixel kresby jako část uv
 One raised to the other	Jedno umocněné druhým
 One shot	Jednorázové
 One way	Jednosměrné
+Only facing	Jen čelem
 Only from above	Jen shora
 Only rows of numbers have curves	Křivky mají jen řádky s čísly
 Only the view	Jen pohled
 Only this one	Jen tato
+Opacity	Krytí
 Opaque	Neprůhledné
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Vyberte stav nebo šipku. Tažením od tečky jednoho stavu k druhému je spojíte.
 Pick one more	Vybrat další
 Pick with a box in 3D	Výběr rámečkem ve 3D
+Picture	Obraz
 Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Pamatuje si
 Remove	Odebrat
 Remove a point	Odebrat bod
 Remove bus	Odebrat sběrnici
+Remove colour	Odebrat barvu
 Remove condition	Odebrat podmínku
 Rename	Přejmenovat
 Renamed; {} scenes updated	Přejmenováno; aktualizováno scén: {}
@@ -983,6 +1007,7 @@ Rotation	Otočení
 Rotation Only	Pouze otočení
 Roughness	Drsnost
 Round	Zaoblené
+Roundness	Zaoblení
 Row	Řádek
 Rows	Řádky
 Runs	Běží
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds	Sekundy
 Seconds since the game began	Sekund od začátku hry
 See-through	Průhledné
+Seen from	Vidět od
+Seen up to	Vidět do
 Sees layers	Vidí vrstvy
 Sees up to	Vidí do
 Segment	Úsečka
@@ -1040,6 +1067,7 @@ Shadow Atlas	Atlas stínů
 Shadow colour	Barva stínu
 Shadow moved	Posun stínu
 Shadow softness	Měkkost stínu
+Shadow up to	Stín do
 Shadows	Stíny
 Shadows Only	Pouze stíny
 Shake the gamepads, or one of them	Rozvibruje ovladače, nebo jeden z nich
@@ -1047,6 +1075,7 @@ Shape	Tvar
 Shape keys	Tvarové klíče
 Share of room	Podíl místa
 Sharp	Ostré
+Sharp up to	Nejostřejší roh
 Shift time	Doba řazení
 Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
@@ -1099,9 +1128,11 @@ Spin (°/s)	Otáčení (°/s)
 Spin over life	Otáčení během života
 SpotLight3D Cluster	Shluk SpotLight3D
 Spread	Rozptyl
+Spread evenly	Rozmístit rovnoměrně
 Spreads light	Rozkládá světlo
 Spring	Pružina
 Sprite	Sprite
+Square	Čtverec
 Start	Start
 Start a sound, fading in	Spustí zvuk s náběhem
 Start from the beginning	Spustit od začátku
@@ -1133,6 +1164,7 @@ Straight	Přímka
 Straighten	Narovnat
 Stream	Proud
 Strength	Síla
+Strength and brightness	Sytost a jas
 Stretch	Roztažení
 Sub Thread	Dílčí vlákno
 Subdivide	Rozdělit
@@ -1140,6 +1172,7 @@ Subtract	Odečíst
 Subtraction	Odečítání
 Suffix	Přípona
 Surface	Povrch
+Surface map	Mapa povrchu
 Surround	Obklopit
 Suspension	Odpružení
 Swap the docks	Prohodit panely
@@ -1302,6 +1335,7 @@ Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
 Turbulence	Turbulence
 Turn a node to face a point	Otočí uzel čelem k bodu
+Turn round	Otočit
 Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)
 Turned about the origin	Otočeno kolem počátku
@@ -1397,11 +1431,13 @@ While playing, {}	Při přehrávání {}
 Whole numbers	Celá čísla
 Width	Šířka
 Width Controls Height	Šířka určuje výšku
+Width curve	Křivka šířky
 Wind	Vítr
 Window Menu	Nabídka Okno
 Window controls	Ovládací prvky okna
 Windowed	V okně
 Wireframe	Drátový model
+With or without perspective	S perspektivou nebo bez ní
 With the keyboard	S klávesnicí
 Without effect yet	Zatím bez účinku
 Without sky	Bez oblohy

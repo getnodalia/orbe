@@ -596,3 +596,100 @@ alpha = there.w
         assert!(apart(&cpu, &bare, 3).0 > 0.2, "{name} changes nothing");
     }
 }
+
+/// Lines with colours and a width that change, with every kind of corner and end, and polygons
+/// with colours at their corners and pictures.
+fn drawn_lines() -> orbe_render::DrawList {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let places = |all: &[(f32, f32)]| {
+        let all = all.iter().map(|(x, y)| Variant::Vec2(Vec2::new(*x, *y)));
+        Variant::Array(all.collect())
+    };
+    let color = |r, g, b, a| Variant::Color(Color::new(r, g, b, a));
+    let ramp = Variant::Array(vec![
+        color(1.0, 0.2, 0.1, 1.0),
+        color(0.2, 0.9, 0.3, 0.6),
+        color(0.1, 0.3, 1.0, 1.0),
+    ]);
+    for (i, turn) in (0i64..3).zip([0.0f32, 1.0, 2.0]) {
+        let x = 4.0 + turn * 50.0;
+        let set = [
+            (
+                "points",
+                places(&[(x, 8.0), (x + 30.0, 12.0), (x + 4.0, 34.0)]),
+            ),
+            ("width", Variant::Float(9.0)),
+            ("joint_mode", Variant::Int(i)),
+            ("begin_cap_mode", Variant::Int(i)),
+            ("end_cap_mode", Variant::Int(2 - i)),
+            ("gradient", ramp.clone()),
+            ("sharp_limit", Variant::Float(4.0)),
+        ];
+        let l = t.add_child(root, &format!("L{i}"), "Line2D").unwrap();
+        for (key, v) in set {
+            t.set_property(l, key, v).unwrap();
+        }
+        if i == 1 {
+            let curve = places(&[(0.0, 0.2), (0.5, 1.0), (1.0, 0.1)]);
+            t.set_property(l, "width_curve", curve).unwrap();
+        }
+    }
+    let dashes = t.add_child(root, "Dashes", "Line2D").unwrap();
+    for (key, v) in [
+        ("points", places(&[(6.0, 50.0), (80.0, 50.0), (80.0, 90.0)])),
+        ("width", Variant::Float(6.0)),
+        ("texture", Variant::from("res://four.png")),
+        ("texture_mode", Variant::Int(1)),
+    ] {
+        t.set_property(dashes, key, v).unwrap();
+    }
+    for (i, filter) in (0i64..2).zip(["nearest", "linear"]) {
+        let x = 92.0 + 34.0 * i as f32;
+        let p = t.add_child(root, &format!("P{i}"), "Polygon2D").unwrap();
+        for (key, v) in [
+            (
+                "polygon",
+                places(&[(x, 50.0), (x + 28.0, 46.0), (x + 20.0, 92.0)]),
+            ),
+            ("texture", Variant::from("res://four.png")),
+            ("texture_filter", Variant::from(filter)),
+            ("texture_repeat", Variant::Int(2)),
+            ("texture_scale", Variant::Vec2(Vec2::new(0.21, 0.23))),
+            ("texture_rotation", Variant::Float(0.3)),
+            ("vertex_colors", ramp.clone()),
+        ] {
+            t.set_property(p, key, v).unwrap();
+        }
+    }
+    let mut textures = orbe_render::Textures::default();
+    let four = [
+        [255, 255, 255, 255],
+        [255, 120, 60, 200],
+        [60, 255, 90, 120],
+        [40, 60, 255, 255],
+    ];
+    let four = Texture::from_rgba8(2, 2, &four.concat()).unwrap();
+    assert!(textures.insert("res://four.png", four));
+    orbe_render::build_draw_list_with(&t, &textures)
+}
+
+#[test]
+fn lines_and_coloured_polygons_match_the_cpu_rasteriser() {
+    let list = drawn_lines();
+    assert_eq!(list.items.len(), 6);
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.1, 0.1, 0.1, 1.0);
+    let cpu = render(&list, 160, 100, clear).unwrap();
+    let card = gpu.render(&list, 160, 100, clear).unwrap();
+    let far = |by: u8| {
+        let pairs = cpu.pixels().chunks(4).zip(card.pixels().chunks(4));
+        pairs
+            .filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > by))
+            .count()
+    };
+    // Edges have other samples, and a crisp texel may fall on the other side of its edge.
+    eprintln!("{} {}", far(4), far(60));
+    assert!(far(4) <= 900, "{}", far(4));
+    assert!(far(60) <= 160, "{}", far(60));
+}

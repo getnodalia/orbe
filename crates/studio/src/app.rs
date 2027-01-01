@@ -44,6 +44,7 @@ use std::sync::mpsc::Receiver;
 use std::time::Instant;
 
 mod boxing;
+mod compass;
 pub(crate) mod debug;
 pub(crate) mod files;
 mod groups;
@@ -3272,6 +3273,7 @@ impl Studio {
                             self.performance_card(ui.ctx(), look, response.rect);
                         } else {
                             self.space_input(ui, look, &response, size, actions);
+                            compass::show(ui, look, response.rect, &mut self.orbit);
                             self.piece_strip(ui, look, actions);
                         }
                         return;

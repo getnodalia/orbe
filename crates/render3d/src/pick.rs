@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Finding what is under a point of the picture, and where a point of the world lands on it.
 
+use crate::lens::Lens;
 use crate::scene::{Camera3d, Object, Scene3d};
 use orbe_math::Vec3;
 
@@ -22,28 +23,23 @@ pub struct Hit {
     pub distance: f32,
 }
 
-fn usable(camera: &Camera3d, aspect: f32) -> bool {
-    camera.fov_y.is_finite()
-        && camera.fov_y > 0.0
-        && camera.fov_y < std::f32::consts::PI
-        && camera.near.is_finite()
-        && camera.near > 0.0
-        && aspect.is_finite()
-        && aspect > 0.0
-}
-
 impl Camera3d {
     /// The ray through the point `(u, v)` of a picture whose width over height is `aspect`. `u`
     /// runs from `0.0` at the left edge to `1.0` at the right and `v` from `0.0` at the top to
     /// `1.0` at the bottom. `None` for a camera or a point that is not a finite number.
     pub fn ray(&self, u: f32, v: f32, aspect: f32) -> Option<Ray> {
-        if !(usable(self, aspect) && u.is_finite() && v.is_finite()) {
-            return None;
+        let lens = self
+            .lens(aspect)
+            .filter(|_| u.is_finite() && v.is_finite())?;
+        let x = (u * 2.0 - 1.0) / lens.across;
+        let y = (1.0 - v * 2.0) / lens.up;
+        if lens.flat {
+            return Some(Ray {
+                origin: self.world.transform_point(Vec3::new(x, y, 0.0)),
+                direction: lens.ahead,
+            });
         }
-        let half = (self.fov_y / 2.0).tan();
-        let x = (u * 2.0 - 1.0) * aspect * half;
-        let y = (1.0 - v * 2.0) * half;
-        let origin = self.world.transform_point(Vec3::ZERO);
+        let origin = lens.eye;
         let toward = self.world.transform_point(Vec3::new(x, y, -1.0));
         let direction = (toward - origin).normalized()?;
         Some(Ray { origin, direction })
@@ -58,13 +54,9 @@ impl Camera3d {
     /// What projects many points onto a picture whose width over height is `aspect`. `None` for a
     /// camera that is not a place to look from.
     pub fn view(&self, aspect: f32) -> Option<View> {
-        let focal = 1.0 / (self.fov_y / 2.0).tan();
-        usable(self, aspect).then_some(())?;
         Some(View {
             inside: self.world.inverse()?,
-            across: focal / aspect,
-            up: focal,
-            near: self.near,
+            lens: self.lens(aspect)?,
         })
     }
 }
@@ -73,23 +65,21 @@ impl Camera3d {
 #[derive(Clone, Copy, Debug)]
 pub struct View {
     inside: orbe_math::Mat4,
-    across: f32,
-    up: f32,
-    near: f32,
+    lens: Lens,
 }
 
 impl View {
     fn flat(&self, p: Vec3) -> Option<(f32, f32)> {
-        let depth = -p.z;
-        let u = (self.across * p.x / depth + 1.0) * 0.5;
-        let v = (1.0 - self.up * p.y / depth) * 0.5;
+        let depth = self.lens.over(-p.z);
+        let u = (self.lens.across * p.x / depth + 1.0) * 0.5;
+        let v = (1.0 - self.lens.up * p.y / depth) * 0.5;
         (u.is_finite() && v.is_finite()).then_some((u, v))
     }
 
     /// Where `point` appears. `None` behind the near plane.
     pub fn point(&self, point: Vec3) -> Option<(f32, f32)> {
         let p = self.inside.transform_point(point);
-        (p.is_finite() && -p.z > self.near).then(|| self.flat(p))?
+        (p.is_finite() && -p.z > self.lens.near).then(|| self.flat(p))?
     }
 
     /// The two ends of what is seen of the line from `a` to `b`: what is behind the near plane is
@@ -99,7 +89,7 @@ impl View {
         if !(a.is_finite() && b.is_finite()) {
             return None;
         }
-        let edge = -self.near * 1.001;
+        let edge = -self.lens.near * 1.001;
         let cut = |from: Vec3, to: Vec3| {
             if from.z <= edge {
                 from
@@ -165,8 +155,16 @@ fn nearest_in(object: &Object, ray: &Ray) -> Option<f32> {
 /// The object `ray` meets first, with both faces of every triangle counting. Objects are drawn
 /// with a depth buffer, so the nearest hit is the one that is seen.
 pub fn pick(scene: &Scene3d, ray: &Ray) -> Option<Hit> {
+    pick_of(scene, ray, |_| true)
+}
+
+/// As [`pick`], of only the objects that `counts` says yes to.
+pub fn pick_of(scene: &Scene3d, ray: &Ray, counts: impl Fn(&Object) -> bool) -> Option<Hit> {
     let mut best: Option<Hit> = None;
     for (object, o) in scene.objects.iter().enumerate() {
+        if !counts(o) {
+            continue;
+        }
         if let Some(distance) = nearest_in(o, ray) {
             if best.is_none_or(|b| distance < b.distance) {
                 best = Some(Hit { object, distance });

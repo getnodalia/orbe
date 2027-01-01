@@ -94,6 +94,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "SoftBody3D" => "flag",
         "VehicleWheel3D" => "rotate",
         k if k.starts_with("CSG") => "cube",
+        "Decal" => "image",
         "ReflectionProbe" | "LookAtModifier3D" => "view",
         "BoneAttachment3D" => "pin",
         "TwoBoneIK3D" => "polyline",

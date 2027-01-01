@@ -66,6 +66,7 @@ Add action	Добавить действие
 Add animation	Добавить анимацию
 Add autoload	Добавить автозагрузку
 Add bus	Добавить шину
+Add colours	Добавить цвета
 Add effect	Добавить эффект
 Add item	Добавить элемент
 Add key	Добавить ключ
@@ -129,6 +130,7 @@ Assertive	Настойчивый
 Assistant	Ассистент
 At its end	В конце
 At most	Не больше
+At once	Сразу
 At rest	В покое
 At the end	В конце
 At the end and expand	В конце и растянуть
@@ -239,6 +241,7 @@ Change a property of a node	Изменить свойство узла
 Change a setting of the custom material of a node	Меняет настройку своего материала узла
 Change the game's language	Сменить язык игры
 Change the shape of the pointer	Меняет форму указателя
+Changes	Смена
 Changes (1/s)	Изменения (1/с)
 Character	Персонаж
 Characters After Shaping	Символы после формирования
@@ -289,11 +292,13 @@ Convex solid	Выпуклое тело
 Conveyor	Конвейер
 Copy	Копировать
 Corner	Угол
+Corner colours	Цвета углов
 Corners	Углы
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не удалось начать экспорт
 Counter Clockwise	Против часовой стрелки
 Cover	Заполнение
+Covers colour	Кроет цвет
 Create	Создать
 Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
 Cross	Крест
@@ -318,6 +323,7 @@ Damps going out	Гашение при отбое
 Dark	Тёмная
 Darken corners	Затемнять углы
 Dead zone	Мёртвая зона
+Decal	Наклейка
 Decal Atlas	Атлас декалей
 Decal Cluster	Кластер декалей
 Default	По умолчанию
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (медленно)
 FXAA (Fast)	FXAA (быстро)
 Fade in and out	Появление и уход
 Fades	Затухает
+Fades downwards	Тает вниз
+Fades from	Гаснет от
+Fades upwards	Тает вверх
 Fades with distance	Слабеет с расстоянием
 Far	Дальний
 Feet on the ground	Ноги на земле
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Плавно от 0 до 1, 
 From one to the other	От одного к другому
 From the bone	От кости
 From, to	От, до
+Front	Спереди
 Frozen	Заморожено
 Frustum	Усечённая пирамида
 Full	Полный
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Задайте слою т
 Give the signal and the function a name	Задайте имя сигналу и функции
 Gives every point handles to shape the curve with; a double click does it with one	Даёт каждой точке рычаги для формы кривой; двойной щелчок — только одной
 Glass	Стекло
+Glow map	Карта свечения
 Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
@@ -509,6 +520,8 @@ Goes by	Следует за
 Goes into	Идёт в
 Goes to	Идёт к
 Goes to…	Переходит в…
+Gone in	Гаснет за
+Gradient	Градиент
 Gravity	Гравитация
 Green	Зелёный
 Grid	Сетка
@@ -527,6 +540,7 @@ Handle	Ползунок
 Hears here	Слышит отсюда
 Height	Высота
 Height Controls Width	Высота задаёт ширину
+Height seen	Видимая высота
 Held by	Закреплено
 Help	Справка
 Help Menu	Меню справки
@@ -651,6 +665,7 @@ Let a held game go on	Продолжить остановленную игру
 Lets it through	Пропускает
 Letter size	Размер букв
 Level	Ровно
+Lies on layers	На слоях
 Lifetime	Время жизни
 Light	Свет
 Light Only	Только свет
@@ -671,12 +686,15 @@ Lines	Линии
 List	Список
 Listen	Прослушать
 Listen to a signal of a node	Слушать сигнал узла
+Little by little	Понемногу
 Loading banner	Баннер загрузки
 Local Billboard	Билборд (локальный)
 Logarithmic	Логарифмический
 Longest text	Самый длинный текст
 Look	Взгляд
 Look at what is picked	Показать выбранное
+Look from the front, the right or above	Смотреть спереди, справа или сверху
+Look from the other side	Смотреть с другой стороны
 Looks	Смотрит
 Looks at	Смотрит на
 Looks from	Смотрит из
@@ -693,6 +711,8 @@ Make states from its animations	Создать состояния из аним�
 Makes a terrain of three by three tiles from this one	Делает местность из трёх на три плиток начиная с этой
 Map of animations	Карта анимаций
 Margin	Отступ
+Margin far	Запас вдали
+Margin near	Запас вблизи
 Marked text	Выделенный текст
 Mass	Масса
 Material	Материал
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Один пиксель нарисо
 One raised to the other	Одно в степени другого
 One shot	Одиночный
 One way	Односторонний
+Only facing	Только лицом
 Only from above	Только сверху
 Only rows of numbers have curves	Кривые есть только у строк с числами
 Only the view	Только вид
 Only this one	Только эта
+Opacity	Непрозрачность
 Opaque	Непрозрачно
 Opaque Pre-Pass	Предпроход непрозрачных
 Open	Открыть
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Выберите узел в сцене 
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Выберите состояние или стрелку. Потяните от точки одного состояния к другому, чтобы их соединить.
 Pick one more	Выбрать ещё один
 Pick with a box in 3D	Выбрать рамкой в 3D
+Picture	Картинка
 Piece	Деталь
 Pieces	Части
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Помнит
 Remove	Удалить
 Remove a point	Удалить точку
 Remove bus	Удалить шину
+Remove colour	Убрать цвет
 Remove condition	Убрать условие
 Rename	Переименовать
 Renamed; {} scenes updated	Переименовано; обновлено сцен: {}
@@ -983,6 +1007,7 @@ Rotation	Поворот
 Rotation Only	Только поворот
 Roughness	Шероховатость
 Round	Скруглённый
+Roundness	Округлость
 Row	Строка
 Rows	Строки
 Runs	Работает
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Изменение размера по побочно�
 Seconds	Секунды
 Seconds since the game began	Секунд с начала игры
 See-through	Просвечивает
+Seen from	Видно от
+Seen up to	Видно до
 Sees layers	Видит слои
 Sees up to	Видит до
 Segment	Отрезок
@@ -1040,6 +1067,7 @@ Shadow Atlas	Атлас теней
 Shadow colour	Цвет тени
 Shadow moved	Сдвиг тени
 Shadow softness	Мягкость тени
+Shadow up to	Тень до
 Shadows	Тени
 Shadows Only	Только тени
 Shake the gamepads, or one of them	Заставляет вибрировать геймпады или один из них
@@ -1047,6 +1075,7 @@ Shape	Форма
 Shape keys	Ключи формы
 Share of room	Доля места
 Sharp	Резкий
+Sharp up to	Острота до
 Shift time	Время переключения
 Show	Показать
 Show Active Only	Показывать только активные
@@ -1099,9 +1128,11 @@ Spin (°/s)	Вращение (°/с)
 Spin over life	Вращение в течение жизни
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Разброс
+Spread evenly	Распределить равномерно
 Spreads light	Распределяет свет
 Spring	Пружина
 Sprite	Спрайт
+Square	Квадрат
 Start	Старт
 Start a sound, fading in	Запускает звук с нарастанием
 Start from the beginning	Начать сначала
@@ -1133,6 +1164,7 @@ Straight	Прямой
 Straighten	Выпрямить
 Stream	Поток
 Strength	Сила
+Strength and brightness	Насыщенность и яркость
 Stretch	Растянуть
 Sub Thread	Побочный поток
 Subdivide	Разделить
@@ -1140,6 +1172,7 @@ Subtract	Вычесть
 Subtraction	Вычитание
 Suffix	Суффикс
 Surface	Поверхность
+Surface map	Карта поверхности
 Surround	Окружение
 Suspension	Подвеска
 Swap the docks	Поменять панели местами
@@ -1302,6 +1335,7 @@ Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
 Turbulence	Турбулентность
 Turn a node to face a point	Повернуть узел лицом к точке
+Turn round	Развернуть
 Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
 Turned about the origin	Повёрнуто вокруг начала координат
@@ -1397,11 +1431,13 @@ While playing, {}	Во время воспроизведения: {}
 Whole numbers	Целые числа
 Width	Ширина
 Width Controls Height	Ширина задаёт высоту
+Width curve	Кривая ширины
 Wind	Ветер
 Window Menu	Меню «Окно»
 Window controls	Элементы управления окном
 Windowed	В окне
 Wireframe	Каркас
+With or without perspective	С перспективой или без неё
 With the keyboard	С клавиатурой
 Without effect yet	Пока без действия
 Without sky	Без неба

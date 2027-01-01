@@ -17,6 +17,7 @@ mod assistant;
 mod bends;
 mod chrome;
 mod coats;
+mod colors;
 mod curves;
 mod dialogs;
 mod emitters;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
+use crate::lens::Lens;
 use crate::projector::Slide;
 use crate::scene::Material;
 use crate::spring::Memory;
@@ -91,12 +92,11 @@ impl Skin {
 
     /// The part of a see-through surface at `depth` that is left so near the solid thing behind
     /// it, whose depth is `solid`, for a camera that sees from `near` to `far`.
-    pub(crate) fn softened(&self, depth: f32, solid: f32, (near, far): (f32, f32)) -> f32 {
+    pub(crate) fn softened(&self, depth: f32, solid: f32, lens: &Lens) -> f32 {
         if !(self.soft > 0.0 && self.see_through() && solid < 1.0) {
             return 1.0;
         }
-        let (a, b) = (far / (near - far), near * far / (near - far));
-        ((b / (solid + a) - b / (depth + a)) / self.soft).clamp(0.0, 1.0)
+        ((lens.away(solid) - lens.away(depth)) / self.soft).clamp(0.0, 1.0)
     }
 
     /// The least alpha that stops the light. A surface that adds light never does.
@@ -161,6 +161,7 @@ pub struct Model3d {
     data: OnceLock<Arc<Texture>>,
     /// That picture as a light throws it, once one does.
     slide: OnceLock<Arc<Slide>>,
+    numbers: OnceLock<Arc<Slide>>,
 }
 
 /// Whether the bytes begin like a PNG, JPEG or SVG picture.
@@ -193,6 +194,15 @@ impl Model3d {
         }
         let made = Arc::new(picture.as_data().ok()?);
         Some(Arc::clone(self.data.get_or_init(|| made)))
+    }
+
+    /// Those numbers as a decal lays them.
+    pub(crate) fn picture_numbers(&self) -> Option<Arc<Slide>> {
+        let picture = self.picture_data()?;
+        let made = self
+            .numbers
+            .get_or_init(|| Arc::new(Slide::numbers(&picture)));
+        Some(Arc::clone(made))
     }
 
     /// That picture as a light throws it.
@@ -367,6 +377,7 @@ impl Model3d {
             coat: None,
             data: OnceLock::new(),
             slide: OnceLock::new(),
+            numbers: OnceLock::new(),
         })
     }
 }

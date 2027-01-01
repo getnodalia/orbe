@@ -90,31 +90,47 @@ fn vs_main(v: VertexIn) -> VertexOut {
     return out;
 }
 
-fn texel(p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
-    return textureLoad(tex, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
+fn texel(p: vec2<i32>, dims: vec2<i32>, tiled: bool) -> vec4<f32> {
+    let held = clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1));
+    return textureLoad(tex, select(held, ((p % dims) + dims) % dims, tiled), 0);
 }
 
-@fragment
-fn fs_nearest(v: VertexOut) -> @location(0) vec4<f32> {
+// Where in the texture, in its texels.
+fn place(uv: vec2<f32>, dims: vec2<i32>, tiled: bool) -> vec2<f32> {
+    let held = clamp(uv, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0));
+    return select(held, fract(uv), tiled) * vec2<f32>(dims);
+}
+
+fn crisp(v: VertexOut, tiled: bool) -> vec4<f32> {
     let dims = vec2<i32>(textureDimensions(tex));
-    let f = clamp(v.uv, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0)) * vec2<f32>(dims);
-    let t = texel(vec2<i32>(floor(f)), dims);
+    let t = texel(vec2<i32>(floor(place(v.uv, dims, tiled))), dims, tiled);
     return vec4<f32>(t.rgb * v.color.rgb * light_at(v.clip.xy), t.a * v.color.a);
 }
 
-@fragment
-fn fs_linear(v: VertexOut) -> @location(0) vec4<f32> {
+fn blended(v: VertexOut, tiled: bool) -> vec4<f32> {
     let dims = vec2<i32>(textureDimensions(tex));
-    let f = clamp(v.uv, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0)) * vec2<f32>(dims);
-    let g = f - vec2<f32>(0.5, 0.5);
+    let g = place(v.uv, dims, tiled) - vec2<f32>(0.5, 0.5);
     let base = floor(g);
     let w = g - base;
     let p = vec2<i32>(base);
-    let top = mix(texel(p, dims), texel(p + vec2<i32>(1, 0), dims), w.x);
-    let bottom = mix(texel(p + vec2<i32>(0, 1), dims), texel(p + vec2<i32>(1, 1), dims), w.x);
+    let top = mix(texel(p, dims, tiled), texel(p + vec2<i32>(1, 0), dims, tiled), w.x);
+    let low = texel(p + vec2<i32>(0, 1), dims, tiled);
+    let bottom = mix(low, texel(p + vec2<i32>(1, 1), dims, tiled), w.x);
     let t = mix(top, bottom, w.y);
     return vec4<f32>(t.rgb * v.color.rgb * light_at(v.clip.xy), t.a * v.color.a);
 }
+
+@fragment
+fn fs_nearest(v: VertexOut) -> @location(0) vec4<f32> { return crisp(v, false); }
+
+@fragment
+fn fs_linear(v: VertexOut) -> @location(0) vec4<f32> { return blended(v, false); }
+
+@fragment
+fn fs_tiled_nearest(v: VertexOut) -> @location(0) vec4<f32> { return crisp(v, true); }
+
+@fragment
+fn fs_tiled_linear(v: VertexOut) -> @location(0) vec4<f32> { return blended(v, true); }
 "#;
 
 /// Adds one light to the light map, as `Lighting::map` does: one triangle over the whole picture,
@@ -205,6 +221,8 @@ pub(crate) struct Pipelines {
     flat: wgpu::RenderPipeline,
     nearest: wgpu::RenderPipeline,
     linear: wgpu::RenderPipeline,
+    tiled_nearest: wgpu::RenderPipeline,
+    tiled_linear: wgpu::RenderPipeline,
     light: wgpu::RenderPipeline,
     pub(crate) frame_layout: wgpu::BindGroupLayout,
     pub(crate) texture_layout: wgpu::BindGroupLayout,
@@ -415,6 +433,8 @@ impl Pipelines {
             )
         };
         let (nearest, linear) = (textured("fs_nearest"), textured("fs_linear"));
+        let tiled_nearest = textured("fs_tiled_nearest");
+        let tiled_linear = textured("fs_tiled_linear");
         let light = pipeline(
             device,
             Recipe {
@@ -434,6 +454,8 @@ impl Pipelines {
             flat,
             nearest,
             linear,
+            tiled_nearest,
+            tiled_linear,
             light,
             frame_layout,
             texture_layout,
@@ -923,6 +945,8 @@ impl Gpu {
                         let pipeline = match filter {
                             Filter::Linear => &self.flat.linear,
                             Filter::Nearest => &self.flat.nearest,
+                            Filter::TiledLinear => &self.flat.tiled_linear,
+                            Filter::TiledNearest => &self.flat.tiled_nearest,
                         };
                         (pipeline, &sprites)
                     }

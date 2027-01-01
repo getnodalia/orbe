@@ -66,6 +66,7 @@ Add action	Tambah aksi
 Add animation	Tambah animasi
 Add autoload	Tambah autoload
 Add bus	Tambah bus
+Add colours	Tambah warna
 Add effect	Tambah efek
 Add item	Tambah item
 Add key	Tambah kunci
@@ -129,6 +130,7 @@ Assertive	Tegas
 Assistant	Asisten
 At its end	Di akhir
 At most	Paling banyak
+At once	Sekaligus
 At rest	Diam
 At the end	Di akhir
 At the end and expand	Di akhir dan perluas
@@ -239,6 +241,7 @@ Change a property of a node	Ubah properti sebuah node
 Change a setting of the custom material of a node	Ubah setelan material khusus sebuah node
 Change the game's language	Ganti bahasa gim
 Change the shape of the pointer	Mengubah bentuk penunjuk
+Changes	Berubah
 Changes (1/s)	Perubahan (1/s)
 Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
@@ -289,11 +292,13 @@ Convex solid	Padat cembung
 Conveyor	Konveyor
 Copy	Salin
 Corner	Sudut
+Corner colours	Warna sudut
 Corners	Sudut
 Corridorfunnel	Corridorfunnel
 Could not start the export	Tidak dapat memulai ekspor
 Counter Clockwise	Berlawanan jarum jam
 Cover	Tutupi
+Covers colour	Menutup warna
 Create	Buat
 Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
 Cross	Silang
@@ -318,6 +323,7 @@ Damps going out	Redaman saat melepas
 Dark	Gelap
 Darken corners	Gelapkan sudut
 Dead zone	Zona mati
+Decal	Stiker
 Decal Atlas	Atlas dekal
 Decal Cluster	Kluster dekal
 Default	Standar
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (Lambat)
 FXAA (Fast)	FXAA (Cepat)
 Fade in and out	Muncul dan pudar
 Fades	Memudar
+Fades downwards	Pudar ke bawah
+Fades from	Pudar dari
+Fades upwards	Pudar ke atas
 Fades with distance	Memudar menurut jarak
 Far	Jauh
 Feet on the ground	Kaki di tanah
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Dari 0 ke 1 dengan lembut sa
 From one to the other	Dari satu ke yang lain
 From the bone	Dari tulang
 From, to	Dari, ke
+Front	Depan
 Frozen	Dibekukan
 Frustum	Frustum
 Full	Penuh
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau 
 Give the signal and the function a name	Beri nama sinyal dan fungsi
 Gives every point handles to shape the curve with; a double click does it with one	Memberi setiap titik gagang untuk membentuk kurva; klik dua kali untuk satu titik saja
 Glass	Kaca
+Glow map	Peta pendar
 Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
 Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
@@ -509,6 +520,8 @@ Goes by	Mengikuti
 Goes into	Masuk ke
 Goes to	Menuju
 Goes to…	Pindah ke…
+Gone in	Hilang dalam
+Gradient	Gradien
 Gravity	Gravitasi
 Green	Hijau
 Grid	Kisi
@@ -527,6 +540,7 @@ Handle	Pegangan
 Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
+Height seen	Tinggi terlihat
 Held by	Ditahan di
 Help	Bantuan
 Help Menu	Menu Bantuan
@@ -651,6 +665,7 @@ Let a held game go on	Lanjutkan permainan yang tertahan
 Lets it through	Meneruskannya
 Letter size	Ukuran huruf
 Level	Datar
+Lies on layers	Pada lapisan
 Lifetime	Masa hidup
 Light	Cahaya
 Light Only	Cahaya saja
@@ -671,12 +686,15 @@ Lines	Garis
 List	Daftar
 Listen	Dengarkan
 Listen to a signal of a node	Dengarkan sinyal sebuah node
+Little by little	Sedikit demi sedikit
 Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
 Logarithmic	Logaritmik
 Longest text	Teks terpanjang
 Look	Pandangan
 Look at what is picked	Lihat yang dipilih
+Look from the front, the right or above	Lihat dari depan, kanan, atau atas
+Look from the other side	Lihat dari sisi sebaliknya
 Looks	Melihat
 Looks at	Melihat ke
 Looks from	Melihat dari
@@ -693,6 +711,8 @@ Make states from its animations	Buat status dari animasinya
 Makes a terrain of three by three tiles from this one	Membuat medan dari tiga kali tiga ubin mulai dari ini
 Map of animations	Peta animasi
 Margin	Margin
+Margin far	Margin jauh
+Margin near	Margin dekat
 Marked text	Teks ditandai
 Mass	Massa
 Material	Bahan
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Satu piksel dari yang digambar, seba
 One raised to the other	Satu dipangkatkan yang lain
 One shot	Sekali jalan
 One way	Satu arah
+Only facing	Hanya menghadap
 Only from above	Hanya dari atas
 Only rows of numbers have curves	Hanya baris angka yang memiliki kurva
 Only the view	Hanya tampilan
 Only this one	Hanya ini
+Opacity	Opasitas
 Opaque	Buram
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Pilih node di adegan atau di tampilan
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Pilih status atau panah. Seret dari titik sebuah status ke status lain untuk menghubungkannya.
 Pick one more	Pilih satu lagi
 Pick with a box in 3D	Pilih dengan kotak di 3D
+Picture	Gambar
 Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Mengingat
 Remove	Hapus
 Remove a point	Hapus sebuah titik
 Remove bus	Hapus bus
+Remove colour	Hapus warna
 Remove condition	Hapus syarat
 Rename	Ganti nama
 Renamed; {} scenes updated	Diganti namanya; {} adegan diperbarui
@@ -983,6 +1007,7 @@ Rotation	Rotasi
 Rotation Only	Rotasi saja
 Roughness	Kekasaran
 Round	Bulat
+Roundness	Kebulatan
 Row	Baris
 Rows	Baris
 Runs	Berjalan
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds	Detik
 Seconds since the game began	Detik sejak game dimulai
 See-through	Tembus pandang
+Seen from	Terlihat dari
+Seen up to	Terlihat sampai
 Sees layers	Melihat lapisan
 Sees up to	Melihat hingga
 Segment	Segmen
@@ -1040,6 +1067,7 @@ Shadow Atlas	Atlas bayangan
 Shadow colour	Warna bayangan
 Shadow moved	Geser bayangan
 Shadow softness	Kelembutan bayangan
+Shadow up to	Bayangan sampai
 Shadows	Bayangan
 Shadows Only	Bayangan saja
 Shake the gamepads, or one of them	Menggetarkan gamepad, atau salah satunya
@@ -1047,6 +1075,7 @@ Shape	Bentuk
 Shape keys	Kunci bentuk
 Share of room	Bagian ruang
 Sharp	Tajam
+Sharp up to	Runcing hingga
 Shift time	Waktu pindah
 Show	Tampilkan
 Show Active Only	Tampilkan yang aktif saja
@@ -1099,9 +1128,11 @@ Spin (°/s)	Putaran (°/d)
 Spin over life	Putaran sepanjang umur
 SpotLight3D Cluster	Kluster SpotLight3D
 Spread	Sebaran
+Spread evenly	Sebar merata
 Spreads light	Sebarkan cahaya
 Spring	Pegas
 Sprite	Sprite
+Square	Persegi
 Start	Mulai
 Start a sound, fading in	Memulai suara dengan perlahan
 Start from the beginning	Mulai dari awal
@@ -1133,6 +1164,7 @@ Straight	Lurus
 Straighten	Luruskan
 Stream	Aliran
 Strength	Kekuatan
+Strength and brightness	Kekuatan dan kecerahan
 Stretch	Regangkan
 Sub Thread	Sub thread
 Subdivide	Bagi
@@ -1140,6 +1172,7 @@ Subtract	Kurangi
 Subtraction	Pengurangan
 Suffix	Akhiran
 Surface	Permukaan
+Surface map	Peta permukaan
 Surround	Surround
 Suspension	Suspensi
 Swap the docks	Tukar panel
@@ -1302,6 +1335,7 @@ Trim Nothing	Jangan potong
 Trim Words	Potong kata
 Turbulence	Turbulensi
 Turn a node to face a point	Putar simpul agar menghadap ke suatu titik
+Turn round	Balikkan
 Turn the piece (T)	Putar keping (T)
 Turned (°)	Kemiringan (°)
 Turned about the origin	Diputar mengelilingi titik asal
@@ -1397,11 +1431,13 @@ While playing, {}	Saat memutar, {}
 Whole numbers	Bilangan bulat
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi
+Width curve	Kurva lebar
 Wind	Angin
 Window Menu	Menu Jendela
 Window controls	Kontrol jendela
 Windowed	Dalam jendela
 Wireframe	Kerangka kawat
+With or without perspective	Dengan atau tanpa perspektif
 With the keyboard	Dengan papan ketik
 Without effect yet	Belum berpengaruh
 Without sky	Tanpa langit

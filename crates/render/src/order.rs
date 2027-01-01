@@ -129,7 +129,7 @@ impl Order {
 fn middle(item: &DrawItem) -> f32 {
     let half = match &item.shape {
         Shape::Rect(size) | Shape::Sprite { size, .. } => Vec2::new(size.x / 2.0, size.y / 2.0),
-        Shape::Polygon(_) => Vec2::ZERO,
+        Shape::Polygon(_) | Shape::Faces(_) => Vec2::ZERO,
     };
     item.world.apply(half).y
 }

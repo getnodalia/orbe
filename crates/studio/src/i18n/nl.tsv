@@ -66,6 +66,7 @@ Add action	Actie toevoegen
 Add animation	Animatie toevoegen
 Add autoload	Autoload toevoegen
 Add bus	Bus toevoegen
+Add colours	Kleuren toevoegen
 Add effect	Effect toevoegen
 Add item	Item toevoegen
 Add key	Sleutel toevoegen
@@ -129,6 +130,7 @@ Assertive	Assertief
 Assistant	Assistent
 At its end	Aan het einde
 At most	Hooguit
+At once	Ineens
 At rest	In rust
 At the end	Aan het einde
 At the end and expand	Aan het einde en uitbreiden
@@ -239,6 +241,7 @@ Change a property of a node	Een eigenschap van een node wijzigen
 Change a setting of the custom material of a node	Een instelling van het eigen materiaal van een node wijzigen
 Change the game's language	De taal van het spel wijzigen
 Change the shape of the pointer	Verandert de vorm van de aanwijzer
+Changes	Wisselt
 Changes (1/s)	Wisselingen (1/s)
 Character	Teken
 Characters After Shaping	Tekens na vormgeving
@@ -289,11 +292,13 @@ Convex solid	Convexe massieve vorm
 Conveyor	Transportband
 Copy	Kopiëren
 Corner	Hoek
+Corner colours	Hoekkleuren
 Corners	Hoeken
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kon de export niet starten
 Counter Clockwise	Tegen de klok in
 Cover	Bedekken
+Covers colour	Dekt kleur
 Create	Maken
 Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
 Cross	Kruis
@@ -318,6 +323,7 @@ Damps going out	Demping bij uitveren
 Dark	Donker
 Darken corners	Hoeken donkerder maken
 Dead zone	Dode zone
+Decal	Sticker
 Decal Atlas	Decal-atlas
 Decal Cluster	Decal-cluster
 Default	Standaard
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
 Fade in and out	In- en uitfaden
 Fades	Vervaagt
+Fades downwards	Vervaagt omlaag
+Fades from	Vervaagt vanaf
+Fades upwards	Vervaagt omhoog
 Fades with distance	Neemt af met de afstand
 Far	Ver
 Feet on the ground	Voeten op de grond
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Geleidelijk van 0 tot 1 terw
 From one to the other	Van de een naar de ander
 From the bone	Vanaf bot
 From, to	Van, tot
+Front	Voor
 Frozen	Bevroren
 Frustum	Frustum
 Full	Vol
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Geef de laag een textuur o
 Give the signal and the function a name	Geef het signaal en de functie een naam
 Gives every point handles to shape the curve with; a double click does it with one	Geeft elk punt handgrepen om de kromme te vormen; dubbelklikken doet het bij één
 Glass	Glas
+Glow map	Gloedkaart
 Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
@@ -509,6 +520,8 @@ Goes by	Volgt
 Goes into	Gaat naar
 Goes to	Gaat naar
 Goes to…	Gaat naar…
+Gone in	Weg in
+Gradient	Kleurverloop
 Gravity	Zwaartekracht
 Green	Groen
 Grid	Raster
@@ -527,6 +540,7 @@ Handle	Greep
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
+Height seen	Zichtbare hoogte
 Held by	Vast aan
 Help	Help
 Help Menu	Helpmenu
@@ -651,6 +665,7 @@ Let a held game go on	Een stilgezet spel laten doorgaan
 Lets it through	Laat hem door
 Letter size	Lettergrootte
 Level	Vlak
+Lies on layers	Op lagen
 Lifetime	Levensduur
 Light	Licht
 Light Only	Alleen licht
@@ -671,12 +686,15 @@ Lines	Lijnen
 List	Lijst
 Listen	Beluisteren
 Listen to a signal of a node	Luisteren naar een signaal van een node
+Little by little	Geleidelijk
 Loading banner	Laadbanner
 Local Billboard	Lokale billboard
 Logarithmic	Logaritmisch
 Longest text	Langste tekst
 Look	Blik
 Look at what is picked	Kijk naar wat gekozen is
+Look from the front, the right or above	Van voren, rechts of boven bekijken
+Look from the other side	Van de andere kant bekijken
 Looks	Kijkt
 Looks at	Kijkt naar
 Looks from	Kijkt vanaf
@@ -693,6 +711,8 @@ Make states from its animations	Toestanden maken van de animaties
 Makes a terrain of three by three tiles from this one	Maakt een terrein van drie bij drie tegels vanaf deze
 Map of animations	Kaart van animaties
 Margin	Marge
+Margin far	Marge ver
+Margin near	Marge dichtbij
 Marked text	Gemarkeerde tekst
 Mass	Massa
 Material	Materiaal
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Eén pixel van het getekende, als de
 One raised to the other	De een tot de macht van de ander
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
+Only facing	Alleen naar voren
 Only from above	Van bovenaf
 Only rows of numbers have curves	Alleen rijen met getallen hebben curven
 Only the view	Alleen de weergave
 Only this one	Alleen deze
+Opacity	Dekking
 Opaque	Dekkend
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Kies een node in de scène of in het bee
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Kies een toestand of een pijl. Sleep van de stip van een toestand naar een andere om ze te verbinden.
 Pick one more	Nog een kiezen
 Pick with a box in 3D	Kiezen met een kader in 3D
+Picture	Beeld
 Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Onthoudt
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
 Remove bus	Bus verwijderen
+Remove colour	Kleur verwijderen
 Remove condition	Voorwaarde verwijderen
 Rename	Hernoemen
 Renamed; {} scenes updated	Hernoemd; {} scènes bijgewerkt
@@ -983,6 +1007,7 @@ Rotation	Rotatie
 Rotation Only	Alleen rotatie
 Roughness	Ruwheid
 Round	Afgerond
+Roundness	Rondheid
 Row	Rij
 Rows	Rijen
 Runs	Werkt
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds	Seconden
 Seconds since the game began	Seconden sinds het spel startte
 See-through	Doorzichtig
+Seen from	Te zien vanaf
+Seen up to	Te zien tot
 Sees layers	Ziet lagen
 Sees up to	Ziet tot
 Segment	Segment
@@ -1040,6 +1067,7 @@ Shadow Atlas	Schaduwatlas
 Shadow colour	Schaduwkleur
 Shadow moved	Verschoven schaduw
 Shadow softness	Zachtheid van de schaduw
+Shadow up to	Schaduw tot
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
 Shake the gamepads, or one of them	Laat de gamepads, of een ervan, trillen
@@ -1047,6 +1075,7 @@ Shape	Vorm
 Shape keys	Vormsleutels
 Share of room	Deel van de ruimte
 Sharp	Scherp
+Sharp up to	Scherp tot
 Shift time	Schakeltijd
 Show	Tonen
 Show Active Only	Alleen actieve tonen
@@ -1099,9 +1128,11 @@ Spin (°/s)	Draaiing (°/s)
 Spin over life	Draaiing tijdens het leven
 SpotLight3D Cluster	SpotLight3D-cluster
 Spread	Spreiding
+Spread evenly	Gelijk verdelen
 Spreads light	Verdeelt het licht
 Spring	Veer
 Sprite	Sprite
+Square	Vierkant
 Start	Start
 Start a sound, fading in	Start een geluid dat opkomt
 Start from the beginning	Opnieuw beginnen
@@ -1133,6 +1164,7 @@ Straight	Recht
 Straighten	Rechtmaken
 Stream	Stroom
 Strength	Sterkte
+Strength and brightness	Verzadiging en helderheid
 Stretch	Uitrekken
 Sub Thread	Subthread
 Subdivide	Onderverdelen
@@ -1140,6 +1172,7 @@ Subtract	Aftrekken
 Subtraction	Aftrekking
 Suffix	Achtervoegsel
 Surface	Oppervlak
+Surface map	Oppervlakkaart
 Surround	Surround
 Suspension	Vering
 Swap the docks	Panelen verwisselen
@@ -1302,6 +1335,7 @@ Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
 Turbulence	Turbulentie
 Turn a node to face a point	Een knoop naar een punt draaien
+Turn round	Omdraaien
 Turn the piece (T)	Stuk draaien (T)
 Turned (°)	Gedraaid (°)
 Turned about the origin	Om de oorsprong gedraaid
@@ -1397,11 +1431,13 @@ While playing, {}	Tijdens het afspelen, {}
 Whole numbers	Hele getallen
 Width	Breedte
 Width Controls Height	Breedte bepaalt hoogte
+Width curve	Breedtecurve
 Wind	Wind
 Window Menu	Vensermenu
 Window controls	Vensterbediening
 Windowed	In venster
 Wireframe	Draadmodel
+With or without perspective	Met of zonder perspectief
 With the keyboard	Met het toetsenbord
 Without effect yet	Nog zonder effect
 Without sky	Zonder lucht

@@ -16,6 +16,31 @@ pub enum Filter {
     Nearest,
     /// A blend of the four nearest texels.
     Linear,
+    /// The nearest texel of a picture that repeats.
+    TiledNearest,
+    /// A blend of the four nearest texels of a picture that repeats.
+    TiledLinear,
+}
+
+impl Filter {
+    /// Whether it blends texels.
+    pub fn is_smooth(self) -> bool {
+        matches!(self, Filter::Linear | Filter::TiledLinear)
+    }
+
+    /// Whether the picture repeats past its edges.
+    pub fn is_tiled(self) -> bool {
+        matches!(self, Filter::TiledNearest | Filter::TiledLinear)
+    }
+
+    /// The same one on a picture that repeats.
+    pub fn tiled(self) -> Filter {
+        if self.is_smooth() {
+            Filter::TiledLinear
+        } else {
+            Filter::TiledNearest
+        }
+    }
 }
 
 /// An RGBA image in linear colour with straight (not premultiplied) alpha, rows from the top.
@@ -183,23 +208,38 @@ impl Texture {
     /// clamped. Non-finite coordinates sample the top-left texel.
     pub fn sample(&self, u: f32, v: f32, filter: Filter) -> [f32; 4] {
         let (u, v) = if u.is_finite() && v.is_finite() {
-            (u.clamp(0.0, 1.0), v.clamp(0.0, 1.0))
+            let held = |t: f32| {
+                if filter.is_tiled() {
+                    t - t.floor()
+                } else {
+                    t.clamp(0.0, 1.0)
+                }
+            };
+            (held(u), held(v))
         } else {
             (0.0, 0.0)
         };
         let fx = u * self.width as f32;
         let fy = v * self.height as f32;
-        match filter {
-            Filter::Nearest => self.texel(fx.floor() as i64, fy.floor() as i64),
-            Filter::Linear => {
+        let (wide, high) = (i64::from(self.width.max(1)), i64::from(self.height.max(1)));
+        let texel = |x: i64, y: i64| {
+            if filter.is_tiled() {
+                self.texel(x.rem_euclid(wide), y.rem_euclid(high))
+            } else {
+                self.texel(x, y)
+            }
+        };
+        match filter.is_smooth() {
+            false => texel(fx.floor() as i64, fy.floor() as i64),
+            true => {
                 let (gx, gy) = (fx - 0.5, fy - 0.5);
                 let (x0, y0) = (gx.floor(), gy.floor());
                 let (tx, ty) = (gx - x0, gy - y0);
                 let (x0, y0) = (x0 as i64, y0 as i64);
-                let a = self.texel(x0, y0);
-                let b = self.texel(x0 + 1, y0);
-                let c = self.texel(x0, y0 + 1);
-                let d = self.texel(x0 + 1, y0 + 1);
+                let a = texel(x0, y0);
+                let b = texel(x0 + 1, y0);
+                let c = texel(x0, y0 + 1);
+                let d = texel(x0 + 1, y0 + 1);
                 let mut out = [0.0; 4];
                 for (i, o) in out.iter_mut().enumerate() {
                     let at = |t: &[f32; 4]| t.get(i).copied().unwrap_or(0.0);

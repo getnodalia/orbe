@@ -66,6 +66,7 @@ Add action	Művelet hozzáadása
 Add animation	Animáció hozzáadása
 Add autoload	Automatikus betöltés hozzáadása
 Add bus	Busz hozzáadása
+Add colours	Színek hozzáadása
 Add effect	Effekt hozzáadása
 Add item	Elem hozzáadása
 Add key	Kulcs hozzáadása
@@ -129,6 +130,7 @@ Assertive	Határozott
 Assistant	Asszisztens
 At its end	A végén
 At most	Legfeljebb
+At once	Egyszerre
 At rest	Nyugalomban
 At the end	A végén
 At the end and expand	A végén és kibontva
@@ -239,6 +241,7 @@ Change a property of a node	Csomópont tulajdonságának módosítása
 Change a setting of the custom material of a node	Egy csomópont egyéni anyagának beállítását módosítja
 Change the game's language	A játék nyelvének váltása
 Change the shape of the pointer	Megváltoztatja a mutató alakját
+Changes	Váltás
 Changes (1/s)	Változás (1/s)
 Character	Karakter
 Characters After Shaping	Karakterek alakítás után
@@ -289,11 +292,13 @@ Convex solid	Konvex test
 Conveyor	Szállítószalag
 Copy	Másolás
 Corner	Sarok
+Corner colours	Sarkok színei
 Corners	Sarkok
 Corridorfunnel	Corridorfunnel
 Could not start the export	Az exportálás nem indítható el
 Counter Clockwise	Óramutató járásával ellentétes
 Cover	Fedés
+Covers colour	Fedi a színt
 Create	Létrehozás
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
 Cross	Kereszt
@@ -318,6 +323,7 @@ Damps going out	Csillapítás kifelé
 Dark	Sötét
 Darken corners	Sarkok sötétítése
 Dead zone	Holt zóna
+Decal	Matrica
 Decal Atlas	Matricaatlasz
 Decal Cluster	Matricaklaszter
 Default	Alapértelmezett
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
 Fade in and out	Be- és kiúszás
 Fades	Elhalványul
+Fades downwards	Lefelé halványul
+Fades from	Halványul ettől
+Fades upwards	Felfelé halványul
 Fades with distance	Távolsággal gyengül
 Far	Távoli
 Feet on the ground	Lábak a talajon
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	0-ról 1-re lágyan, ahogy x
 From one to the other	Egyikből a másikba
 From the bone	Ettől a csonttól
 From, to	Ettől, eddig
+Front	Elöl
 Frozen	Befagyasztva
 Frustum	Csonka gúla
 Full	Teljes
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Adj a rétegnek textúrát
 Give the signal and the function a name	Nevezd el a jelet és a függvényt
 Gives every point handles to shape the curve with; a double click does it with one	Minden pontnak fogantyút ad a görbe formázásához; dupla kattintással csak egynek
 Glass	Üveg
+Glow map	Ragyogástérkép
 Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
@@ -509,6 +520,8 @@ Goes by	Ehhez igazodik
 Goes into	Ide megy
 Goes to	Ide megy
 Goes to…	Átmegy ide…
+Gone in	Eltűnik ennyi alatt
+Gradient	Színátmenet
 Gravity	Gravitáció
 Green	Zöld
 Grid	Rács
@@ -527,6 +540,7 @@ Handle	Fogantyú
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
+Height seen	Látható magasság
 Held by	Rögzítve
 Help	Súgó
 Help Menu	Súgó menü
@@ -651,6 +665,7 @@ Let a held game go on	A megállított játék folytatása
 Lets it through	Átengedi
 Letter size	Betűméret
 Level	Vízszintes
+Lies on layers	Ezeken a rétegeken
 Lifetime	Élettartam
 Light	Fény
 Light Only	Csak fény
@@ -671,12 +686,15 @@ Lines	Vonalak
 List	Lista
 Listen	Meghallgatás
 Listen to a signal of a node	Egy csomópont jelére figyelés
+Little by little	Fokozatosan
 Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
 Logarithmic	Logaritmikus
 Longest text	Leghosszabb szöveg
 Look	Tekintet
 Look at what is picked	Ugrás a kijelöltekre
+Look from the front, the right or above	Nézet elölről, jobbról vagy felülről
+Look from the other side	Nézet a másik oldalról
 Looks	Néz
 Looks at	Erre néz
 Looks from	Innen néz
@@ -693,6 +711,8 @@ Make states from its animations	Állapotok készítése az animációkból
 Makes a terrain of three by three tiles from this one	Háromszor három csempéből terepet készít ettől kezdve
 Map of animations	Animációk térképe
 Margin	Margó
+Margin far	Távoli ráhagyás
+Margin near	Közeli ráhagyás
 Marked text	Kijelölt szöveg
 Mass	Tömeg
 Material	Anyag
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	A rajzolat egy képpontja az uv rés
 One raised to the other	Egyik a másik hatványára emelve
 One shot	Egylövetes
 One way	Egyirányú
+Only facing	Csak szemből
 Only from above	Csak felülről
 Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
 Only the view	Csak a nézet
 Only this one	Csak ez
+Opacity	Átlátszatlanság
 Opaque	Átlátszatlan
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy 
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Válassz egy állapotot vagy nyilat. Húzd az egyik állapot pontját a másikra az összekötéshez.
 Pick one more	Még egy kijelölése
 Pick with a box in 3D	Kijelölés kerettel 3D-ben
+Picture	Kép
 Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Emlékszik
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
 Remove bus	Busz eltávolítása
+Remove colour	Szín eltávolítása
 Remove condition	Feltétel eltávolítása
 Rename	Átnevezés
 Renamed; {} scenes updated	Átnevezve; {} jelenet frissítve
@@ -983,6 +1007,7 @@ Rotation	Forgatás
 Rotation Only	Csak forgatás
 Roughness	Érdesség
 Round	Lekerekített
+Roundness	Kerekség
 Row	Sor
 Rows	Sorok
 Runs	Fut
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds	Másodpercek
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
+Seen from	Látszik ettől
+Seen up to	Látszik eddig
 Sees layers	Látott rétegek
 Sees up to	Eddig lát
 Segment	Szakasz
@@ -1040,6 +1067,7 @@ Shadow Atlas	Árnyék-atlasz
 Shadow colour	Árnyékszín
 Shadow moved	Árnyék eltolása
 Shadow softness	Árnyék lágysága
+Shadow up to	Árnyék eddig
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
 Shake the gamepads, or one of them	Megrezegteti a kontrollereket vagy az egyiket
@@ -1047,6 +1075,7 @@ Shape	Alakzat
 Shape keys	Alakkulcsok
 Share of room	Rész a helyből
 Sharp	Éles
+Sharp up to	Legélesebb csúcs
 Shift time	Váltási idő
 Show	Megjelenítés
 Show Active Only	Csak az aktívak megjelenítése
@@ -1099,9 +1128,11 @@ Spin (°/s)	Forgás (°/s)
 Spin over life	Forgás az élettartam során
 SpotLight3D Cluster	SpotLight3D-klaszter
 Spread	Szóródás
+Spread evenly	Egyenletes elosztás
 Spreads light	Elosztja a fényt
 Spring	Rugó
 Sprite	Sprite
+Square	Szögletes
 Start	Kezdés
 Start a sound, fading in	Hang indítása felúsztatással
 Start from the beginning	Indítás elölről
@@ -1133,6 +1164,7 @@ Straight	Egyenes
 Straighten	Kiegyenesítés
 Stream	Folyam
 Strength	Erő
+Strength and brightness	Telítettség és fényerő
 Stretch	Nyújtás
 Sub Thread	Alszál
 Subdivide	Felosztás
@@ -1140,6 +1172,7 @@ Subtract	Kivonás
 Subtraction	Kivonás
 Suffix	Utótag
 Surface	Felület
+Surface map	Felülettérkép
 Surround	Körülvétel
 Suspension	Felfüggesztés
 Swap the docks	Panelek felcserélése
@@ -1302,6 +1335,7 @@ Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
 Turbulence	Turbulencia
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
+Turn round	Megfordítás
 Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
 Turned about the origin	Az origó körül elforgatva
@@ -1397,11 +1431,13 @@ While playing, {}	Lejátszás közben, {}
 Whole numbers	Egész számok
 Width	Szélesség
 Width Controls Height	A szélesség határozza meg a magasságot
+Width curve	Szélességgörbe
 Wind	Szél
 Window Menu	Ablak menü
 Window controls	Ablakvezérlők
 Windowed	Ablakban
 Wireframe	Drótváz
+With or without perspective	Perspektívával vagy anélkül
 With the keyboard	Billentyűzettel
 Without effect yet	Még hatástalan
 Without sky	Égbolt nélkül

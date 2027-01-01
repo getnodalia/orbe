@@ -66,6 +66,7 @@ Add action	添加动作
 Add animation	添加动画
 Add autoload	添加自动加载
 Add bus	添加总线
+Add colours	添加颜色
 Add effect	添加效果
 Add item	添加项目
 Add key	添加关键帧
@@ -129,6 +130,7 @@ Assertive	强势
 Assistant	助手
 At its end	播放结束时
 At most	最多
+At once	立即
 At rest	静止
 At the end	在末尾
 At the end and expand	在末尾并扩展
@@ -239,6 +241,7 @@ Change a property of a node	更改节点的属性
 Change a setting of the custom material of a node	更改节点自定义材质的设置
 Change the game's language	更改游戏语言
 Change the shape of the pointer	改变指针的形状
+Changes	切换
 Changes (1/s)	变化 (1/s)
 Character	角色
 Characters After Shaping	整形后的字符
@@ -289,11 +292,13 @@ Convex solid	凸实体
 Conveyor	传送带
 Copy	复制
 Corner	转角
+Corner colours	角颜色
 Corners	四角
 Corridorfunnel	Corridorfunnel
 Could not start the export	无法开始导出
 Counter Clockwise	逆时针
 Cover	覆盖
+Covers colour	覆盖颜色
 Create	创建
 Create an animation to move the nodes beside this player	创建动画，使节点随此播放器一起移动
 Cross	十字
@@ -318,6 +323,7 @@ Damps going out	回弹阻尼
 Dark	深色
 Darken corners	使角落变暗
 Dead zone	死区
+Decal	贴花
 Decal Atlas	贴花图集
 Decal Cluster	贴花簇
 Default	默认
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2（慢）
 FXAA (Fast)	FXAA（快）
 Fade in and out	淡入淡出
 Fades	淡出
+Fades downwards	向下淡出
+Fades from	淡出起点
+Fades upwards	向上淡出
 Fades with distance	随距离减弱
 Far	远
 Feet on the ground	双脚着地
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	x 从一个到另一个时�
 From one to the other	从一个到另一个
 From the bone	起始骨骼
 From, to	从，到
+Front	前
 Frozen	冻结
 Frustum	截头棱锥体
 Full	完整
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	在检查器中为图层�
 Give the signal and the function a name	为信号和函数命名
 Gives every point handles to shape the curve with; a double click does it with one	给每个点加上控制柄来调整曲线；双击只对一个点生效
 Glass	玻璃
+Glow map	发光贴图
 Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（从左到右）
 Glyphs (Right-to-Left)	字形（从右到左）
@@ -509,6 +520,8 @@ Goes by	依据
 Goes into	送入
 Goes to	前往
 Goes to…	转到…
+Gone in	消失距离
+Gradient	渐变
 Gravity	重力
 Green	绿色
 Grid	网格
@@ -527,6 +540,7 @@ Handle	滑块
 Hears here	在此收听
 Height	高度
 Height Controls Width	高度决定宽度
+Height seen	可见高度
 Held by	固定处
 Help	帮助
 Help Menu	帮助菜单
@@ -651,6 +665,7 @@ Let a held game go on	让停住的游戏继续
 Lets it through	让鼠标穿过
 Letter size	字号
 Level	水平
+Lies on layers	作用图层
 Lifetime	生命周期
 Light	光照
 Light Only	仅光照
@@ -671,12 +686,15 @@ Lines	线条
 List	列表
 Listen	试听
 Listen to a signal of a node	监听节点的信号
+Little by little	逐渐
 Loading banner	加载横幅
 Local Billboard	局部公告板
 Logarithmic	对数
 Longest text	最大字数
 Look	视线
 Look at what is picked	查看所选内容
+Look from the front, the right or above	从前面、右侧或上方查看
+Look from the other side	从另一侧查看
 Looks	观察
 Looks at	注视
 Looks from	观察位置
@@ -693,6 +711,8 @@ Make states from its animations	用动画创建状态
 Makes a terrain of three by three tiles from this one	从此图块起用三乘三图块生成地形
 Map of animations	动画图
 Margin	边距
+Margin far	远处余量
+Margin near	近处余量
 Marked text	选中的文本
 Mass	质量
 Material	材质
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	所绘内容的一个像素，以 uv
 One raised to the other	一个的另一个次幂
 One shot	单次
 One way	单向
+Only facing	仅正对
 Only from above	仅从上方
 Only rows of numbers have curves	只有数值行才有曲线
 Only the view	仅视图
 Only this one	只听这个
+Opacity	不透明度
 Opaque	不透明
 Opaque Pre-Pass	不透明预通道
 Open	打开
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	在场景或视图中选择一个节点
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	选择一个状态或箭头。从一个状态的圆点拖到另一个状态即可连接。
 Pick one more	再选一个
 Pick with a box in 3D	在 3D 中框选
+Picture	画面
 Piece	部件
 Pieces	段数
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	记住
 Remove	移除
 Remove a point	移除一个点
 Remove bus	移除总线
+Remove colour	移除颜色
 Remove condition	移除条件
 Rename	重命名
 Renamed; {} scenes updated	已重命名；已更新 {} 个场景
@@ -983,6 +1007,7 @@ Rotation	旋转
 Rotation Only	仅旋转
 Roughness	粗糙度
 Round	圆角
+Roundness	圆度
 Row	行
 Rows	行
 Runs	运行条件
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	沿副对角线调整大小
 Seconds	秒
 Seconds since the game began	游戏开始后经过的秒数
 See-through	半透明
+Seen from	可见起点
+Seen up to	可见终点
 Sees layers	可见图层
 Sees up to	可见距离
 Segment	线段
@@ -1040,6 +1067,7 @@ Shadow Atlas	阴影图集
 Shadow colour	阴影颜色
 Shadow moved	阴影偏移
 Shadow softness	阴影柔和度
+Shadow up to	阴影距离
 Shadows	阴影
 Shadows Only	仅阴影
 Shake the gamepads, or one of them	让所有手柄或其中一个振动
@@ -1047,6 +1075,7 @@ Shape	形状
 Shape keys	形态键
 Share of room	空间份额
 Sharp	锐利
+Sharp up to	尖角上限
 Shift time	换挡时间
 Show	显示
 Show Active Only	仅显示活动项
@@ -1099,9 +1128,11 @@ Spin (°/s)	旋转 (°/秒)
 Spin over life	随生命旋转
 SpotLight3D Cluster	SpotLight3D 簇
 Spread	扩散
+Spread evenly	均匀分布
 Spreads light	分散光线
 Spring	弹簧
 Sprite	精灵
+Square	方形
 Start	开始
 Start a sound, fading in	播放声音并淡入
 Start from the beginning	从头开始
@@ -1133,6 +1164,7 @@ Straight	直线
 Straighten	拉直
 Stream	流
 Strength	强度
+Strength and brightness	饱和度与亮度
 Stretch	拉伸
 Sub Thread	子线程
 Subdivide	细分
@@ -1140,6 +1172,7 @@ Subtract	减去
 Subtraction	减法
 Suffix	后缀
 Surface	表面
+Surface map	表面贴图
 Surround	环绕
 Suspension	悬挂
 Swap the docks	交换两侧面板
@@ -1302,6 +1335,7 @@ Trim Nothing	不修剪
 Trim Words	修剪单词
 Turbulence	湍流
 Turn a node to face a point	让节点朝向某个点
+Turn round	反转
 Turn the piece (T)	旋转部件 (T)
 Turned (°)	倾斜 (°)
 Turned about the origin	绕原点旋转
@@ -1397,11 +1431,13 @@ While playing, {}	播放时，{}
 Whole numbers	仅整数
 Width	宽度
 Width Controls Height	宽度决定高度
+Width curve	宽度曲线
 Wind	风
 Window Menu	窗口菜单
 Window controls	窗口控件
 Windowed	窗口化
 Wireframe	线框
+With or without perspective	有无透视
 With the keyboard	键盘操作时
 Without effect yet	尚无效果
 Without sky	不含天空

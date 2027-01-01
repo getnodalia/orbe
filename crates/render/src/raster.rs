@@ -3,7 +3,8 @@
 
 use crate::coat::{Backdrop, Sight, Worn, MAX_LOOKS};
 use crate::draw::{DrawItem, DrawList, Shape};
-use crate::mesh::{painted_triangles, tint};
+use crate::faces::{shares, Faces};
+use crate::mesh::{painted_triangles, seen_faces, tint, PaintedCorner};
 use orbe_math::{Color, Vec2};
 use std::fmt;
 
@@ -259,6 +260,31 @@ fn touched(
     (x0 < x1 && y0 < y1).then_some((x0 as usize, x1 as usize, y0 as usize, y1 as usize))
 }
 
+/// What the covered samples of a pixel add up to.
+#[derive(Clone, Copy, Default)]
+struct Covered {
+    drawn: Vec2,
+    own: Option<Vec2>,
+    color: [f32; 4],
+    hits: u32,
+}
+
+impl Covered {
+    /// Adds a sample with these shares of the corners of `triangle`.
+    fn add(&mut self, triangle: &[PaintedCorner; 3], shares: [f32; 3]) {
+        for (corner, share) in triangle.iter().zip(shares) {
+            self.drawn = self.drawn + corner.drawn * share;
+            if let Some(own) = corner.own {
+                self.own = Some(self.own.unwrap_or(Vec2::ZERO) + own * share);
+            }
+            for (to, c) in self.color.iter_mut().zip(corner.color) {
+                *to += c * share;
+            }
+        }
+        self.hits += 1;
+    }
+}
+
 /// Draws an item that wears a paint: each pixel is asked once how it looks, in the middle of
 /// what the item covers of it.
 fn draw_painted(
@@ -282,7 +308,7 @@ fn draw_painted(
     };
     // Where each pixel is in what is drawn, added up over the samples of it that are covered.
     let across = x1 - x0;
-    let mut covered = vec![(Vec2::ZERO, 0u32); across * (y1 - y0)];
+    let mut covered = vec![Covered::default(); across * (y1 - y0)];
     for triangle in &triangles {
         let [p, q, r] = triangle.map(|c| c.seen);
         let det = (q - p).cross(r - p);
@@ -292,10 +318,9 @@ fn draw_painted(
         let Some((tx0, tx1, ty0, ty1)) = touched([p, q, r].into_iter(), width, height) else {
             continue;
         };
-        let [dp, dq, dr] = triangle.map(|c| c.drawn);
         for y in ty0..ty1 {
             for x in tx0..tx1 {
-                let Some((sum, hits)) = covered.get_mut((y - y0) * across + x - x0) else {
+                let Some(to) = covered.get_mut((y - y0) * across + x - x0) else {
                     continue;
                 };
                 for sample in 0..SAMPLES * SAMPLES {
@@ -306,8 +331,7 @@ fn draw_painted(
                     if inside(&[p, q, r], at) {
                         let v = (at - p).cross(r - p) / det;
                         let w = (q - p).cross(at - p) / det;
-                        *sum = *sum + dp + (dq - dp) * v + (dr - dp) * w;
-                        *hits += 1;
+                        to.add(triangle, [1.0 - v - w, v, w]);
                     }
                 }
             }
@@ -317,12 +341,17 @@ fn draw_painted(
         Shape::Sprite {
             texture, filter, ..
         } => texture.sample(at.x, at.y, *filter),
+        Shape::Faces(faces) => match &faces.texture {
+            Some((texture, filter)) => texture.sample(at.x, at.y, *filter),
+            None => [1.0; 4],
+        },
         _ => [1.0; 4],
     };
-    for (i, (sum, hits)) in covered.iter().enumerate() {
-        if *hits == 0 {
+    for (i, covered) in covered.iter().enumerate() {
+        if covered.hits == 0 {
             continue;
         }
+        let each = 1.0 / covered.hits as f32;
         let (x, y) = (x0 + i % across, y0 + i / across);
         let at = y * width as usize + x;
         let size = [width as f32, height as f32];
@@ -332,10 +361,14 @@ fn draw_painted(
             size,
             behind,
         };
-        let told = worn.told(*sum * (1.0 / *hits as f32));
-        let look = worn.look(&told, list.time, &texture, [r, g, b], sight);
-        let part = (*hits as f32 / (SAMPLES * SAMPLES) as f32).min(1.0);
-        let cov = look.alpha.clamp(0.0, 1.0) * left * part;
+        let mut told = worn.told(covered.drawn * each);
+        if let Some(own) = covered.own {
+            told.own = own * each;
+        }
+        let [cr, cg, cb, ca] = covered.color.map(|v| v * each);
+        let look = worn.look(&told, list.time, &texture, [r * cr, g * cg, b * cb], sight);
+        let part = (covered.hits as f32 / (SAMPLES * SAMPLES) as f32).min(1.0);
+        let cov = look.alpha.clamp(0.0, 1.0) * left * ca * part;
         let Some([red, green, blue, alpha]) = buf.get_mut(at) else {
             continue;
         };
@@ -346,6 +379,96 @@ fn draw_painted(
         *alpha = cov + *alpha * (1.0 - cov);
     }
     true
+}
+
+/// Draws triangles that each have their own colours and place in a picture: each sample of a pixel
+/// gets them one after the other, and then the pixel gets what its samples add up to.
+fn draw_faces(
+    list: &DrawList,
+    item: &DrawItem,
+    faces: &Faces,
+    (width, height): (u32, u32),
+    lit: &dyn Fn(usize) -> [f32; 3],
+    buf: &mut [[f32; 4]],
+) {
+    const COUNT: usize = SAMPLES * SAMPLES;
+    let Some(tint) = tint(item) else { return };
+    let seen = seen_at(list, item, width, height);
+    let triangles: Vec<_> = seen_faces(faces, tint, |p| seen(item.world.apply(p)))
+        .filter_map(|t| {
+            let places = t.map(|(p, _, _)| p);
+            let (x0, x1, y0, y1) = touched(places.into_iter(), width, height)?;
+            Some((t, places, x0..x1, y0..y1))
+        })
+        .collect();
+    let (Some(x0), Some(x1), Some(y0), Some(y1)) = (
+        triangles.iter().map(|t| t.2.start).min(),
+        triangles.iter().map(|t| t.2.end).max(),
+        triangles.iter().map(|t| t.3.start).min(),
+        triangles.iter().map(|t| t.3.end).max(),
+    ) else {
+        return;
+    };
+    let mut row = vec![[[0.0f32; 4]; COUNT]; x1 - x0];
+    for y in y0..y1 {
+        row.fill([[0.0; 4]; COUNT]);
+        for (corners, places, xs, _) in triangles.iter().filter(|t| t.3.contains(&y)) {
+            for x in xs.clone() {
+                let Some(samples) = row.get_mut(x - x0) else {
+                    continue;
+                };
+                for (i, to) in samples.iter_mut().enumerate() {
+                    let p = Vec2::new(
+                        x as f32 + ((i % SAMPLES) as f32 + 0.5) / SAMPLES as f32,
+                        y as f32 + ((i / SAMPLES) as f32 + 0.5) / SAMPLES as f32,
+                    );
+                    if !inside(places, p) {
+                        continue;
+                    }
+                    let Some(shares) = shares(*places, p) else {
+                        continue;
+                    };
+                    let shares = shares.map(|s| s.clamp(0.0, 1.0));
+                    let (mut color, mut uv) = ([0.0f32; 4], Vec2::ZERO);
+                    for ((_, place, own), share) in corners.iter().zip(shares) {
+                        uv = uv + *place * share;
+                        for (c, o) in color.iter_mut().zip(own) {
+                            *c += o * share;
+                        }
+                    }
+                    if let Some((texture, filter)) = &faces.texture {
+                        let texel = texture.sample(uv.x, uv.y, *filter);
+                        for (c, t) in color.iter_mut().zip(texel) {
+                            *c *= t;
+                        }
+                    }
+                    let [r, g, b, a] = color;
+                    for (d, s) in to.iter_mut().zip([r * a, g * a, b * a, a]) {
+                        *d = s + *d * (1.0 - a);
+                    }
+                }
+            }
+        }
+        for (x, samples) in (x0..).zip(&row) {
+            let at = y * width as usize + x;
+            let mut sum = [0.0f32; 4];
+            for sample in samples {
+                for (s, v) in sum.iter_mut().zip(sample) {
+                    *s += v / COUNT as f32;
+                }
+            }
+            let [r, g, b, cov] = sum;
+            if cov <= 0.0 {
+                continue;
+            }
+            let [lr, lg, lb] = lit(at);
+            if let Some(px) = buf.get_mut(at) {
+                for (d, s) in px.iter_mut().zip([r * lr, g * lg, b * lb, cov]) {
+                    *d = s + *d * (1.0 - cov);
+                }
+            }
+        }
+    }
 }
 
 /// Maps a point in a quad's plane to texture coordinates: `(u, v)` with `p = p0 + u*e1 + v*e2`.
@@ -471,6 +594,10 @@ fn draw(list: &DrawList, width: u32, height: u32, buf: &mut [[f32; 4]]) {
             if draw_painted(list, item, worn, (width, height), &lit, behind, buf) {
                 continue;
             }
+        }
+        if let Shape::Faces(faces) = &item.shape {
+            draw_faces(list, item, faces, (width, height), &lit, buf);
+            continue;
         }
         let Some((x0, x1, y0, y1)) = touched(pts.iter().copied(), width, height) else {
             continue;

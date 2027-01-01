@@ -3,8 +3,10 @@
 //! themselves, so every renderer draws the same.
 
 use crate::draw::{DrawItem, Shape};
+use crate::faces::{Corner, Faces};
 use orbe_math::{Transform2D, Vec2};
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// A convex region of the scene, as its corners in order; an
 /// empty list shows nothing.
@@ -33,9 +35,16 @@ impl Clip {
         let whole = match &item.shape {
             Shape::Rect(size) | Shape::Sprite { size, .. } => corners(*size).to_vec(),
             Shape::Polygon(points) => points.clone(),
+            Shape::Faces(faces) => faces.frame(),
         };
         if whole.iter().all(|p| inside(*p, &region)) {
             return Some(item);
+        }
+        if let Shape::Faces(faces) = &mut item.shape {
+            let part = cut_faces(faces, &region);
+            let left = !part.triangles.is_empty();
+            *faces = Arc::new(part);
+            return left.then_some(item);
         }
         let part = cut(&whole, &region);
         if part.len() < 3 {
@@ -121,23 +130,53 @@ fn inside(p: Vec2, region: &[Vec2]) -> bool {
 
 /// `points` cut to the convex `region`, an edge at a time.
 fn cut(points: &[Vec2], region: &[Vec2]) -> Vec<Vec2> {
+    cut_with(points, region, |p| *p, |p, q, t| *p + (*q - *p) * t)
+}
+
+/// The same for corners that hold more than their place: `at` is where one is, and `mix` what
+/// there is part of the way from one to another.
+fn cut_with<T: Copy>(
+    points: &[T],
+    region: &[Vec2],
+    at: impl Fn(&T) -> Vec2,
+    mix: impl Fn(&T, &T, f32) -> T,
+) -> Vec<T> {
     let turn = turn(region);
     let mut out = points.to_vec();
     for (a, b) in edges(region) {
         let mut kept = Vec::with_capacity(out.len() + 2);
-        for (p, q) in edges(&out) {
-            let (sp, sq) = (side(p, a, b, turn), side(q, a, b, turn));
+        let next = out.iter().cycle().skip(1);
+        for (p, q) in out.iter().zip(next) {
+            let (sp, sq) = (side(at(p), a, b, turn), side(at(q), a, b, turn));
             if sp >= 0.0 {
-                kept.push(p);
+                kept.push(*p);
             }
             if (sp >= 0.0) != (sq >= 0.0) {
-                let t = sp / (sp - sq);
-                kept.push(Vec2::new(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t));
+                kept.push(mix(p, q, sp / (sp - sq)));
             }
         }
         out = kept;
     }
     out
+}
+
+/// The part of `faces` in the convex `region`, in triangles again.
+fn cut_faces(faces: &Faces, region: &[Vec2]) -> Faces {
+    let mut triangles = Vec::with_capacity(faces.triangles.len());
+    for t in &faces.triangles {
+        let part = cut_with(t, region, |c| c.at, Corner::toward);
+        let Some((first, rest)) = part.split_first() else {
+            continue;
+        };
+        triangles.extend(rest.windows(2).filter_map(|pair| match pair {
+            [b, c] => Some([*first, *b, *c]),
+            _ => None,
+        }));
+    }
+    Faces {
+        triangles,
+        texture: faces.texture.clone(),
+    }
 }
 
 #[cfg(test)]
@@ -192,6 +231,34 @@ mod tests {
             panic!("no longer a picture")
         };
         assert_eq!((size, uv), (Vec2::new(5.0, 10.0), [0.0, 0.0, 0.5, 1.0]));
+    }
+
+    #[test]
+    fn faces_keep_their_colours_where_they_are_cut() {
+        let corner = |x: f32, y: f32| Corner {
+            at: Vec2::new(x, y),
+            uv: Vec2::new(x / 10.0, 0.0),
+            color: Color::new(x / 10.0, 0.0, 0.0, 1.0),
+        };
+        let faces = Faces {
+            triangles: vec![
+                [corner(0.0, 0.0), corner(10.0, 0.0), corner(0.0, 8.0)],
+                [corner(0.0, 0.0), corner(1.0, 0.0), corner(0.0, 1.0)],
+            ],
+            texture: None,
+        };
+        let faces = || Shape::Faces(Arc::new(faces.clone()));
+        let cut = view(20.0).apply(item(faces(), -5.0, 0.0)).unwrap();
+        let Shape::Faces(left) = cut.shape else {
+            panic!("no longer faces")
+        };
+        assert!(!left.triangles.is_empty());
+        for c in left.corners() {
+            assert!(c.at.x >= 4.999, "{c:?}");
+            assert!((c.color.r - c.at.x / 10.0).abs() < 1e-5);
+            assert!((c.uv.x - c.at.x / 10.0).abs() < 1e-5);
+        }
+        assert_eq!(view(20.0).apply(item(faces(), 30.0, 0.0)), None);
     }
 
     #[test]

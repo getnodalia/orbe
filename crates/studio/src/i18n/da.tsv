@@ -66,6 +66,7 @@ Add action	Tilføj handling
 Add animation	Tilføj animation
 Add autoload	Tilføj autoload
 Add bus	Tilføj bus
+Add colours	Tilføj farver
 Add effect	Tilføj effekt
 Add item	Tilføj element
 Add key	Tilføj nøgle
@@ -129,6 +130,7 @@ Assertive	Assertiv
 Assistant	Assistent
 At its end	Ved slutningen
 At most	Højst
+At once	På én gang
 At rest	I hvile
 At the end	Til sidst
 At the end and expand	Til sidst og udvid
@@ -239,6 +241,7 @@ Change a property of a node	Ændr en egenskab for en node
 Change a setting of the custom material of a node	Ændr en indstilling i en nodes eget materiale
 Change the game's language	Skift spillets sprog
 Change the shape of the pointer	Ændrer markørens form
+Changes	Skifter
 Changes (1/s)	Ændringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn efter formning
@@ -289,11 +292,13 @@ Convex solid	Konveks legeme
 Conveyor	Transportbånd
 Copy	Kopiér
 Corner	Hjørne
+Corner colours	Hjørnefarver
 Corners	Hjørner
 Corridorfunnel	Corridorfunnel
 Could not start the export	Eksporten kunne ikke startes
 Counter Clockwise	Mod uret
 Cover	Dæk
+Covers colour	Dækker farven
 Create	Opret
 Create an animation to move the nodes beside this player	Opret en animation, der flytter nodene ved siden af denne afspiller
 Cross	Kryds
@@ -318,6 +323,7 @@ Damps going out	Dæmpning ud
 Dark	Mørk
 Darken corners	Gør hjørner mørkere
 Dead zone	Dødzone
+Decal	Mærkat
 Decal Atlas	Decal-atlas
 Decal Cluster	Decal-klynge
 Default	Standard
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (hurtig)
 Fade in and out	Ind- og udtoning
 Fades	Toner ud
+Fades downwards	Falmer nedad
+Fades from	Falmer fra
+Fades upwards	Falmer opad
 Fades with distance	Aftager med afstanden
 Far	Fjern
 Feet on the ground	Fødder på jorden
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Fra 0 til 1 blødt, mens x g
 From one to the other	Fra den ene til den anden
 From the bone	Fra knoglen
 From, to	Fra, til
+Front	Forfra
 Frozen	Frosset
 Frustum	Stubkegle
 Full	Fuld
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Giv laget en tekstur eller
 Give the signal and the function a name	Giv signalet og funktionen et navn
 Gives every point handles to shape the curve with; a double click does it with one	Giver hvert punkt håndtag til at forme kurven; et dobbeltklik gør det for ét
 Glass	Glas
+Glow map	Glødekort
 Glyphs (Layout Direction)	Glyffer (layoutretning)
 Glyphs (Left-to-Right)	Glyffer (venstre mod højre)
 Glyphs (Right-to-Left)	Glyffer (højre mod venstre)
@@ -509,6 +520,8 @@ Goes by	Følger
 Goes into	Går ind i
 Goes to	Går til
 Goes to…	Går til…
+Gone in	Væk over
+Gradient	Farveforløb
 Gravity	Tyngdekraft
 Green	Grøn
 Grid	Gitter
@@ -527,6 +540,7 @@ Handle	Håndtag
 Hears here	Hører herfra
 Height	Højde
 Height Controls Width	Højden styrer bredden
+Height seen	Synlig højde
 Held by	Holdes i
 Help	Hjælp
 Help Menu	Hjælp-menu
@@ -651,6 +665,7 @@ Let a held game go on	Lad et standset spil fortsætte
 Lets it through	Lader den passere
 Letter size	Skriftstørrelse
 Level	Vandret
+Lies on layers	På lag
 Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
@@ -671,12 +686,15 @@ Lines	Linjer
 List	Liste
 Listen	Lyt
 Listen to a signal of a node	Lyt til et signal fra en node
+Little by little	Lidt efter lidt
 Loading banner	Indlæsningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
 Longest text	Længste tekst
 Look	Blik
 Look at what is picked	Se på det valgte
+Look from the front, the right or above	Se forfra, fra højre eller ovenfra
+Look from the other side	Se fra den anden side
 Looks	Ser
 Looks at	Kigger på
 Looks from	Ser fra
@@ -693,6 +711,8 @@ Make states from its animations	Lav tilstande af animationerne
 Makes a terrain of three by three tiles from this one	Laver et terræn af tre gange tre felter fra dette
 Map of animations	Kort over animationer
 Margin	Margen
+Margin far	Margen fjern
+Margin near	Margen nær
 Marked text	Markeret tekst
 Mass	Masse
 Material	Materiale
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Én pixel af det tegnede, som en del
 One raised to the other	Den ene opløftet i den anden
 One shot	Enkelt
 One way	Envejs
+Only facing	Kun forfra
 Only from above	Kun oppefra
 Only rows of numbers have curves	Kun rækker med tal har kurver
 Only the view	Kun visningen
 Only this one	Kun denne
+Opacity	Dækkraft
 Opaque	Ugennemsigtig
 Opaque Pre-Pass	Forpas for uigennemsigtige
 Open	Åbn
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Vælg en node i scenen eller i visningen
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Vælg en tilstand eller en pil. Træk fra prikken på en tilstand til en anden for at forbinde dem.
 Pick one more	Vælg en til
 Pick with a box in 3D	Vælg med en ramme i 3D
+Picture	Billede
 Piece	Brik
 Pieces	Stykker
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
 Remove bus	Fjern bussen
+Remove colour	Fjern farve
 Remove condition	Fjern betingelse
 Rename	Omdøb
 Renamed; {} scenes updated	Omdøbt; {} scener opdateret
@@ -983,6 +1007,7 @@ Rotation	Rotation
 Rotation Only	Kun rotation
 Roughness	Ruhed
 Round	Afrundet
+Roundness	Rundhed
 Row	Række
 Rows	Rækker
 Runs	Kører
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Størrelsesændring ad sekundær diagonal
 Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startede
 See-through	Gennemsigtig
+Seen from	Ses fra
+Seen up to	Ses indtil
 Sees layers	Ser lagene
 Sees up to	Ser op til
 Segment	Segment
@@ -1040,6 +1067,7 @@ Shadow Atlas	Skyggeatlas
 Shadow colour	Skyggefarve
 Shadow moved	Forskudt skygge
 Shadow softness	Skyggens blødhed
+Shadow up to	Skygge indtil
 Shadows	Skygger
 Shadows Only	Kun skygger
 Shake the gamepads, or one of them	Får controllerne eller en af dem til at vibrere
@@ -1047,6 +1075,7 @@ Shape	Form
 Shape keys	Formnøgler
 Share of room	Andel af pladsen
 Sharp	Skarp
+Sharp up to	Spids op til
 Shift time	Skiftetid
 Show	Vis
 Show Active Only	Vis kun aktive
@@ -1099,9 +1128,11 @@ Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation gennem livet
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
+Spread evenly	Fordel jævnt
 Spreads light	Fordeler lyset
 Spring	Fjeder
 Sprite	Sprite
+Square	Firkantet
 Start	Start
 Start a sound, fading in	Start en lyd, der toner ind
 Start from the beginning	Start forfra
@@ -1133,6 +1164,7 @@ Straight	Lige
 Straighten	Ret ud
 Stream	Strøm
 Strength	Styrke
+Strength and brightness	Mætning og lysstyrke
 Stretch	Stræk
 Sub Thread	Undertråd
 Subdivide	Underinddel
@@ -1140,6 +1172,7 @@ Subtract	Træk fra
 Subtraction	Subtraktion
 Suffix	Suffiks
 Surface	Overflade
+Surface map	Overfladekort
 Surround	Omgiv
 Suspension	Affjedring
 Swap the docks	Byt panelerne
@@ -1302,6 +1335,7 @@ Trim Nothing	Trim intet
 Trim Words	Trim ord
 Turbulence	Turbulens
 Turn a node to face a point	Drej en node mod et punkt
+Turn round	Vend om
 Turn the piece (T)	Drej brikken (T)
 Turned (°)	Drejet (°)
 Turned about the origin	Drejet om nulpunktet
@@ -1397,11 +1431,13 @@ While playing, {}	Mens der afspilles, {}
 Whole numbers	Hele tal
 Width	Bredde
 Width Controls Height	Bredden styrer højden
+Width curve	Breddekurve
 Wind	Vind
 Window Menu	Vindue-menu
 Window controls	Vinduesknapper
 Windowed	I vindue
 Wireframe	Trådmodel
+With or without perspective	Med eller uden perspektiv
 With the keyboard	Med tastaturet
 Without effect yet	Endnu uden virkning
 Without sky	Uden himmel

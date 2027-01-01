@@ -66,6 +66,7 @@ Add action	إضافة إجراء
 Add animation	إضافة حركة
 Add autoload	إضافة تحميل تلقائي
 Add bus	إضافة ناقل
+Add colours	إضافة ألوان
 Add effect	إضافة مؤثر
 Add item	إضافة عنصر
 Add key	إضافة مفتاح
@@ -129,6 +130,7 @@ Assertive	حازم
 Assistant	المساعد
 At its end	عند انتهائها
 At most	كحد أقصى
+At once	دفعة واحدة
 At rest	في حالة السكون
 At the end	في النهاية
 At the end and expand	في النهاية والتوسيع
@@ -239,6 +241,7 @@ Change a property of a node	تغيير خاصية عقدة
 Change a setting of the custom material of a node	تغيير إعداد في المادة المخصصة لعقدة
 Change the game's language	تغيير لغة اللعبة
 Change the shape of the pointer	تغيير شكل المؤشر
+Changes	يتغيّر
 Changes (1/s)	تغيّرات (1/ث)
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
@@ -289,11 +292,13 @@ Convex solid	مجسم محدب
 Conveyor	ناقل
 Copy	نسخ
 Corner	زاوية
+Corner colours	ألوان الزوايا
 Corners	الزوايا
 Corridorfunnel	Corridorfunnel
 Could not start the export	تعذّر بدء التصدير
 Counter Clockwise	عكس عقارب الساعة
 Cover	تغطية
+Covers colour	يغطي اللون
 Create	إنشاء
 Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
 Cross	صليب
@@ -318,6 +323,7 @@ Damps going out	التخميد عند الارتداد
 Dark	داكن
 Darken corners	تعتيم الزوايا
 Dead zone	المنطقة الميتة
+Decal	ملصق
 Decal Atlas	أطلس الملصقات
 Decal Cluster	عنقود الملصقات
 Default	افتراضي
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (بطيء)
 FXAA (Fast)	FXAA (سريع)
 Fade in and out	ظهور وتلاشٍ
 Fades	يتلاشى
+Fades downwards	يتلاشى للأسفل
+Fades from	يتلاشى من
+Fades upwards	يتلاشى للأعلى
 Fades with distance	يضعف مع المسافة
 Far	بعيد
 Feet on the ground	القدمان على الأرض
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	من 0 إلى 1 بسلاسة
 From one to the other	من أحدهما إلى الآخر
 From the bone	من العظمة
 From, to	من، إلى
+Front	الأمام
 Frozen	مجمّد
 Frustum	هرم مقطوع
 Full	كامل
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	أعطِ الطبقة نس
 Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
 Gives every point handles to shape the curve with; a double click does it with one	يعطي كل نقطة مقابض لتشكيل المنحنى؛ والنقر المزدوج يفعل ذلك لنقطة واحدة
 Glass	زجاج
+Glow map	خريطة التوهج
 Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
@@ -509,6 +520,8 @@ Goes by	يتبع
 Goes into	يصب في
 Goes to	يذهب إلى
 Goes to…	ينتقل إلى…
+Gone in	يختفي خلال
+Gradient	تدرّج
 Gravity	الجاذبية
 Green	أخضر
 Grid	شبكة
@@ -527,6 +540,7 @@ Handle	المقبض
 Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
+Height seen	الارتفاع المرئي
 Held by	مثبت من
 Help	المساعدة
 Help Menu	قائمة المساعدة
@@ -651,6 +665,7 @@ Let a held game go on	دع اللعبة الموقوفة تتابع
 Lets it through	يمررها
 Letter size	حجم الخط
 Level	مستوٍ
+Lies on layers	على الطبقات
 Lifetime	مدة الحياة
 Light	ضوء
 Light Only	الضوء فقط
@@ -671,12 +686,15 @@ Lines	الخطوط
 List	القائمة
 Listen	استماع
 Listen to a signal of a node	الاستماع إلى إشارة من عقدة
+Little by little	شيئًا فشيئًا
 Loading banner	لافتة التحميل
 Local Billboard	لوحة إعلانية محلية
 Logarithmic	لوغاريتمي
 Longest text	أطول نص
 Look	النظرة
 Look at what is picked	النظر إلى المحدد
+Look from the front, the right or above	النظر من الأمام أو اليمين أو الأعلى
+Look from the other side	النظر من الجهة المقابلة
 Looks	ينظر
 Looks at	ينظر إلى
 Looks from	ينظر من
@@ -693,6 +711,8 @@ Make states from its animations	إنشاء حالات من حركاته
 Makes a terrain of three by three tiles from this one	تصنع أرضًا من ثلاث في ثلاث بلاطات بدءًا من هذه
 Map of animations	خريطة الرسوم المتحركة
 Margin	الهامش
+Margin far	هامش بعيد
+Margin near	هامش قريب
 Marked text	النص المحدد
 Mass	الكتلة
 Material	المادة
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	بكسل واحد مما يُرسم�
 One raised to the other	أحدهما مرفوعًا إلى الآخر
 One shot	لقطة واحدة
 One way	اتجاه واحد
+Only facing	المواجه فقط
 Only from above	من أعلى فقط
 Only rows of numbers have curves	صفوف الأرقام فقط لها منحنيات
 Only the view	العرض فقط
 Only this one	هذا فقط
+Opacity	العتامة
 Opaque	معتم
 Opaque Pre-Pass	تمرير مسبق للمعتم
 Open	فتح
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	اختر عقدة في المشهد أو
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	اختر حالة أو سهمًا. اسحب من نقطة حالة إلى أخرى لربطهما.
 Pick one more	تحديد عقدة أخرى
 Pick with a box in 3D	التحديد بإطار في العرض ثلاثي الأبعاد
+Picture	الصورة
 Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	تتذكّر
 Remove	إزالة
 Remove a point	إزالة نقطة
 Remove bus	إزالة الناقل
+Remove colour	إزالة اللون
 Remove condition	إزالة الشرط
 Rename	إعادة التسمية
 Renamed; {} scenes updated	أُعيدت التسمية؛ تم تحديث {} مشهد
@@ -983,6 +1007,7 @@ Rotation	الدوران
 Rotation Only	الدوران فقط
 Roughness	الخشونة
 Round	مستدير
+Roundness	الاستدارة
 Row	الصف
 Rows	الصفوف
 Runs	يعمل
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
 Seconds	الثواني
 Seconds since the game began	الثواني منذ بدء اللعبة
 See-through	شفاف
+Seen from	يُرى من
+Seen up to	يُرى حتى
 Sees layers	يرى الطبقات
 Sees up to	يرى حتى
 Segment	مقطع
@@ -1040,6 +1067,7 @@ Shadow Atlas	أطلس الظلال
 Shadow colour	لون الظل
 Shadow moved	إزاحة الظل
 Shadow softness	نعومة الظل
+Shadow up to	الظل حتى
 Shadows	الظلال
 Shadows Only	الظلال فقط
 Shake the gamepads, or one of them	يهزّ أذرع التحكم أو واحدة منها
@@ -1047,6 +1075,7 @@ Shape	الشكل
 Shape keys	مفاتيح الشكل
 Share of room	حصة المساحة
 Sharp	حاد
+Sharp up to	أقصى حدّة
 Shift time	زمن التبديل
 Show	عرض
 Show Active Only	عرض النشط فقط
@@ -1099,9 +1128,11 @@ Spin (°/s)	الدوران (°/ث)
 Spin over life	الدوران خلال العمر
 SpotLight3D Cluster	عنقود SpotLight3D
 Spread	الانتشار
+Spread evenly	توزيع بالتساوي
 Spreads light	يوزع الضوء
 Spring	نابض
 Sprite	سبرايت
+Square	مربع
 Start	بدء
 Start a sound, fading in	تشغيل صوت مع ظهور تدريجي
 Start from the beginning	البدء من البداية
@@ -1133,6 +1164,7 @@ Straight	مستقيم
 Straighten	تقويم
 Stream	تيار
 Strength	القوة
+Strength and brightness	الشدة والسطوع
 Stretch	تمدد
 Sub Thread	خيط فرعي
 Subdivide	تقسيم فرعي
@@ -1140,6 +1172,7 @@ Subtract	طرح
 Subtraction	الطرح
 Suffix	لاحقة
 Surface	السطح
+Surface map	خريطة السطح
 Surround	محيط
 Suspension	نظام التعليق
 Swap the docks	تبديل اللوحتين
@@ -1302,6 +1335,7 @@ Trim Nothing	بلا قص
 Trim Words	قص الكلمات
 Turbulence	الاضطراب
 Turn a node to face a point	أدر عقدة لتواجه نقطة
+Turn round	عكس الاتجاه
 Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)
 Turned about the origin	مُدار حول الأصل
@@ -1397,11 +1431,13 @@ While playing, {}	أثناء التشغيل، {}
 Whole numbers	أعداد صحيحة
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع
+Width curve	منحنى العرض
 Wind	الرياح
 Window Menu	قائمة النافذة
 Window controls	عناصر تحكم النافذة
 Windowed	نافذة
 Wireframe	الإطار السلكي
+With or without perspective	مع المنظور أو بدونه
 With the keyboard	مع لوحة المفاتيح
 Without effect yet	بلا تأثير بعد
 Without sky	دون السماء

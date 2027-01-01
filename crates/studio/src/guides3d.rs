@@ -14,6 +14,8 @@ use orbe_scene::{Node, SceneTree};
 /// Most nodes that get a guide, and most lines all of them have together.
 const MAX_GUIDES: usize = 4096;
 const MAX_LINES: usize = 60_000;
+/// How many times as wide as high the picture of a camera is taken to be.
+const WIDE: f32 = 16.0 / 9.0;
 /// How near, in points, a click must be to a line and to the middle of a sign to take it.
 const NEAR: f32 = 6.0;
 pub const SIGN: f32 = 12.0;
@@ -92,7 +94,7 @@ fn around(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Option<Figure> {
 }
 
 fn has_sign(kind: &str) -> bool {
-    matches!(kind, "Camera3D" | "ReflectionProbe")
+    matches!(kind, "Camera3D" | "ReflectionProbe" | "Decal")
         || kind.ends_with("Light3D")
         || kind.ends_with("Joint3D")
 }
@@ -169,6 +171,49 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
                     lines.push((from - side * 0.2, from + side * 0.2));
                 }
             }
+        }
+        // Its box, and the way it is thrown.
+        "Decal" => {
+            let half = vector(tree, h, "size").unwrap_or(Vec3::new(2.0, 2.0, 2.0)) * 0.5;
+            lines.extend(placed(&Figure::Box { half }, world));
+            let point = |x: f32, y: f32| world.transform_point(Vec3::new(x, y * half.y, 0.0));
+            let (wing, tip) = (half.x * 0.15, point(0.0, -1.0));
+            lines.push((point(0.0, 1.0), tip));
+            lines.push((point(wing, -0.7), tip));
+            lines.push((point(-wing, -0.7), tip));
+        }
+        // What it sees, as far as the first few units of it.
+        "Camera3D" => {
+            let tall = orbe_render3d::tall_of(tree, h);
+            let fov = number("fov", 70.0);
+            let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
+            let far = number("far", 4000.0).clamp(0.01, 3.0);
+            let half = match tall {
+                Some(tall) => tall / 2.0,
+                None => far * (fov.to_radians() / 2.0).tan(),
+            };
+            let corner = |a: f32, b: f32| x * (half * WIDE * a) + y * (half * b);
+            let corners = [
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ];
+            for (&a, &b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+                let end = at + ahead * far;
+                lines.push((end + a, end + b));
+                if tall.is_some() {
+                    lines.push((at + a, at + b));
+                    lines.push((at + a, end + a));
+                } else {
+                    lines.push((at, end + a));
+                }
+            }
+            // Which way is up.
+            let top = at + ahead * far + y * half;
+            let tip = top + y * (half * 0.3);
+            lines.push((top - x * (half * 0.3), tip));
+            lines.push((top + x * (half * 0.3), tip));
         }
         "DirectionalLight3D" => {
             let tip = at + ahead * 1.5;

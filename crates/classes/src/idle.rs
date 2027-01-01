@@ -212,7 +212,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "environment",
             "compositor",
             "doppler_tracking",
-            "projection",
             "frustum_offset",
         ],
     ),
@@ -228,7 +227,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "oversampling_with_scale",
             "light_mask",
             "visibility_layer",
-            "texture_repeat",
             "use_parent_material",
         ],
     ),
@@ -345,19 +343,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     ("ConvertTransformModifier3D", &["setting_count"]),
     ("CopyTransformModifier3D", &["setting_count"]),
     (
-        "Decal",
-        &[
-            "texture_albedo",
-            "texture_orm",
-            "texture_emission",
-            "albedo_mix",
-            "normal_fade",
-            "distance_fade_enabled",
-            "distance_fade_begin",
-            "distance_fade_length",
-        ],
-    ),
-    (
         "DirectionalLight3D",
         &[
             "directional_shadow_mode",
@@ -467,11 +452,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "ignore_occlusion_culling",
             "gi_mode",
             "gi_lightmap_texel_scale",
-            "visibility_range_begin",
-            "visibility_range_begin_margin",
-            "visibility_range_end",
-            "visibility_range_end_margin",
-            "visibility_range_fade_mode",
         ],
     ),
     (
@@ -551,18 +531,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
         ],
     ),
     ("IKModifier3D", &["mutable_bone_axes"]),
-    (
-        "ImporterMeshInstance3D",
-        &[
-            "skeleton_path",
-            "layer_mask",
-            "visibility_range_begin",
-            "visibility_range_begin_margin",
-            "visibility_range_end",
-            "visibility_range_end_margin",
-            "visibility_range_fade_mode",
-        ],
-    ),
+    ("ImporterMeshInstance3D", &["skeleton_path", "layer_mask"]),
     (
         "ItemList",
         &[
@@ -662,10 +631,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "shadow_reverse_cull_face",
             "shadow_transmittance_bias",
             "shadow_opacity",
-            "distance_fade_enabled",
-            "distance_fade_begin",
-            "distance_fade_shadow",
-            "distance_fade_length",
         ],
     ),
     (
@@ -707,19 +672,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "joint_count",
         ],
     ),
-    (
-        "Line2D",
-        &[
-            "gradient",
-            "texture_mode",
-            "joint_mode",
-            "begin_cap_mode",
-            "end_cap_mode",
-            "sharp_limit",
-            "round_precision",
-            "antialiased",
-        ],
-    ),
+    ("Line2D", &["antialiased"]),
     (
         "LineEdit",
         &[
@@ -1002,11 +955,8 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
         "Polygon2D",
         &[
             "antialiased",
-            "texture_offset",
-            "texture_rotation",
             "invert_enabled",
             "invert_border",
-            "vertex_colors",
             "internal_vertex_count",
         ],
     ),
@@ -1302,10 +1252,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "structured_text_bidi_override_options",
         ],
     ),
-    (
-        "TextureButton",
-        &["texture_click_mask", "ignore_texture_size"],
-    ),
+    ("TextureButton", &["ignore_texture_size"]),
     (
         "TextureProgressBar",
         &[
@@ -1392,7 +1339,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "use_hdr_2d",
             "scaling_3d_mode",
             "scaling_3d_scale",
-            "texture_mipmap_bias",
             "anisotropic_filtering_level",
             "fsr_sharpness",
             "vrs_mode",

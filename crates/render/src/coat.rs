@@ -339,12 +339,17 @@ pub(crate) fn wear(
             uv: uv.then(place),
             origin: world.origin,
             own: texture.then(local),
-            shown: [
-                u0.min(u1) - rim_u,
-                v0.min(v1) - rim_v,
-                u0.max(u1) + rim_u,
-                v0.max(v1) + rim_v,
-            ],
+            // What its corners lay on it has no edge.
+            shown: if matches!(item.shape, Shape::Faces(_)) {
+                [-1.0e6, -1.0e6, 1.0e6, 1.0e6]
+            } else {
+                [
+                    u0.min(u1) - rim_u,
+                    v0.min(v1) - rim_v,
+                    u0.max(u1) + rim_u,
+                    v0.max(v1) + rim_v,
+                ]
+            },
             pixel: [along(|t| t.x), along(|t| t.y)],
         }));
     }

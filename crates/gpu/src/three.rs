@@ -18,6 +18,7 @@ use orbe_render3d::{
     out_of_sight, placed, Placed, ProbeLight, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
 };
 use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
+use orbe_render3d::{MAX_DECALS, MAX_LAID};
 use orbe_render3d::{MAX_LIGHTS, MAX_PROJECTORS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
@@ -44,6 +45,10 @@ const FRAME_FLOATS: usize = 16
     + MAX_LIGHTS * LIGHT_FLOATS
     + MAX_PROBES * PROBE_FLOATS
     + MAX_PROJECTORS * PROJECTOR_FLOATS;
+/// Floats one decal takes in their uniform.
+const DECAL_FLOATS: usize = 28;
+/// Floats in the decals' uniform: how many there are, the decals and where their pictures are.
+const DECALS_FLOATS: usize = 4 + MAX_DECALS * DECAL_FLOATS + MAX_LAID * 4;
 /// Floats that say where an object is and what it looks like: two matrices, colour and settings.
 const OBJECT_FLOATS: usize = 16 + 12 + 4 + 4 + 4;
 
@@ -221,6 +226,8 @@ struct Frame {
     sky_top: vec4<f32>,
     // w: how many probes there are.
     sky_horizon: vec4<f32>,
+    // w: 1 for a camera that shows things as large wherever they stand, and how far it was
+    // drawn back on top; 0 for the others.
     sky_ground: vec4<f32>,
     // The camera's right, up and forward, each scaled to reach the edge of the picture. w of
     // the first two: how far contact shadows reach (nothing for none) and how dark they are.
@@ -247,6 +254,52 @@ struct Frame {
 @group(0) @binding(8) var exact: sampler;
 // What is drawn before the see-through things, for the paints that see it.
 @group(0) @binding(9) var behind_map: texture_2d<f32>;
+
+// As `orbe_render3d::RigDecal`.
+struct Decal {
+    // The rows of the matrix from the world to its box.
+    x: vec4<f32>,
+    y: vec4<f32>,
+    z: vec4<f32>,
+    tint: vec4<f32>,
+    // How it fades to the top and to the bottom, how much it has to be faced, how much is left.
+    fade: vec4<f32>,
+    // Its colour, normal, surface and glow among the pictures, negative for none.
+    pictures: vec4<f32>,
+    // How much of its colour it gives, its glow and its layers.
+    more: vec4<f32>,
+};
+struct Decals {
+    count: vec4<f32>,
+    all: array<Decal, 128>,
+    places: array<vec4<f32>, 32>,
+};
+@group(0) @binding(10) var<uniform> decals: Decals;
+
+// As `orbe_render3d::Lens`: how the camera lays the world on the picture.
+fn is_flat() -> bool {
+    return frame.sky_ground.w > 0.5;
+}
+// What is taken off the distances of a flat camera that was drawn back.
+fn drawn_back() -> f32 {
+    return max(frame.sky_ground.w - 1.0, 0.0);
+}
+fn away_of(depth: f32) -> f32 {
+    let p = frame.projection;
+    if (is_flat()) { return (p.w - depth) / p.z; }
+    return p.w / (depth + p.z);
+}
+fn over(away: f32) -> f32 {
+    return select(away, 1.0, is_flat());
+}
+fn measure(away: f32) -> f32 {
+    return select(away, 1.0 / frame.projection.y, is_flat());
+}
+fn eye_of(at: vec3<f32>) -> vec3<f32> {
+    if (!is_flat()) { return frame.eye.xyz; }
+    let ahead = normalize(frame.forward.xyz);
+    return at - ahead * dot(at - frame.eye.xyz, ahead);
+}
 
 // The depth the camera saw at a dot of the picture.
 fn depth_seen(at: vec2<f32>) -> f32 {
@@ -287,7 +340,7 @@ fn vs_main(v: VertexIn) -> VertexOut {
     //+ out.origin = v.model_w.xyz;
     let view = frame.view * world;
     let p = frame.projection;
-    out.clip = vec4<f32>(p.x * view.x, p.y * view.y, p.z * view.z + p.w, -view.z);
+    out.clip = vec4<f32>(p.x * view.x, p.y * view.y, p.z * view.z + p.w, over(-view.z));
     out.world = world.xyz;
     out.uv = v.uv;
     out.albedo = v.albedo;
@@ -587,12 +640,12 @@ fn reflected(way: vec3<f32>, roughness: f32) -> vec3<f32> {
 }
 
 // The part of each colour a light sends along `way` through the picture it throws.
-fn slide_place(place: vec4<f32>, x: i32, y: i32, round: bool) -> vec3<f32> {
+fn slide_place(place: vec4<f32>, x: i32, y: i32, round: bool) -> vec4<f32> {
     let size = vec2<i32>(place.zw);
     var column = clamp(x, 0, size.x - 1);
     if (round) { column = (x + size.x) % size.x; }
     let at = vec2<i32>(place.xy) + vec2<i32>(column, clamp(y, 0, size.y - 1));
-    return textureLoad(slides, at, 0).rgb;
+    return textureLoad(slides, at, 0);
 }
 fn thrown(i: i32, way: vec3<f32>) -> vec3<f32> {
     let right = frame.projectors[i].right;
@@ -607,6 +660,9 @@ fn thrown(i: i32, way: vec3<f32>) -> vec3<f32> {
         let reach = 0.5 / (max(to.z, 1e-4) * right.w);
         uv = clamp(vec2<f32>(0.5) + vec2<f32>(to.x, -to.y) * reach, vec2<f32>(0.0), vec2<f32>(1.0));
     }
+    return slide_seen(place, uv, round).rgb;
+}
+fn slide_seen(place: vec4<f32>, uv: vec2<f32>, round: bool) -> vec4<f32> {
     let at = uv * place.zw - vec2<f32>(0.5);
     let base = floor(at);
     let f = at - base;
@@ -615,6 +671,70 @@ fn thrown(i: i32, way: vec3<f32>) -> vec3<f32> {
     let top = mix(slide_place(place, x, y, round), slide_place(place, x + 1, y, round), f.x);
     let low = mix(slide_place(place, x, y + 1, round), slide_place(place, x + 1, y + 1, round), f.x);
     return mix(top, low, f.y);
+}
+
+// As `orbe_render3d::RigDecal::lay`: what a surface is once every decal is laid on it.
+struct Ground {
+    color: vec3<f32>,
+    roughness: f32,
+    glow: vec3<f32>,
+    metallic: f32,
+    normal: vec3<f32>,
+    open: f32,
+};
+fn bent(n: vec3<f32>, along_u: vec3<f32>, against_v: vec3<f32>, m: vec3<f32>) -> vec3<f32> {
+    var t = along_u - n * dot(n, along_u);
+    if (!(dot(t, t) > 0.0)) { return n; }
+    t = normalize(t);
+    var up = cross(n, t);
+    if (dot(up, against_v) < 0.0) { up = -up; }
+    let out = t * m.x + up * m.y + n * m.z;
+    if (!(dot(out, out) > 0.0)) { return n; }
+    return normalize(out);
+}
+fn decal_seen(picture: f32, uv: vec2<f32>) -> vec4<f32> {
+    return slide_seen(decals.places[i32(picture)], uv, false);
+}
+fn decorated(was: Ground, at: vec3<f32>, face: vec3<f32>, layers: u32) -> Ground {
+    var to = was;
+    let count = u32(decals.count.x);
+    let here = vec4<f32>(at, 1.0);
+    for (var i = 0u; i < count; i = i + 1u) {
+        let p = vec3<f32>(
+            dot(decals.all[i].x, here), dot(decals.all[i].y, here), dot(decals.all[i].z, here));
+        if (any(abs(p) > vec3<f32>(1.0))) { continue; }
+        let d = decals.all[i];
+        if ((u32(d.more.z) & layers) == 0u) { continue; }
+        var left = d.fade.w * pow(max(1.0 - abs(p.y), 1e-5), select(d.fade.y, d.fade.x, p.y > 0.0));
+        if (d.fade.z > 0.0) {
+            let looks = dot(face, normalize(d.y.xyz)) * 0.5 + 0.5;
+            let part = max((looks - d.fade.z) / (1.0 - d.fade.z), 0.0);
+            left = left * part * part * (3.0 - 2.0 * part);
+        }
+        let uv = p.xz * 0.5 + vec2<f32>(0.5);
+        if (d.pictures.w >= 0.0) {
+            to.glow = to.glow + decal_seen(d.pictures.w, uv).rgb * (d.more.y * left);
+        }
+        left = left * d.tint.a;
+        if (d.pictures.x >= 0.0) {
+            let own = decal_seen(d.pictures.x, uv);
+            let share = left * d.more.x;
+            to.color = to.color * (1.0 - own.a * share) + own.rgb * d.tint.rgb * share;
+            left = left * own.a;
+        }
+        if (d.pictures.y >= 0.0) {
+            let m = decal_seen(d.pictures.y, uv).xyz * 2.0 - vec3<f32>(1.0);
+            let n = mix(to.normal, bent(to.normal, d.x.xyz, -d.z.xyz, m), left);
+            if (dot(n, n) > 0.0) { to.normal = normalize(n); }
+        }
+        if (d.pictures.z >= 0.0) {
+            let s = decal_seen(d.pictures.z, uv);
+            to.open = to.open * mix(1.0, s.r, left);
+            to.roughness = mix(to.roughness, max(s.g, 0.04), left);
+            to.metallic = mix(to.metallic, s.b, left);
+        }
+    }
+    return to;
 }
 
 // What the probes saw: for each a sharp table, and beside it those of its `SkyLight`.
@@ -728,12 +848,12 @@ fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
         let view = frame.view * vec4<f32>(q, 1.0);
         let far_off = -view.z;
         if (!(far_off > near)) { continue; }
-        let at = vec2<f32>(p.x * view.x / far_off * 0.5 + 0.5, 0.5 - p.y * view.y / far_off * 0.5) * dims;
+        let at = vec2<f32>(p.x * view.x / over(far_off) * 0.5 + 0.5, 0.5 - p.y * view.y / over(far_off) * 0.5) * dims;
         if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { continue; }
         let depth = depth_seen(at);
         if (depth >= 1.0) { continue; }
-        let behind = far_off - p.w / (depth + p.z);
-        if (behind > reach * 0.02 + far_off * 0.001) {
+        let behind = far_off - away_of(depth);
+        if (behind > reach * 0.02 + measure(far_off) * 0.001) {
             let close = min(reach / behind, 1.0);
             dark = dark + close * close;
         }
@@ -752,7 +872,12 @@ fn solid_at(at: vec2<f32>, dims: vec2<f32>) -> f32 {
 fn behind_at(place: vec3<f32>, dims: vec2<f32>) -> f32 {
     let depth = solid_at(place_on(place.xy, dims), dims);
     if (depth >= 1.0) { return -1e30; }
-    return 1.0 / place.z - frame.projection.w / (depth + frame.projection.z);
+    return off(place.z) - away_of(depth);
+}
+// What changes evenly along a way over the picture, and back: one over the distance, or the
+// distance itself when the picture is flat.
+fn off(kept: f32) -> f32 {
+    return select(1.0 / kept, kept, is_flat());
 }
 fn clip_of(position: vec3<f32>) -> vec3<f32> {
     let view = frame.view * vec4<f32>(position, 1.0);
@@ -766,7 +891,7 @@ fn mirrored(position: vec3<f32>, n: vec3<f32>, ahead: vec3<f32>, way: vec3<f32>,
     if (!(reach > 0.0)) { return vec4<f32>(0.0); }
     let thickness = frame.sky_top.w;
     var part = clamp((0.7 - roughness) / 0.4, 0.0, 1.0) * clamp(dot(way, ahead) * 4.0 + 1.0, 0.0, 1.0);
-    let start = position + n * (clip_of(position).z * 0.002);
+    let start = position + n * (measure(clip_of(position).z) * 0.002);
     let a = clip_of(start);
     var b = clip_of(start + way * reach);
     let nearest = frame.projection.w / frame.projection.z * 1.01;
@@ -776,8 +901,8 @@ fn mirrored(position: vec3<f32>, n: vec3<f32>, ahead: vec3<f32>, way: vec3<f32>,
         whole = (a.z - nearest) / (a.z - b.z);
         b = a + (b - a) * whole;
     }
-    let first = vec3<f32>(a.xy / a.z, 1.0 / a.z);
-    let last = vec3<f32>(b.xy / b.z, 1.0 / b.z);
+    let first = vec3<f32>(a.xy / over(a.z), off(a.z));
+    let last = vec3<f32>(b.xy / over(b.z), off(b.z));
     var end = 1.0;
     if (abs(last.x) > 1.0 && abs(last.x - first.x) > 1e-6) {
         end = min(end, (sign(last.x) - first.x) / (last.x - first.x));
@@ -789,14 +914,14 @@ fn mirrored(position: vec3<f32>, n: vec3<f32>, ahead: vec3<f32>, way: vec3<f32>,
     let dims = vec2<f32>(textureDimensions(seen));
     let turn = f32((pixel.x & 1) + (pixel.y & 1) * 2);
     var before = 0.0;
-    var before_off = 1.0 / first.z;
+    var before_off = off(first.z);
     var met = -1.0;
     for (var i = 0; i < 48; i = i + 1) {
         let now = end * (f32(i) + (turn + 1.0) / 4.0) / 48.0;
         let place = first + (last - first) * now;
-        let far_off = 1.0 / place.z;
+        let far_off = off(place.z);
         let behind = behind_at(place, dims);
-        if (behind > far_off * 0.001 && behind < thickness + abs(far_off - before_off)) {
+        if (behind > measure(far_off) * 0.001 && behind < thickness + abs(far_off - before_off)) {
             var low = before;
             var high = now;
             for (var k = 0; k < 5; k = k + 1) {
@@ -813,11 +938,11 @@ fn mirrored(position: vec3<f32>, n: vec3<f32>, ahead: vec3<f32>, way: vec3<f32>,
     }
     if (met < 0.0) { return vec4<f32>(0.0); }
     let place = first + (last - first) * met;
-    let gone = met * last.z / place.z * whole;
+    let gone = met * select(last.z / place.z, 1.0, is_flat()) * whole;
     part = part * clamp((1.0 - max(abs(place.x), abs(place.y))) * 10.0, 0.0, 1.0);
     part = part * clamp((1.0 - gone) * 4.0, 0.0, 1.0);
     let focal = frame.projection.y * dims.y * 0.5;
-    let wide = min(roughness * roughness * gone * reach * place.z * focal * 0.5, dims.y * 0.05);
+    let wide = min(roughness * roughness * gone * reach / over(off(place.z)) * focal * 0.5, dims.y * 0.05);
     let at = place_on(place.xy, dims);
     let taps = select(1, 8, wide > 0.5);
     var light = vec3<f32>(0.0);
@@ -837,7 +962,8 @@ fn mirrored(position: vec3<f32>, n: vec3<f32>, ahead: vec3<f32>, way: vec3<f32>,
 
 // The colour thickened by the fog between it and the eye.
 fn fogged(rgb: vec3<f32>, position: vec3<f32>) -> vec3<f32> {
-    let part = 1.0 - exp(-frame.fog.w * length(position - frame.eye.xyz));
+    let away = max(length(position - eye_of(position)) - drawn_back(), 0.0);
+    let part = 1.0 - exp(-frame.fog.w * away);
     return mix(rgb, frame.fog.rgb, clamp(part, 0.0, 1.0));
 }
 
@@ -919,8 +1045,7 @@ fn softened(v: VertexOut) -> f32 {
     if ((u32(v.surface.w) & 64u) == 0u || v.soft <= 0.0) { return 1.0; }
     let solid = depth_seen(v.clip.xy);
     if (solid >= 1.0) { return 1.0; }
-    let p = frame.projection;
-    let gap = p.w / (solid + p.z) - p.w / (v.clip.z + p.z);
+    let gap = away_of(solid) - away_of(v.clip.z);
     return clamp(gap / v.soft, 0.0, 1.0);
 }
 
@@ -956,7 +1081,8 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     let length_squared = dot(n, n);
     if (!(length_squared > 0.0)) { return laid(vec3<f32>(0.0), v.world, alpha, flags); }
     n = n / sqrt(length_squared);
-    let open = open_to_light(v.world, n, vec2<i32>(v.clip.xy));
+    var open = open_to_light(v.world, n, vec2<i32>(v.clip.xy));
+    let face = n;
     let det = duv1.x * duv2.y - duv2.x * duv1.y;
     if ((flags & 8u) != 0u && det != 0.0) {
         let along_u = (dp1 * duv2.y - dp2 * duv1.y) * sign(det);
@@ -971,7 +1097,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
             if (dot(bent, bent) > 0.0) { n = normalize(bent); }
         }
     }
-    let to_eye = frame.eye.xyz - v.world;
+    let to_eye = eye_of(v.world) - v.world;
     var view = n;
     if (dot(to_eye, to_eye) > 0.0) { view = normalize(to_eye); }
     var metallic = object.surface.x;
@@ -1001,6 +1127,16 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     //+     if (bare) { return vec4<f32>(albedo, 1.0); }
     //+     return laid(albedo, v.world, alpha, flags);
     //+ }
+    if (decals.count.x > 0.5) {
+        let own = Ground(clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0)), roughness, light, metallic, n, open);
+        let done = decorated(own, v.world, face, u32(v.layers));
+        albedo = done.color;
+        roughness = done.roughness;
+        light = done.glow;
+        metallic = done.metallic;
+        n = done.normal;
+        open = done.open;
+    }
     let a = roughness * roughness;
     let a2 = a * a;
     let k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
@@ -1492,6 +1628,7 @@ impl Pipelines {
                         wgpu::TextureViewDimension::D2,
                     ),
                 ),
+                entry(10, wgpu::ShaderStages::FRAGMENT, uniform),
             ],
         );
         let picture = |binding| {
@@ -1660,26 +1797,12 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
     let Some(camera) = &scene.camera else {
         return None;
     };
-    let ok = camera.fov_y.is_finite()
-        && camera.fov_y > 0.0
-        && camera.fov_y < std::f32::consts::PI
-        && camera.near.is_finite()
-        && camera.near > 0.0
-        && camera.far.is_finite()
-        && camera.far > camera.near;
-    let (true, Some(view)) = (ok, camera.world.inverse()) else {
+    let (Some(lens), Some(view)) = (camera.lens(aspect), camera.world.inverse()) else {
         return None;
     };
-    let focal = 1.0 / (camera.fov_y / 2.0).tan();
-    let (near, far) = (camera.near, camera.far);
-    let eye = camera.world.transform_point(Vec3::ZERO);
+    let eye = lens.eye;
     let mut out: Vec<f32> = columns(&view).collect();
-    out.extend([
-        focal / aspect,
-        focal,
-        far / (near - far),
-        near * far / (near - far),
-    ]);
+    out.extend([lens.across, lens.up, lens.slope, lens.bend]);
     let env = &scene.environment;
     out.extend([eye.x, eye.y, eye.z, unit(env.sky_light)]);
     let a = scene.ambient;
@@ -1706,7 +1829,15 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
         [finite(m.reach, 0.0).max(0.0), finite(m.thickness, 0.0)]
     });
     let [far_reach, thickness] = mirror;
-    let beside = [thickness, probes.len().min(MAX_PROBES) as f32, 0.0];
+    let beside = [
+        thickness,
+        probes.len().min(MAX_PROBES) as f32,
+        if lens.flat {
+            1.0 + finite(lens.drawn_back, 0.0)
+        } else {
+            0.0
+        },
+    ];
     out.extend(
         sky.iter()
             .zip(beside)
@@ -1720,9 +1851,11 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
         ]
     });
     let [reach, strength] = contact;
+    // A flat picture sees one place of the sky; it is given the sky of a camera with an angle.
+    let high = (camera.fov_y / 2.0).tan();
     for (v, w) in [
-        (axis(Vec3::X) * (aspect / focal), reach),
-        (axis(Vec3::Y) * (1.0 / focal), strength),
+        (axis(Vec3::X) * (aspect * high), reach),
+        (axis(Vec3::Y) * high, strength),
         (axis(-Vec3::Z), far_reach),
     ] {
         out.extend([v.x, v.y, v.z, w]);
@@ -1769,6 +1902,32 @@ fn slide_cell(slides: &[Arc<Slide>]) -> usize {
 /// The left and top of the square of picture `i`.
 fn slide_corner(i: usize, cell: usize) -> (usize, usize) {
     (i / SLIDES_DOWN * cell, i % SLIDES_DOWN * cell)
+}
+
+/// The decals and where their pictures are, as the shader's `Decals`.
+fn decal_floats(rig: &Rig) -> Vec<f32> {
+    let count = rig.decals.len().min(MAX_DECALS);
+    let mut out = vec![count as f32, 0.0, 0.0, 0.0];
+    for d in rig.decals.iter().take(MAX_DECALS) {
+        let [a, b, c, t] = d.to_box.cols;
+        for ((a, b), (c, t)) in a.iter().zip(b).zip(c.iter().zip(t)).take(3) {
+            out.extend([*a, b, *c, t]);
+        }
+        out.extend(d.tint);
+        let [upper, lower] = d.fade;
+        out.extend([upper, lower, d.facing, d.left]);
+        out.extend(d.pictures.map(|p| p.map_or(-1.0, |p| p as f32)));
+        out.extend([d.mix, d.glow, d.layers as f32, 0.0]);
+    }
+    out.resize(4 + MAX_DECALS * DECAL_FLOATS, 0.0);
+    let cell = slide_cell(&rig.slides);
+    for (i, slide) in rig.slides.iter().take(MAX_LAID).enumerate() {
+        let (left, top) = slide_corner(i, cell);
+        let (across, down) = slide.size();
+        out.extend([left, top, across, down].map(|v| v as f32));
+    }
+    out.resize(DECALS_FLOATS, 0.0);
+    out
 }
 
 /// One probe as the shader's `Probe`.
@@ -2301,7 +2460,7 @@ impl Gpu {
         Ok(view)
     }
 
-    /// The pictures the lights throw, put together again only when they are others.
+    /// The pictures the lights throw and the decals lay, put together again only when they are others.
     fn slides(
         &self,
         cache: &mut Cache,
@@ -2326,8 +2485,9 @@ impl Gpu {
             for (y, row) in slide.colours().chunks(slide.size().0.max(1)).enumerate() {
                 let from = ((top + y) * across + left) * 4;
                 let to = dots.get_mut(from..).unwrap_or(&mut []);
-                for (to, [r, g, b]) in to.as_chunks_mut::<4>().0.iter_mut().zip(row) {
-                    *to = [srgb_byte(*r), srgb_byte(*g), srgb_byte(*b), 255];
+                for (to, [r, g, b, a]) in to.as_chunks_mut::<4>().0.iter_mut().zip(row) {
+                    let clear = (a.clamp(0.0, 1.0) * 255.0).round() as u8;
+                    *to = [srgb_byte(*r), srgb_byte(*g), srgb_byte(*b), clear];
                 }
             }
         }
@@ -2485,6 +2645,11 @@ impl Gpu {
                 wgpu::BufferUsages::UNIFORM,
                 &bytes(&floats),
             );
+            let laid = self.buffer(
+                "orbe 3d decals",
+                wgpu::BufferUsages::UNIFORM,
+                &bytes(&decal_floats(&rig)),
+            );
             let seen_by = [
                 (&plain, &nothing),
                 (&nothing, &nothing),
@@ -2534,6 +2699,10 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 9,
                             resource: wgpu::BindingResource::TextureView(behind),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 10,
+                            resource: laid.as_entire_binding(),
                         },
                     ],
                 })

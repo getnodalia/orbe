@@ -80,6 +80,16 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 set.extend(environment_values(environment, resources));
             }
         }
+        "Camera3D" => {
+            // What it says nothing of, where Orbe would take another number.
+            let own = |key: &str| node.properties().contains_key(key);
+            if !own("fov") {
+                set.push(("fov", Variant::Float(75.0)));
+            }
+            if !own("size") && own("projection") {
+                set.push(("size", Variant::Float(1.0)));
+            }
+        }
         "ReflectionProbe" => {
             // Upstream a probe sees no shadows unless told to, and Orbe's sees them.
             if !node.properties().contains_key("enable_shadows") {
@@ -881,6 +891,25 @@ mod tests {
         );
         assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
         assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
+    }
+
+    #[test]
+    fn a_camera_keeps_what_its_file_leaves_out() {
+        let tree = scene(
+            "[gd_scene format=3]\n\n\
+             [node name=\"R\" type=\"Node3D\"]\n\n\
+             [node name=\"Deep\" type=\"Camera3D\" parent=\".\"]\n\n\
+             [node name=\"Flat\" type=\"Camera3D\" parent=\".\"]\n\
+             projection = 1\nfov = 50.0\n",
+        );
+        let of = |name: &str, key: &str| {
+            let camera = tree.child_named(tree.root(), name).unwrap();
+            tree.property(camera, key).cloned()
+        };
+        assert_eq!(of("Deep", "fov"), Some(Variant::Float(75.0)));
+        assert_eq!(of("Deep", "size"), None);
+        assert_eq!(of("Flat", "fov"), Some(Variant::Float(50.0)));
+        assert_eq!(of("Flat", "size"), Some(Variant::Float(1.0)));
     }
 
     #[test]

@@ -2,14 +2,14 @@
 //! An emitter's settings, and its particles at a moment, as a pure function of time. The flat and
 //! the 3D emitters fly the same way: a flat one stays at `z = 0`.
 
-use orbe_core::{share, Curve, Handle};
+use orbe_core::{share, Curve, Handle, Ramp};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 use crate::chain::{births, Birth};
 use crate::flight::{Flight, Flown, Launch};
 use crate::path::Path;
-use crate::ramp::{shifted, tint, Ramp};
+use crate::ramp::{shifted, tint};
 use crate::source::{points, Source, Spot};
 use crate::swirl::Swirl;
 use crate::{color, flag, is_2d, is_3d, lerp, num, rand, vec2, vec3};
@@ -230,8 +230,8 @@ impl Emitter {
             scale_end: num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32,
             color: start_color,
             color_end: color(tree, h, "color_end").unwrap_or(start_color),
-            ramp: Ramp::read(tree, h, "color_ramp"),
-            born: Ramp::read(tree, h, "color_initial_ramp"),
+            ramp: Ramp::read(tree.property(h, "color_ramp")),
+            born: Ramp::read(tree.property(h, "color_initial_ramp")),
             hue: varied("hue_variation"),
             trail: flag(tree, h, "trail_enabled", false).then(|| {
                 let long = num(tree, h, "trail_lifetime", 0.3).clamp(0.001, 600.0) as f32;

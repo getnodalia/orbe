@@ -4,7 +4,9 @@
 use crate::bloom::add_glow;
 use crate::coat::{moved, Point, Sight, Under};
 use crate::contact::{view_projection, Contact};
+use crate::decal::Ground;
 use crate::environment::{Environment, Glow, Sky, Tonemap};
+use crate::lens::Lens;
 use crate::light::{rig, Rig};
 use crate::mirror::Mirror;
 use crate::model::Blend;
@@ -296,23 +298,21 @@ struct Target {
 
 struct View<'a> {
     camera: &'a Camera3d,
-    focal: f32,
-    aspect: f32,
-    eye: Vec3,
+    lens: Lens,
     lighting: Lighting,
     /// How many pixels the picture has.
     size: [f32; 2],
 }
 
 fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
-    let w = -c.view.z;
-    if w <= 0.0 {
+    let lens = &view.lens;
+    if c.view.z >= 0.0 {
         return None;
     }
-    let (near, far) = (view.camera.near, view.camera.far);
-    let x_ndc = view.focal / view.aspect * c.view.x / w;
-    let y_ndc = view.focal * c.view.y / w;
-    let z_ndc = (far / (near - far) * c.view.z + near * far / (near - far)) / w;
+    let w = lens.over(-c.view.z);
+    let x_ndc = lens.across * c.view.x / w;
+    let y_ndc = lens.up * c.view.y / w;
+    let z_ndc = (lens.slope * c.view.z + lens.bend) / w;
     let s = Screen {
         x: (x_ndc + 1.0) * 0.5 * target.width as f32,
         y: (1.0 - y_ndc) * 0.5 * target.height as f32,
@@ -346,7 +346,7 @@ fn tangents(tri: &[Screen; 3]) -> Option<(Vec3, Vec3)> {
 }
 
 /// The normal a normal map's texel gives a surface facing `normal`.
-fn bend(normal: Vec3, frame: (Vec3, Vec3), texel: [f32; 4], strength: f32) -> Vec3 {
+pub(crate) fn bend(normal: Vec3, frame: (Vec3, Vec3), texel: [f32; 4], strength: f32) -> Vec3 {
     let (along_u, against_v) = frame;
     let Some(n) = normal.normalized() else {
         return normal;
@@ -416,8 +416,10 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
             let (w0, w1, w2) = (w0 / sum, w1 / sum, w2 / sum);
             let world = a.world * w0 + b.world * w1 + c.world * w2;
             let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
+            let eye = view.lens.eye_of(world);
             // The back of a two-sided surface is lit from its own side.
             let mut normal = if back { -normal } else { normal };
+            let face = normal.normalized();
             let mut surface = *material;
             // Pictures repeat outside 0..1, as glTF's default sampler does.
             let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
@@ -448,7 +450,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                 surface.emission.g *= light[1];
                 surface.emission.b *= light[2];
             }
-            let open = match &view.lighting.contact {
+            let mut open = match &view.lighting.contact {
                 Some(contact) if !surface.unlit => contact.open(world, normal, (x, y)),
                 _ => 1.0,
             };
@@ -462,7 +464,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                     place: a.place * w0 + b.place * w1 + c.place * w2,
                     still: a.still * w0 + b.still * w1 + c.still * w2,
                     normal,
-                    view: (view.eye - world).normalized().unwrap_or(normal_before),
+                    view: (eye - world).normalized().unwrap_or(normal_before),
                 };
                 let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
                 let (own, glow) = (&surface.albedo, &surface.emission);
@@ -497,19 +499,45 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                     continue;
                 }
             }
-            alpha *= skin.softened(depth, solid, (view.camera.near, view.camera.far));
+            let layers = object.showing.layers;
+            let mut decals = (view.lighting.rig.decals.iter())
+                .filter(|d| d.layers & layers != 0)
+                .peekable();
+            if let (false, Some(face), Some(_)) = (surface.unlit, face, decals.peek()) {
+                let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
+                let (own, glow) = (surface.albedo, surface.emission);
+                let mut ground = Ground {
+                    color: Vec3::new(part(own.r), part(own.g), part(own.b)),
+                    roughness: surface.roughness.max(0.04),
+                    metallic: surface.metallic,
+                    glow: Vec3::new(glow.r, glow.g, glow.b),
+                    normal: normal.normalized().unwrap_or(face),
+                    open,
+                };
+                for decal in decals {
+                    decal.lay(&view.lighting.rig.slides, world, face, &mut ground);
+                }
+                let light = |v: Vec3| Color::new(v.x, v.y, v.z, 1.0);
+                surface.albedo = light(ground.color);
+                surface.emission = light(ground.glow);
+                surface.roughness = ground.roughness;
+                surface.metallic = ground.metallic;
+                normal = ground.normal;
+                open = ground.open;
+            }
+            alpha *= skin.softened(depth, solid, &view.lens);
             let mut rgb = shade(
                 world,
                 normal,
-                view.eye,
-                (&surface, object.showing.layers),
+                eye,
+                (&surface, layers),
                 &view.lighting,
                 open,
                 (x, y),
             );
             let fog = scene.environment.fog.filter(|_| !view.lighting.bare);
             if let Some(fog) = fog {
-                let part = fog.amount((world - view.eye).length());
+                let part = fog.amount(view.lens.far_of(world));
                 // Light that is added sinks into the fog, which what is behind already wears.
                 let into = match skin.blend {
                     Blend::Add => [0.0; 3],
@@ -614,11 +642,13 @@ fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Tar
     let camera = &view.camera.world;
     let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
     let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
-    let across = view.aspect / view.focal;
+    // A flat picture sees one place of the sky; it is given the sky of a camera with an angle.
+    let high = (view.camera.fov_y / 2.0).tan();
+    let across = high * view.lens.up / view.lens.across;
     for (i, px) in target.color.iter_mut().enumerate() {
         let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
         let y = 1.0 - ((top + i / width) as f32 + 0.5) / height * 2.0;
-        let towards = right * (x * across) + up * (y / view.focal) + forward;
+        let towards = right * (x * across) + up * (y * high) + forward;
         let [r, g, b] = seen(sky, panorama, towards);
         *px = [r, g, b, 1.0];
     }
@@ -680,15 +710,8 @@ pub fn render3d(
     }
     let mut eye = None;
     if let Some(camera) = &scene.camera {
-        let ok = camera.fov_y.is_finite()
-            && camera.fov_y > 0.0
-            && camera.fov_y < std::f32::consts::PI
-            && camera.near.is_finite()
-            && camera.near > 0.0
-            && camera.far.is_finite()
-            && camera.far > camera.near;
-        if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
-            let aspect = width as f32 / height as f32;
+        let aspect = width as f32 / height as f32;
+        if let (Some(lens), Some(view_matrix)) = (camera.lens(aspect), camera.world.inverse()) {
             let rig = rig(scene, aspect);
             let maps = Maps::new(scene, &rig);
             let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
@@ -705,9 +728,7 @@ pub fn render3d(
                     behind: None,
                 },
                 camera,
-                focal: 1.0 / (camera.fov_y / 2.0).tan(),
-                aspect,
-                eye: camera.world.transform_point(Vec3::ZERO),
+                lens,
                 size: [width as f32, height as f32],
             };
             eye = Some((view, view_matrix));
@@ -752,16 +773,14 @@ pub fn render3d(
     };
     // What is reflected is drawn first, without reflections of its own.
     if let (Some((view, _)), Some(settings)) = (&eye, scene.environment.reflections) {
-        if let Some(to_clip) = view_projection(view.camera, view.aspect) {
+        if let Some(to_clip) = view_projection(view.camera, view.lens.up / view.lens.across) {
             let mut mirror = Mirror {
                 settings,
                 size: (w, h),
                 light: vec![[0.0; 3]; w * h],
                 depth: vec![f32::INFINITY; w * h],
                 to_clip,
-                near: view.camera.near,
-                far: view.camera.far,
-                focal: view.focal * h as f32 * 0.5,
+                lens: view.lens,
             };
             let deep = w * tall * s;
             let parts = mirror.light.chunks_mut(deep);
@@ -836,12 +855,13 @@ pub(crate) fn sides(
     size: usize,
 ) -> (Vec<Vec<[f32; 3]>>, Lighting) {
     let [first, ..] = &all;
+    let Some(lens) = first.camera.lens(1.0) else {
+        return (vec![vec![[0.0; 3]; size * size]; all.len()], lighting);
+    };
     let view = View {
         lighting,
         camera: &first.camera,
-        focal: 1.0 / (first.camera.fov_y / 2.0).tan(),
-        aspect: 1.0,
-        eye: first.camera.world.transform_point(Vec3::ZERO),
+        lens,
         size: [size as f32; 2],
     };
     let mut out = vec![Vec::new(); all.len()];
@@ -869,7 +889,7 @@ pub(crate) fn sides(
         }
         let axis = |v| side.camera.world.transform_vector(v);
         let (right, up, ahead) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
-        let span = 1.0 / view.focal;
+        let span = 1.0 / view.lens.up;
         *picture = (target.color.iter().zip(&target.depth))
             .enumerate()
             .map(|(i, ([r, g, b, _], depth))| {
@@ -966,6 +986,7 @@ mod tests {
             probes: Vec::new(),
             time: 0.0,
             objects,
+            decals: Vec::new(),
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
@@ -1067,17 +1088,18 @@ mod tests {
         assert!((light(sheet(0.25, 1.0)) - 0.25).abs() < 0.02);
         assert!(sheet(1.5, 1.0) > 0.99);
         // What is solid itself never fades, nor does anything in front of nothing.
+        let lens = crate::Camera3d::default().lens(1.0).unwrap();
         let skin = Skin {
             soft: 1.0,
             ..Skin::default()
         };
-        assert_eq!(skin.softened(0.5, 0.5, (0.1, 100.0)), 1.0);
+        assert_eq!(skin.softened(0.5, 0.5, &lens), 1.0);
         let skin = Skin {
             blend: Blend::Add,
             ..skin
         };
-        assert_eq!(skin.softened(0.5, 0.5, (0.1, 100.0)), 0.0);
-        assert_eq!(skin.softened(0.5, 1.0, (0.1, 100.0)), 1.0);
+        assert_eq!(skin.softened(0.5, 0.5, &lens), 0.0);
+        assert_eq!(skin.softened(0.5, 1.0, &lens), 1.0);
     }
 
     #[test]
@@ -1154,6 +1176,31 @@ mod tests {
         let hidden = render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap();
         assert!(clear[0] > clear[1], "{clear:?}");
         assert_eq!(hidden, [0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn the_fog_of_a_flat_camera_is_counted_from_where_it_stands() {
+        let mut s = scene(vec![cube_at(-30.0, 8.0, Color::new(1.0, 0.0, 0.0, 1.0))]);
+        s.environment.fog = Some(Fog {
+            color: Color::new(0.0, 1.0, 0.0, 1.0),
+            density: 0.02,
+        });
+        let flat = |z: f32, drawn_back: f32| Camera3d {
+            world: Mat4::from_translation(Vec3::new(0.0, 0.0, z)),
+            tall: Some(8.0),
+            drawn_back,
+            ..Camera3d::default()
+        };
+        let mut middle = |camera: Camera3d| {
+            s.camera = Some(camera);
+            render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap()
+        };
+        let near = middle(flat(0.0, 0.0));
+        let back = middle(flat(500.0, 500.0));
+        assert!(near[0] > 60, "{near:?}");
+        for (a, b) in near.into_iter().zip(back) {
+            assert!(a.abs_diff(b) <= 1, "{near:?} {back:?}");
+        }
     }
 
     #[test]
@@ -1362,6 +1409,7 @@ mod tests {
             probes: Vec::new(),
             time: 0.0,
             objects: vec![floor, plate],
+            decals: Vec::new(),
             lights: vec![Light {
                 kind,
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -1375,6 +1423,7 @@ mod tests {
                 layers: crate::ALL_LAYERS,
                 casters: crate::ALL_LAYERS,
                 projector: None,
+                far: None,
             }],
             camera: Some(Camera3d {
                 world,

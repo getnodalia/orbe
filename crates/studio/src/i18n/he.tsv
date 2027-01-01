@@ -66,6 +66,7 @@ Add action	הוספת פעולה
 Add animation	הוספת הנפשה
 Add autoload	הוספת טעינה אוטומטית
 Add bus	הוספת ערוץ
+Add colours	הוספת צבעים
 Add effect	הוספת אפקט
 Add item	הוספת פריט
 Add key	הוספת מפתח
@@ -129,6 +130,7 @@ Assertive	נחרץ
 Assistant	עוזר
 At its end	בסיום
 At most	לכל היותר
+At once	בבת אחת
 At rest	במנוחה
 At the end	בסוף
 At the end and expand	בסוף והרחב
@@ -239,6 +241,7 @@ Change a property of a node	שינוי מאפיין של צומת
 Change a setting of the custom material of a node	שינוי הגדרה בחומר המותאם אישית של צומת
 Change the game's language	שינוי שפת המשחק
 Change the shape of the pointer	משנה את צורת הסמן
+Changes	משתנה
 Changes (1/s)	שינויים (1/ש׳)
 Character	תו
 Characters After Shaping	תווים אחרי עיצוב
@@ -289,11 +292,13 @@ Convex solid	גוף קמור
 Conveyor	מסוע
 Copy	העתקה
 Corner	פינה
+Corner colours	צבעי פינות
 Corners	פינות
 Corridorfunnel	Corridorfunnel
 Could not start the export	לא ניתן להתחיל את הייצוא
 Counter Clockwise	נגד כיוון השעון
 Cover	כיסוי
+Covers colour	מכסה צבע
 Create	יצירה
 Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
 Cross	צלב
@@ -318,6 +323,7 @@ Damps going out	שיכוך בהתרחבות
 Dark	כהה
 Darken corners	הכהיית פינות
 Dead zone	אזור מת
+Decal	מדבקה
 Decal Atlas	אטלס מדבקות
 Decal Cluster	אשכול מדבקות
 Default	ברירת מחדל
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (איטי)
 FXAA (Fast)	FXAA (מהיר)
 Fade in and out	כניסה ויציאה
 Fades	דועך
+Fades downwards	דוהה למטה
+Fades from	דוהה מ־
+Fades upwards	דוהה למעלה
 Fades with distance	נחלש עם המרחק
 Far	רחוק
 Feet on the ground	רגליים על הקרקע
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	מ-0 עד 1 בעדינות �
 From one to the other	מהאחד לשני
 From the bone	מהעצם
 From, to	מ־, עד
+Front	מלפנים
 Frozen	קפוא
 Frustum	פירמידה חתוכה
 Full	מלא
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	תנו לשכבה מרקם
 Give the signal and the function a name	תנו שם לאות ולפונקציה
 Gives every point handles to shape the curve with; a double click does it with one	נותן לכל נקודה ידיות לעיצוב העקומה; לחיצה כפולה עושה זאת לאחת
 Glass	זכוכית
+Glow map	מפת זוהר
 Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
@@ -509,6 +520,8 @@ Goes by	נקבע לפי
 Goes into	נכנס אל
 Goes to	הולך אל
 Goes to…	עובר אל…
+Gone in	נעלם תוך
+Gradient	מעבר צבע
 Gravity	כוח משיכה
 Green	ירוק
 Grid	רשת
@@ -527,6 +540,7 @@ Handle	ידית
 Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
+Height seen	גובה נראה
 Held by	מוחזק ב
 Help	עזרה
 Help Menu	תפריט עזרה
@@ -651,6 +665,7 @@ Let a held game go on	תן למשחק העצור להמשיך
 Lets it through	מעביר אותו
 Letter size	גודל האותיות
 Level	מאוזן
+Lies on layers	על שכבות
 Lifetime	משך חיים
 Light	אור
 Light Only	אור בלבד
@@ -671,12 +686,15 @@ Lines	קווים
 List	רשימה
 Listen	האזנה
 Listen to a signal of a node	האזנה לאות של צומת
+Little by little	לאט לאט
 Loading banner	באנר טעינה
 Local Billboard	שלט פרסומת מקומי
 Logarithmic	לוגריתמי
 Longest text	הטקסט הארוך ביותר
 Look	מבט
 Look at what is picked	הצגת הנבחרים
+Look from the front, the right or above	מבט מלפנים, מימין או מלמעלה
+Look from the other side	מבט מהצד הנגדי
 Looks	מביט
 Looks at	מביט אל
 Looks from	מביט מ־
@@ -693,6 +711,8 @@ Make states from its animations	יצירת מצבים מההנפשות
 Makes a terrain of three by three tiles from this one	יוצר שטח משלושה על שלושה אריחים החל מזה
 Map of animations	מפת הנפשות
 Margin	שוליים
+Margin far	שוליים רחוקים
+Margin near	שוליים קרובים
 Marked text	טקסט מסומן
 Mass	מסה
 Material	חומר
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	פיקסל אחד ממה שמצוי�
 One raised to the other	האחד בחזקת השני
 One shot	ירייה בודדת
 One way	חד־כיווני
+Only facing	רק מלפנים
 Only from above	רק מלמעלה
 Only rows of numbers have curves	רק לשורות של מספרים יש עקומות
 Only the view	רק התצוגה
 Only this one	רק זה
+Opacity	אטימות
 Opaque	אטום
 Opaque Pre-Pass	מעבר מקדים של אטומים
 Open	פתיחה
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצ
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	בחרו מצב או חץ. גררו מהנקודה של מצב אחד לאחר כדי לחבר ביניהם.
 Pick one more	בחירת צומת נוסף
 Pick with a box in 3D	בחירה במסגרת בתלת־ממד
+Picture	תמונה
 Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	זוכרת
 Remove	הסרה
 Remove a point	הסרת נקודה
 Remove bus	הסרת הערוץ
+Remove colour	הסרת צבע
 Remove condition	הסרת תנאי
 Rename	שינוי שם
 Renamed; {} scenes updated	שונה שמו; {} סצנות עודכנו
@@ -983,6 +1007,7 @@ Rotation	סיבוב
 Rotation Only	סיבוב בלבד
 Roughness	חספוסיות
 Round	מעוגל
+Roundness	עיגוליות
 Row	שורה
 Rows	שורות
 Runs	פועל
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשנ
 Seconds	שניות
 Seconds since the game began	שניות מאז תחילת המשחק
 See-through	שקוף
+Seen from	נראה מ־
+Seen up to	נראה עד
 Sees layers	רואה שכבות
 Sees up to	רואה עד
 Segment	קטע
@@ -1040,6 +1067,7 @@ Shadow Atlas	אטלס צללים
 Shadow colour	צבע הצל
 Shadow moved	היסט הצל
 Shadow softness	רכות הצל
+Shadow up to	צל עד
 Shadows	צללים
 Shadows Only	צללים בלבד
 Shake the gamepads, or one of them	מרעיד את בקרי המשחק, או אחד מהם
@@ -1047,6 +1075,7 @@ Shape	צורה
 Shape keys	מפתחות צורה
 Share of room	חלק מהמקום
 Sharp	חד
+Sharp up to	חדות מרבית
 Shift time	זמן החלפה
 Show	הצג
 Show Active Only	הצג פעילים בלבד
@@ -1099,9 +1128,11 @@ Spin (°/s)	סיבוב (°/שנ׳)
 Spin over life	סיבוב לאורך החיים
 SpotLight3D Cluster	אשכול SpotLight3D
 Spread	פיזור
+Spread evenly	פיזור אחיד
 Spreads light	מפזר את האור
 Spring	קפיץ
 Sprite	ספרייט
+Square	ריבוע
 Start	התחלה
 Start a sound, fading in	מפעיל צליל בכניסה הדרגתית
 Start from the beginning	התחלה מחדש
@@ -1133,6 +1164,7 @@ Straight	ישר
 Straighten	יישור
 Stream	זרם
 Strength	עוצמה
+Strength and brightness	עוצמה ובהירות
 Stretch	מתיחה
 Sub Thread	תת־חוט
 Subdivide	חלוקה
@@ -1140,6 +1172,7 @@ Subtract	חיסור
 Subtraction	חיסור
 Suffix	סיומת
 Surface	משטח
+Surface map	מפת משטח
 Surround	הקפה
 Suspension	מתלים
 Swap the docks	החלפת צדדים בין הלוחות
@@ -1302,6 +1335,7 @@ Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
 Turbulence	מערבולות
 Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
+Turn round	היפוך
 Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)
 Turned about the origin	מסובב סביב הראשית
@@ -1397,11 +1431,13 @@ While playing, {}	בזמן הניגון, {}
 Whole numbers	מספרים שלמים
 Width	רוחב
 Width Controls Height	הרוחב קובע את הגובה
+Width curve	עקומת רוחב
 Wind	רוח
 Window Menu	תפריט חלון
 Window controls	פקדי חלון
 Windowed	בחלון
 Wireframe	מסגרת חוטים
+With or without perspective	עם פרספקטיבה או בלעדיה
 With the keyboard	עם המקלדת
 Without effect yet	עדיין ללא השפעה
 Without sky	בלי השמיים

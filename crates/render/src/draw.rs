@@ -3,6 +3,7 @@
 
 use crate::clip::Clip;
 use crate::coat::{self, Worn};
+use crate::faces::Faces;
 use crate::lights::{self, Lighting, MAX_LIGHTS};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
@@ -40,10 +41,12 @@ pub enum Shape {
         /// ends.
         uv: [f32; 4],
     },
+    /// Triangles with a colour at each corner, and a picture or none.
+    Faces(Arc<Faces>),
 }
 
 impl Shape {
-    /// Its corners, in local coordinates.
+    /// Its corners, in local coordinates; those of the box around it when it is in triangles.
     pub(crate) fn corners(&self) -> Cow<'_, [Vec2]> {
         match self {
             Shape::Rect(s) | Shape::Sprite { size: s, .. } => Cow::Owned(vec![
@@ -53,6 +56,7 @@ impl Shape {
                 Vec2::new(0.0, s.y),
             ]),
             Shape::Polygon(p) => Cow::Borrowed(p),
+            Shape::Faces(f) => Cow::Owned(f.frame()),
         }
     }
 }
@@ -326,7 +330,7 @@ fn finite(v: Vec2) -> bool {
     v.is_finite()
 }
 
-fn number(v: &Variant) -> Option<f32> {
+pub(crate) fn number(v: &Variant) -> Option<f32> {
     let f = match v {
         Variant::Float(f) => *f as f32,
         Variant::Int(i) => *i as f32,
@@ -355,7 +359,12 @@ fn instances(tree: &SceneTree, h: Handle<Node>) -> Vec<Vec2> {
 }
 
 /// The points of an array property (pairs of numbers or vectors), at least `min` of them.
-fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Option<Vec<Vec2>> {
+pub(crate) fn point_list(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    key: &str,
+    min: usize,
+) -> Option<Vec<Vec2>> {
     let Variant::Array(items) = tree.property(h, key)? else {
         return None;
     };
@@ -823,13 +832,14 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                 }
                 "Polygon2D" => {
                     if let Some(points) = polygon(tree, f.node) {
-                        let points = crate::skin::deform(tree, f.node, points);
+                        let bent = crate::skin::deform(tree, f.node, points.clone());
+                        let shape = crate::faces::polygon(tree, f.node, textures, &points, bent);
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         list.items.push(DrawItem {
                             world,
                             z,
-                            shape: Shape::Polygon(points),
+                            shape,
                             color: multiply(c, modulate),
                             fixed: false,
                             coat: None,
@@ -838,23 +848,23 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     }
                 }
                 "Line2D" => {
-                    let width = match tree.property(f.node, "width") {
-                        Some(v) => number(v).unwrap_or(10.0),
-                        None => 10.0,
-                    };
-                    let closed =
-                        matches!(tree.property(f.node, "closed"), Some(Variant::Bool(true)));
                     if let Some(points) =
                         point_list(tree, f.node, "points", 2).filter(|p| p.len() <= MAX_LINE_POINTS)
                     {
-                        let c =
-                            color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         let points = orbe_collision::route::bent(tree, f.node, &points);
-                        for quad in line_polygons(&points, width, closed) {
+                        // A gradient takes the place of the colour.
+                        let white = Color::new(1.0, 1.0, 1.0, 1.0);
+                        let c = match orbe_core::Ramp::read(tree.property(f.node, "gradient")) {
+                            ramp if ramp.is_empty() => {
+                                color(tree, f.node, "color").unwrap_or(white)
+                            }
+                            _ => white,
+                        };
+                        if let Some(faces) = crate::stripe::of(tree, f.node, textures, &points) {
                             list.items.push(DrawItem {
                                 world,
                                 z,
-                                shape: Shape::Polygon(quad),
+                                shape: Shape::Faces(Arc::new(faces)),
                                 color: multiply(c, modulate),
                                 fixed: false,
                                 coat: None,
@@ -1265,57 +1275,6 @@ fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
             }
         }
     }
-}
-
-/// The shapes that paint a polyline `width` wide: one quad per segment and a round joint at every
-/// vertex that two segments share. Empty for a non-finite or non-positive width.
-fn line_polygons(points: &[Vec2], width: f32, closed: bool) -> Vec<Vec<Vec2>> {
-    if !width.is_finite() || width <= 0.0 {
-        return Vec::new();
-    }
-    let half = width.min(1.0e6) / 2.0;
-    let mut out = Vec::new();
-    let n = points.len();
-    let segments = if closed && n > 2 {
-        n
-    } else {
-        n.saturating_sub(1)
-    };
-    for i in 0..segments {
-        let (Some(a), Some(b)) = (points.get(i), points.get((i + 1) % n)) else {
-            continue;
-        };
-        let d = Vec2::new(b.x - a.x, b.y - a.y);
-        let len = (d.x * d.x + d.y * d.y).sqrt();
-        if len > 0.0 && len.is_finite() {
-            let nx = -d.y / len * half;
-            let ny = d.x / len * half;
-            out.push(vec![
-                Vec2::new(a.x + nx, a.y + ny),
-                Vec2::new(b.x + nx, b.y + ny),
-                Vec2::new(b.x - nx, b.y - ny),
-                Vec2::new(a.x - nx, a.y - ny),
-            ]);
-        }
-    }
-    let joints: Vec<usize> = if closed && n > 2 {
-        (0..n).collect()
-    } else {
-        (1..n.saturating_sub(1)).collect()
-    };
-    for i in joints {
-        if let Some(c) = points.get(i) {
-            out.push(
-                (0..8)
-                    .map(|k| {
-                        let t = k as f32 * std::f32::consts::TAU / 8.0;
-                        Vec2::new(c.x + half * t.cos(), c.y + half * t.sin())
-                    })
-                    .collect(),
-            );
-        }
-    }
-    out
 }
 
 #[cfg(test)]
@@ -1772,30 +1731,6 @@ mod tests {
         t.set_property(s, "vframes", Variant::Float(f64::NAN))
             .unwrap();
         assert_eq!(shown(&t), (Vec2::new(6.0, 4.0), FULL_UV));
-    }
-
-    #[test]
-    fn a_line_becomes_a_quad_per_segment_and_a_joint_per_corner() {
-        let mut t = SceneTree::new("Root", "Node2D").unwrap();
-        let root = t.root();
-        let l = t.add_child(root, "L", "Line2D").unwrap();
-        let pts: Vec<Variant> = [0.0, 0.0, 10.0, 0.0, 10.0, 10.0]
-            .iter()
-            .map(|f| Variant::Float(*f))
-            .collect();
-        t.set_property(l, "points", Variant::Array(pts)).unwrap();
-        t.set_property(l, "width", Variant::Float(2.0)).unwrap();
-        // Two segments and one joint.
-        assert_eq!(build_draw_list(&t).items.len(), 3);
-        t.set_property(l, "closed", Variant::Bool(true)).unwrap();
-        // Three segments and three joints.
-        assert_eq!(build_draw_list(&t).items.len(), 6);
-        let first = &build_draw_list(&t).items[0];
-        assert!(
-            matches!(&first.shape, Shape::Polygon(q) if q[0] == Vec2::new(0.0, 1.0) && q[3] == Vec2::new(0.0, -1.0)),
-            "{:?}",
-            first.shape
-        );
     }
 
     #[test]

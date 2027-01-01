@@ -66,6 +66,7 @@ Add action	Додај радњу
 Add animation	Додај анимацију
 Add autoload	Додај аутоучитавање
 Add bus	Додај магистралу
+Add colours	Додај боје
 Add effect	Додај ефекат
 Add item	Додај ставку
 Add key	Додај кључ
@@ -129,6 +130,7 @@ Assertive	Асертивно
 Assistant	Асистент
 At its end	На крају
 At most	Највише
+At once	Одједном
 At rest	Мирује
 At the end	На крају
 At the end and expand	На крају и растегни
@@ -239,6 +241,7 @@ Change a property of a node	Промени својство чвора
 Change a setting of the custom material of a node	Мења подешавање сопственог материјала чвора
 Change the game's language	Промени језик игре
 Change the shape of the pointer	Мења облик показивача
+Changes	Промена
 Changes (1/s)	Промене (1/s)
 Character	Лик
 Characters After Shaping	Знакови после обликовања
@@ -289,11 +292,13 @@ Convex solid	Конвексно тело
 Conveyor	Транспортна трака
 Copy	Копирај
 Corner	Угао
+Corner colours	Боје углова
 Corners	Углови
 Corridorfunnel	Corridorfunnel
 Could not start the export	Извоз није могао да почне
 Counter Clockwise	Супротно од казаљке на сату
 Cover	Покриј
+Covers colour	Прекрива боју
 Create	Направи
 Create an animation to move the nodes beside this player	Направи анимацију која помера чворове поред овог плејера
 Cross	Крст
@@ -318,6 +323,7 @@ Damps going out	Пригушење при ширењу
 Dark	Тамно
 Darken corners	Затамни углове
 Dead zone	Мртва зона
+Decal	Налепница
 Decal Atlas	Атлас налепница
 Decal Cluster	Кластер налепница
 Default	Подразумевано
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (споро)
 FXAA (Fast)	FXAA (брзо)
 Fade in and out	Улаз и излаз
 Fades	Нестаје
+Fades downwards	Бледи надоле
+Fades from	Бледи од
+Fades upwards	Бледи нагоре
 Fades with distance	Слаби са удаљеношћу
 Far	Далеко
 Feet on the ground	Стопала на тлу
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Благо од 0 до 1 д�
 From one to the other	Од једног до другог
 From the bone	Од кости
 From, to	Од, до
+Front	Спреда
 Frozen	Замрзнуто
 Frustum	Пресек пирамиде
 Full	Пун
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Дајте слоју те
 Give the signal and the function a name	Дајте имена сигналу и функцији
 Gives every point handles to shape the curve with; a double click does it with one	Даје свакој тачки ручке за обликовање криве; двоклик то ради за једну
 Glass	Стакло
+Glow map	Мапа сјаја
 Glyphs (Layout Direction)	Глифови (смер распореда)
 Glyphs (Left-to-Right)	Глифови (слева надесно)
 Glyphs (Right-to-Left)	Глифови (здесна налево)
@@ -509,6 +520,8 @@ Goes by	Прати
 Goes into	Улази у
 Goes to	Иде на
 Goes to…	Прелази у…
+Gone in	Нестаје за
+Gradient	Градијент
 Gravity	Гравитација
 Green	Зелена
 Grid	Мрежа
@@ -527,6 +540,7 @@ Handle	Ручка
 Hears here	Слуша одавде
 Height	Висина
 Height Controls Width	Висина одређује ширину
+Height seen	Видљива висина
 Held by	Држи се за
 Help	Помоћ
 Help Menu	Мени помоћи
@@ -651,6 +665,7 @@ Let a held game go on	Пусти заустављену игру
 Lets it through	Пропушта га
 Letter size	Величина слова
 Level	Равно
+Lies on layers	На слојевима
 Lifetime	Трајање
 Light	Светло
 Light Only	Само светло
@@ -671,12 +686,15 @@ Lines	Линије
 List	Листа
 Listen	Слушај
 Listen to a signal of a node	Слушај сигнал чвора
+Little by little	Мало-помало
 Loading banner	Банер учитавања
 Local Billboard	Билборд (локално)
 Logarithmic	Логаритамски
 Longest text	Најдужи текст
 Look	Поглед
 Look at what is picked	Погледај изабрано
+Look from the front, the right or above	Поглед спреда, здесна или одозго
+Look from the other side	Поглед с друге стране
 Looks	Гледа
 Looks at	Гледа у
 Looks from	Гледа из
@@ -693,6 +711,8 @@ Make states from its animations	Направи стања од анимациј�
 Makes a terrain of three by three tiles from this one	Прави терен од три пута три плочице почев од ове
 Map of animations	Мапа анимација
 Margin	Маргина
+Margin far	Маргина далеко
+Margin near	Маргина близу
 Marked text	Означен текст
 Mass	Маса
 Material	Материјал
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Један пиксел нацрта
 One raised to the other	Једно на степен другог
 One shot	Појединачни
 One way	Једносмерно
+Only facing	Само окренуто
 Only from above	Само одозго
 Only rows of numbers have curves	Само редови с бројевима имају криве
 Only the view	Само приказ
 Only this one	Само ова
+Opacity	Непрозирност
 Opaque	Непровидно
 Opaque Pre-Pass	Непрозирни предпролаз
 Open	Отвори
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Изаберите чвор у сцен�
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Изаберите стање или стрелицу. Превуците од тачке једног стања до другог да их спојите.
 Pick one more	Изабери још један
 Pick with a box in 3D	Избор оквиром у 3D
+Picture	Слика
 Piece	Део
 Pieces	Делови
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Памти
 Remove	Уклони
 Remove a point	Уклони тачку
 Remove bus	Уклони магистралу
+Remove colour	Уклони боју
 Remove condition	Уклони услов
 Rename	Преименуј
 Renamed; {} scenes updated	Преименовано; ажурирано сцена: {}
@@ -983,6 +1007,7 @@ Rotation	Ротација
 Rotation Only	Само ротација
 Roughness	Храпавост
 Round	Заобљено
+Roundness	Заобљеност
 Row	Ред
 Rows	Редови
 Runs	Ради
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Промена величине споредном д�
 Seconds	Секунде
 Seconds since the game began	Секунди од почетка игре
 See-through	Провидно
+Seen from	Види се од
+Seen up to	Види се до
 Sees layers	Види слојеве
 Sees up to	Види до
 Segment	Дуж
@@ -1040,6 +1067,7 @@ Shadow Atlas	Атлас сенки
 Shadow colour	Боја сенке
 Shadow moved	Померена сенка
 Shadow softness	Мекоћа сенке
+Shadow up to	Сенка до
 Shadows	Сенке
 Shadows Only	Само сенке
 Shake the gamepads, or one of them	Затресе гејмпадове или један од њих
@@ -1047,6 +1075,7 @@ Shape	Облик
 Shape keys	Кључеви облика
 Share of room	Удео простора
 Sharp	Оштро
+Sharp up to	Најоштрији врх
 Shift time	Време промене
 Show	Прикажи
 Show Active Only	Прикажи само активне
@@ -1099,9 +1128,11 @@ Spin (°/s)	Обртање (°/с)
 Spin over life	Обртање током живота
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Ширење
+Spread evenly	Распореди равномерно
 Spreads light	Распоређује светлост
 Spring	Опруга
 Sprite	Спрајт
+Square	Квадрат
 Start	Почетак
 Start a sound, fading in	Покреће звук уз постепено појачавање
 Start from the beginning	Крени испочетка
@@ -1133,6 +1164,7 @@ Straight	Право
 Straighten	Исправи
 Stream	Ток
 Strength	Јачина
+Strength and brightness	Јачина и осветљеност
 Stretch	Растегни
 Sub Thread	Споредна нит
 Subdivide	Подели
@@ -1140,6 +1172,7 @@ Subtract	Одузми
 Subtraction	Одузимање
 Suffix	Суфикс
 Surface	Површина
+Surface map	Мапа површине
 Surround	Окружење
 Suspension	Вешање
 Swap the docks	Замени панеле
@@ -1302,6 +1335,7 @@ Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи
 Turbulence	Турбуленција
 Turn a node to face a point	Окрени чвор према тачки
+Turn round	Окрени
 Turn the piece (T)	Окрени део (T)
 Turned (°)	Закрет (°)
 Turned about the origin	Окренуто око почетка
@@ -1397,11 +1431,13 @@ While playing, {}	Док се пушта, {}
 Whole numbers	Цели бројеви
 Width	Ширина
 Width Controls Height	Ширина одређује висину
+Width curve	Крива ширине
 Wind	Ветар
 Window Menu	Мени прозора
 Window controls	Контроле прозора
 Windowed	У прозору
 Wireframe	Жичани оквир
+With or without perspective	Са перспективом или без ње
 With the keyboard	Са тастатуром
 Without effect yet	Још без дејства
 Without sky	Без неба

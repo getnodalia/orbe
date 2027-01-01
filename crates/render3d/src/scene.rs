@@ -3,9 +3,10 @@
 
 use crate::coat::{self, paint_paths};
 use crate::csg_scene;
+use crate::decal::Decal;
 use crate::environment::{self, Environment};
 use crate::land::Land;
-use crate::light::{Light, LightKind, MAX_LIGHTS};
+use crate::light::{FarLight, Light, LightKind};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
@@ -25,6 +26,8 @@ use std::sync::Arc;
 
 /// Most objects one scene may draw; later ones are ignored.
 pub const MAX_OBJECTS: usize = 65_536;
+/// How much of the world a flat `Camera3D` shows from bottom to top when it does not say.
+pub const TALL: f32 = 10.0;
 
 /// Metallic/roughness surface parameters.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -146,13 +149,19 @@ impl Object {
     }
 }
 
-/// A perspective camera that looks down its own -Z axis.
+/// A camera that looks down its own -Z axis.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera3d {
     /// Camera to world transform.
     pub world: Mat4,
     /// Vertical field of view in radians.
     pub fov_y: f32,
+    /// How much of the world fits from the bottom of the picture to its top, for a camera that
+    /// shows things as large wherever they stand; `fov_y` is then only for the sky.
+    pub tall: Option<f32>,
+    /// How far a flat camera was drawn back from where it is taken to stand, so that nothing it
+    /// shows is cut. What depends on the distance is measured from there.
+    pub drawn_back: f32,
     /// Distance of the near plane.
     pub near: f32,
     /// Distance of the far plane.
@@ -166,6 +175,8 @@ impl Default for Camera3d {
         Camera3d {
             world: Mat4::IDENTITY,
             fov_y: 70f32.to_radians(),
+            tall: None,
+            drawn_back: 0.0,
             near: 0.05,
             far: 4000.0,
             layers: ALL_LAYERS,
@@ -178,8 +189,10 @@ impl Default for Camera3d {
 pub struct Scene3d {
     /// Everything with geometry.
     pub objects: Vec<Object>,
-    /// The lights, of which the first [`MAX_LIGHTS`] shine.
+    /// The lights, of which the first [`crate::MAX_LIGHTS`] shine.
     pub lights: Vec<Light>,
+    /// What is laid on the surfaces, the later ones over the earlier ones.
+    pub decals: Vec<Decal>,
     /// The active camera; without one nothing is drawn.
     pub camera: Option<Camera3d>,
     /// Light that reaches every surface from every direction.
@@ -200,6 +213,7 @@ impl Default for Scene3d {
         Scene3d {
             objects: Vec::new(),
             lights: Vec::new(),
+            decals: Vec::new(),
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
@@ -233,6 +247,9 @@ pub(crate) fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32>
 pub(crate) fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
+
+/// Most lights a scene is read with; [`crate::by_distance`] picks those that shine.
+const MAX_READ_LIGHTS: usize = 8192;
 
 /// All of a picture.
 const WHOLE: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
@@ -283,6 +300,13 @@ fn shape_of(tree: &SceneTree, h: Handle<Node>) -> Option<Shape> {
 /// The built-in shape a node's `mesh` names, as triangles.
 pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Arc<Mesh>> {
     shape_of(tree, h)?.mesh()
+}
+
+/// How much of the world a `Camera3D` shows from bottom to top when its `projection` is flat (1).
+pub fn tall_of(tree: &SceneTree, h: Handle<Node>) -> Option<f32> {
+    let flat = float(tree, h, "projection").is_some_and(|p| p == 1.0);
+    let size = float(tree, h, "size").filter(|s| *s > 0.0);
+    flat.then(|| size.unwrap_or(TALL))
 }
 
 /// The order to draw the objects of a scene in: those that hide what is behind them as they come,
@@ -373,19 +397,23 @@ fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
         - float(tree, h, "transparency")
             .unwrap_or(0.0)
             .clamp(0.0, 1.0);
-    if left >= 1.0 {
-        return;
+    if left < 1.0 {
+        for object in objects {
+            thin(object, left);
+        }
     }
-    for object in objects {
-        match &mut object.skin.coat {
-            // A paint may say how much there is, so it is faded after it.
-            Some(coat) => Arc::make_mut(coat).left *= left,
-            None => object.material.albedo.a *= left,
-        }
-        object.skin.cutoff = object.skin.cutoff.map(|c| c * left);
-        if !object.skin.see_through() {
-            object.skin.blend = Blend::Mix;
-        }
+}
+
+/// Makes an object see-through, with only `left` of it there.
+pub(crate) fn thin(object: &mut Object, left: f32) {
+    match &mut object.skin.coat {
+        // A paint may say how much there is, so it is faded after it.
+        Some(coat) => Arc::make_mut(coat).left *= left,
+        None => object.material.albedo.a *= left,
+    }
+    object.skin.cutoff = object.skin.cutoff.map(|c| c * left);
+    if !object.skin.see_through() {
+        object.skin.blend = Blend::Mix;
     }
 }
 
@@ -467,6 +495,11 @@ fn light_of(
                 right: side(Vec3::X),
                 up: side(Vec3::Y),
             }),
+        far: is_on(tree, h, "distance_fade_enabled").then(|| FarLight {
+            begin: or("distance_fade_begin", 40.0),
+            over: or("distance_fade_length", 10.0),
+            shadow: or("distance_fade_shadow", 50.0),
+        }),
     })
 }
 
@@ -1023,6 +1056,14 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 [picture_of(tree, h), None]
             }
             Some("WorldEnvironment") => [string_of(tree, h, "sky_panorama"), None],
+            Some("Decal") => {
+                let all = ["albedo", "normal", "orm", "emission"];
+                shots.extend(
+                    all.iter()
+                        .filter_map(|part| string_of(tree, h, &format!("texture_{part}"))),
+                );
+                [None, None]
+            }
             Some("OmniLight3D" | "SpotLight3D") => [string_of(tree, h, "light_projector"), None],
             // The shot it shows now and those it may change to.
             Some("AnimatedSprite3D") => {
@@ -1239,6 +1280,8 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 scene.camera = Some(Camera3d {
                     world,
                     fov_y: fov,
+                    tall: tall_of(tree, h),
+                    drawn_back: 0.0,
                     near,
                     far,
                     layers: layers(tree, h, "cull_mask", ALL_LAYERS),
@@ -1248,12 +1291,13 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 scene.probes.push(probe::read(tree, h, world));
             }
             "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D"
-                if scene.lights.len() < MAX_LIGHTS =>
+                if scene.lights.len() < MAX_READ_LIGHTS =>
             {
                 scene
                     .lights
                     .extend(light_of(tree, h, node.kind(), &world, models));
             }
+            "Decal" => scene.decals.extend(Decal::of(tree, h, world, models)),
             _ => {}
         }
         let own = scene.objects.get_mut(before..).unwrap_or(&mut []);

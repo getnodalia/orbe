@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
-//! The inspector's curve and colour ramp: a graph whose points are dragged, and a strip that shows
-//! the colours a list holds.
+//! The inspector's curve: a graph whose points are dragged.
 
-use egui::{pos2, Color32, CornerRadius, Id, Pos2, Rect, Sense, Shape, Stroke, Ui};
+use egui::{pos2, CornerRadius, Id, Pos2, Rect, Sense, Shape, Stroke, Ui};
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Curve, Knot, Variant};
-use orbe_math::{Color, Vec2};
+use orbe_math::Vec2;
 
 use crate::i18n::tr;
 
@@ -420,47 +419,6 @@ pub fn graph(
         );
     }
     (edited.then(|| curve.write()), ended)
-}
-
-fn srgb(c: Color) -> Color32 {
-    let part = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-    Color32::from_rgba_unmultiplied(part(c.r), part(c.g), part(c.b), part(c.a))
-}
-
-/// A strip showing colours spread evenly from the start of a life to its end.
-pub fn strip(ui: &Ui, items: &[Variant], rect: Rect) {
-    let colors: Vec<Color32> = items
-        .iter()
-        .take(MAX_POINTS)
-        .filter_map(|v| match v {
-            Variant::Color(c) => Some(srgb(*c)),
-            _ => None,
-        })
-        .collect();
-    let mut mesh = egui::Mesh::default();
-    let columns: Vec<(f32, Color32)> = match *colors.as_slice() {
-        [] => return,
-        // One colour fills the strip.
-        [only] => vec![(rect.left(), only), (rect.right(), only)],
-        _ => colors
-            .iter()
-            .enumerate()
-            .map(|(i, c)| {
-                let t = i as f32 / (colors.len() - 1) as f32;
-                (rect.left() + rect.width() * t, *c)
-            })
-            .collect(),
-    };
-    for (x, c) in &columns {
-        mesh.colored_vertex(pos2(*x, rect.top()), *c);
-        mesh.colored_vertex(pos2(*x, rect.bottom()), *c);
-    }
-    for i in 0..columns.len().saturating_sub(1) {
-        let a = (i * 2) as u32;
-        mesh.add_triangle(a, a + 1, a + 2);
-        mesh.add_triangle(a + 2, a + 1, a + 3);
-    }
-    ui.painter().add(Shape::mesh(mesh));
 }
 
 #[cfg(test)]

@@ -8,6 +8,7 @@
 //! Anything else a scene stores on a node is listed apart as plain text.
 
 use crate::app::Action;
+use crate::colors;
 use crate::curves;
 use crate::emitters;
 use crate::glyph;
@@ -15,8 +16,7 @@ use crate::i18n::{tr, tr_with};
 use crate::physical;
 use crate::pickers::{self, Project, Sort};
 use egui::{
-    pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
-    UiBuilder,
+    pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, Ui, UiBuilder,
 };
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
@@ -280,6 +280,191 @@ fn light_section(kind: &str) -> Section {
     }
 }
 
+/// How a light or a decal is left out far from the camera.
+fn faraway_section(light: bool) -> Section {
+    let meters =
+        |key, label, value| spec(key, label, between(0.0, 1.0e6, 0.1), Variant::Float(value));
+    let mut specs = vec![
+        spec(
+            "distance_fade_enabled",
+            "Fades",
+            Field::Bool,
+            Variant::Bool(false),
+        ),
+        meters("distance_fade_begin", "Fades from", 40.0),
+        meters("distance_fade_length", "Gone in", 10.0),
+    ];
+    if light {
+        specs.push(meters("distance_fade_shadow", "Shadow up to", 50.0));
+    }
+    Section {
+        title: "Distance",
+        specs,
+    }
+}
+
+/// What a polygon shows: its colours, and the picture on it.
+fn polygon_section() -> Section {
+    Section {
+        title: "Polygon",
+        specs: vec![
+            spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "vertex_colors",
+                "Corner colours",
+                Field::List(Item::Color),
+                Variant::Array(Vec::new()),
+            ),
+            spec(
+                "texture",
+                "Texture",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "texture_offset",
+                "Offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ZERO),
+            ),
+            spec(
+                "texture_rotation",
+                "Turned (°)",
+                Field::Angle,
+                Variant::Float(0.0),
+            ),
+            spec(
+                "texture_scale",
+                "Scale",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ONE),
+            ),
+            spec(
+                "texture_repeat",
+                "Repeat",
+                Field::IntChoice(&[("0", "Off"), ("2", "On")]),
+                Variant::Int(0),
+            ),
+            picture_filter(),
+        ],
+    }
+}
+
+/// How the texels of a flat picture are sampled.
+fn picture_filter() -> Spec {
+    spec(
+        "texture_filter",
+        "Filter",
+        Field::Choice(&[("nearest", "Pixels"), ("linear", "Smooth")]),
+        Variant::Str("nearest".into()),
+    )
+}
+
+/// What a line looks like along its way, at its corners and at its ends.
+fn line_section() -> Section {
+    const ENDS: &[(&str, &str)] = &[("0", "Flat"), ("1", "Square"), ("2", "Round")];
+    Section {
+        title: "Line",
+        specs: vec![
+            spec(
+                "width",
+                "Width",
+                between(0.0, 1000.0, 0.5),
+                Variant::Float(10.0),
+            ),
+            spec(
+                "width_curve",
+                "Width curve",
+                Field::Curve,
+                Variant::Array(Vec::new()),
+            ),
+            spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "gradient",
+                "Gradient",
+                Field::Ramp,
+                Variant::Array(Vec::new()),
+            ),
+            spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+            spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
+            spec(
+                "joint_mode",
+                "Corners",
+                Field::IntChoice(&[("0", "Sharp"), ("1", "Bevel"), ("2", "Round")]),
+                Variant::Int(2),
+            ),
+            spec(
+                "sharp_limit",
+                "Sharp up to",
+                between(1.0, 100.0, 0.1),
+                Variant::Float(2.0),
+            ),
+            spec(
+                "begin_cap_mode",
+                "Start",
+                Field::IntChoice(ENDS),
+                Variant::Int(0),
+            ),
+            spec(
+                "end_cap_mode",
+                "End",
+                Field::IntChoice(ENDS),
+                Variant::Int(0),
+            ),
+            spec("round_precision", "Roundness", Field::Int, Variant::Int(8)),
+            spec(
+                "texture",
+                "Texture",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "texture_mode",
+                "Fit",
+                Field::IntChoice(&[("0", "Left edge"), ("1", "Repeat"), ("2", "Stretch")]),
+                Variant::Int(0),
+            ),
+            picture_filter(),
+        ],
+    }
+}
+
+/// What a decal lays on the surfaces inside its box.
+fn decal_section() -> Section {
+    let image = |key, label| {
+        spec(
+            key,
+            label,
+            Field::File(Sort::Image),
+            Variant::Str(String::new()),
+        )
+    };
+    let number =
+        |key, label, high, value| spec(key, label, between(0.0, high, 0.01), Variant::Float(value));
+    Section {
+        title: "Decal",
+        specs: vec![
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
+            ),
+            image("texture_albedo", "Image"),
+            image("texture_normal", "Relief map"),
+            image("texture_orm", "Surface map"),
+            image("texture_emission", "Glow map"),
+            spec("modulate", "Tint", Field::Color, Variant::Color(WHITE)),
+            number("albedo_mix", "Covers colour", 1.0, 1.0),
+            number("emission_energy", "Glow", 16.0, 1.0),
+            number("upper_fade", "Fades upwards", 16.0, 0.3),
+            number("lower_fade", "Fades downwards", 16.0, 0.3),
+            number("normal_fade", "Only facing", 0.999, 0.0),
+            layer_set("cull_mask", "Lies on layers", orbe_render3d::ALL_LAYERS),
+        ],
+    }
+}
+
 /// What a probe shows of what is around it, and the light it gives back.
 fn probe_sections() -> Vec<Section> {
     let number =
@@ -419,7 +604,7 @@ fn sprite_3d() -> Section {
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
     let flat = kind.ends_with("2D") || kind == "ColorRect" || kind == "Label";
-    let space = kind.ends_with("3D") || matches!(kind, "GridMap" | "ReflectionProbe");
+    let space = kind.ends_with("3D") || matches!(kind, "GridMap" | "ReflectionProbe" | "Decal");
     let mut out = Vec::new();
     if flat {
         out.push(Section {
@@ -752,10 +937,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),
-        "Polygon2D" => out.push(Section {
-            title: "Polygon",
-            specs: vec![spec("color", "Colour", Field::Color, Variant::Color(WHITE))],
-        }),
+        "Polygon2D" => out.push(polygon_section()),
         "Label" => out.push(Section {
             title: "Text",
             specs: vec![
@@ -793,20 +975,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Line2D" => out.push(Section {
-            title: "Line",
-            specs: vec![
-                spec(
-                    "width",
-                    "Width",
-                    between(0.0, 1000.0, 0.5),
-                    Variant::Float(10.0),
-                ),
-                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
-                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
-                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
-            ],
-        }),
+        "Line2D" => out.push(line_section()),
         "CanvasLayer" => out.push(Section {
             title: "Layer",
             specs: vec![
@@ -911,6 +1080,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
         "ReflectionProbe" => out.extend(probe_sections()),
+        "Decal" => out.extend([decal_section(), faraway_section(false)]),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
             out.push(material_3d());
@@ -1041,6 +1211,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Camera",
             specs: vec![
                 spec(
+                    "projection",
+                    "Picture",
+                    Field::IntChoice(&[("0", "Perspective"), ("1", "Flat")]),
+                    Variant::Int(0),
+                ),
+                spec(
+                    "size",
+                    "Height seen",
+                    between(0.001, 1.0e6, 0.05),
+                    Variant::Float(f64::from(orbe_render3d::TALL)),
+                ),
+                spec(
                     "fov",
                     "Field of view",
                     between(2.0, 178.0, 0.25),
@@ -1094,6 +1276,9 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D" => {
             out.push(light_section(kind));
+            if kind != "DirectionalLight3D" {
+                out.push(faraway_section(true));
+            }
         }
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
         "AudioStreamPlayer" | "AudioStreamPlayer2D" | "AudioStreamPlayer3D" => out.push(Section {
@@ -1224,6 +1409,22 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Enum("Off,On,Double-Sided,Shadows Only"),
                     Variant::Int(1),
                 ),
+            ],
+        });
+        let meters = |key, label| spec(key, label, between(0.0, 1.0e6, 0.1), Variant::Float(0.0));
+        out.push(Section {
+            title: "Distance",
+            specs: vec![
+                meters("visibility_range_begin", "Seen from"),
+                meters("visibility_range_end", "Seen up to"),
+                spec(
+                    "visibility_range_fade_mode",
+                    "Changes",
+                    Field::IntChoice(&[("0", "At once"), ("1", "Little by little")]),
+                    Variant::Int(0),
+                ),
+                meters("visibility_range_begin_margin", "Margin near"),
+                meters("visibility_range_end_margin", "Margin far"),
             ],
         });
     }
@@ -1734,7 +1935,9 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
             let Some(default) = default else { continue };
             seen.push(p.name);
             let made = spec(p.name, crate::named::label(p.name), field, default);
-            if orbe_classes::is_idle(class.name, p.name) {
+            if orbe_classes::is_idle(class.name, p.name)
+                || crate::named::ELSEWHERE.contains(&p.name)
+            {
                 idle.push(made);
             } else if let Some((title, place)) = crate::named::section(class.name, p.name) {
                 common.push((place, title, made));
@@ -1833,9 +2036,10 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
-        Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
+        Field::List(_) | Field::Curve | Field::Motions => {
             matches!(value, Variant::Array(_))
         }
+        Field::Ramp => matches!(value, Variant::Array(_) | Variant::Dict(_)),
         Field::Runs => matches!(value, Variant::Dict(_)),
     };
     if fits {
@@ -1871,7 +2075,7 @@ impl Field {
 }
 
 /// What a drag changed: the new stored value, or nothing.
-type Edit = Option<Variant>;
+pub(crate) type Edit = Option<Variant>;
 
 pub(crate) const LABEL_WIDTH: f32 = 106.0;
 pub(crate) const ROW_HEIGHT: f32 = 28.0;
@@ -2077,12 +2281,36 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         ("ReflectionProbe", "ambient_color" | "ambient_color_energy") => {
             matches!(tree.property(h, "ambient_mode"), Some(Variant::Int(2)))
         }
+        (_, "distance_fade_begin" | "distance_fade_length" | "distance_fade_shadow") => matches!(
+            tree.property(h, "distance_fade_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        (_, "visibility_range_begin_margin" | "visibility_range_end_margin") => matches!(
+            tree.property(h, "visibility_range_fade_mode"),
+            Some(Variant::Int(1 | 2))
+        ),
         ("WorldEnvironment", "background_color") => {
             !matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
         }
         ("WorldEnvironment", "fog_light_color" | "fog_density") => {
             matches!(tree.property(h, "fog_enabled"), Some(Variant::Bool(true)))
         }
+        // A gradient takes the place of the colour.
+        ("Line2D", "color") => orbe_core::Ramp::read(tree.property(h, "gradient")).is_empty(),
+        ("Line2D", "sharp_limit") => {
+            matches!(tree.property(h, "joint_mode"), Some(Variant::Int(0)))
+        }
+        ("Line2D", "round_precision") => {
+            !matches!(tree.property(h, "joint_mode"), Some(Variant::Int(0 | 1)))
+                || ["begin_cap_mode", "end_cap_mode"]
+                    .iter()
+                    .any(|k| matches!(tree.property(h, k), Some(Variant::Int(2))))
+        }
+        (
+            "Line2D" | "Polygon2D",
+            "texture_mode" | "texture_filter" | "texture_offset" | "texture_rotation"
+            | "texture_scale" | "texture_repeat",
+        ) => !text("texture").is_empty(),
         (_, "region_rect") => matches!(
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
@@ -2211,9 +2439,8 @@ fn property(
             _ => 1.0,
         },
         // The length, a row for each, and the one that adds.
-        Field::List(_) | Field::Ramp
-            if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) =>
-        {
+        Field::Ramp => colors::rows(&value),
+        Field::List(_) if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => {
             match &value {
                 Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 2.0,
                 _ => 1.0,
@@ -2257,7 +2484,7 @@ fn property(
     // The open layer boxes are named beside their first line.
     let middle = if matches!(
         spec.field,
-        Field::Layers | Field::List(_) | Field::Runs | Field::Motions
+        Field::Layers | Field::List(_) | Field::Ramp | Field::Runs | Field::Motions
     ) {
         row.top() + ROW_HEIGHT / 2.0
     } else {
@@ -2494,6 +2721,14 @@ fn relisted(items: &[Variant], i: usize, chose: String) -> Vec<Variant> {
     all
 }
 
+/// Whether the opacity of a colour does something: that of a light does not.
+fn lets_through(key: &str) -> bool {
+    !matches!(
+        key,
+        "ambient" | "ambient_color" | "emission" | "fog_light_color" | "light_color"
+    )
+}
+
 /// The widget of a field, drawn in `rect`. Returns the edit and whether a drag or a typed entry
 /// just ended.
 pub(crate) fn editor(
@@ -2602,9 +2837,10 @@ pub(crate) fn editor(
                 Variant::Color(c) => *c,
                 _ => WHITE,
             };
-            let mut rgba = on_screen(c);
-            let changed = swatch(ui, look, &mut rgba, rect, id);
-            (changed.then(|| Variant::Color(stored(rgba))), changed)
+            let mut rgba = colors::on_screen(c);
+            let clear = lets_through(spec.key);
+            let (changed, ended) = colors::swatch(ui, look, &mut rgba, clear, rect, id);
+            (changed.then(|| Variant::Color(colors::stored(rgba))), ended)
         }
         // Files are picked by `property` once the scene is in a project.
         Field::Text | Field::File(_) => text(ui, look, value, set, rect, id),
@@ -2666,15 +2902,7 @@ pub(crate) fn editor(
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
         },
-        Field::Ramp => match value {
-            Variant::Array(items) => {
-                let out = list(ui, look, Item::Color, items, set, rect, id);
-                let bar = Rect::from_min_size(rect.min, vec2(rect.width(), 5.0));
-                curves::strip(ui, items, bar);
-                out
-            }
-            _ => (None, false),
-        },
+        Field::Ramp => colors::gradient(ui, look, value, rect, id),
         // Drawn by `property` too.
         Field::Motions => (None, false),
         Field::Curve => match value {
@@ -2932,82 +3160,15 @@ pub(crate) fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id
     changed
 }
 
-/// A scene's colour (linear light) as the screen shows it, which is what a picker edits.
-fn on_screen(c: Color) -> [f32; 4] {
-    let part = |v: f32| f32::from(orbe_render::srgb_byte(v)) / 255.0;
-    [part(c.r), part(c.g), part(c.b), c.a]
-}
-
-/// What the scene stores for a colour picked on screen.
-fn stored([r, g, b, a]: [f32; 4]) -> Color {
-    Color::new(r, g, b, a).to_linear()
-}
-
-/// A colour swatch that opens the picker.
-fn swatch(ui: &mut Ui, look: &Look, rgba: &mut [f32; 4], rect: Rect, id: Id) -> bool {
-    let p = &look.palette;
-    let response = ui.interact(rect, id, Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "colour"));
-    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
-    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-    let fill = Color32::from_rgb(byte(rgba[0]), byte(rgba[1]), byte(rgba[2]));
-    ui.painter().rect_filled(rect, rounding, fill);
-    ui.painter().rect_stroke(
-        rect,
-        rounding,
-        egui::Stroke::new(
-            1.0,
-            if response.hovered() {
-                color(p.border_strong)
-            } else {
-                color(p.border_subtle)
-            },
-        ),
-        StrokeKind::Inside,
-    );
-    let hex = format!(
-        "#{:02X}{:02X}{:02X}",
-        byte(rgba[0]),
-        byte(rgba[1]),
-        byte(rgba[2])
-    );
-    let luma = 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2];
-    let ink = if luma > 0.55 {
-        Color32::from_rgb(20, 22, 26)
-    } else {
-        Color32::from_rgb(244, 245, 247)
-    };
-    let galley = ui
-        .painter()
-        .layout_no_wrap(hex, FontId::new(11.5, look.medium.clone()), ink);
-    ui.painter().galley(
-        pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0),
-        galley,
-        ink,
-    );
-    let mut changed = false;
-    egui::Popup::menu(&response).show(|ui| {
-        let mut picked = fill;
-        if egui::color_picker::color_picker_color32(
-            ui,
-            &mut picked,
-            egui::color_picker::Alpha::Opaque,
-        ) {
-            let [r, g, b, _] = picked.to_array();
-            *rgba = [
-                f32::from(r) / 255.0,
-                f32::from(g) / 255.0,
-                f32::from(b) / 255.0,
-                rgba[3],
-            ];
-            changed = true;
-        }
-    });
-    changed
-}
-
 /// A text field that commits when it loses focus.
-fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id) -> (Edit, bool) {
+pub(crate) fn text(
+    ui: &mut Ui,
+    look: &Look,
+    value: &Variant,
+    set: bool,
+    rect: Rect,
+    id: Id,
+) -> (Edit, bool) {
     let p = &look.palette;
     let stored = match value {
         Variant::Str(s) => s.clone(),
@@ -3457,7 +3618,7 @@ fn list(
 }
 
 /// A button filling a field's place.
-fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool {
+pub(crate) fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool {
     let p = &look.palette;
     let response = ui.interact(rect, id, Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
@@ -3580,9 +3741,9 @@ mod tests {
     #[test]
     fn a_colour_is_picked_as_the_screen_shows_it() {
         let screen = [51.0 / 255.0, 140.0 / 255.0, 230.0 / 255.0, 0.5];
-        let linear = stored(screen);
+        let linear = colors::stored(screen);
         assert!(linear.g < 0.3, "stored in linear light: {linear:?}");
-        assert_eq!(on_screen(linear), screen);
+        assert_eq!(colors::on_screen(linear), screen);
     }
 
     #[test]
@@ -3663,10 +3824,11 @@ mod tests {
         assert_eq!(Item::of("PackedStringArray()"), Some(Item::Text));
         assert_eq!(Item::of("Array[Texture2D]([])"), None);
         assert_eq!(Item::of("Transform2D(1, 0, 0, 1, 0, 0)"), None);
-        let listed = generic_sections("Polygon2D", false)
+        assert_eq!(Item::of("PackedColorArray()"), Some(Item::Color));
+        let listed = polygon_section()
+            .specs
             .iter()
-            .flat_map(|s| &s.specs)
-            .any(|s| s.field == Field::List(Item::Color));
+            .any(|s| s.key == "vertex_colors" && s.field == Field::List(Item::Color));
         assert!(listed, "vertex colours");
     }
 

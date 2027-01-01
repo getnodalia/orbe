@@ -66,6 +66,7 @@ Add action	Eylem ekle
 Add animation	Animasyon ekle
 Add autoload	Otomatik yükleme ekle
 Add bus	Veri yolu ekle
+Add colours	Renk ekle
 Add effect	Efekt ekle
 Add item	Öğe ekle
 Add key	Anahtar ekle
@@ -129,6 +130,7 @@ Assertive	Kararlı
 Assistant	Asistan
 At its end	Bitince
 At most	En fazla
+At once	Birden
 At rest	Dinlenmede
 At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
@@ -239,6 +241,7 @@ Change a property of a node	Bir düğümün özelliğini değiştir
 Change a setting of the custom material of a node	Bir düğümün özel malzemesinin ayarını değiştir
 Change the game's language	Oyunun dilini değiştir
 Change the shape of the pointer	İmlecin biçimini değiştirir
+Changes	Değişim
 Changes (1/s)	Değişim (1/sn)
 Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
@@ -289,11 +292,13 @@ Convex solid	Dışbükey katı
 Conveyor	Taşıyıcı bant
 Copy	Kopyala
 Corner	Köşe
+Corner colours	Köşe renkleri
 Corners	Köşeler
 Corridorfunnel	Corridorfunnel
 Could not start the export	Dışa aktarma başlatılamadı
 Counter Clockwise	Saat yönünün tersine
 Cover	Kapla
+Covers colour	Rengi kaplar
 Create	Oluştur
 Create an animation to move the nodes beside this player	Bu oynatıcının yanındaki düğümleri taşıyan bir canlandırma oluştur
 Cross	Çapraz
@@ -318,6 +323,7 @@ Damps going out	Açılırken sönüm
 Dark	Koyu
 Darken corners	Köşeleri karart
 Dead zone	Ölü bölge
+Decal	Çıkartma
 Decal Atlas	Çıkartma Atlası
 Decal Cluster	Çıkartma Kümesi
 Default	Varsayılan
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
 FXAA (Fast)	FXAA (Hızlı)
 Fade in and out	Giriş ve çıkış
 Fades	Söner
+Fades downwards	Aşağı solar
+Fades from	Solma başı
+Fades upwards	Yukarı solar
 Fades with distance	Uzaklıkla azalır
 Far	Uzak
 Feet on the ground	Ayaklar yerde
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	x birinden diğerine giderke
 From one to the other	Birinden diğerine
 From the bone	Kemikten itibaren
 From, to	Başlangıç, bitiş
+Front	Ön
 Frozen	Donmuş
 Frustum	Kesik piramit
 Full	Tam
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Müfettişte katmana bir d
 Give the signal and the function a name	Sinyale ve işleve bir ad verin
 Gives every point handles to shape the curve with; a double click does it with one	Her noktaya eğriyi biçimlendirecek tutamaçlar verir; çift tıklama bunu tek noktada yapar
 Glass	Cam
+Glow map	Parıltı haritası
 Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
@@ -509,6 +520,8 @@ Goes by	Şunu izler
 Goes into	Şuraya gider
 Goes to	Gideceği yer
 Goes to…	Şuna geçer…
+Gone in	Kaybolma yolu
+Gradient	Gradyan
 Gravity	Yerçekimi
 Green	Yeşil
 Grid	Izgara
@@ -527,6 +540,7 @@ Handle	Tutamaç
 Hears here	Buradan duyar
 Height	Yükseklik
 Height Controls Width	Yükseklik genişliği belirler
+Height seen	Görünen yükseklik
 Held by	Tutulduğu yer
 Help	Yardım
 Help Menu	Yardım menüsü
@@ -651,6 +665,7 @@ Let a held game go on	Durdurulan oyunu sürdür
 Lets it through	Geçirir
 Letter size	Harf boyutu
 Level	Yatay
+Lies on layers	Katmanlarda
 Lifetime	Ömür
 Light	Işık
 Light Only	Yalnızca ışık
@@ -671,12 +686,15 @@ Lines	Çizgiler
 List	Liste
 Listen	Dinle
 Listen to a signal of a node	Bir düğümün sinyalini dinle
+Little by little	Azar azar
 Loading banner	Yükleme afişi
 Local Billboard	Yerel billboard
 Logarithmic	Logaritmik
 Longest text	En uzun metin
 Look	Bakış
 Look at what is picked	Seçilene bak
+Look from the front, the right or above	Önden, sağdan veya üstten bak
+Look from the other side	Karşı taraftan bak
 Looks	Bakar
 Looks at	Bakıyor
 Looks from	Baktığı yer
@@ -693,6 +711,8 @@ Make states from its animations	Animasyonlarından durum oluştur
 Makes a terrain of three by three tiles from this one	Bu karodan başlayarak üçe üç karodan arazi yapar
 Map of animations	Animasyon haritası
 Margin	Kenar boşluğu
+Margin far	Uzak pay
+Margin near	Yakın pay
 Marked text	İşaretli metin
 Mass	Kütle
 Material	Malzeme
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Çizilenin bir pikseli, uv’nin par
 One raised to the other	Birinin diğeri kadar kuvveti
 One shot	Tek atımlık
 One way	Tek yönlü
+Only facing	Yalnız karşıdan
 Only from above	Yalnız üstten
 Only rows of numbers have curves	Yalnızca sayı satırlarının eğrileri vardır
 Only the view	Yalnızca görünüm
 Only this one	Yalnızca bu
+Opacity	Opaklık
 Opaque	Opak
 Opaque Pre-Pass	Opak ön geçiş
 Open	Aç
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Sahnede veya görünümde bir düğüm s
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Bir durum ya da ok seçin. Birleştirmek için bir durumun noktasından diğerine sürükleyin.
 Pick one more	Bir tane daha seç
 Pick with a box in 3D	3B’de kutuyla seç
+Picture	Görüntü
 Piece	Parça
 Pieces	Parçalar
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Hatırlar
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
 Remove bus	Veri yolunu kaldır
+Remove colour	Rengi kaldır
 Remove condition	Koşulu kaldır
 Rename	Yeniden adlandır
 Renamed; {} scenes updated	Yeniden adlandırıldı; {} sahne güncellendi
@@ -983,6 +1007,7 @@ Rotation	Döndürme
 Rotation Only	Yalnızca döndürme
 Roughness	Pürüzlülük
 Round	Yuvarlak
+Roundness	Yuvarlaklık
 Row	Satır
 Rows	Satırlar
 Runs	Çalışır
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds	Saniyeler
 Seconds since the game began	Oyun başladığından beri geçen saniye
 See-through	Yarı saydam
+Seen from	Görünür başlangıç
+Seen up to	Görünür bitiş
 Sees layers	Gördükleri
 Sees up to	Gördüğü uzaklık
 Segment	Parça
@@ -1040,6 +1067,7 @@ Shadow Atlas	Gölge Atlası
 Shadow colour	Gölge rengi
 Shadow moved	Gölge kayması
 Shadow softness	Gölge yumuşaklığı
+Shadow up to	Gölge sınırı
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
 Shake the gamepads, or one of them	Oyun kollarını veya birini titreştirir
@@ -1047,6 +1075,7 @@ Shape	Şekil
 Shape keys	Şekil anahtarları
 Share of room	Yer payı
 Sharp	Keskin
+Sharp up to	En sivri uç
 Shift time	Vites süresi
 Show	Göster
 Show Active Only	Yalnızca etkinleri göster
@@ -1099,9 +1128,11 @@ Spin (°/s)	Dönüş (°/sn)
 Spin over life	Ömür boyunca dönüş
 SpotLight3D Cluster	SpotLight3D Kümesi
 Spread	Yayılma
+Spread evenly	Eşit dağıt
 Spreads light	Işığı dağıtır
 Spring	Yay
 Sprite	Sprite
+Square	Kare
 Start	Başlat
 Start a sound, fading in	Sesi yavaşça açarak başlatır
 Start from the beginning	Baştan başlat
@@ -1133,6 +1164,7 @@ Straight	Düz
 Straighten	Düzleştir
 Stream	Akış
 Strength	Güç
+Strength and brightness	Doygunluk ve parlaklık
 Stretch	Esnet
 Sub Thread	Alt iş parçacığı
 Subdivide	Böl
@@ -1140,6 +1172,7 @@ Subtract	Çıkar
 Subtraction	Çıkarma
 Suffix	Son ek
 Surface	Yüzey
+Surface map	Yüzey haritası
 Surround	Çevre
 Suspension	Süspansiyon
 Swap the docks	Panelleri yer değiştir
@@ -1302,6 +1335,7 @@ Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
 Turbulence	Türbülans
 Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
+Turn round	Ters çevir
 Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
 Turned about the origin	Başlangıç noktası çevresinde döndürülmüş
@@ -1397,11 +1431,13 @@ While playing, {}	Oynatılırken, {}
 Whole numbers	Tam sayılar
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler
+Width curve	Genişlik eğrisi
 Wind	Rüzgâr
 Window Menu	Pencere menüsü
 Window controls	Pencere denetimleri
 Windowed	Pencere modu
 Wireframe	Tel kafes
+With or without perspective	Perspektifli veya perspektifsiz
 With the keyboard	Klavyeyle
 Without effect yet	Henüz etkisiz
 Without sky	Gökyüzü olmadan

@@ -66,6 +66,7 @@ Add action	მოქმედების დამატება
 Add animation	ანიმაციის დამატება
 Add autoload	ავტოჩატვირთვის დამატება
 Add bus	სალტის დამატება
+Add colours	ფერების დამატება
 Add effect	ეფექტის დამატება
 Add item	ელემენტის დამატება
 Add key	გასაღების დამატება
@@ -129,6 +130,7 @@ Assertive	მკაცრი
 Assistant	ასისტენტი
 At its end	ბოლოს
 At most	მაქსიმუმ
+At once	ერთბაშად
 At rest	უმოქმედო მდგომარეობაში
 At the end	ბოლოს
 At the end and expand	ბოლოს და გაფართოება
@@ -239,6 +241,7 @@ Change a property of a node	კვანძის თვისების შ�
 Change a setting of the custom material of a node	კვანძის საკუთარი მასალის პარამეტრის შეცვლა
 Change the game's language	თამაშის ენის შეცვლა
 Change the shape of the pointer	ცვლის მაჩვენებლის ფორმას
+Changes	იცვლება
 Changes (1/s)	ცვლილება (1/წმ)
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
@@ -289,11 +292,13 @@ Convex solid	ამოზნექილი მყარი
 Conveyor	კონვეიერი
 Copy	კოპირება
 Corner	კუთხე
+Corner colours	კუთხის ფერები
 Corners	კუთხეები
 Corridorfunnel	Corridorfunnel
 Could not start the export	ექსპორტის დაწყება ვერ მოხერხდა
 Counter Clockwise	საათის ისრის საწინააღმდეგოდ
 Cover	დაფარვა
+Covers colour	ფარავს ფერს
 Create	შექმნა
 Create an animation to move the nodes beside this player	შექმენით ანიმაცია ამ დამკვრელის გვერდით კვანძების გადასატანად
 Cross	ჯვარი
@@ -318,6 +323,7 @@ Damps going out	დემპფირება გაშლისას
 Dark	მუქი
 Darken corners	კუთხეების ჩაბნელება
 Dead zone	მკვდარი ზონა
+Decal	სტიკერი
 Decal Atlas	დეკალების ატლასი
 Decal Cluster	დეკალების კლასტერი
 Default	ნაგულისხმევი
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (ნელი)
 FXAA (Fast)	FXAA (სწრაფი)
 Fade in and out	გამოჩენა და გაქრობა
 Fades	ქრება
+Fades downwards	ქრება ქვემოთ
+Fades from	ქრება აქედან
+Fades upwards	ქრება ზემოთ
 Fades with distance	სუსტდება მანძილთან ერთად
 Far	შორი
 Feet on the ground	ფეხები მიწაზე
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	0-დან 1-მდე რ�
 From one to the other	ერთიდან მეორემდე
 From the bone	ძვლიდან
 From, to	დან, მდე
+Front	წინ
 Frozen	გაყინული
 Frustum	ხედვის არე
 Full	სრული
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	მიანიჭეთ �
 Give the signal and the function a name	დაასახელეთ სიგნალი და ფუნქცია
 Gives every point handles to shape the curve with; a double click does it with one	ყველა წერტილს აძლევს სახელურებს მრუდის მოსაყვანად; ორმაგი წკაპი ერთისთვის აკეთებს
 Glass	მინა
+Glow map	ნათების რუკა
 Glyphs (Layout Direction)	გლიფები (განლაგების მიმართულება)
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
@@ -509,6 +520,8 @@ Goes by	მიჰყვება
 Goes into	შედის
 Goes to	მიდის
 Goes to…	გადადის…
+Gone in	უჩინარდება
+Gradient	გრადიენტი
 Gravity	გრავიტაცია
 Green	მწვანე
 Grid	ბადე
@@ -527,6 +540,7 @@ Handle	სახელური
 Hears here	აქედან ისმენს
 Height	სიმაღლე
 Height Controls Width	სიმაღლე აკონტროლებს სიგანეს
+Height seen	ხილული სიმაღლე
 Held by	უჭირავს
 Help	დახმარება
 Help Menu	დახმარების მენიუ
@@ -651,6 +665,7 @@ Let a held game go on	შეჩერებული თამაშის გ�
 Lets it through	ატარებს
 Letter size	ასოების ზომა
 Level	ჰორიზონტალური
+Lies on layers	ფენებზე
 Lifetime	სიცოცხლის ხანგრძლივობა
 Light	სინათლე
 Light Only	მხოლოდ სინათლე
@@ -671,12 +686,15 @@ Lines	ხაზები
 List	სია
 Listen	მოსმენა
 Listen to a signal of a node	კვანძის სიგნალის მოსმენა
+Little by little	ნელ-ნელა
 Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
 Logarithmic	ლოგარითმული
 Longest text	უგრძესი ტექსტი
 Look	მზერა
 Look at what is picked	არჩეულის ნახვა
+Look from the front, the right or above	ყურება წინიდან, მარჯვნიდან ან ზემოდან
+Look from the other side	ყურება მეორე მხრიდან
 Looks	უყურებს
 Looks at	შეხედავს
 Looks from	საიდან უყურებს
@@ -693,6 +711,8 @@ Make states from its animations	მდგომარეობების შ�
 Makes a terrain of three by three tiles from this one	ქმნის რელიეფს სამი სამზე ფილისგან ამ ფილიდან
 Map of animations	ანიმაციების რუკა
 Margin	ველი
+Margin far	შორი ზღვარი
+Margin near	ახლო ზღვარი
 Marked text	მონიშნული ტექსტი
 Mass	მასა
 Material	მასალა
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	დახატულის ერ�
 One raised to the other	ერთი მეორის ხარისხში
 One shot	ერთჯერადი
 One way	ცალმხრივი
+Only facing	მხოლოდ პირდაპირ
 Only from above	მხოლოდ ზემოდან
 Only rows of numbers have curves	მრუდები მხოლოდ რიცხვების მწკრივებს აქვს
 Only the view	მხოლოდ ხედი
 Only this one	მხოლოდ ეს
+Opacity	გაუმჭვირვალობა
 Opaque	გაუმჭვირვალე
 Opaque Pre-Pass	გაუმჭვირვალე წინასწარი გავლა
 Open	გახსნა
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	აირჩიეთ კვანძი
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	აირჩიეთ მდგომარეობა ან ისარი. დასაკავშირებლად გადაათრიეთ ერთი მდგომარეობის წერტილიდან მეორემდე.
 Pick one more	კიდევ ერთის არჩევა
 Pick with a box in 3D	ჩარჩოთი არჩევა 3D-ში
+Picture	გამოსახულება
 Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	ახსოვს
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
 Remove bus	სალტის წაშლა
+Remove colour	ფერის წაშლა
 Remove condition	პირობის მოცილება
 Rename	სახელის შეცვლა
 Renamed; {} scenes updated	სახელი შეიცვალა; {} სცენა განახლდა
@@ -983,6 +1007,7 @@ Rotation	ბრუნვა
 Rotation Only	მხოლოდ ბრუნვა
 Roughness	უხეშობა
 Round	მომრგვალება
+Roundness	სიმრგვალე
 Row	მწკრივი
 Rows	მწკრივები
 Runs	მუშაობს
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	მეორადი დიაგონალის �
 Seconds	წამები
 Seconds since the game began	წამები თამაშის დაწყებიდან
 See-through	გამჭვირვალე
+Seen from	ჩანს აქედან
+Seen up to	ჩანს აქამდე
 Sees layers	ხედავს ფენებს
 Sees up to	ხედავს მდე
 Segment	სეგმენტი
@@ -1040,6 +1067,7 @@ Shadow Atlas	ჩრდილების ატლასი
 Shadow colour	ჩრდილის ფერი
 Shadow moved	ჩრდილის წანაცვლება
 Shadow softness	ჩრდილის სირბილე
+Shadow up to	ჩრდილი აქამდე
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
 Shake the gamepads, or one of them	აკანკალებს გეიმპადებს ან ერთ-ერთ მათგანს
@@ -1047,6 +1075,7 @@ Shape	ფორმა
 Shape keys	ფორმის გასაღებები
 Share of room	ადგილის წილი
 Sharp	მკვეთრი
+Sharp up to	წვეტის ზღვარი
 Shift time	გადართვის დრო
 Show	ჩვენება
 Show Active Only	მხოლოდ აქტიურის ჩვენება
@@ -1099,9 +1128,11 @@ Spin (°/s)	ბრუნვა (°/წმ)
 Spin over life	ბრუნვა სიცოცხლის განმავლობაში
 SpotLight3D Cluster	SpotLight3D კლასტერი
 Spread	გაფანტვა
+Spread evenly	თანაბრად განაწილება
 Spreads light	ანაწილებს სინათლეს
 Spring	ზამბარა
 Sprite	სპრაიტი
+Square	კვადრატი
 Start	დაწყება
 Start a sound, fading in	ხმის ჩართვა თანდათან
 Start from the beginning	თავიდან დაწყება
@@ -1133,6 +1164,7 @@ Straight	სწორი
 Straighten	გასწორება
 Stream	ნაკადი
 Strength	სიძლიერე
+Strength and brightness	სიმძაფრე და სიკაშკაშე
 Stretch	გაჭიმვა
 Sub Thread	ქვენაკადი
 Subdivide	დაყოფა
@@ -1140,6 +1172,7 @@ Subtract	გამოკლება
 Subtraction	გამოკლება
 Suffix	სუფიქსი
 Surface	ზედაპირი
+Surface map	ზედაპირის რუკა
 Surround	გარშემო
 Suspension	საკიდარი
 Swap the docks	პანელების გაცვლა
@@ -1302,6 +1335,7 @@ Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
 Turbulence	ტურბულენტობა
 Turn a node to face a point	კვანძის შებრუნება წერტილისკენ
+Turn round	შებრუნება
 Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)
 Turned about the origin	სათავის გარშემო მობრუნებული
@@ -1397,11 +1431,13 @@ While playing, {}	დაკვრისას, {}
 Whole numbers	მთელი რიცხვები
 Width	სიგანე
 Width Controls Height	სიგანე აკონტროლებს სიმაღლეს
+Width curve	სიგანის მრუდი
 Wind	ქარი
 Window Menu	ფანჯრის მენიუ
 Window controls	ფანჯრის მართვის ღილაკები
 Windowed	ფანჯრიანი
 Wireframe	მავთულჩარჩო
+With or without perspective	პერსპექტივით ან მის გარეშე
 With the keyboard	კლავიატურით
 Without effect yet	ჯერ უშედეგო
 Without sky	ცის გარეშე

@@ -4,7 +4,8 @@
 //!
 //! A spotlight's picture fills the square around its cone and a bulb's is wrapped around it like a
 //! picture of the whole sky. A light with one gives in each direction only the light the picture
-//! lets through, so a see-through or black part of it gives none.
+//! lets through, so a see-through or black part of it gives none. Decals lay pictures made the same
+//! way.
 
 use crate::environment::panorama_uv;
 use crate::light::{Light, LightKind, RigLight};
@@ -21,12 +22,12 @@ pub const MAX_PROJECTORS: usize = 16;
 /// Widest half angle a spotlight's picture opens to: beyond it the picture's edge goes on.
 const WIDEST: f32 = 80.0 * std::f32::consts::PI / 180.0;
 
-/// A picture as light goes through it.
+/// A picture as light goes through it or as a decal lays it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Slide {
     across: usize,
     down: usize,
-    colours: Vec<[f32; 3]>,
+    colours: Vec<[f32; 4]>,
 }
 
 impl Slide {
@@ -38,7 +39,7 @@ impl Slide {
             colours: picture
                 .texels()
                 .iter()
-                .map(|&[r, g, b, a]| [r * a, g * a, b * a])
+                .map(|&[r, g, b, a]| [r * a, g * a, b * a, a])
                 .collect(),
         };
         while out.across.max(out.down) > MAX_SLIDE_SIDE {
@@ -47,12 +48,27 @@ impl Slide {
         out
     }
 
+    /// The numbers of `picture`, whatever its alpha: a normal map for one.
+    pub fn numbers(picture: &Texture) -> Slide {
+        let mut plain = Slide {
+            across: picture.width() as usize,
+            down: picture.height() as usize,
+            colours: (picture.texels().iter())
+                .map(|&[r, g, b, _]| [r, g, b, 1.0])
+                .collect(),
+        };
+        while plain.across.max(plain.down) > MAX_SLIDE_SIDE {
+            plain = plain.halved();
+        }
+        plain
+    }
+
     fn halved(&self) -> Slide {
         let (across, down) = (self.across.div_ceil(2), self.down.div_ceil(2));
         let mut colours = Vec::with_capacity(across * down);
         for y in 0..down {
             for x in 0..across {
-                let mut sum = [0.0; 3];
+                let mut sum = [0.0; 4];
                 for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
                     let near = self.at((2 * x + dx) as i64, (2 * y + dy) as i64, false);
                     for (s, c) in sum.iter_mut().zip(near) {
@@ -74,13 +90,13 @@ impl Slide {
         (self.across, self.down)
     }
 
-    /// The linear colours, row by row from the top.
-    pub fn colours(&self) -> &[[f32; 3]] {
+    /// The linear colours times their alpha and the alpha itself, row by row from the top.
+    pub fn colours(&self) -> &[[f32; 4]] {
         &self.colours
     }
 
     /// The colour in a place; past an edge the edge's, or from the other side when it goes round.
-    fn at(&self, x: i64, y: i64, round: bool) -> [f32; 3] {
+    fn at(&self, x: i64, y: i64, round: bool) -> [f32; 4] {
         let (across, down) = (self.across.max(1) as i64, self.down.max(1) as i64);
         let x = if round {
             x.rem_euclid(across)
@@ -88,22 +104,29 @@ impl Slide {
             x.clamp(0, across - 1)
         };
         let i = y.clamp(0, down - 1) * across + x;
-        self.colours.get(i as usize).copied().unwrap_or([0.0; 3])
+        self.colours.get(i as usize).copied().unwrap_or([0.0; 4])
     }
 
     /// The colour at `(u, v)`, from 0 to 1 across and down, blended from the four nearest.
-    fn sample(&self, (u, v): (f32, f32), round: bool) -> [f32; 3] {
+    pub(crate) fn sample(&self, (u, v): (f32, f32), round: bool) -> [f32; 4] {
         let x = u * self.across as f32 - 0.5;
         let y = v * self.down as f32 - 0.5;
         let (left, top) = (x.floor(), y.floor());
         let (fx, fy) = (x - left, y - top);
         let (left, top) = (left as i64, top as i64);
-        let [a, b, c, d] = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| {
-            let [r, g, b] = self.at(left + dx, top + dy, round);
-            Vec3::new(r, g, b)
-        });
-        let out = a.lerp(b, fx).lerp(c.lerp(d, fx), fy);
-        [out.x, out.y, out.z]
+        let mut out = [0.0; 4];
+        for (dx, dy, part) in [
+            (0, 0, (1.0 - fx) * (1.0 - fy)),
+            (1, 0, fx * (1.0 - fy)),
+            (0, 1, (1.0 - fx) * fy),
+            (1, 1, fx * fy),
+        ] {
+            let near = self.at(left + dx, top + dy, round);
+            for (to, c) in out.iter_mut().zip(near) {
+                *to += c * part;
+            }
+        }
+        out
     }
 }
 
@@ -158,11 +181,13 @@ impl RigProjector {
     pub(crate) fn through(&self, slide: &Slide, way: Vec3) -> [f32; 3] {
         let (x, y, z) = (self.right.dot(way), self.up.dot(way), self.ahead.dot(way));
         if self.spread <= 0.0 {
-            return slide.sample(panorama_uv(Vec3::new(x, y, -z)), true);
+            let [r, g, b, _] = slide.sample(panorama_uv(Vec3::new(x, y, -z)), true);
+            return [r, g, b];
         }
         let reach = 0.5 / (z.max(1e-4) * self.spread);
         let place = |v: f32| (0.5 + v * reach).clamp(0.0, 1.0);
-        slide.sample((place(x), place(-y)), false)
+        let [r, g, b, _] = slide.sample((place(x), place(-y)), false);
+        [r, g, b]
     }
 }
 
@@ -193,6 +218,7 @@ mod tests {
             blur: 1.0,
             layers: crate::ALL_LAYERS,
             casters: crate::ALL_LAYERS,
+            far: None,
             projector: Some(Projector {
                 slide: Arc::clone(slide),
                 right: Vec3::X,
@@ -261,7 +287,7 @@ mod tests {
         let bytes = [255, 255, 255, 0].repeat(1500 * 3);
         let slide = Slide::new(&Texture::from_rgba8(1500, 3, &bytes).unwrap());
         assert_eq!(slide.size(), (375, 1));
-        assert!(slide.colours().iter().all(|c| *c == [0.0; 3]));
+        assert!(slide.colours().iter().all(|c| *c == [0.0; 4]));
         // Halving keeps the light.
         let bytes: Vec<u8> = [[255, 255, 255, 255], [0, 0, 0, 255]].concat().repeat(512);
         let slide = Slide::new(&Texture::from_rgba8(1024, 1, &bytes).unwrap());

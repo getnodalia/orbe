@@ -2,7 +2,7 @@
 //! What the pointer does in the 3D view while a scene is being edited: turn, slide and zoom the
 //! camera, pick a mesh, and drag the handles that move, turn or scale the selection.
 
-use super::{placing, snap};
+use super::{compass, placing, snap};
 use super::{Action, Studio};
 use crate::bends::Change;
 use crate::gizmo3d::{self, Axis, Tool};
@@ -205,6 +205,7 @@ impl Studio {
             if key(egui::Key::F) {
                 self.look_at_picked();
             }
+            compass::keys(ui, &mut self.orbit);
         }
         let mut on_arrow = self.gizmo3.is_some();
         if response.drag_started() {
@@ -287,7 +288,9 @@ impl Studio {
                     }
                 }
                 if super::files::Kind::of(&file, false) == super::files::Kind::Paint {
-                    let node = scene.and_then(|scene| view3d::node_under(scene, &ray));
+                    let node = scene.and_then(|scene| {
+                        view3d::node_under(self.editor.tree(), scene, &camera, &ray)
+                    });
                     actions.extend(node.map(|node| Action::DropFile(file, node)));
                 } else {
                     actions.push(Action::PlaceFile(file, spot));
@@ -318,7 +321,7 @@ impl Studio {
             };
             let node = guide(false)
                 .map(|g| g.node)
-                .or_else(|| view3d::node_at(objects, &camera, u, v, aspect))
+                .or_else(|| view3d::node_at(self.editor.tree(), objects, &camera, u, v, aspect))
                 .or_else(|| guide(true).map(shape));
             match node {
                 Some(node) if adds => actions.push(Action::Toggle(node)),
@@ -333,13 +336,21 @@ impl Studio {
         let ground = match painting {
             // The floor being painted has lines of its own.
             true => Vec::new(),
-            false => view3d::ground_grid(objects, &camera, aspect, self.orbit.target(), step),
+            false => view3d::ground_grid(
+                objects,
+                &camera,
+                aspect,
+                self.orbit.target(),
+                step,
+                self.orbit.side(),
+            ),
         };
-        let tints = [p.status_danger_fg, p.status_info_fg];
+        let tints = [p.status_danger_fg, p.status_info_fg, p.status_success_fg];
         for line in ground {
             let (base, weight) = match line.axis {
                 Some(view3d::GridAxis::X) => (color(tints[0]), 0.55),
                 Some(view3d::GridAxis::Z) => (color(tints[1]), 0.55),
+                Some(view3d::GridAxis::Y) => (color(tints[2]), 0.55),
                 None => (color(p.text_tertiary), 0.30),
             };
             painter.line_segment(
@@ -386,6 +397,10 @@ impl Studio {
             let rim = egui::Stroke::new(2.0, color(p.surface_window));
             let tints = [p.status_danger_fg, p.status_success_fg, p.status_info_fg];
             for (tip, tint) in tips.into_iter().zip(tints) {
+                // One that points at whoever looks is only a dot over the middle.
+                if (tip - origin).length() < HUB {
+                    continue;
+                }
                 let tint = color(tint);
                 painter.line_segment([origin, tip], egui::Stroke::new(2.5, tint));
                 match self.tool3 {

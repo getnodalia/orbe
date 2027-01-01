@@ -832,7 +832,13 @@ fn noticed_3d(
         let near = number(tree, camera, "near", 0.05).max(0.001) as f32;
         let far = number(tree, camera, "far", 4000.0) as f32;
         let tall = ((fov as f32).to_radians() / 2.0).tan();
+        // A flat one sees as far to the sides wherever a thing stands.
+        let flat = number(tree, camera, "projection", 0.0) == 1.0;
+        let seen = number(tree, camera, "size", 10.0) as f32;
+        let seen = if seen > 0.0 { seen } else { 10.0 };
+        let (tall, still) = if flat { (seen / 2.0, 1.0) } else { (tall, 0.0) };
         let wide = tall * (size.x / size.y.max(1.0));
+        let reach = |p: Vec3| still - p.z * (1.0 - still);
         let world = orbe_collision::space::world_transform(tree, h);
         let [x, y, z, w, height, d] = noticed_box(tree, h);
         let corners: [Vec3; 8] = std::array::from_fn(|i| {
@@ -844,10 +850,10 @@ fn noticed_3d(
         let sides: [&dyn Fn(Vec3) -> f32; 6] = [
             &|p| p.z + near,
             &|p| -p.z - far,
-            &|p| p.x + p.z * wide,
-            &|p| -p.x + p.z * wide,
-            &|p| p.y + p.z * tall,
-            &|p| -p.y + p.z * tall,
+            &|p| p.x - reach(p) * wide,
+            &|p| -p.x - reach(p) * wide,
+            &|p| p.y - reach(p) * tall,
+            &|p| -p.y - reach(p) * tall,
         ];
         !sides
             .iter()

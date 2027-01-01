@@ -66,6 +66,7 @@ Add action	Adicionar ação
 Add animation	Adicionar animação
 Add autoload	Adicionar autoload
 Add bus	Adicionar barramento
+Add colours	Adicionar cores
 Add effect	Adicionar efeito
 Add item	Adicionar item
 Add key	Adicionar chave
@@ -129,6 +130,7 @@ Assertive	Assertivo
 Assistant	Assistente
 At its end	Ao terminar
 At most	No máximo
+At once	De uma vez
 At rest	Em repouso
 At the end	No final
 At the end and expand	No final e expandir
@@ -239,6 +241,7 @@ Change a property of a node	Alterar uma propriedade de um nó
 Change a setting of the custom material of a node	Muda um ajuste do material próprio de um nó
 Change the game's language	Mudar o idioma do jogo
 Change the shape of the pointer	Muda a forma do ponteiro
+Changes	Muda
 Changes (1/s)	Mudanças (1/s)
 Character	Caractere
 Characters After Shaping	Caracteres após a formatação
@@ -289,11 +292,13 @@ Convex solid	Sólido convexo
 Conveyor	Esteira
 Copy	Copiar
 Corner	Canto
+Corner colours	Cores dos cantos
 Corners	Cantos
 Corridorfunnel	Corridorfunnel
 Could not start the export	Não foi possível iniciar a exportação
 Counter Clockwise	Anti-horário
 Cover	Cobrir
+Covers colour	Cobre a cor
 Create	Criar
 Create an animation to move the nodes beside this player	Crie uma animação para mover os nós ao lado deste player
 Cross	Cruz
@@ -318,6 +323,7 @@ Damps going out	Amortece ao estender
 Dark	Escuro
 Darken corners	Escurecer os cantos
 Dead zone	Zona morta
+Decal	Decalque
 Decal Atlas	Atlas de decalque
 Decal Cluster	Cluster de decalque
 Default	Padrão
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Rápido)
 Fade in and out	Entrada e saída
 Fades	Some aos poucos
+Fades downwards	Some para baixo
+Fades from	Esmaece desde
+Fades upwards	Some para cima
 Fades with distance	Enfraquece com a distância
 Far	Longe
 Feet on the ground	Pés no chão
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	De 0 a 1 suavemente enquanto
 From one to the other	De um ao outro
 From the bone	A partir do osso
 From, to	De, até
+Front	Frente
 Frozen	Congelado
 Frustum	Tronco de pirâmide
 Full	Completo
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Dê à camada uma textura 
 Give the signal and the function a name	Dê um nome ao sinal e à função
 Gives every point handles to shape the curve with; a double click does it with one	Dá a cada ponto alças para moldar a curva; um clique duplo faz isso com um só
 Glass	Vidro
+Glow map	Mapa de brilho
 Glyphs (Layout Direction)	Glifos (direção do layout)
 Glyphs (Left-to-Right)	Glifos (da esquerda para a direita)
 Glyphs (Right-to-Left)	Glifos (da direita para a esquerda)
@@ -509,6 +520,8 @@ Goes by	Guia-se por
 Goes into	Entra em
 Goes to	Vai para
 Goes to…	Vai para…
+Gone in	Some em
+Gradient	Degradê
 Gravity	Gravidade
 Green	Verde
 Grid	Grade
@@ -527,6 +540,7 @@ Handle	Alça
 Hears here	Ouve daqui
 Height	Altura
 Height Controls Width	Altura controla a largura
+Height seen	Altura vista
 Held by	Preso por
 Help	Ajuda
 Help Menu	Menu Ajuda
@@ -651,6 +665,7 @@ Let a held game go on	Deixar o jogo parado continuar
 Lets it through	Deixa passar
 Letter size	Tamanho das letras
 Level	Plano
+Lies on layers	Nas camadas
 Lifetime	Tempo de vida
 Light	Luz
 Light Only	Somente luz
@@ -671,12 +686,15 @@ Lines	Linhas
 List	Lista
 Listen	Ouvir
 Listen to a signal of a node	Ouvir um sinal de um nó
+Little by little	Pouco a pouco
 Loading banner	Banner de carregamento
 Local Billboard	Billboard local
 Logarithmic	Logarítmico
 Longest text	Texto mais longo
 Look	Olhar
 Look at what is picked	Olhar o que está escolhido
+Look from the front, the right or above	Olhar de frente, da direita ou de cima
+Look from the other side	Olhar do lado oposto
 Looks	Olha
 Looks at	Olha para
 Looks from	Olha de
@@ -693,6 +711,8 @@ Make states from its animations	Criar estados com suas animações
 Makes a terrain of three by three tiles from this one	Faz um terreno de três por três blocos a partir deste
 Map of animations	Mapa de animações
 Margin	Margem
+Margin far	Margem longe
+Margin near	Margem perto
 Marked text	Texto marcado
 Mass	Massa
 Material	Material
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Um pixel do que é desenhado, como p
 One raised to the other	Um elevado ao outro
 One shot	Disparo único
 One way	Mão única
+Only facing	Só de frente
 Only from above	Só por cima
 Only rows of numbers have curves	Só as linhas de números têm curvas
 Only the view	Somente a vista
 Only this one	Só este
+Opacity	Opacidade
 Opaque	Opaco
 Opaque Pre-Pass	Passe opaco prévio
 Open	Abrir
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Escolha um nó na cena ou na visualizaç
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Escolha um estado ou uma seta. Arraste do ponto de um estado até outro para uni-los.
 Pick one more	Escolher mais um
 Pick with a box in 3D	Escolher com um quadro em 3D
+Picture	Imagem
 Piece	Peça
 Pieces	Pedaços
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Lembra
 Remove	Remover
 Remove a point	Remover um ponto
 Remove bus	Remover barramento
+Remove colour	Remover cor
 Remove condition	Remover condição
 Rename	Renomear
 Renamed; {} scenes updated	Renomeado; {} cenas atualizadas
@@ -983,6 +1007,7 @@ Rotation	Rotação
 Rotation Only	Somente rotação
 Roughness	Rugosidade
 Round	Arredondado
+Roundness	Redondeza
 Row	Linha
 Rows	Linhas
 Runs	Funciona
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Redimensionar diagonal secundária
 Seconds	Segundos
 Seconds since the game began	Segundos desde o início do jogo
 See-through	Translúcido
+Seen from	Visível desde
+Seen up to	Visível até
 Sees layers	Vê as camadas
 Sees up to	Vê até
 Segment	Segmento
@@ -1040,6 +1067,7 @@ Shadow Atlas	Atlas de sombras
 Shadow colour	Cor da sombra
 Shadow moved	Sombra deslocada
 Shadow softness	Suavidade da sombra
+Shadow up to	Sombra até
 Shadows	Sombras
 Shadows Only	Somente sombras
 Shake the gamepads, or one of them	Faz vibrar os controles, ou um deles
@@ -1047,6 +1075,7 @@ Shape	Forma
 Shape keys	Chaves de forma
 Share of room	Parte do espaço
 Sharp	Nítido
+Sharp up to	Ponta máxima
 Shift time	Tempo de troca
 Show	Mostrar
 Show Active Only	Mostrar somente ativos
@@ -1099,9 +1128,11 @@ Spin (°/s)	Giro (°/s)
 Spin over life	Giro ao longo da vida
 SpotLight3D Cluster	Cluster de SpotLight3D
 Spread	Dispersão
+Spread evenly	Distribuir igualmente
 Spreads light	Distribui a luz
 Spring	Mola
 Sprite	Sprite
+Square	Quadrado
 Start	Início
 Start a sound, fading in	Inicia um som aos poucos
 Start from the beginning	Recomeçar do início
@@ -1133,6 +1164,7 @@ Straight	Reto
 Straighten	Endireitar
 Stream	Fluxo
 Strength	Intensidade
+Strength and brightness	Intensidade e brilho
 Stretch	Esticar
 Sub Thread	Subthread
 Subdivide	Subdividir
@@ -1140,6 +1172,7 @@ Subtract	Subtrair
 Subtraction	Subtração
 Suffix	Sufixo
 Surface	Superfície
+Surface map	Mapa da superfície
 Surround	Surround
 Suspension	Suspensão
 Swap the docks	Trocar os painéis
@@ -1302,6 +1335,7 @@ Trim Nothing	Não cortar nada
 Trim Words	Cortar palavras
 Turbulence	Turbulência
 Turn a node to face a point	Girar um nó para olhar para um ponto
+Turn round	Inverter
 Turn the piece (T)	Girar a peça (T)
 Turned (°)	Inclinação (°)
 Turned about the origin	Girado em torno da origem
@@ -1397,11 +1431,13 @@ While playing, {}	Durante a reprodução, {}
 Whole numbers	Números inteiros
 Width	Largura
 Width Controls Height	Largura controla a altura
+Width curve	Curva da largura
 Wind	Vento
 Window Menu	Menu Janela
 Window controls	Controles da janela
 Windowed	Em janela
 Wireframe	Wireframe
+With or without perspective	Com ou sem perspectiva
 With the keyboard	Com o teclado
 Without effect yet	Ainda sem efeito
 Without sky	Sem o céu

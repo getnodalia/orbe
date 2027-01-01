@@ -66,6 +66,7 @@ Add action	Lisää toiminto
 Add animation	Lisää animaatio
 Add autoload	Lisää automaattilataus
 Add bus	Lisää väylä
+Add colours	Lisää värejä
 Add effect	Lisää tehoste
 Add item	Lisää kohde
 Add key	Lisää avain
@@ -129,6 +130,7 @@ Assertive	Vahva
 Assistant	Avustaja
 At its end	Lopussa
 At most	Korkeintaan
+At once	Kerralla
 At rest	Levossa
 At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
@@ -239,6 +241,7 @@ Change a property of a node	Muuta solmun ominaisuutta
 Change a setting of the custom material of a node	Muuta solmun oman materiaalin asetusta
 Change the game's language	Vaihda pelin kieli
 Change the shape of the pointer	Vaihtaa osoittimen muodon
+Changes	Vaihtuu
 Changes (1/s)	Muutokset (1/s)
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
@@ -289,11 +292,13 @@ Convex solid	Kupera runko
 Conveyor	Kuljetin
 Copy	Kopioi
 Corner	Kulma
+Corner colours	Kulmien värit
 Corners	Kulmat
 Corridorfunnel	Corridorfunnel
 Could not start the export	Vientiä ei voitu käynnistää
 Counter Clockwise	Vastapäivään
 Cover	Peitto
+Covers colour	Peittää värin
 Create	Luo
 Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
 Cross	Risti
@@ -318,6 +323,7 @@ Damps going out	Vaimennus ulos
 Dark	Tumma
 Darken corners	Tummenna kulmat
 Dead zone	Kuollut alue
+Decal	Siirtokuva
 Decal Atlas	Tarra-atlas
 Decal Cluster	Tarra-klusteri
 Default	Oletus
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (hidas)
 FXAA (Fast)	FXAA (nopea)
 Fade in and out	Nousu ja lasku
 Fades	Häipyy
+Fades downwards	Häipyy alas
+Fades from	Häipyy alkaen
+Fades upwards	Häipyy ylös
 Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
 Feet on the ground	Jalat maassa
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Pehmeästi 0:sta 1:een, kun 
 From one to the other	Toisesta toiseen
 From the bone	Luusta alkaen
 From, to	Alku, loppu
+Front	Edestä
 Frozen	Jäädytetty
 Frustum	Katkaistu pyramidi
 Full	Täysi
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai
 Give the signal and the function a name	Anna signaalille ja funktiolle nimi
 Gives every point handles to shape the curve with; a double click does it with one	Antaa joka pisteelle kahvat käyrän muotoiluun; kaksoisnapsautus tekee sen yhdelle
 Glass	Lasi
+Glow map	Hehkukartta
 Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
@@ -509,6 +520,8 @@ Goes by	Seuraa
 Goes into	Menee väylään
 Goes to	Menee kohti
 Goes to…	Siirtyy tilaan…
+Gone in	Poissa matkalla
+Gradient	Liukuväri
 Gravity	Painovoima
 Green	Vihreä
 Grid	Ruudukko
@@ -527,6 +540,7 @@ Handle	Kahva
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
+Height seen	Näkyvä korkeus
 Held by	Kiinni
 Help	Ohje
 Help Menu	Ohje-valikko
@@ -651,6 +665,7 @@ Let a held game go on	Päästä pysäytetty peli jatkamaan
 Lets it through	Päästää läpi
 Letter size	Kirjainkoko
 Level	Vaaka
+Lies on layers	Tasoilla
 Lifetime	Elinikä
 Light	Valo
 Light Only	Vain valo
@@ -671,12 +686,15 @@ Lines	Viivat
 List	Luettelo
 Listen	Kuuntele
 Listen to a signal of a node	Kuuntele solmun signaalia
+Little by little	Vähitellen
 Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
 Logarithmic	Logaritminen
 Longest text	Pisin teksti
 Look	Katse
 Look at what is picked	Katso valittua
+Look from the front, the right or above	Katso edestä, oikealta tai ylhäältä
+Look from the other side	Katso toiselta puolelta
 Looks	Katsoo
 Looks at	Katsoo kohti
 Looks from	Katsoo kohdasta
@@ -693,6 +711,8 @@ Make states from its animations	Tee tilat animaatioista
 Makes a terrain of three by three tiles from this one	Tekee maaston kolme kertaa kolme laatasta tästä alkaen
 Map of animations	Animaatioiden kartta
 Margin	Marginaali
+Margin far	Raja kaukana
+Margin near	Raja lähellä
 Marked text	Merkitty teksti
 Mass	Massa
 Material	Materiaali
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Yksi pikseli piirretystä uv:n osana
 One raised to the other	Toinen korotettuna toiseen
 One shot	Yksittäinen
 One way	Yksisuuntainen
+Only facing	Vain kohti
 Only from above	Vain ylhäältä
 Only rows of numbers have curves	Vain numerorivien arvoilla on käyrät
 Only the view	Vain näkymä
 Only this one	Vain tämä
+Opacity	Peittävyys
 Opaque	Peittävä
 Opaque Pre-Pass	Peittävien esiohitus
 Open	Avaa
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymäs
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Valitse tila tai nuoli. Yhdistä tilat vetämällä toisen pisteestä toiseen.
 Pick one more	Valitse yksi lisää
 Pick with a box in 3D	Valitse kehyksellä 3D:ssä
+Picture	Kuva
 Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Muistaa
 Remove	Poista
 Remove a point	Poista piste
 Remove bus	Poista väylä
+Remove colour	Poista väri
 Remove condition	Poista ehto
 Rename	Nimeä uudelleen
 Renamed; {} scenes updated	Nimetty uudelleen; {} kohtausta päivitetty
@@ -983,6 +1007,7 @@ Rotation	Kierto
 Rotation Only	Vain kierto
 Roughness	Karheus
 Round	Pyöristetty
+Roundness	Pyöreys
 Row	Rivi
 Rows	Rivit
 Runs	Toimii
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds	Sekunnit
 Seconds since the game began	Sekuntia pelin alusta
 See-through	Läpinäkyvä
+Seen from	Näkyy alkaen
+Seen up to	Näkyy asti
 Sees layers	Näkee tasot
 Sees up to	Näkee asti
 Segment	Jana
@@ -1040,6 +1067,7 @@ Shadow Atlas	Varjoatlas
 Shadow colour	Varjon väri
 Shadow moved	Varjon siirto
 Shadow softness	Varjon pehmeys
+Shadow up to	Varjo asti
 Shadows	Varjot
 Shadows Only	Vain varjot
 Shake the gamepads, or one of them	Värisyttää ohjaimia tai yhtä niistä
@@ -1047,6 +1075,7 @@ Shape	Muoto
 Shape keys	Muotoavaimet
 Share of room	Osuus tilasta
 Sharp	Terävä
+Sharp up to	Terävin kulma
 Shift time	Vaihtoaika
 Show	Näytä
 Show Active Only	Näytä vain aktiiviset
@@ -1099,9 +1128,11 @@ Spin (°/s)	Pyöriminen (°/s)
 Spin over life	Pyöriminen eliniän aikana
 SpotLight3D Cluster	SpotLight3D-klusteri
 Spread	Levitys
+Spread evenly	Jaa tasaisesti
 Spreads light	Jakaa valon
 Spring	Jousi
 Sprite	Sprite
+Square	Neliö
 Start	Aloita
 Start a sound, fading in	Aloittaa äänen häivyttäen sisään
 Start from the beginning	Aloita alusta
@@ -1133,6 +1164,7 @@ Straight	Suora
 Straighten	Suorista
 Stream	Virta
 Strength	Voimakkuus
+Strength and brightness	Kylläisyys ja kirkkaus
 Stretch	Venytys
 Sub Thread	Alisäie
 Subdivide	Jaa
@@ -1140,6 +1172,7 @@ Subtract	Vähennä
 Subtraction	Vähennyslasku
 Suffix	Loppuliite
 Surface	Pinta
+Surface map	Pintakartta
 Surround	Ympäröi
 Suspension	Jousitus
 Swap the docks	Vaihda paneelit päittäin
@@ -1302,6 +1335,7 @@ Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
 Turbulence	Turbulenssi
 Turn a node to face a point	Käännä solmu kohti pistettä
+Turn round	Käännä ympäri
 Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)
 Turned about the origin	Käännetty origon ympäri
@@ -1397,11 +1431,13 @@ While playing, {}	Toiston aikana, {}
 Whole numbers	Kokonaisluvut
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden
+Width curve	Leveyskäyrä
 Wind	Tuuli
 Window Menu	Ikkuna-valikko
 Window controls	Ikkunan ohjaimet
 Windowed	Ikkunassa
 Wireframe	Lankamalli
+With or without perspective	Perspektiivillä tai ilman
 With the keyboard	Näppäimistöllä
 Without effect yet	Ei vielä vaikutusta
 Without sky	Ilman taivasta

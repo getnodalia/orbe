@@ -495,6 +495,7 @@ pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Opt
             vec![Vec2::ZERO, Vec2::new(s.x, 0.0), *s, Vec2::new(0.0, s.y)]
         }
         Shape::Polygon(points) => points.clone(),
+        Shape::Faces(faces) => faces.frame(),
     };
     let world: Vec<Vec2> = local.into_iter().map(|p| item.world.apply(p)).collect();
     world.iter().all(|p| p.is_finite()).then_some(world)
@@ -541,6 +542,7 @@ pub fn pick(
                 && match &item.shape {
                     Shape::Rect(size) | Shape::Sprite { size, .. } => inside_rect(local, *size),
                     Shape::Polygon(points) => inside_polygon(local, points),
+                    Shape::Faces(faces) => faces.holds(local),
                 }
         })
         .map(|(_, node)| node);

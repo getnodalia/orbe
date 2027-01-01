@@ -3,6 +3,7 @@
 //! following the way light came through the picture, so only what the picture shows is mirrored.
 
 use crate::environment::Reflections;
+use crate::lens::Lens;
 use crate::shadow::clip_space;
 use orbe_math::{Mat4, Vec3};
 
@@ -23,23 +24,31 @@ pub(crate) struct Mirror {
     pub(crate) light: Vec<[f32; 3]>,
     pub(crate) depth: Vec<f32>,
     pub(crate) to_clip: Mat4,
-    pub(crate) near: f32,
-    pub(crate) far: f32,
-    /// Half the picture's height over the tangent of half its angle, in samples.
-    pub(crate) focal: f32,
+    pub(crate) lens: Lens,
 }
 
-/// The way from a surface on the picture: places in `-1..=1` and one over the distance.
+/// The way from a surface on the picture: places in `-1..=1` and one over the distance, or the
+/// distance itself when the picture is flat, which is what changes evenly along it.
 struct Way {
+    flat: bool,
     from: [f32; 3],
     to: [f32; 3],
 }
 
 impl Way {
+    /// A distance from what is kept of it, and the other way round.
+    fn off(&self, kept: f32) -> f32 {
+        if self.flat {
+            kept
+        } else {
+            1.0 / kept
+        }
+    }
+
     fn at(&self, part: f32) -> (f32, f32, f32) {
         let mix = |a: f32, b: f32| a + (b - a) * part;
         let ([x, y, w], [x1, y1, w1]) = (self.from, self.to);
-        (mix(x, x1), mix(y, y1), 1.0 / mix(w, w1))
+        (mix(x, x1), mix(y, y1), self.off(mix(w, w1)))
     }
 }
 
@@ -61,13 +70,7 @@ impl Mirror {
     fn behind(&self, (x, y, far_off): (f32, f32, f32)) -> f32 {
         let (x, y) = self.place(x, y);
         let depth = self.sample(x, y).and_then(|i| self.depth.get(i));
-        depth.map_or(-f32::MAX, |d| {
-            let (a, b) = (
-                self.far / (self.near - self.far),
-                self.near * self.far / (self.near - self.far),
-            );
-            far_off - b / (d + a)
-        })
+        depth.map_or(-f32::MAX, |d| far_off - self.lens.away(*d))
     }
 
     /// The light that reaches `position` from `way` off something the picture shows, and how much
@@ -87,24 +90,36 @@ impl Mirror {
         // only the other side.
         let mut part = ((0.7 - roughness) / 0.4).clamp(0.0, 1.0)
             * (way.dot(ahead) * 4.0 + 1.0).clamp(0.0, 1.0);
-        let (settings, away) = (&self.settings, clip_space(&self.to_clip, position)[3]);
+        let (settings, away) = (&self.settings, clip_space(&self.to_clip, position));
+        let away = self.lens.measure(self.lens.away_of(away));
         let start = position + normal * (away * 0.002);
-        let a = clip_space(&self.to_clip, start);
-        let mut b = clip_space(&self.to_clip, start + way * settings.reach);
-        let nearest = self.near * 1.01;
-        if !(part > 0.0 && a[3] > nearest) {
+        // Places over the picture and how far they are.
+        let seen = |p: Vec3| {
+            let c = clip_space(&self.to_clip, p);
+            [c[0], c[1], self.lens.away_of(c)]
+        };
+        let a = seen(start);
+        let mut b = seen(start + way * settings.reach);
+        let nearest = self.lens.near * 1.01;
+        if !(part > 0.0 && a[2] > nearest) {
             return none;
         }
         let mut whole = 1.0;
-        if b[3] < nearest {
-            whole = (a[3] - nearest) / (a[3] - b[3]);
+        if b[2] < nearest {
+            whole = (a[2] - nearest) / (a[2] - b[2]);
             for (b, a) in b.iter_mut().zip(a) {
                 *b = a + (*b - a) * whole;
             }
         }
+        let flat = self.lens.flat;
+        let laid = |[x, y, away]: [f32; 3]| {
+            let over = self.lens.over(away);
+            [x / over, y / over, if flat { away } else { 1.0 / away }]
+        };
         let along = Way {
-            from: [a[0] / a[3], a[1] / a[3], 1.0 / a[3]],
-            to: [b[0] / b[3], b[1] / b[3], 1.0 / b[3]],
+            flat,
+            from: laid(a),
+            to: laid(b),
         };
         // The way ends where it leaves the picture.
         let mut end = 1.0_f32;
@@ -128,7 +143,7 @@ impl Mirror {
             let place = along.at(now);
             let behind = self.behind(place);
             let deep = (place.2 - last_off).abs();
-            if behind > place.2 * 0.001 && behind < settings.thickness + deep {
+            if behind > self.lens.measure(place.2) * 0.001 && behind < settings.thickness + deep {
                 let (mut low, mut high) = (last, now);
                 for _ in 0..HALVINGS {
                     let middle = (low + high) * 0.5;
@@ -149,11 +164,14 @@ impl Mirror {
             return none;
         };
         let (x, y, far_off) = along.at(met);
-        let gone = met * along.to[2] * far_off * whole;
+        let straight = if flat { 1.0 } else { along.to[2] * far_off };
+        let gone = met * straight * whole;
         // It fades towards the edges of the picture and the end of its reach.
         part *= ((1.0 - x.abs().max(y.abs())) * 10.0).clamp(0.0, 1.0);
         part *= ((1.0 - gone) * 4.0).clamp(0.0, 1.0);
-        let wide = roughness * roughness * gone * settings.reach / far_off * self.focal * 0.5;
+        let focal = self.lens.up * self.size.1 as f32 * 0.5;
+        let wide =
+            roughness * roughness * gone * settings.reach / self.lens.over(far_off) * focal * 0.5;
         let wide = wide.min(self.size.1 as f32 * 0.05);
         let taps = if wide > 0.5 { TAPS } else { 1 };
         let (x, y) = self.place(x, y);

@@ -140,4 +140,38 @@ mod tests {
         assert_eq!((first.out, last.into), (Some(0.0), Some(-2.0)));
         assert!((curve.at(0.5) - 0.75).abs() < 1.0e-4, "{}", curve.at(0.5));
     }
+
+    #[test]
+    fn a_line_keeps_its_gradient_width_and_sharp_corners() {
+        let mut s = import_scene(
+            "[gd_scene format=3]\n\
+             [sub_resource type=\"Gradient\" id=\"g\"]\n\
+             offsets = PackedFloat32Array(0, 1)\n\
+             colors = PackedColorArray(1, 0, 0, 1, 0, 0, 1, 1)\n\
+             [sub_resource type=\"Curve\" id=\"c\"]\n\
+             _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]\n\
+             point_count = 2\n\
+             [node name=\"Root\" type=\"Node\"]\n\
+             [node name=\"Trail\" type=\"Line2D\" parent=\".\"]\n\
+             default_color = Color(0, 1, 0, 1)\n\
+             gradient = SubResource(\"g\")\n\
+             width_curve = SubResource(\"c\")\n\
+             [node name=\"Round\" type=\"Line2D\" parent=\".\"]\n\
+             joint_mode = 2\n",
+        )
+        .unwrap();
+        resources_to_properties(&mut s.tree, &s.sub_resources);
+        let t = &s.tree;
+        let trail = t.find(t.root(), "Trail").unwrap();
+        let ramp = orbe_core::Ramp::read(t.property(trail, "gradient"));
+        let ends: Vec<f32> = ramp.stops().iter().map(|(at, c)| at + c.r).collect();
+        assert_eq!(ends, [1.0, 1.0]);
+        let curve = Curve::read(t.property(trail, "width_curve"));
+        assert_eq!((curve.at(0.0), curve.at(1.0)), (1.0, 0.0));
+        assert_eq!(t.property(trail, "joint_mode"), Some(&Variant::Int(0)));
+        assert!(t.property(trail, "default_color").is_none());
+        assert!(matches!(t.property(trail, "color"), Some(Variant::Color(c)) if c.g > 0.99));
+        let round = t.find(t.root(), "Round").unwrap();
+        assert_eq!(t.property(round, "joint_mode"), Some(&Variant::Int(2)));
+    }
 }

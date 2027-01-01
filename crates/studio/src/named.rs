@@ -175,6 +175,9 @@ const LABELS: &[(&str, &str)] = &[
 /// Where what a scene holds and nothing reads yet is shown.
 pub(crate) const IDLE: &str = "Without effect yet";
 
+/// What every node in 2D may hold and only some read, each in a section of their own.
+pub(crate) const ELSEWHERE: &[&str] = &["texture_repeat"];
+
 /// The name of `key`, or `key` itself.
 pub(crate) fn label(key: &'static str) -> &'static str {
     LABELS
@@ -241,7 +244,7 @@ mod tests {
     fn what_every_control_has_is_all_in_a_section() {
         for class in ["Control", "CanvasItem"] {
             for p in orbe_classes::class(class).unwrap().props {
-                let idle = orbe_classes::is_idle(class, p.name);
+                let idle = orbe_classes::is_idle(class, p.name) || ELSEWHERE.contains(&p.name);
                 assert_eq!(
                     section(class, p.name).is_none(),
                     idle || matches!(p.name, "theme" | "theme_type_variation"),

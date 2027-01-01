@@ -66,6 +66,7 @@ Add action	Legg til handling
 Add animation	Legg til animasjon
 Add autoload	Legg til autoload
 Add bus	Legg til buss
+Add colours	Legg til farger
 Add effect	Legg til effekt
 Add item	Legg til element
 Add key	Legg til nøkkel
@@ -129,6 +130,7 @@ Assertive	Bestemt
 Assistant	Assistent
 At its end	Ved slutten
 At most	Høyst
+At once	Med en gang
 At rest	I hvile
 At the end	Til slutt
 At the end and expand	Til slutt og utvid
@@ -239,6 +241,7 @@ Change a property of a node	Endre en egenskap for en node
 Change a setting of the custom material of a node	Endre en innstilling i det egne materialet til en node
 Change the game's language	Bytt spillets språk
 Change the shape of the pointer	Endrer pekerens form
+Changes	Skifter
 Changes (1/s)	Endringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn etter formning
@@ -289,11 +292,13 @@ Convex solid	Konveks solid
 Conveyor	Transportbånd
 Copy	Kopier
 Corner	Hjørne
+Corner colours	Hjørnefarger
 Corners	Hjørner
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kunne ikke starte eksporten
 Counter Clockwise	Mot klokken
 Cover	Dekk
+Covers colour	Dekker fargen
 Create	Opprett
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
 Cross	Kors
@@ -318,6 +323,7 @@ Damps going out	Demping ut
 Dark	Mørk
 Darken corners	Gjør hjørner mørkere
 Dead zone	Dødsone
+Decal	Klistremerke
 Decal Atlas	Dekal-atlas
 Decal Cluster	Dekal-klynge
 Default	Standard
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (rask)
 Fade in and out	Inn- og uttoning
 Fades	Toner ut
+Fades downwards	Falmer nedover
+Fades from	Falmer fra
+Fades upwards	Falmer oppover
 Fades with distance	Avtar med avstanden
 Far	Langt
 Feet on the ground	Føtter på bakken
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Mykt fra 0 til 1 mens x går
 From one to the other	Fra den ene til den andre
 From the bone	Fra beinet
 From, to	Fra, til
+Front	Forfra
 Frozen	Frosset
 Frustum	Frustum
 Full	Full
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Gi laget en tekstur eller 
 Give the signal and the function a name	Gi signalet og funksjonen et navn
 Gives every point handles to shape the curve with; a double click does it with one	Gir hvert punkt håndtak til å forme kurven; et dobbeltklikk gjør det for ett
 Glass	Glass
+Glow map	Glødekart
 Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
@@ -509,6 +520,8 @@ Goes by	Følger
 Goes into	Går inn i
 Goes to	Går til
 Goes to…	Går til…
+Gone in	Borte over
+Gradient	Fargeovergang
 Gravity	Tyngdekraft
 Green	Grønn
 Grid	Rutenett
@@ -527,6 +540,7 @@ Handle	Håndtak
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
+Height seen	Synlig høyde
 Held by	Holdes i
 Help	Hjelp
 Help Menu	Hjelpemeny
@@ -651,6 +665,7 @@ Let a held game go on	La et stanset spill fortsette
 Lets it through	Slipper den gjennom
 Letter size	Bokstavstørrelse
 Level	Vannrett
+Lies on layers	På lag
 Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
@@ -671,12 +686,15 @@ Lines	Linjer
 List	Liste
 Listen	Lytt
 Listen to a signal of a node	Lytt til et signal fra en node
+Little by little	Litt etter litt
 Loading banner	Lastebanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
 Longest text	Lengste tekst
 Look	Blikk
 Look at what is picked	Se på det valgte
+Look from the front, the right or above	Se forfra, fra høyre eller ovenfra
+Look from the other side	Se fra den andre siden
 Looks	Ser
 Looks at	Ser på
 Looks from	Ser fra
@@ -693,6 +711,8 @@ Make states from its animations	Lag tilstander av animasjonene
 Makes a terrain of three by three tiles from this one	Lager et terreng av tre ganger tre fliser fra denne
 Map of animations	Kart over animasjoner
 Margin	Marg
+Margin far	Marg fjern
+Margin near	Marg nær
 Marked text	Markert tekst
 Mass	Masse
 Material	Materiale
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Én piksel av det tegnede, som en de
 One raised to the other	Den ene opphøyd i den andre
 One shot	Enkeltskudd
 One way	Enveis
+Only facing	Bare forfra
 Only from above	Bare ovenfra
 Only rows of numbers have curves	Bare rader med tall har kurver
 Only the view	Bare visningen
 Only this one	Bare denne
+Opacity	Dekkevne
 Opaque	Ugjennomsiktig
 Opaque Pre-Pass	Ugjennomsiktig forpass
 Open	Åpne
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Velg en tilstand eller en pil. Dra fra prikken på en tilstand til en annen for å koble dem sammen.
 Pick one more	Velg én til
 Pick with a box in 3D	Velg med en ramme i 3D
+Picture	Bilde
 Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
 Remove bus	Fjern bussen
+Remove colour	Fjern farge
 Remove condition	Fjern betingelse
 Rename	Gi nytt navn
 Renamed; {} scenes updated	Omdøpt; {} scener oppdatert
@@ -983,6 +1007,7 @@ Rotation	Rotasjon
 Rotation Only	Bare rotasjon
 Roughness	Ruhet
 Round	Rund
+Roundness	Rundhet
 Row	Rad
 Rows	Rader
 Runs	Kjører
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
 Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
+Seen from	Synlig fra
+Seen up to	Synlig til
 Sees layers	Ser lagene
 Sees up to	Ser opptil
 Segment	Segment
@@ -1040,6 +1067,7 @@ Shadow Atlas	Skyggeatlas
 Shadow colour	Skyggefarge
 Shadow moved	Forskjøvet skygge
 Shadow softness	Skyggens mykhet
+Shadow up to	Skygge til
 Shadows	Skygger
 Shadows Only	Bare skygger
 Shake the gamepads, or one of them	Får kontrollerne, eller én av dem, til å vibrere
@@ -1047,6 +1075,7 @@ Shape	Form
 Shape keys	Formnøkler
 Share of room	Andel av plassen
 Sharp	Skarp
+Sharp up to	Spiss opptil
 Shift time	Girskiftetid
 Show	Vis
 Show Active Only	Vis bare aktive
@@ -1099,9 +1128,11 @@ Spin (°/s)	Rotasjon (°/s)
 Spin over life	Rotasjon gjennom livet
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
+Spread evenly	Fordel jevnt
 Spreads light	Fordeler lyset
 Spring	Fjær
 Sprite	Sprite
+Square	Firkantet
 Start	Start
 Start a sound, fading in	Start en lyd som toner inn
 Start from the beginning	Start på nytt
@@ -1133,6 +1164,7 @@ Straight	Rett
 Straighten	Rett ut
 Stream	Strøm
 Strength	Styrke
+Strength and brightness	Metning og lysstyrke
 Stretch	Strekk
 Sub Thread	Undertråd
 Subdivide	Del opp
@@ -1140,6 +1172,7 @@ Subtract	Trekk fra
 Subtraction	Subtraksjon
 Suffix	Suffiks
 Surface	Overflate
+Surface map	Overflatekart
 Surround	Surround
 Suspension	Fjæring
 Swap the docks	Bytt om panelene
@@ -1302,6 +1335,7 @@ Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
 Turbulence	Turbulens
 Turn a node to face a point	Vri en node mot et punkt
+Turn round	Snu
 Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
 Turned about the origin	Dreid om origo
@@ -1397,11 +1431,13 @@ While playing, {}	Mens det spilles av, {}
 Whole numbers	Hele tall
 Width	Bredde
 Width Controls Height	Bredde styrer høyde
+Width curve	Breddekurve
 Wind	Vind
 Window Menu	Vindusmeny
 Window controls	Vindureskontroller
 Windowed	I vindu
 Wireframe	Trådmodell
+With or without perspective	Med eller uten perspektiv
 With the keyboard	Med tastaturet
 Without effect yet	Foreløpig uten virkning
 Without sky	Uten himmel

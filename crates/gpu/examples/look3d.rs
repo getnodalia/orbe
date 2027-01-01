@@ -89,6 +89,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             layers: orbe_render3d::ALL_LAYERS,
             casters: orbe_render3d::ALL_LAYERS,
             projector: None,
+            far: None,
         }],
         camera: Some(Camera3d {
             world,

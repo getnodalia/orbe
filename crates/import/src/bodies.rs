@@ -92,6 +92,21 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 Some((key, ramps::read(resource, resources)?))
             }));
         }
+        if kind == "Line2D" {
+            let given = node.properties();
+            set.extend(["gradient", "width_curve"].into_iter().filter_map(|key| {
+                let resource = used(given.get(key)?, resources)?;
+                Some((key, ramps::read(resource, resources)?))
+            }));
+            // Its corners are sharp unless the file says otherwise, and Orbe's are round.
+            if !given.contains_key("joint_mode") {
+                set.push(("joint_mode", Variant::Int(0)));
+            }
+            if let Some(color) = given.get("default_color") {
+                set.push(("color", color.clone()));
+                gone.push("default_color");
+            }
+        }
         if kind == "TileMapLayer" {
             let given = node.properties();
             let read = given

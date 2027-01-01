@@ -66,6 +66,7 @@ Add action	Добави действие
 Add animation	Добавяне на анимация
 Add autoload	Добави автозареждане
 Add bus	Добавяне на шина
+Add colours	Добавяне на цветове
 Add effect	Добавяне на ефект
 Add item	Добавяне на елемент
 Add key	Добави ключ
@@ -129,6 +130,7 @@ Assertive	Настоятелен
 Assistant	Асистент
 At its end	В края си
 At most	Най-много
+At once	Наведнъж
 At rest	В покой
 At the end	В края
 At the end and expand	В края и разшири
@@ -239,6 +241,7 @@ Change a property of a node	Промени свойство на възел
 Change a setting of the custom material of a node	Променя настройка на собствения материал на възел
 Change the game's language	Смяна на езика на играта
 Change the shape of the pointer	Променя формата на показалеца
+Changes	Промяна
 Changes (1/s)	Промени (1/s)
 Character	Знак
 Characters After Shaping	Знаците след оформяне
@@ -289,11 +292,13 @@ Convex solid	Изпъкнало тяло
 Conveyor	Транспортна лента
 Copy	Копирай
 Corner	Ъгъл
+Corner colours	Цветове на ъгли
 Corners	Ъгли
 Corridorfunnel	Corridorfunnel
 Could not start the export	Експортът не можа да започне
 Counter Clockwise	Обратно на часовниковата стрелка
 Cover	Покритие
+Covers colour	Покрива цвета
 Create	Създаване
 Create an animation to move the nodes beside this player	Създай анимация, която да премества възлите до този плейър
 Cross	Кръст
@@ -318,6 +323,7 @@ Damps going out	Гаси при отпускане
 Dark	Тъмен
 Darken corners	Затъмняване на ъглите
 Dead zone	Мъртва зона
+Decal	Лепенка
 Decal Atlas	Атлас на декали
 Decal Cluster	Клъстер на декали
 Default	По подразбиране
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (бавно)
 FXAA (Fast)	FXAA (бързо)
 Fade in and out	Поява и изчезване
 Fades	Затихва
+Fades downwards	Избледнява надолу
+Fades from	Избледнява от
+Fades upwards	Избледнява нагоре
 Fades with distance	Отслабва с разстоянието
 Far	Далечно
 Feet on the ground	Крака на земята
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	От 0 до 1 плавно, 
 From one to the other	От едното към другото
 From the bone	От костта
 From, to	От, до
+Front	Отпред
 Frozen	Замръзнал
 Frustum	Пресечена пирамида
 Full	Пълен
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Задай на слоя �
 Give the signal and the function a name	Дай име на сигнала и на функцията
 Gives every point handles to shape the curve with; a double click does it with one	Дава на всяка точка дръжки за оформяне на кривата; двойно щракване го прави само за една
 Glass	Стъкло
+Glow map	Карта сияние
 Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
 Glyphs (Right-to-Left)	Глифове (отдясно наляво)
@@ -509,6 +520,8 @@ Goes by	Следва
 Goes into	Влиза в
 Goes to	Отива към
 Goes to…	Минава към…
+Gone in	Изчезва за
+Gradient	Преливане
 Gravity	Гравитация
 Green	Зелен
 Grid	Мрежа
@@ -527,6 +540,7 @@ Handle	Дръжка
 Hears here	Чува оттук
 Height	Височина
 Height Controls Width	Височината определя ширината
+Height seen	Видима височина
 Held by	Държан за
 Help	Помощ
 Help Menu	Меню Помощ
@@ -651,6 +665,7 @@ Let a held game go on	Пусни спряната игра
 Lets it through	Пропуска я
 Letter size	Размер на буквите
 Level	Равно
+Lies on layers	Върху слоеве
 Lifetime	Продължителност
 Light	Светлина
 Light Only	Само светлина
@@ -671,12 +686,15 @@ Lines	Редове
 List	Списък
 Listen	Чуй
 Listen to a signal of a node	Слушай сигнал на възел
+Little by little	Постепенно
 Loading banner	Банер за зареждане
 Local Billboard	Локален билборд
 Logarithmic	Логаритмичен
 Longest text	Най-дълъг текст
 Look	Поглед
 Look at what is picked	Поглед към избраното
+Look from the front, the right or above	Поглед отпред, отдясно или отгоре
+Look from the other side	Поглед от другата страна
 Looks	Гледа
 Looks at	Гледа към
 Looks from	Гледа от
@@ -693,6 +711,8 @@ Make states from its animations	Създаване на състояния от 
 Makes a terrain of three by three tiles from this one	Прави терен от три на три плочки, започвайки от тази
 Map of animations	Карта на анимациите
 Margin	Отстъп
+Margin far	Марж далеч
+Margin near	Марж близо
 Marked text	Маркиран текст
 Mass	Маса
 Material	Материал
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Един пиксел от нари�
 One raised to the other	Едното на степен другото
 One shot	Еднократно
 One way	Една посока
+Only facing	Само срещу нея
 Only from above	Само отгоре
 Only rows of numbers have curves	Само редовете с числа имат криви
 Only the view	Само изгледът
 Only this one	Само тази
+Opacity	Плътност
 Opaque	Непрозрачно
 Opaque Pre-Pass	Предварителен проход на непрозрачното
 Open	Отвори
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Избери възел в сценат�
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Изберете състояние или стрелка. Плъзнете от точката на едно състояние до друго, за да ги свържете.
 Pick one more	Избор на още един
 Pick with a box in 3D	Избор с рамка в 3D
+Picture	Картина
 Piece	Част
 Pieces	Части
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Помни
 Remove	Премахни
 Remove a point	Премахни точка
 Remove bus	Премахване на шината
+Remove colour	Премахване на цвета
 Remove condition	Премахване на условието
 Rename	Преименувай
 Renamed; {} scenes updated	Преименувани: обновени сцени – {}
@@ -983,6 +1007,7 @@ Rotation	Завъртане
 Rotation Only	Само завъртане
 Roughness	Грапавост
 Round	Закръглено
+Roundness	Заобленост
 Row	Ред
 Rows	Редове
 Runs	Работи
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Промяна на размера по вторичн
 Seconds	Секунди
 Seconds since the game began	Секунди от началото на играта
 See-through	Прозрачно
+Seen from	Видимо от
+Seen up to	Видимо до
 Sees layers	Вижда слоеве
 Sees up to	Вижда до
 Segment	Сегмент
@@ -1040,6 +1067,7 @@ Shadow Atlas	Атлас на сенките
 Shadow colour	Цвят на сянката
 Shadow moved	Отместена сянка
 Shadow softness	Мекота на сянката
+Shadow up to	Сянка до
 Shadows	Сенки
 Shadows Only	Само сенки
 Shake the gamepads, or one of them	Разтърсва геймпадите или един от тях
@@ -1047,6 +1075,7 @@ Shape	Форма
 Shape keys	Ключове за форма
 Share of room	Дял от мястото
 Sharp	Остър
+Sharp up to	Най-остър връх
 Shift time	Време за смяна
 Show	Покажи
 Show Active Only	Показвай само активните
@@ -1099,9 +1128,11 @@ Spin (°/s)	Въртене (°/с)
 Spin over life	Въртене през живота
 SpotLight3D Cluster	Клъстер на SpotLight3D
 Spread	Разпръскване
+Spread evenly	Равномерно разпределяне
 Spreads light	Разпределя светлината
 Spring	Пружина
 Sprite	Спрайт
+Square	Квадрат
 Start	Старт
 Start a sound, fading in	Пуска звук с плавно начало
 Start from the beginning	Начало отначало
@@ -1133,6 +1164,7 @@ Straight	Направо
 Straighten	Изправи
 Stream	Поток
 Strength	Сила
+Strength and brightness	Наситеност и яркост
 Stretch	Разтягане
 Sub Thread	Подпоток
 Subdivide	Подразделяне
@@ -1140,6 +1172,7 @@ Subtract	Изваждане
 Subtraction	Изваждане
 Suffix	Наставка
 Surface	Повърхност
+Surface map	Карта повърхност
 Surround	Заобикаляне
 Suspension	Окачване
 Swap the docks	Размяна на панелите
@@ -1302,6 +1335,7 @@ Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
 Turbulence	Турбуленция
 Turn a node to face a point	Завърта възел към точка
+Turn round	Обръщане
 Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)
 Turned about the origin	Завъртяно около началото
@@ -1397,11 +1431,13 @@ While playing, {}	Докато се възпроизвежда, {}
 Whole numbers	Цели числа
 Width	Ширина
 Width Controls Height	Ширината определя височината
+Width curve	Крива на ширина
 Wind	Вятър
 Window Menu	Меню Прозорец
 Window controls	Контроли на прозореца
 Windowed	Прозорец
 Wireframe	Тел (wireframe)
+With or without perspective	Със или без перспектива
 With the keyboard	С клавиатурата
 Without effect yet	Още без действие
 Without sky	Без небето

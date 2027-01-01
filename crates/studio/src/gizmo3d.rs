@@ -98,7 +98,12 @@ pub fn arrows(
 /// `origin` and the tips of the three arrows around it.
 pub fn arrows_at(origin: Vec3, camera: &Camera3d) -> Option<(Vec3, [Vec3; 3])> {
     let eye = camera.world.transform_point(Vec3::ZERO);
-    let reach = (origin - eye).length() * REACH;
+    // A flat picture shows them as large from anywhere.
+    let away = match camera.tall {
+        Some(tall) => tall / 2.0 / (camera.fov_y / 2.0).tan(),
+        None => (origin - eye).length(),
+    };
+    let reach = away * REACH;
     if !(origin.is_finite() && reach.is_finite() && reach > 0.0) {
         return None;
     }

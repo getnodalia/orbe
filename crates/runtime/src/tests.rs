@@ -3100,6 +3100,30 @@ fn a_3d_notifier_hears_the_camera_turn_to_it_and_away() {
 }
 
 #[test]
+fn a_3d_notifier_is_seen_as_wide_as_a_flat_camera_sees() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+    t.set_property(eye, "projection", Variant::Int(1)).unwrap();
+    t.set_property(eye, "size", Variant::Float(6.0)).unwrap();
+    let n = t.add_child(root, "N", "VisibleOnScreenNotifier3D").unwrap();
+    let at = |y: f32| Variant::Vec3(orbe_math::Vec3::new(0.0, y, -50.0));
+    // Its box reaches one unit around it, and the camera three up.
+    t.set_property(n, "position", at(4.5)).unwrap();
+    let script = "fn _screen_entered() { print(\"in\") }\n\
+                  fn _screen_exited() { print(\"out\") }";
+    t.set_property(n, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.see(Vec2::ZERO, Vec2::new(640.0, 360.0));
+    g.update(0.016);
+    assert!(g.log().is_empty(), "{:?}", g.log());
+    g.tree_mut().set_property(n, "position", at(3.5)).unwrap();
+    g.update(0.016);
+    assert_eq!(g.log(), ["in"]);
+}
+
+#[test]
 fn a_popup_goes_when_pressed_outside_or_escaped() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let root = t.root();

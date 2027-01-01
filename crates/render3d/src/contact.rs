@@ -3,6 +3,7 @@
 //! where the light from all around hardly reaches. Found from the depth of the picture.
 
 use crate::environment::ContactShadow;
+use crate::lens::Lens;
 use crate::light::axes;
 use crate::scene::{Camera3d, Scene3d};
 use crate::shadow::{clip_space, DepthMap};
@@ -27,29 +28,7 @@ fn scattered((x, y): (usize, usize)) -> usize {
 /// World to clip space for a camera whose picture is `aspect` times as wide as it is high, depth
 /// from 0 to 1. Nothing when the camera cannot see.
 pub fn view_projection(camera: &Camera3d, aspect: f32) -> Option<Mat4> {
-    let ok = camera.fov_y.is_finite()
-        && camera.fov_y > 0.0
-        && camera.fov_y < std::f32::consts::PI
-        && camera.near.is_finite()
-        && camera.near > 0.0
-        && camera.far.is_finite()
-        && camera.far > camera.near
-        && aspect.is_finite()
-        && aspect > 0.0;
-    if !ok {
-        return None;
-    }
-    let view = camera.world.inverse()?;
-    let focal = 1.0 / (camera.fov_y / 2.0).tan();
-    let (near, far) = (camera.near, camera.far);
-    let mut p = Mat4::IDENTITY;
-    p.cols = [
-        [focal / aspect, 0.0, 0.0, 0.0],
-        [0.0, focal, 0.0, 0.0],
-        [0.0, 0.0, far / (near - far), -1.0],
-        [0.0, 0.0, near * far / (near - far), 0.0],
-    ];
-    Some(p * view)
+    Some(camera.lens(aspect)?.projection() * camera.world.inverse()?)
 }
 
 /// The depth of a picture and how to look things up in it.
@@ -57,8 +36,7 @@ pub(crate) struct Contact {
     settings: ContactShadow,
     seen: DepthMap,
     to_clip: Mat4,
-    near: f32,
-    far: f32,
+    lens: Lens,
 }
 
 impl Contact {
@@ -71,14 +49,14 @@ impl Contact {
     ) -> Option<Contact> {
         let settings = scene.environment.contact?;
         let to_clip = view_projection(camera, aspect)?;
+        let lens = camera.lens(aspect)?;
         Some(Contact {
             settings,
             seen: DepthMap::new(scene, &to_clip, size, false, |o| {
                 !o.skin.see_through() && o.showing.seen_by(camera.layers)
             }),
             to_clip,
-            near: camera.near,
-            far: camera.far,
+            lens,
         })
     }
 
@@ -95,10 +73,6 @@ impl Contact {
         let turn = scattered(at) as f32;
         let [lift, away] = STEPS.map(|step| part(turn * step));
         let reach = self.settings.radius;
-        let (a, b) = (
-            self.far / (self.near - self.far),
-            self.near * self.far / (self.near - self.far),
-        );
         let mut dark = 0.0;
         for i in 0..LOOKS {
             let i = i as f32;
@@ -109,7 +83,8 @@ impl Contact {
             let way = right * (cos * flat) + up * (sin * flat) + n * high;
             let p = position + way * (reach * (0.1 + 0.9 * spread * spread));
             let c = clip_space(&self.to_clip, p);
-            if c[3].is_nan() || c[3] <= self.near {
+            let away = self.lens.away_of(c);
+            if away.is_nan() || away <= self.lens.near {
                 continue;
             }
             let x = (c[0] / c[3] * 0.5 + 0.5) * self.seen.width as f32;
@@ -118,8 +93,8 @@ impl Contact {
                 continue;
             };
             // How far the point lies behind what the picture shows there.
-            let behind = c[3] - b / (depth + a);
-            if behind > reach * 0.02 + c[3] * 0.001 {
+            let behind = away - self.lens.away(depth);
+            if behind > reach * 0.02 + self.lens.measure(away) * 0.001 {
                 // What is much nearer to the camera is something else, not a corner.
                 let near = (reach / behind).min(1.0);
                 dark += near * near;

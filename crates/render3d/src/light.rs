@@ -5,8 +5,9 @@
 //! the graphics card cannot disagree about where a light reaches or where its shadow falls.
 
 use crate::coat::sway;
+use crate::decal::RigDecal;
 use crate::projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES};
-use crate::scene::{Scene3d, ALL_LAYERS};
+use crate::scene::{Camera3d, Scene3d, ALL_LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
 use std::sync::Arc;
 
@@ -90,6 +91,8 @@ pub struct Light {
     pub casters: u32,
     /// The picture it throws; a sun throws none.
     pub projector: Option<Projector>,
+    /// How it is left out with the distance, by [`crate::by_distance`].
+    pub far: Option<FarLight>,
 }
 
 impl Light {
@@ -104,8 +107,20 @@ impl Light {
             layers: ALL_LAYERS,
             casters: ALL_LAYERS,
             projector: None,
+            far: None,
         }
     }
+}
+
+/// How a light is left out when it is far from the camera, to have many of them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FarLight {
+    /// The distance it begins to fade at.
+    pub begin: f32,
+    /// Over how much more it is gone.
+    pub over: f32,
+    /// The distance from which it casts no shadow.
+    pub shadow: f32,
 }
 
 /// A light ready to shade with: every number finite and in range.
@@ -157,8 +172,10 @@ pub struct Rig {
     pub casters: Vec<u32>,
     /// How the lights that throw a picture hold it.
     pub projectors: Vec<RigProjector>,
-    /// Those pictures, each once.
+    /// Those pictures and those of the decals, each once.
     pub slides: Vec<Arc<Slide>>,
+    /// What is laid on the surfaces, one over the other.
+    pub decals: Vec<RigDecal>,
 }
 
 impl Rig {
@@ -460,6 +477,30 @@ pub fn flat_texel(view: &Mat4) -> f32 {
     2.0 / (across * SHADOW_SIZE as f32)
 }
 
+/// [`near_slices`] for a camera whose picture is flat: the box it sees cut in three from the front,
+/// when balls around them are smaller than the scene. `corner` is the square of half the picture's
+/// diagonal.
+fn flat_slices(
+    eye: Vec3,
+    forward: Vec3,
+    corner: f32,
+    camera: &Camera3d,
+    around: (Vec3, f32),
+) -> Vec<(Vec3, f32)> {
+    let middle = (around.0 - eye).dot(forward);
+    let start = (middle - around.1).max(camera.near);
+    let long = ((middle + around.1).min(camera.far) - start) / 3.0;
+    let radius = (corner + long * long / 4.0).sqrt();
+    if !(long > 0.0 && radius < around.1 * 0.7) {
+        return Vec::new();
+    }
+    // Sizes come in steps, so they hold still while the camera moves about.
+    let radius = 2f32.powf((radius.log2() * 4.0).ceil() / 4.0);
+    let centre = |i: f32| eye + forward * (start + long * (i + 0.5));
+    let all = [0.0, 1.0, 2.0].map(|i| (centre(i), radius));
+    all.into_iter().filter(|(at, _)| finite(*at)).collect()
+}
+
 /// Balls around the parts of what the camera sees that are near it, from the nearest: each part
 /// is several times deeper than the one before it. Empty when there is nothing to gain.
 fn near_slices(scene: &Scene3d, aspect: f32, around: (Vec3, f32)) -> Vec<(Vec3, f32)> {
@@ -471,8 +512,12 @@ fn near_slices(scene: &Scene3d, aspect: f32, around: (Vec3, f32)) -> Vec<(Vec3, 
     let (Some(forward), true) = (ahead.normalized(), finite(eye)) else {
         return Vec::new();
     };
+    let wide = 1.0 + aspect * aspect;
+    if let Some(tall) = camera.tall {
+        return flat_slices(eye, forward, (tall * 0.5).powi(2) * wide, camera, around);
+    }
     let tan = (camera.fov_y / 2.0).tan();
-    let slant = tan * tan * (1.0 + aspect * aspect);
+    let slant = tan * tan * wide;
     let far = ((around.0 - eye).length() + around.1).min(camera.far);
     let start = ((around.0 - eye).length() - around.1)
         .max(camera.near)
@@ -499,7 +544,7 @@ fn near_slices(scene: &Scene3d, aspect: f32, around: (Vec3, f32)) -> Vec<(Vec3, 
     out
 }
 
-/// The scene's lights made ready to shade a picture `aspect` times as wide as it is high.
+/// The scene's lights and decals made ready to shade a picture `aspect` times as wide as it is high.
 pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
     let mut out = Rig::default();
     let mut around = None;
@@ -520,6 +565,7 @@ pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
         ready.projector = out.throw(light, &ready);
         out.lights.push(ready);
     }
+    crate::decal::lay(&scene.decals, scene.camera.as_ref(), &mut out);
     out
 }
 

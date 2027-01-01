@@ -66,6 +66,7 @@ Add action	Додати дію
 Add animation	Додати анімацію
 Add autoload	Додати автозавантаження
 Add bus	Додати шину
+Add colours	Додати кольори
 Add effect	Додати ефект
 Add item	Додати елемент
 Add key	Додати ключ
@@ -129,6 +130,7 @@ Assertive	Наполегливий
 Assistant	Асистент
 At its end	У кінці
 At most	Не більше
+At once	Одразу
 At rest	У спокої
 At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
@@ -239,6 +241,7 @@ Change a property of a node	Змінити властивість вузла
 Change a setting of the custom material of a node	Змінює налаштування власного матеріалу вузла
 Change the game's language	Змінити мову гри
 Change the shape of the pointer	Змінює форму вказівника
+Changes	Зміна
 Changes (1/s)	Зміни (1/с)
 Character	Персонаж
 Characters After Shaping	Символи після формування
@@ -289,11 +292,13 @@ Convex solid	Опуклий суцільний
 Conveyor	Конвеєр
 Copy	Копіювати
 Corner	Кут
+Corner colours	Кольори кутів
 Corners	Кути
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не вдалося почати експорт
 Counter Clockwise	Проти годинникової стрілки
 Cover	Покрити
+Covers colour	Криє колір
 Create	Створити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
 Cross	Хрест
@@ -318,6 +323,7 @@ Damps going out	Гасіння при відбої
 Dark	Темна
 Darken corners	Затемнювати кути
 Dead zone	Мертва зона
+Decal	Наліпка
 Decal Atlas	Атлас наліпок
 Decal Cluster	Кластер наліпок
 Default	Типовий
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2 (повільно)
 FXAA (Fast)	FXAA (швидко)
 Fade in and out	Поява і зникнення
 Fades	Згасає
+Fades downwards	Тане вниз
+Fades from	Згасає від
+Fades upwards	Тане вгору
 Fades with distance	Слабшає з відстанню
 Far	Далекий
 Feet on the ground	Ноги на землі
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	Плавно від 0 до 1
 From one to the other	Від одного до іншого
 From the bone	Від кістки
 From, to	Від, до
+Front	Спереду
 Frozen	Заморожено
 Frustum	Усічена піраміда
 Full	Повний
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	Задайте шаров�
 Give the signal and the function a name	Задайте назву сигналу та функції
 Gives every point handles to shape the curve with; a double click does it with one	Дає кожній точці важелі для форми кривої; подвійне клацання — лише одній
 Glass	Скло
+Glow map	Карта світіння
 Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
@@ -509,6 +520,8 @@ Goes by	Іде за
 Goes into	Іде в
 Goes to	Іде до
 Goes to…	Переходить у…
+Gone in	Згасає за
+Gradient	Градієнт
 Gravity	Гравітація
 Green	Зелений
 Grid	Сітка
@@ -527,6 +540,7 @@ Handle	Повзунок
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
+Height seen	Видима висота
 Held by	Закріплено
 Help	Довідка
 Help Menu	Меню довідки
@@ -651,6 +665,7 @@ Let a held game go on	Продовжити зупинену гру
 Lets it through	Пропускає
 Letter size	Розмір літер
 Level	Рівно
+Lies on layers	На шарах
 Lifetime	Час життя
 Light	Світло
 Light Only	Лише світло
@@ -671,12 +686,15 @@ Lines	Лінії
 List	Список
 Listen	Прослухати
 Listen to a signal of a node	Слухати сигнал вузла
+Little by little	Потроху
 Loading banner	Банер завантаження
 Local Billboard	Локальний білборд
 Logarithmic	Логарифмічний
 Longest text	Найдовший текст
 Look	Погляд
 Look at what is picked	Показати вибране
+Look from the front, the right or above	Дивитися спереду, справа або зверху
+Look from the other side	Дивитися з іншого боку
 Looks	Дивиться
 Looks at	Дивиться на
 Looks from	Дивиться з
@@ -693,6 +711,8 @@ Make states from its animations	Створити стани з анімацій
 Makes a terrain of three by three tiles from this one	Робить місцевість із трьох на три плиток від цієї
 Map of animations	Карта анімацій
 Margin	Відступ
+Margin far	Запас удалині
+Margin near	Запас поблизу
 Marked text	Виділений текст
 Mass	Маса
 Material	Матеріал
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	Один піксель намаль
 One raised to the other	Одне в степені іншого
 One shot	Одноразовий
 One way	Одностороннє
+Only facing	Лише лицем
 Only from above	Лише згори
 Only rows of numbers have curves	Криві мають лише рядки з числами
 Only the view	Лише перегляд
 Only this one	Лише ця
+Opacity	Непрозорість
 Opaque	Непрозоре
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	Оберіть вузол у сцені 
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Виберіть стан або стрілку. Потягніть від точки одного стану до іншого, щоб їх з’єднати.
 Pick one more	Вибрати ще один
 Pick with a box in 3D	Вибрати рамкою в 3D
+Picture	Зображення
 Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	Пам’ятає
 Remove	Видалити
 Remove a point	Видалити точку
 Remove bus	Вилучити шину
+Remove colour	Прибрати колір
 Remove condition	Прибрати умову
 Rename	Перейменувати
 Renamed; {} scenes updated	Перейменовано; оновлено сцен: {}
@@ -983,6 +1007,7 @@ Rotation	Обертання
 Rotation Only	Лише обертання
 Roughness	Шорсткість
 Round	Округлий
+Roundness	Округлість
 Row	Рядок
 Rows	Рядки
 Runs	Працює
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	Зміна розміру побічною діаго�
 Seconds	Секунди
 Seconds since the game began	Секунд від початку гри
 See-through	Просвічує
+Seen from	Видно від
+Seen up to	Видно до
 Sees layers	Бачить шари
 Sees up to	Бачить до
 Segment	Відрізок
@@ -1040,6 +1067,7 @@ Shadow Atlas	Атлас тіней
 Shadow colour	Колір тіні
 Shadow moved	Зсув тіні
 Shadow softness	М’якість тіні
+Shadow up to	Тінь до
 Shadows	Тіні
 Shadows Only	Лише тіні
 Shake the gamepads, or one of them	Змушує вібрувати геймпади або один із них
@@ -1047,6 +1075,7 @@ Shape	Форма
 Shape keys	Ключі форми
 Share of room	Частка місця
 Sharp	Різкий
+Sharp up to	Гострота до
 Shift time	Час перемикання
 Show	Показати
 Show Active Only	Показувати лише активні
@@ -1099,9 +1128,11 @@ Spin (°/s)	Обертання (°/с)
 Spin over life	Обертання протягом життя
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Розкид
+Spread evenly	Розподілити рівномірно
 Spreads light	Розподіляє світло
 Spring	Пружина
 Sprite	Спрайт
+Square	Квадрат
 Start	Старт
 Start a sound, fading in	Запускає звук із наростанням
 Start from the beginning	Почати спочатку
@@ -1133,6 +1164,7 @@ Straight	Прямий
 Straighten	Випрямити
 Stream	Потік
 Strength	Сила
+Strength and brightness	Насиченість і яскравість
 Stretch	Розтягнути
 Sub Thread	Допоміжний потік
 Subdivide	Поділити
@@ -1140,6 +1172,7 @@ Subtract	Відняти
 Subtraction	Віднімання
 Suffix	Суфікс
 Surface	Поверхня
+Surface map	Карта поверхні
 Surround	Оточення
 Suspension	Підвіска
 Swap the docks	Поміняти панелі місцями
@@ -1302,6 +1335,7 @@ Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
 Turbulence	Турбулентність
 Turn a node to face a point	Повернути вузол обличчям до точки
+Turn round	Розвернути
 Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
 Turned about the origin	Повернуто навколо початку координат
@@ -1397,11 +1431,13 @@ While playing, {}	Під час відтворення, {}
 Whole numbers	Цілі числа
 Width	Ширина
 Width Controls Height	Ширина визначає висоту
+Width curve	Крива ширини
 Wind	Вітер
 Window Menu	Меню вікна
 Window controls	Керування вікном
 Windowed	У вікні
 Wireframe	Каркас
+With or without perspective	З перспективою або без неї
 With the keyboard	З клавіатурою
 Without effect yet	Поки без дії
 Without sky	Без неба

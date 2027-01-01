@@ -66,6 +66,7 @@ Add action	アクションを追加
 Add animation	アニメーションを追加
 Add autoload	オートロードを追加
 Add bus	バスを追加
+Add colours	色を追加
 Add effect	エフェクトを追加
 Add item	項目を追加
 Add key	キーを追加
@@ -129,6 +130,7 @@ Assertive	強い通知
 Assistant	アシスタント
 At its end	終わったら
 At most	最大
+At once	一度に
 At rest	静止時
 At the end	終了時
 At the end and expand	終了時に広げる
@@ -239,6 +241,7 @@ Change a property of a node	ノードのプロパティを変更
 Change a setting of the custom material of a node	ノードのカスタムマテリアルの設定を変える
 Change the game's language	ゲームの言語を変更
 Change the shape of the pointer	ポインターの形を変える
+Changes	切り替え
 Changes (1/s)	変化 (1/s)
 Character	文字
 Characters After Shaping	整形後の文字
@@ -289,11 +292,13 @@ Convex solid	凸形状
 Conveyor	コンベア
 Copy	コピー
 Corner	角
+Corner colours	角の色
 Corners	角
 Corridorfunnel	Corridorfunnel
 Could not start the export	エクスポートを開始できませんでした
 Counter Clockwise	反時計回り
 Cover	覆う
+Covers colour	色を覆う
 Create	作成
 Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
 Cross	十字
@@ -318,6 +323,7 @@ Damps going out	伸びるときの減衰
 Dark	ダーク
 Darken corners	隅を暗くする
 Dead zone	デッドゾーン
+Decal	デカール
 Decal Atlas	デカールアトラス
 Decal Cluster	デカールクラスター
 Default	既定
@@ -414,6 +420,9 @@ FSR 2.2 (Slow)	FSR 2.2（低速）
 FXAA (Fast)	FXAA（高速）
 Fade in and out	フェードイン・アウト
 Fades	消えていく
+Fades downwards	下へぼかす
+Fades from	薄れ始め
+Fades upwards	上へぼかす
 Fades with distance	距離で弱まる
 Far	遠方
 Feet on the ground	足を地面につける
@@ -477,6 +486,7 @@ From 0 to 1 as x goes from one to the other, gently	xが一方からもう一方
 From one to the other	一方からもう一方へ
 From the bone	起点のボーン
 From, to	開始、終了
+Front	前
 Frozen	凍結
 Frustum	視錐台
 Full	全体
@@ -500,6 +510,7 @@ Give the layer a texture or a colour in the inspector	インスペクターで�
 Give the signal and the function a name	シグナルと関数に名前を付ける
 Gives every point handles to shape the curve with; a double click does it with one	すべての点に曲線を整えるハンドルを付けます。ダブルクリックなら一点だけ
 Glass	ガラス
+Glow map	発光マップ
 Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
@@ -509,6 +520,8 @@ Goes by	基準にする音
 Goes into	送り先
 Goes to	行き先
 Goes to…	移る先…
+Gone in	消えるまで
+Gradient	グラデーション
 Gravity	重力
 Green	緑
 Grid	グリッド
@@ -527,6 +540,7 @@ Handle	つまみ
 Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
+Height seen	見える高さ
 Held by	固定する場所
 Help	ヘルプ
 Help Menu	ヘルプメニュー
@@ -651,6 +665,7 @@ Let a held game go on	止めたゲームを続ける
 Lets it through	後ろへ通す
 Letter size	文字の大きさ
 Level	水平
+Lies on layers	対象レイヤー
 Lifetime	寿命
 Light	ライト
 Light Only	ライトのみ
@@ -671,12 +686,15 @@ Lines	行
 List	リスト
 Listen	聴く
 Listen to a signal of a node	ノードのシグナルを受け取る
+Little by little	少しずつ
 Loading banner	読み込み中のバナー
 Local Billboard	ローカルビルボード
 Logarithmic	対数
 Longest text	最大文字数
 Look	視線
 Look at what is picked	選んだものを見る
+Look from the front, the right or above	前・右・上から見る
+Look from the other side	反対側から見る
 Looks	見る
 Looks at	注視先
 Looks from	見る位置
@@ -693,6 +711,8 @@ Make states from its animations	アニメーションから状態を作る
 Makes a terrain of three by three tiles from this one	このタイルから3×3で地形を作る
 Map of animations	アニメーションのマップ
 Margin	余白
+Margin far	奥の余白
+Margin near	手前の余白
 Marked text	選択したテキスト
 Mass	質量
 Material	マテリアル
@@ -807,10 +827,12 @@ One pixel of what is drawn, as a part of uv	描かれるものの 1 ピクセル
 One raised to the other	一方をもう一方で累乗
 One shot	ワンショット
 One way	一方向
+Only facing	正面のみ
 Only from above	上からのみ
 Only rows of numbers have curves	カーブがあるのは数値の行だけです
 Only the view	ビューのみ
 Only this one	これだけ聞く
+Opacity	不透明度
 Opaque	不透明
 Opaque Pre-Pass	不透明プリパス
 Open	開く
@@ -871,6 +893,7 @@ Pick a node in the scene or in the view	シーンまたはビューでノード�
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	状態か矢印を選んでください。状態の点から別の状態へドラッグするとつながります。
 Pick one more	もう一つ選ぶ
 Pick with a box in 3D	3D で枠を引いて選ぶ
+Picture	画面
 Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
@@ -948,6 +971,7 @@ Remembers	記憶する
 Remove	削除
 Remove a point	点を削除
 Remove bus	バスを削除
+Remove colour	色を削除
 Remove condition	条件を外す
 Rename	名前を変更
 Renamed; {} scenes updated	名前を変更しました。{}個のシーンを更新
@@ -983,6 +1007,7 @@ Rotation	回転
 Rotation Only	回転のみ
 Roughness	粗さ
 Round	丸め
+Roundness	丸み
 Row	行
 Rows	行
 Runs	動作条件
@@ -1021,6 +1046,8 @@ Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds	秒
 Seconds since the game began	ゲーム開始からの秒数
 See-through	半透明
+Seen from	見え始め
+Seen up to	見え終わり
 Sees layers	見るレイヤー
 Sees up to	見える距離
 Segment	セグメント
@@ -1040,6 +1067,7 @@ Shadow Atlas	影アトラス
 Shadow colour	影の色
 Shadow moved	影のずれ
 Shadow softness	影の柔らかさ
+Shadow up to	影の範囲
 Shadows	影
 Shadows Only	影のみ
 Shake the gamepads, or one of them	ゲームパッド（またはその 1 台）を振動させる
@@ -1047,6 +1075,7 @@ Shape	形状
 Shape keys	シェイプキー
 Share of room	空きの割合
 Sharp	シャープ
+Sharp up to	とがりの上限
 Shift time	変速時間
 Show	表示
 Show Active Only	有効なものだけ表示
@@ -1099,9 +1128,11 @@ Spin (°/s)	回転 (°/秒)
 Spin over life	寿命中の回転
 SpotLight3D Cluster	SpotLight3D クラスター
 Spread	広がり
+Spread evenly	均等に配置
 Spreads light	光を分散
 Spring	スプリング
 Sprite	スプライト
+Square	四角
 Start	開始
 Start a sound, fading in	音を鳴らす（フェードイン）
 Start from the beginning	最初から再生
@@ -1133,6 +1164,7 @@ Straight	直線
 Straighten	まっすぐに
 Stream	ストリーム
 Strength	強さ
+Strength and brightness	彩度と明るさ
 Stretch	伸縮
 Sub Thread	サブスレッド
 Subdivide	分割
@@ -1140,6 +1172,7 @@ Subtract	減算
 Subtraction	減算
 Suffix	接尾辞
 Surface	面
+Surface map	表面マップ
 Surround	サラウンド
 Suspension	サスペンション
 Swap the docks	パネルを入れ替える
@@ -1302,6 +1335,7 @@ Trim Nothing	省略しない
 Trim Words	単語単位で省略
 Turbulence	乱気流
 Turn a node to face a point	ノードを点の方向へ向ける
+Turn round	反転
 Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
 Turned about the origin	原点を中心に回転
@@ -1397,11 +1431,13 @@ While playing, {}	再生中、{}
 Whole numbers	整数のみ
 Width	幅
 Width Controls Height	幅で高さを制御
+Width curve	幅のカーブ
 Wind	風
 Window Menu	ウィンドウメニュー
 Window controls	ウィンドウの操作ボタン
 Windowed	ウィンドウ
 Wireframe	ワイヤーフレーム
+With or without perspective	遠近感のあり・なし
 With the keyboard	キーボード操作中
 Without effect yet	まだ効果なし
 Without sky	空を除く
