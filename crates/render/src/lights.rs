@@ -177,19 +177,12 @@ impl Lighting {
     /// What multiplies the colour of each pixel of a `width` by `height` image, rows from the top,
     /// seen through `camera`.
     pub(crate) fn map(&self, camera: Option<Camera>, width: u32, height: u32) -> Vec<[f32; 3]> {
-        let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
-        let view = camera.map(|c| (c.eye(width, height), c.zoom));
+        let view = camera.map(|c| c.view(width, height));
         let mut map = Vec::with_capacity(width as usize * height as usize);
         for y in 0..height {
             for x in 0..width {
                 let p = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
-                let world = match view {
-                    Some((centre, zoom)) => Vec2::new(
-                        (p.x - half.x) / zoom.x + centre.x,
-                        (p.y - half.y) / zoom.y + centre.y,
-                    ),
-                    None => p,
-                };
+                let world = view.map_or(p, |v| v.under(p));
                 let mut sum = self.ambient;
                 for light in &self.lights {
                     let Some(added) = light.at(world) else {

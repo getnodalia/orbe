@@ -274,6 +274,16 @@ impl Space for World {
         let target = vector(tree, h, "target_position").unwrap_or(-Vec3::Y);
         let from = world.transform_point(Vec3::ZERO);
         if !shape {
+            if orbe_collision::flag(tree, h, "hit_from_inside", false) {
+                if let Some(body) = self.around(from, mask, skip) {
+                    return Some(Found {
+                        body,
+                        fraction: 0.0,
+                        point: from,
+                        normal: Self::ZERO,
+                    });
+                }
+            }
             return Space::ray(self, from, world.transform_point(target), mask, skip);
         }
         let at = Pose::of(tree, h)?;

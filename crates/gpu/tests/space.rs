@@ -26,6 +26,8 @@ fn gpu() -> Option<Gpu> {
             eprintln!("using adapter: {}", g.adapter_name());
             Some(g)
         }
+        // A card that refuses what Orbe asks for is a fault of Orbe's, not a machine without one.
+        Err(GpuError::Device(e)) if e.contains("Validation") => panic!("{e}"),
         Err(GpuError::NoAdapter | GpuError::Device(_)) => {
             eprintln!("skipped: no usable graphics adapter");
             None
@@ -267,6 +269,71 @@ fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
 
 /// Two shapes taking turns, some see-through, so that objects drawn in one go are not neighbours
 /// and those that must keep their order are.
+#[test]
+fn what_is_seen_over_everything_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    let board = |x: f32, z: f32, albedo, turn| {
+        object(
+            Mesh::cuboid(Vec3::new(1.5, 0.8, 0.01)).unwrap(),
+            Vec3::new(x, 0.1, z),
+            albedo,
+            Skin {
+                blend: Blend::Mix,
+                over: true,
+                turn,
+                ..Skin::default()
+            },
+        )
+    };
+    // Both behind the rest; the farther one is drawn later because it says so.
+    let plain = render3d(&scene, 160, 120, CLEAR).unwrap();
+    scene
+        .objects
+        .push(board(0.6, -9.0, Color::new(1.0, 0.1, 0.1, 0.9), 1));
+    scene
+        .objects
+        .push(board(0.0, -7.0, Color::new(0.1, 1.0, 0.1, 0.9), 0));
+    let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+    assert!(differing(&plain, &reference, 8) > 0.01);
+    let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 4);
+    assert!(share < 0.01, "{share} of the pixels differ");
+}
+
+#[test]
+fn a_fine_picture_far_away_is_its_mean_colour() {
+    let Some(gpu) = gpu() else { return };
+    // Black and white dots one by one: seen from afar, an even grey.
+    let dots: Vec<u8> = (0..256 * 256)
+        .flat_map(|i| [[0, 0, 0, 255], [255; 4]][(i / 256 + i) % 2])
+        .collect();
+    let wall = Mesh::cuboid(Vec3::new(2.0, 2.0, 2.0)).unwrap();
+    let uvs = (0..wall.positions().len())
+        .map(|i| [[0.0, 0.0], [3.0, 0.0], [3.0, 3.0], [0.0, 3.0]][i % 4])
+        .collect();
+    let mut wall = object(
+        wall.with_uvs(uvs).unwrap(),
+        Vec3::new(0.0, 0.0, -4.0),
+        Color::new(1.0, 1.0, 1.0, 1.0),
+        Skin {
+            texture: Some(Arc::new(Texture::from_rgba8(256, 256, &dots).unwrap())),
+            ..Skin::default()
+        },
+    );
+    wall.material.unlit = true;
+    let mut scene = scene();
+    scene.objects = vec![wall];
+    let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    let inside: Vec<u8> = (50..70)
+        .flat_map(|y| (70..90).map(move |x| (y * 160 + x) * 4))
+        .map(|at| drawn.pixels()[at])
+        .collect();
+    let (low, high) = (inside.iter().min().unwrap(), inside.iter().max().unwrap());
+    // Half of the light is 188 of 255 as it is stored.
+    assert!(*low >= 184 && *high <= 192, "{low} to {high}");
+}
+
 #[test]
 fn a_crowd_that_shares_its_shapes_looks_the_same_as_one_by_one() {
     let Some(gpu) = gpu() else { return };

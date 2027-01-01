@@ -79,6 +79,7 @@ Adds bars	Lisää palkit
 Adds how it moves	Lisää liikkeensä
 Adds its pose	Lisää asentonsa
 Adds light	Lisää valoa
+Ahead	Eteenpäin
 Air	Ilma
 Air drag	Ilmanvastus
 Align	Tasaa
@@ -159,6 +160,7 @@ Behind walls	Seinien takana
 Below	Alla
 Bend	Taivuta
 Bends towards	Taipuu kohti
+Beside	Sivulla
 Bevel	Viiste
 Bilinear (Fastest)	Bilineaarinen (nopein)
 Bilinear (Left and Right)	Bilineaarinen (vasen ja oikea)
@@ -254,6 +256,7 @@ Circ	Ympyrämäinen
 Circle	Ympyrä
 Clamp to Border	Rajoita reunaan
 Clamp to Edge	Rajoita reunaan
+Clear button	Tyhjennyspainike
 Click	Napsautus
 Clip + Draw	Leikkaa + piirrä
 Clip Only	Vain leikkaus
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
+Draw order	Piirtojärjestys
 Drawing	Piirros
 Drive	Yliohjaus
 Driven	Vetävä
@@ -372,6 +376,7 @@ Dual Paraboloid	Kaksoisparaboloidi
 Duplicate	Monista
 Dynamic	Dynaaminen
 Each foot goes to the ground under it, on stairs and slopes	Kumpikin jalka menee alla olevaan maahan, portaissa ja rinteissä
+Eases at edges	Hidastuu reunoilla
 Echo	Kaiku
 Edge fade	Reunojen häivytys
 Edgecentered	Reunakeskitetty
@@ -483,10 +488,12 @@ Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
 From 0 to 1 as x goes from one to the other, gently	Pehmeästi 0:sta 1:een, kun x kulkee toisesta toiseen
+From inside	Sisältä
 From one to the other	Toisesta toiseen
 From the bone	Luusta alkaen
 From, to	Alku, loppu
 Front	Edestä
+Front axis	Etuakseli
 Frozen	Jäädytetty
 Frustum	Katkaistu pyramidi
 Full	Täysi
@@ -616,6 +623,7 @@ It flies	Se lentää
 It goes quieter while that bus sounds.	Se hiljenee, kun tuo väylä soi.
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
 Its colour	Sen väri
+Its place is	Sen paikka on
 Its real size	Todellinen koko
 Its shapes	Sen muodot
 Itself	Itsestään
@@ -634,6 +642,7 @@ Keep Size	Säilytä koko
 Keep Width	Säilytä leveys
 Keep the banner on screen	Pidä banneri näytöllä
 KeepActive	KeepActive
+Keeps in edges	Pysyy reunoissa
 Keeps it in	Pitää sisällä
 Keeps its size	Pitää kokonsa
 Keeps shape	Pitää muodon
@@ -678,6 +687,7 @@ Limited	Rajoitettu
 Limiter	Rajoitin
 Line	Viiva
 Line numbers	Rivinumerot
+Line spacing	Riviväli
 Line {}	Rivi {}
 Linear	Lineaarinen
 Linear Mipmap	Lineaarinen mipmap
@@ -721,6 +731,8 @@ Maximize First	Suurenna ensin
 Maximized	Suurennettu
 Maximum	Enintään
 Medium	Keskikokoinen
+Meets areas	Osuu alueisiin
+Meets bodies	Osuu kappaleisiin
 Mesh	Verkko
 Message	Viesti
 MetalFX (Spatial - Fast)	MetalFX (avaruudellinen – nopea)
@@ -853,6 +865,8 @@ Out	Ulos
 OutIn	Ulos ja sisään
 Outer radius	Ulkosäde
 Outline	Ääriviiva
+Outline colour	Ääriviivan väri
+Outline width	Ääriviivan leveys
 Output	Tulos
 Overdraw	Ylipiirto
 Overflow	Ylivuoto
@@ -870,6 +884,7 @@ Panorama	Panoraama
 Paper	Paperi
 Parent	Vanhempi
 Part of Nodalia · Creator	Osa Nodaliaa · Creator
+Part of the way	Osa matkaa
 Particle attractor	Hiukkasvetäjä
 Particle obstacle	Hiukkaseste
 Particles	Hiukkaset
@@ -1014,6 +1029,7 @@ Runs	Toimii
 SDFGI Cascades	SDFGI-kaskadit
 SDFGI Probes	SDFGI-koettimet
 SMAA (Average)	SMAA (keskitaso)
+Same size far	Vakiokoko
 Sample	Näyte
 Save	Tallenna
 Save as	Tallenna nimellä
@@ -1091,6 +1107,7 @@ Single	Yksittäinen
 Size	Koko
 Size at the end	Koko lopussa
 Size over life	Koko eliniän aikana
+Skew	Vinous
 Skid marks	Jarrutusjäljet
 Skip parent	Ohita vanhempi
 Skipped lines	Ohitetut rivit
@@ -1143,6 +1160,7 @@ Starts in	Alkaa tilasta
 Starts slowly	Alkaa hitaasti
 State	Tila
 Static	Staattinen
+Stays upright	Pysyy pystyssä
 Steepest	Jyrkin
 Steering	Ohjaus
 Steers	Kääntyy
@@ -1185,6 +1203,7 @@ Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
 Take it off the map	Poista kartalta
 Takes its colour	Ottaa sen värin
+Takes light	Ottaa valoa
 Takes the handles of every point away	Poistaa kaikkien pisteiden kahvat
 Takes their place	Korvaa ne
 Tell whoever is connected	Kerro kaikille yhdistetyille
@@ -1285,6 +1304,7 @@ This slider or bar changes	Tämä liukusäädin tai palkki muuttuu
 This timer runs out	Tämä ajastin päättyy
 This version of Orbe has no player for that system	Tässä Orben versiossa ei ole soitinta tälle järjestelmälle
 Three numbers	Kolme lukua
+Through walls	Seinien läpi
 Thumbnails	Pikkukuvat
 Tick	Rasti
 Ticked	Rastittu
@@ -1339,9 +1359,11 @@ Turn round	Käännä ympäri
 Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)
 Turned about the origin	Käännetty origon ympäri
+Turning speed	Kääntymisnopeus
 Turns from	Kääntyy alkaen
 Turns it too	Kääntää myös
 Turns like it	Kääntyy kuten se
+Turns smoothly	Kääntyy pehmeästi
 Turns to	Kääntyy kohteeseen
 Turns with the path	Kääntyy polun mukana
 Twist	Kierto
@@ -1360,6 +1382,7 @@ Unshaded	Varjostamaton
 Until ready	Kunnes valmis
 Untitled	Nimetön
 Untitled scene	Nimetön kohtaus
+Up	Ylös
 Up to	Enintään
 Uppercase	Isot kirjaimet
 Upright	Pystysuora
@@ -1432,6 +1455,7 @@ Whole numbers	Kokonaisluvut
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden
 Width curve	Leveyskäyrä
+Width limit	Enimmäisleveys
 Wind	Tuuli
 Window Menu	Ikkuna-valikko
 Window controls	Ikkunan ohjaimet

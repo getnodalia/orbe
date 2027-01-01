@@ -79,6 +79,7 @@ Adds bars	加黑边
 Adds how it moves	叠加其动作
 Adds its pose	叠加其姿势
 Adds light	增加光亮
+Ahead	向前
 Air	空气
 Air drag	空气阻力
 Align	对齐
@@ -159,6 +160,7 @@ Behind walls	隔墙
 Below	下方
 Bend	弯曲
 Bends towards	弯曲朝向
+Beside	旁边
 Bevel	斜面
 Bilinear (Fastest)	双线性（最快）
 Bilinear (Left and Right)	双线性（左右）
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	圆形
 Clamp to Border	夹紧到边界
 Clamp to Edge	夹紧到边缘
+Clear button	清除按钮
 Click	点击
 Clip + Draw	裁剪 + 绘制
 Clip Only	仅裁剪
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	拖动绘制，右键拖动旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖动以旋转，Shift + 拖动以平移，Ctrl + 拖动以选择，滚动以缩放
 Drags sideways	左右拖动
 Drags up and down	上下拖动
+Draw order	绘制顺序
 Drawing	手绘
 Drive	激励
 Driven	驱动轮
@@ -372,6 +376,7 @@ Dual Paraboloid	双抛物面
 Duplicate	复制
 Dynamic	动态
 Each foot goes to the ground under it, on stairs and slopes	在楼梯和斜坡上，每只脚都会踩到其下方的地面
+Eases at edges	边缘处减速
 Echo	回声
 Edge fade	边缘淡出
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	摩擦
 From	从
 From -1 to 1 between two actions	两个动作之间从 -1 到 1
 From 0 to 1 as x goes from one to the other, gently	x 从一个到另一个时，平缓地从 0 到 1
+From inside	从内部
 From one to the other	从一个到另一个
 From the bone	起始骨骼
 From, to	从，到
 Front	前
+Front axis	正面轴
 Frozen	冻结
 Frustum	截头棱锥体
 Full	完整
@@ -616,6 +623,7 @@ It flies	飞行时
 It goes quieter while that bus sounds.	那条总线发声时它会变轻。
 It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
 Its colour	它的颜色
+Its place is	它的位置是
 Its real size	实际大小
 Its shapes	自身形状
 Itself	自身
@@ -634,6 +642,7 @@ Keep Size	保持大小
 Keep Width	保持宽度
 Keep the banner on screen	让横幅保持在屏幕上
 KeepActive	KeepActive
+Keeps in edges	守住边缘
 Keeps it in	保持在内部
 Keeps its size	保持大小
 Keeps shape	保持形状
@@ -678,6 +687,7 @@ Limited	受限
 Limiter	限幅器
 Line	线
 Line numbers	行号
+Line spacing	行距
 Line {}	第 {} 行
 Linear	线性
 Linear Mipmap	线性 mipmap
@@ -721,6 +731,8 @@ Maximize First	优先最大化
 Maximized	已最大化
 Maximum	最大值
 Medium	中
+Meets areas	碰到区域
+Meets bodies	碰到物体
 Mesh	网格
 Message	消息
 MetalFX (Spatial - Fast)	MetalFX（空间 - 快）
@@ -853,6 +865,8 @@ Out	向外
 OutIn	OutIn
 Outer radius	外半径
 Outline	轮廓
+Outline colour	描边颜色
+Outline width	描边粗细
 Output	输出
 Overdraw	过度绘制
 Overflow	溢出
@@ -870,6 +884,7 @@ Panorama	全景图
 Paper	纸张
 Parent	父级
 Part of Nodalia · Creator	Nodalia · Creator 的一部分
+Part of the way	路程比例
 Particle attractor	粒子吸引体
 Particle obstacle	粒子障碍物
 Particles	粒子
@@ -1014,6 +1029,7 @@ Runs	运行条件
 SDFGI Cascades	SDFGI 级联
 SDFGI Probes	SDFGI 探针
 SMAA (Average)	SMAA（中等）
+Same size far	固定大小
 Sample	采样
 Save	保存
 Save as	另存为
@@ -1091,6 +1107,7 @@ Single	单个
 Size	大小
 Size at the end	末尾大小
 Size over life	生命周期大小
+Skew	倾斜
 Skid marks	刹车痕
 Skip parent	跳过父级
 Skipped lines	跳过的行
@@ -1143,6 +1160,7 @@ Starts in	起始状态
 Starts slowly	缓慢开始
 State	状态
 Static	静态
+Stays upright	保持正立
 Steepest	最陡
 Steering	转向
 Steers	转向轮
@@ -1185,6 +1203,7 @@ Take a node out of the game	将节点移出游戏
 Take a property to a value over time	在一段时间内将属性变为某个值
 Take it off the map	从图中移除
 Takes its colour	继承颜色
+Takes light	受光照
 Takes the handles of every point away	移除所有点的控制柄
 Takes their place	取代它们
 Tell whoever is connected	告知已连接的对象
@@ -1285,6 +1304,7 @@ This slider or bar changes	此滑块或进度条发生变化
 This timer runs out	此计时器到时
 This version of Orbe has no player for that system	此版本的 Orbe 没有适用于该系统的播放器
 Three numbers	三个数
+Through walls	穿墙可见
 Thumbnails	缩略图
 Tick	勾选标记
 Ticked	已勾选
@@ -1339,9 +1359,11 @@ Turn round	反转
 Turn the piece (T)	旋转部件 (T)
 Turned (°)	倾斜 (°)
 Turned about the origin	绕原点旋转
+Turning speed	转动速度
 Turns from	从…转向
 Turns it too	同时转向
 Turns like it	随其转动
+Turns smoothly	平滑转动
 Turns to	转向…
 Turns with the path	随路径转动
 Twist	扭转
@@ -1360,6 +1382,7 @@ Unshaded	无着色
 Until ready	就绪前
 Untitled	未命名
 Untitled scene	未命名场景
+Up	向上
 Up to	范围
 Uppercase	大写
 Upright	直立
@@ -1432,6 +1455,7 @@ Whole numbers	仅整数
 Width	宽度
 Width Controls Height	宽度决定高度
 Width curve	宽度曲线
+Width limit	最大宽度
 Wind	风
 Window Menu	窗口菜单
 Window controls	窗口控件

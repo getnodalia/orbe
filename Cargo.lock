@@ -3141,6 +3141,7 @@ dependencies = [
 name = "orbe-render3d"
 version = "0.4.0-dev"
 dependencies = [
+ "nodalia-arco",
  "orbe-collision",
  "orbe-core",
  "orbe-gltf",
@@ -3151,6 +3152,7 @@ dependencies = [
  "orbe-render",
  "orbe-scene",
  "orbe-tiles",
+ "orbe-ui",
 ]
 
 [[package]]

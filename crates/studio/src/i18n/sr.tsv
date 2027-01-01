@@ -79,6 +79,7 @@ Adds bars	Додаје траке
 Adds how it moves	Додаје свој покрет
 Adds its pose	Додаје своју позу
 Adds light	Додаје светлост
+Ahead	Напред
 Air	Ваздух
 Air drag	Отпор ваздуха
 Align	Поравнај
@@ -159,6 +160,7 @@ Behind walls	Иза зидова
 Below	Испод
 Bend	Савиј
 Bends towards	Савија се ка
+Beside	Са стране
 Bevel	Закошење
 Bilinear (Fastest)	Билинеарно (најбрже)
 Bilinear (Left and Right)	Билинеарно (лево и десно)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Круг
 Clamp to Border	Закључај на ивици
 Clamp to Edge	Закључај на ивици
+Clear button	Дугме за брисање
 Click	Клик
 Clip + Draw	Одсецање + цртање
 Clip Only	Само одсецање
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртањ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
 Drags up and down	Вуче се горе и доле
+Draw order	Редослед цртања
 Drawing	Цртеж
 Drive	Засићење
 Driven	Погонски
@@ -372,6 +376,7 @@ Dual Paraboloid	Дуални параболоид
 Duplicate	Дупликат
 Dynamic	Динамички
 Each foot goes to the ground under it, on stairs and slopes	Свако стопало иде на тло испод себе, на степеницама и косинама
+Eases at edges	Успорава на ивици
 Echo	Ехо
 Edge fade	Преливање ивице
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Трење
 From	Од
 From -1 to 1 between two actions	Од -1 до 1 између две радње
 From 0 to 1 as x goes from one to the other, gently	Благо од 0 до 1 док x иде од једног до другог
+From inside	Изнутра
 From one to the other	Од једног до другог
 From the bone	Од кости
 From, to	Од, до
 Front	Спреда
+Front axis	Предња оса
 Frozen	Замрзнуто
 Frustum	Пресек пирамиде
 Full	Пун
@@ -616,6 +623,7 @@ It flies	Лети
 It goes quieter while that bus sounds.	Утишава се док та магистрала свира.
 It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
 Its colour	Његова боја
+Its place is	Њено место је
 Its real size	Права величина
 Its shapes	Његови облици
 Itself	Самог себе
@@ -634,6 +642,7 @@ Keep Size	Задржи величину
 Keep Width	Задржи ширину
 Keep the banner on screen	Задржи банер на екрану
 KeepActive	KeepActive
+Keeps in edges	Поштује ивице
 Keeps it in	Држи унутра
 Keeps its size	Задржава величину
 Keeps shape	Чува облик
@@ -678,6 +687,7 @@ Limited	Ограничено
 Limiter	Лимитер
 Line	Линија
 Line numbers	Бројеви редова
+Line spacing	Проред
 Line {}	Ред {}
 Linear	Линеарно
 Linear Mipmap	Линеарни mipmap
@@ -721,6 +731,8 @@ Maximize First	Увећај прво
 Maximized	Увећано
 Maximum	Највише
 Medium	Средње
+Meets areas	Додирује области
+Meets bodies	Додирује тела
 Mesh	Мрежа
 Message	Порука
 MetalFX (Spatial - Fast)	MetalFX (просторно, брзо)
@@ -853,6 +865,8 @@ Out	Напољу
 OutIn	OutIn
 Outer radius	Спољни полупречник
 Outline	Обрис
+Outline colour	Боја контуре
+Outline width	Дебљина контуре
 Output	Излаз
 Overdraw	Прекомерно цртање
 Overflow	Преливање
@@ -870,6 +884,7 @@ Panorama	Панорама
 Paper	Папир
 Parent	Родитељ
 Part of Nodalia · Creator	Део Nodalia · Creator
+Part of the way	Део пута
 Particle attractor	Привлачилац честица
 Particle obstacle	Препрека за честице
 Particles	Честице
@@ -1014,6 +1029,7 @@ Runs	Ради
 SDFGI Cascades	SDFGI каскаде
 SDFGI Probes	SDFGI сонде
 SMAA (Average)	SMAA (просечно)
+Same size far	Стална величина
 Sample	Узорак
 Save	Сачувај
 Save as	Сачувај као
@@ -1091,6 +1107,7 @@ Single	Појединачно
 Size	Величина
 Size at the end	Величина на крају
 Size over life	Величина током живота
+Skew	Нагиб
 Skid marks	Трагови гума
 Skip parent	Прескочи родитеља
 Skipped lines	Прескочени редови
@@ -1143,6 +1160,7 @@ Starts in	Почиње у
 Starts slowly	Почиње споро
 State	Стање
 Static	Статично
+Stays upright	Остаје усправна
 Steepest	Најстрмије
 Steering	Управљање
 Steers	Скреће
@@ -1185,6 +1203,7 @@ Take a node out of the game	Извади чвор из игре
 Take a property to a value over time	Доведи својство до вредности током времена
 Take it off the map	Уклони са мапе
 Takes its colour	Узима њену боју
+Takes light	Прима светло
 Takes the handles of every point away	Уклања ручке свих тачака
 Takes their place	Замењује их
 Tell whoever is connected	Реци ономе ко је повезан
@@ -1285,6 +1304,7 @@ This slider or bar changes	Овај клизач или трака се мења
 This timer runs out	Овај тајмер истиче
 This version of Orbe has no player for that system	Ова верзија Orbe-а нема плејер за тај систем
 Three numbers	Три броја
+Through walls	Кроз зидове
 Thumbnails	Сличице
 Tick	Квачица
 Ticked	Са квачицом
@@ -1339,9 +1359,11 @@ Turn round	Окрени
 Turn the piece (T)	Окрени део (T)
 Turned (°)	Закрет (°)
 Turned about the origin	Окренуто око почетка
+Turning speed	Брзина окретања
 Turns from	Окреће се од
 Turns it too	И окреће се
 Turns like it	Окреће се као он
+Turns smoothly	Глатко се окреће
 Turns to	Окреће се ка
 Turns with the path	Окреће се са путањом
 Twist	Увијање
@@ -1360,6 +1382,7 @@ Unshaded	Без сенчења
 Until ready	Док не буде спремно
 Untitled	Без наслова
 Untitled scene	Сцена без наслова
+Up	Горе
 Up to	До
 Uppercase	Велика слова
 Upright	Усправно
@@ -1432,6 +1455,7 @@ Whole numbers	Цели бројеви
 Width	Ширина
 Width Controls Height	Ширина одређује висину
 Width curve	Крива ширине
+Width limit	Највећа ширина
 Wind	Ветар
 Window Menu	Мени прозора
 Window controls	Контроле прозора

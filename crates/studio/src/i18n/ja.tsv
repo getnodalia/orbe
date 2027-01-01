@@ -79,6 +79,7 @@ Adds bars	帯を付ける
 Adds how it moves	動きを足す
 Adds its pose	姿勢を足す
 Adds light	光を加える
+Ahead	前方
 Air	空気
 Air drag	空気抵抗
 Align	整列
@@ -159,6 +160,7 @@ Behind walls	壁の向こう
 Below	下
 Bend	曲げる
 Bends towards	曲げる向き
+Beside	横
 Bevel	ベベル
 Bilinear (Fastest)	バイリニア（最速）
 Bilinear (Left and Right)	バイリニア（左右）
@@ -254,6 +256,7 @@ Circ	円形
 Circle	円
 Clamp to Border	境界で固定
 Clamp to Edge	端で固定
+Clear button	消去ボタン
 Click	クリック
 Clip + Draw	クリップ＋描画
 Clip Only	クリップのみ
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ド
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
+Draw order	描画順
 Drawing	手描き
 Drive	ドライブ
 Driven	駆動輪
@@ -372,6 +376,7 @@ Dual Paraboloid	デュアル放物面
 Duplicate	複製
 Dynamic	動的
 Each foot goes to the ground under it, on stairs and slopes	階段や坂で、それぞれの足がその下の地面につきます
+Eases at edges	端で減速
 Echo	エコー
 Edge fade	縁のフェード
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
 From 0 to 1 as x goes from one to the other, gently	xが一方からもう一方へ進むと0から1へなめらかに変わる
+From inside	内側から
 From one to the other	一方からもう一方へ
 From the bone	起点のボーン
 From, to	開始、終了
 Front	前
+Front axis	正面の軸
 Frozen	凍結
 Frustum	視錐台
 Full	全体
@@ -616,6 +623,7 @@ It flies	飛ぶ間
 It goes quieter while that bus sounds.	そのバスが鳴っている間、音量が下がります。
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
 Its colour	色
+Its place is	位置の基準
 Its real size	実際の大きさ
 Its shapes	自身の形
 Itself	自分自身
@@ -634,6 +642,7 @@ Keep Size	サイズを維持
 Keep Width	幅を維持
 Keep the banner on screen	バナーを画面に表示したままにする
 KeepActive	KeepActive
+Keeps in edges	端を守る
 Keeps it in	内側に保つ
 Keeps its size	大きさを保つ
 Keeps shape	形を保つ
@@ -678,6 +687,7 @@ Limited	制限あり
 Limiter	リミッター
 Line	線
 Line numbers	行番号
+Line spacing	行間
 Line {}	行 {}
 Linear	線形
 Linear Mipmap	線形ミップマップ
@@ -721,6 +731,8 @@ Maximize First	先に最大化
 Maximized	最大化済み
 Maximum	最大
 Medium	中
+Meets areas	エリアに当たる
+Meets bodies	物体に当たる
 Mesh	メッシュ
 Message	メッセージ
 MetalFX (Spatial - Fast)	MetalFX（空間・高速）
@@ -853,6 +865,8 @@ Out	出
 OutIn	出入
 Outer radius	外側の半径
 Outline	輪郭線
+Outline colour	縁取りの色
+Outline width	縁取りの太さ
 Output	出力
 Overdraw	オーバードロー
 Overflow	はみ出し
@@ -870,6 +884,7 @@ Panorama	パノラマ
 Paper	紙
 Parent	親
 Part of Nodalia · Creator	Nodalia · Creator の一部
+Part of the way	道のりの割合
 Particle attractor	パーティクルのアトラクター
 Particle obstacle	パーティクルの障害物
 Particles	パーティクル
@@ -1014,6 +1029,7 @@ Runs	動作条件
 SDFGI Cascades	SDFGI カスケード
 SDFGI Probes	SDFGI プローブ
 SMAA (Average)	SMAA（標準）
+Same size far	一定の大きさ
 Sample	サンプル
 Save	保存
 Save as	名前を付けて保存
@@ -1091,6 +1107,7 @@ Single	単一
 Size	サイズ
 Size at the end	終了時のサイズ
 Size over life	寿命中のサイズ
+Skew	傾斜
 Skid marks	スキッドマーク
 Skip parent	親をスキップ
 Skipped lines	飛ばす行数
@@ -1143,6 +1160,7 @@ Starts in	開始の状態
 Starts slowly	ゆっくり開始
 State	状態
 Static	静的
+Stays upright	回転しない
 Steepest	最急
 Steering	ステアリング
 Steers	操舵輪
@@ -1185,6 +1203,7 @@ Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
 Take it off the map	マップから外す
 Takes its colour	色を引き継ぐ
+Takes light	光を受ける
 Takes the handles of every point away	すべての点のハンドルを外します
 Takes their place	置き換える
 Tell whoever is connected	接続先に通知
@@ -1285,6 +1304,7 @@ This slider or bar changes	このスライダーまたはバーが変わる
 This timer runs out	このタイマーが終了する
 This version of Orbe has no player for that system	この版の Orbe には、そのシステム用のプレーヤーがありません
 Three numbers	3つの数
+Through walls	壁越しに表示
 Thumbnails	サムネイル
 Tick	チェックマーク
 Ticked	チェックあり
@@ -1339,9 +1359,11 @@ Turn round	反転
 Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
 Turned about the origin	原点を中心に回転
+Turning speed	回転の速さ
 Turns from	回転の開始
 Turns it too	向きも変える
 Turns like it	同じ向きにする
+Turns smoothly	滑らかに回転
 Turns to	回転の終了
 Turns with the path	パスに沿って回転
 Twist	ねじり
@@ -1360,6 +1382,7 @@ Unshaded	シェーディングなし
 Until ready	準備ができるまで
 Untitled	無題
 Untitled scene	無題のシーン
+Up	上
 Up to	範囲
 Uppercase	大文字
 Upright	直立
@@ -1432,6 +1455,7 @@ Whole numbers	整数のみ
 Width	幅
 Width Controls Height	幅で高さを制御
 Width curve	幅のカーブ
+Width limit	最大幅
 Wind	風
 Window Menu	ウィンドウメニュー
 Window controls	ウィンドウの操作ボタン

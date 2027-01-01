@@ -79,6 +79,7 @@ Adds bars	Добавляет полосы
 Adds how it moves	Добавляет своё движение
 Adds its pose	Добавляет свою позу
 Adds light	Добавляет свет
+Ahead	Вперёд
 Air	Воздух
 Air drag	Сопр. воздуха
 Align	Выравнивание
@@ -159,6 +160,7 @@ Behind walls	За стенами
 Below	Ниже
 Bend	Изогнуть
 Bends towards	Сгибается к
+Beside	Сбоку
 Bevel	Фаска
 Bilinear (Fastest)	Билинейная (самая быстрая)
 Bilinear (Left and Right)	Билинейная (слева и справа)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Круг
 Clamp to Border	Прижать к границе
 Clamp to Edge	Прижать к краю
+Clear button	Кнопка очистки
 Click	Щелчок
 Clip + Draw	Обрезка + рисование
 Clip Only	Только обрезка
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы ри�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
 Drags up and down	Перетаскивается вверх и вниз
+Draw order	Порядок рисования
 Drawing	Рисунок
 Drive	Перегруз
 Driven	Ведущее
@@ -372,6 +376,7 @@ Dual Paraboloid	Двойной параболоид
 Duplicate	Дублировать
 Dynamic	Динамический
 Each foot goes to the ground under it, on stairs and slopes	Каждая нога встаёт на землю под ней, на лестницах и склонах
+Eases at edges	Тормозит у краёв
 Echo	Эхо
 Edge fade	Затухание края
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Трение
 From	От
 From -1 to 1 between two actions	От -1 до 1 между двумя действиями
 From 0 to 1 as x goes from one to the other, gently	Плавно от 0 до 1, пока x идёт от одного к другому
+From inside	Изнутри
 From one to the other	От одного к другому
 From the bone	От кости
 From, to	От, до
 Front	Спереди
+Front axis	Передняя ось
 Frozen	Заморожено
 Frustum	Усечённая пирамида
 Full	Полный
@@ -616,6 +623,7 @@ It flies	Летит
 It goes quieter while that bus sounds.	Становится тише, пока звучит та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
 Its colour	Его цвет
+Its place is	Её место
 Its real size	Настоящий размер
 Its shapes	Его формы
 Itself	Себя
@@ -634,6 +642,7 @@ Keep Size	Сохранять размер
 Keep Width	Сохранять ширину
 Keep the banner on screen	Держать баннер на экране
 KeepActive	KeepActive
+Keeps in edges	Держится краёв
 Keeps it in	Держит внутри
 Keeps its size	Сохраняет размер
 Keeps shape	Держит форму
@@ -678,6 +687,7 @@ Limited	Ограничено
 Limiter	Лимитер
 Line	Линия
 Line numbers	Номера строк
+Line spacing	Межстрочный
 Line {}	Строка {}
 Linear	Линейный
 Linear Mipmap	Линейный mipmap
@@ -721,6 +731,8 @@ Maximize First	Развернуть первым
 Maximized	Развёрнуто
 Maximum	Максимум
 Medium	Средний
+Meets areas	Задевает области
+Meets bodies	Задевает тела
 Mesh	Меш
 Message	Сообщение
 MetalFX (Spatial - Fast)	MetalFX (пространственный, быстро)
@@ -853,6 +865,8 @@ Out	Наружу
 OutIn	OutIn
 Outer radius	Внешний радиус
 Outline	Контур
+Outline colour	Цвет контура
+Outline width	Толщина контура
 Output	Вывод
 Overdraw	Перерисовка
 Overflow	Переполнение
@@ -870,6 +884,7 @@ Panorama	Панорама
 Paper	Бумага
 Parent	Родитель
 Part of Nodalia · Creator	Часть Nodalia · Creator
+Part of the way	Часть пути
 Particle attractor	Аттрактор частиц
 Particle obstacle	Препятствие для частиц
 Particles	Частицы
@@ -1014,6 +1029,7 @@ Runs	Работает
 SDFGI Cascades	Каскады SDFGI
 SDFGI Probes	Пробы SDFGI
 SMAA (Average)	SMAA (средне)
+Same size far	Постоянный размер
 Sample	Выборка
 Save	Сохранить
 Save as	Сохранить как
@@ -1091,6 +1107,7 @@ Single	Одиночный
 Size	Размер
 Size at the end	Размер в конце
 Size over life	Размер в течение жизни
+Skew	Скос
 Skid marks	Следы шин
 Skip parent	Пропустить родителя
 Skipped lines	Пропущено строк
@@ -1143,6 +1160,7 @@ Starts in	Начинает с
 Starts slowly	Начинается медленно
 State	Состояние
 Static	Статичный
+Stays upright	Остаётся прямой
 Steepest	Самый крутой
 Steering	Рулевое управление
 Steers	Поворачивает
@@ -1185,6 +1203,7 @@ Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
 Take it off the map	Убрать с карты
 Takes its colour	Берёт её цвет
+Takes light	Принимает свет
 Takes the handles of every point away	Убирает рычаги всех точек
 Takes their place	Заменяет их
 Tell whoever is connected	Сообщить подключённому
@@ -1285,6 +1304,7 @@ This slider or bar changes	Этот ползунок или полоса мен�
 This timer runs out	Этот таймер истекает
 This version of Orbe has no player for that system	В этой версии Orbe нет проигрывателя для этой системы
 Three numbers	Три числа
+Through walls	Сквозь стены
 Thumbnails	Миниатюры
 Tick	Галочка
 Ticked	С отметкой
@@ -1339,9 +1359,11 @@ Turn round	Развернуть
 Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
 Turned about the origin	Повёрнуто вокруг начала координат
+Turning speed	Скорость поворота
 Turns from	Поворачивает от
 Turns it too	И поворачивает
 Turns like it	Поворот как у него
+Turns smoothly	Плавный поворот
 Turns to	Поворачивает к
 Turns with the path	Поворачивает вместе с путём
 Twist	Скручивание
@@ -1360,6 +1382,7 @@ Unshaded	Без затенения
 Until ready	До готовности
 Untitled	Без названия
 Untitled scene	Сцена без названия
+Up	Вверх
 Up to	До
 Uppercase	Заглавные
 Upright	Прямо
@@ -1432,6 +1455,7 @@ Whole numbers	Целые числа
 Width	Ширина
 Width Controls Height	Ширина задаёт высоту
 Width curve	Кривая ширины
+Width limit	Макс. ширина
 Wind	Ветер
 Window Menu	Меню «Окно»
 Window controls	Элементы управления окном

@@ -1816,6 +1816,39 @@ fn clicks_land_on_the_letters_as_they_are_drawn() {
 }
 
 #[test]
+fn the_cross_of_a_field_empties_it_and_can_be_undone() {
+    let props = [
+        ("text", Variant::from("hello")),
+        ("clear_button_enabled", Variant::Bool(true)),
+    ];
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &props);
+    // Anywhere else it is a field.
+    click_at(&mut g, 100.0, 18.0);
+    assert_eq!(field(&g, h), ("hello".into(), 5));
+    click_at(&mut g, 185.0, 18.0);
+    assert_eq!(field(&g, h), (String::new(), 0));
+    assert!(
+        g.log().iter().any(|l| l.trim_end() == "text"),
+        "{:?}",
+        g.log()
+    );
+    // It goes with the text, and writing goes on at once.
+    chord(&mut g, "C", "Z");
+    assert_eq!(field(&g, h).0, "hello");
+    click_at(&mut g, 185.0, 18.0);
+    click_at(&mut g, 185.0, 18.0);
+    g.type_text("hi");
+    g.update(0.016);
+    assert_eq!(field(&g, h), ("hi".into(), 2));
+    // One that is only read has none.
+    g.tree_mut()
+        .set_property(h, "editable", Variant::Bool(false))
+        .unwrap();
+    click_at(&mut g, 185.0, 18.0);
+    assert_eq!(field(&g, h).0, "hi");
+}
+
+#[test]
 fn a_quick_press_keeps_the_keys_that_went_with_it() {
     let (mut g, _) = control_game("LineEdit", Vec2::new(200.0, 36.0), &[]);
     click_at(&mut g, 20.0, 10.0);

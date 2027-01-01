@@ -249,9 +249,12 @@ impl Assets {
                     ctx.request_repaint();
                 }
             });
+        let textures = orbe_screen::textures();
+        let mut models = Models::default();
+        models.set_fonts(textures.fonts());
         Assets {
-            textures: orbe_screen::textures(),
-            models: Models::default(),
+            textures,
+            models,
             watched: BTreeMap::new(),
             looked: Instant::now(),
             ctx: waker,
@@ -287,6 +290,7 @@ impl Assets {
             self.epoch += 1;
             self.textures = orbe_screen::textures();
             self.models = Models::default();
+            self.models.set_fonts(self.textures.fonts());
             self.watched.clear();
             self.seen.clear();
             self.pending = 0;
@@ -358,6 +362,7 @@ impl Assets {
                 }
                 Ok(Loaded::Font(font)) => {
                     if self.textures.insert_font(&done.key, font) {
+                        self.models.set_fonts(self.textures.fonts());
                         self.generation += 1;
                     }
                 }

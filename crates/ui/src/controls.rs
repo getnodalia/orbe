@@ -283,6 +283,23 @@ pub fn field_caret(
     (caret, caret.min(other)..caret.max(other))
 }
 
+/// How wide the cross that empties a one-line field of `size` is at its right, or 0 when it has
+/// none: `clear_button_enabled` shows it while there is something to empty.
+pub fn clear_width(tree: &SceneTree, h: Handle<Node>, size: orbe_math::Vec2) -> f32 {
+    let on = |key, unset| match tree.property(h, key) {
+        Some(Variant::Bool(b)) => *b,
+        _ => unset,
+    };
+    let written = matches!(tree.property(h, "text"), Some(Variant::Str(s)) if !s.is_empty());
+    if !(written && on("clear_button_enabled", false) && on("editable", true)) {
+        return 0.0;
+    }
+    // Never more than half the field.
+    (crate::font_size(tree, h) * 1.25)
+        .min(size.x / 2.0)
+        .max(0.0)
+}
+
 /// The first character a one-line field shows, before it is moved to show the caret.
 pub fn field_first(tree: &SceneTree, h: Handle<Node>) -> usize {
     count(tree, h, "scroll_column")

@@ -208,6 +208,9 @@ pub fn sections(kind: &str) -> Vec<Section> {
                     place("target_position", "Reaches", -Vec3::Y),
                     switch("exclude_parent", "Skip parent", true),
                     layers("collision_mask", "Looks at"),
+                    switch("collide_with_bodies", "Meets bodies", true),
+                    switch("collide_with_areas", "Meets areas", false),
+                    switch("hit_from_inside", "From inside", false),
                 ],
             );
             let shaped = (kind == "ShapeCast3D").then(shape);

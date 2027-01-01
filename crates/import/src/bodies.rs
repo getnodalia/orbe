@@ -92,6 +92,20 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 Some((key, ramps::read(resource, resources)?))
             }));
         }
+        // What it leaves unsaid there is not what it is here.
+        if kind == "Label3D" {
+            let given = node.properties();
+            let usual = [
+                ("font_size", Variant::Int(32)),
+                ("pixel_size", Variant::Float(0.005)),
+                ("outline_size", Variant::Int(12)),
+            ];
+            set.extend(
+                usual
+                    .into_iter()
+                    .filter(|(key, _)| !given.contains_key(*key)),
+            );
+        }
         if kind == "Line2D" {
             let given = node.properties();
             set.extend(["gradient", "width_curve"].into_iter().filter_map(|key| {

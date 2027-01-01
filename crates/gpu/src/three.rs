@@ -58,7 +58,7 @@ struct Object {
     albedo: vec4<f32>,
     // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit,
     // 8 has a normal map, 16 has a glow picture,
-    // 32 has a roughness and metal map, 64 see-through, 128 adds its light
+    // 32 has a roughness and metal map, 64 see-through, 128 adds its light, 256 over everything
     surface: vec4<f32>,
     // The light the surface gives off; w: how strongly the normal map tilts.
     emission: vec4<f32>,
@@ -67,6 +67,7 @@ struct Object {
 @group(1) @binding(1) var normals: texture_2d<f32>;
 @group(1) @binding(2) var glow: texture_2d<f32>;
 @group(1) @binding(3) var metal_rough: texture_2d<f32>;
+@group(1) @binding(4) var fine: sampler;
 
 struct VertexIn {
     @location(0) position: vec3<f32>,
@@ -101,16 +102,18 @@ fn texel(map: texture_2d<f32>, p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
     return textureLoad(map, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
 }
 
+// How a place of a picture changes from a pixel to the next one, when that is known.
+var<private> near_x: vec2<f32> = vec2<f32>(0.0, 0.0);
+var<private> near_y: vec2<f32> = vec2<f32>(0.0, 0.0);
+
+// A picture that repeats, as fine as it is seen.
 fn sample(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
-    let dims = vec2<i32>(textureDimensions(map));
-    let g = fract(uv) * vec2<f32>(dims) - vec2<f32>(0.5, 0.5);
-    let base = floor(g);
-    let w = g - base;
-    let p = vec2<i32>(base);
-    let top = mix(texel(map, p, dims), texel(map, p + vec2<i32>(1, 0), dims), w.x);
-    let low = texel(map, p + vec2<i32>(0, 1), dims);
-    let bottom = mix(low, texel(map, p + vec2<i32>(1, 1), dims), w.x);
-    return mix(top, bottom, w.y);
+    return textureSampleGrad(map, fine, fract(uv), near_x, near_y);
+}
+
+// The same where only the place itself can tell how fine: in what paints a surface.
+fn sample_seen(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
+    return textureSampleGrad(map, fine, fract(uv), dpdx(uv), dpdy(uv));
 }
 "#;
 
@@ -341,6 +344,8 @@ fn vs_main(v: VertexIn) -> VertexOut {
     let view = frame.view * world;
     let p = frame.projection;
     out.clip = vec4<f32>(p.x * view.x, p.y * view.y, p.z * view.z + p.w, over(-view.z));
+    // What is seen over everything is put in front of it all.
+    if ((u32(v.surface.w) & 256u) != 0u) { out.clip.z = out.clip.z * 0.0005; }
     out.world = world.xyz;
     out.uv = v.uv;
     out.albedo = v.albedo;
@@ -595,11 +600,24 @@ fn sky_uv(way: vec3<f32>) -> vec2<f32> {
     return vec2<f32>(0.5 + turn / (2.0 * PI), acos(clamp(d.y, -1.0, 1.0)) / PI);
 }
 
+// The sky is drawn without the sampler of the surfaces, so its dots are mixed here.
+fn panorama_at(uv: vec2<f32>) -> vec4<f32> {
+    let dims = vec2<i32>(textureDimensions(panorama));
+    let g = fract(uv) * vec2<f32>(dims) - vec2<f32>(0.5, 0.5);
+    let base = floor(g);
+    let w = g - base;
+    let p = vec2<i32>(base);
+    let one = vec2<i32>(1, 0);
+    let top = mix(texel(panorama, p, dims), texel(panorama, p + one, dims), w.x);
+    let low = mix(texel(panorama, p + one.yx, dims), texel(panorama, p + one.xx, dims), w.x);
+    return mix(top, low, w.y);
+}
+
 fn sky_seen(way: vec3<f32>) -> vec3<f32> {
     // count.w: there is a picture of the sky.
     if (frame.count.w > 0.5) {
         let uv = clamp(sky_uv(way), vec2<f32>(0.0), vec2<f32>(0.99999));
-        return clamp(sample(panorama, uv).rgb, vec3<f32>(0.0), vec3<f32>(1.0));
+        return clamp(panorama_at(uv).rgb, vec3<f32>(0.0), vec3<f32>(1.0));
     }
     var up = 0.0;
     if (dot(way, way) > 0.0) { up = normalize(way).y; }
@@ -1040,6 +1058,13 @@ fn cut(alpha: f32, surface: vec4<f32>) -> bool {
     return (surface.z >= 0.0 && alpha < surface.z) || ((u32(surface.w) & 64u) != 0u && alpha <= 0.0);
 }
 
+// How many times the picture of a surface has been halved to be seen here.
+fn coarse() -> f32 {
+    let size = vec2<f32>(textureDimensions(picture));
+    let dots = min(length(near_x * size), length(near_y * size));
+    return clamp(log2(max(dots, 1.0)), 0.0, 8.0);
+}
+
 // As `orbe_render3d`'s `Skin::softened`.
 fn softened(v: VertexOut) -> f32 {
     if ((u32(v.surface.w) & 64u) == 0u || v.soft <= 0.0) { return 1.0; }
@@ -1055,6 +1080,8 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     let dp2 = dpdy(v.world);
     let duv1 = dpdx(v.uv);
     let duv2 = dpdy(v.uv);
+    near_x = duv1;
+    near_y = duv2;
     let object = Object(v.albedo, v.surface, v.emission);
     let flags = u32(object.surface.w);
     if (!front && (flags & 2u) == 0u) { discard; }
@@ -1064,6 +1091,8 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
         let t = sample(picture, v.uv);
         albedo = albedo * t.rgb;
         alpha = alpha * t.a;
+        // What is cut out of a picture gets thinner as its dots are mixed with the holes.
+        if (v.surface.z >= 0.0 && (flags & 64u) == 0u) { alpha = alpha * (1.0 + 0.25 * coarse()); }
     }
     // A paint has its say first.
     if (!PAINTED) {
@@ -1368,7 +1397,9 @@ pub(crate) struct Layouts {
     frame: wgpu::BindGroupLayout,
     object: wgpu::BindGroupLayout,
     view: wgpu::BindGroupLayout,
-    pub(crate) coat: wgpu::BindGroupLayout,
+    coat: wgpu::BindGroupLayout,
+    /// What a paint of a 2D picture is told: its pictures are read dot by dot.
+    pub(crate) flat_coat: wgpu::BindGroupLayout,
 }
 
 pub(crate) struct Pipelines {
@@ -1383,6 +1414,7 @@ pub(crate) struct Pipelines {
     pub(crate) layouts: Layouts,
     /// Reads a dot of a picture as it is, blended with nothing.
     exact: wgpu::Sampler,
+    fine: wgpu::Sampler,
 }
 
 impl Pipelines {
@@ -1528,7 +1560,7 @@ fn entry(
 }
 
 impl Pipelines {
-    pub(crate) fn new(device: &wgpu::Device) -> Pipelines {
+    pub(crate) fn new(device: &wgpu::Device, software: bool) -> Pipelines {
         let shader = |label, source: String| {
             device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some(label),
@@ -1636,12 +1668,14 @@ impl Pipelines {
                 binding,
                 wgpu::ShaderStages::FRAGMENT,
                 texture(
-                    wgpu::TextureSampleType::Float { filterable: false },
+                    wgpu::TextureSampleType::Float { filterable: true },
                     wgpu::TextureViewDimension::D2,
                 ),
             )
         };
-        let object_layout = group("orbe 3d object", &[0, 1, 2, 3].map(picture));
+        let [a, b, c, d] = [0, 1, 2, 3].map(picture);
+        let fine = wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering);
+        let object_layout = group("orbe 3d object", &[a, b, c, d, entry(4, both, fine)]);
         let view_layout = group(
             "orbe 3d light view",
             &[entry(0, wgpu::ShaderStages::VERTEX, uniform)],
@@ -1654,11 +1688,26 @@ impl Pipelines {
             "orbe 3d paint",
             &[entry(0, both, uniform), coat(1), coat(2), coat(3), coat(4)],
         );
+        let exact = |binding| {
+            let kind = wgpu::TextureSampleType::Float { filterable: false };
+            entry(binding, both, texture(kind, wgpu::TextureViewDimension::D2))
+        };
+        let flat_coat = group(
+            "orbe 2d paint",
+            &[
+                entry(0, both, uniform),
+                exact(1),
+                exact(2),
+                exact(3),
+                exact(4),
+            ],
+        );
         let layouts = Layouts {
             frame: frame_layout,
             object: object_layout,
             view: view_layout,
             coat: coat_layout,
+            flat_coat,
         };
         let target = [Some(wgpu::ColorTargetState {
             format: COLOR_FORMAT,
@@ -1748,6 +1797,14 @@ impl Pipelines {
             resolve,
             layouts,
             exact: device.create_sampler(&wgpu::SamplerDescriptor::default()),
+            fine: device.create_sampler(&wgpu::SamplerDescriptor {
+                label: Some("orbe 3d pictures"),
+                mag_filter: wgpu::FilterMode::Linear,
+                min_filter: wgpu::FilterMode::Linear,
+                mipmap_filter: wgpu::MipmapFilterMode::Linear,
+                anisotropy_clamp: if software { 1 } else { 8 },
+                ..wgpu::SamplerDescriptor::default()
+            }),
         }
     }
 }
@@ -2014,7 +2071,11 @@ fn object_floats(object: &Object) -> Option<Vec<f32>> {
     }
     // The free place beside the normal's first column.
     if let Some(soft) = out.get_mut(19) {
-        *soft = finite(object.skin.soft, 0.0).max(0.0);
+        *soft = if object.skin.over {
+            0.0
+        } else {
+            finite(object.skin.soft, 0.0).max(0.0)
+        };
     }
     // And beside the second.
     if let Some(layers) = out.get_mut(23) {
@@ -2037,7 +2098,8 @@ fn object_floats(object: &Object) -> Option<Vec<f32>> {
             Blend::Opaque => 0,
             Blend::Mix => 64,
             Blend::Add => 64 + 128,
-        };
+        }
+        + 256 * u32::from(object.skin.over);
     out.extend([
         finite(m.metallic, 0.0).clamp(0.0, 1.0),
         finite(m.roughness, 1.0).clamp(0.04, 1.0),
@@ -2287,10 +2349,10 @@ impl Gpu {
         }
         let max_side = self.device.limits().max_texture_dimension_2d;
         let view = match texture {
-            Some(t) => self.upload(t, max_side)?,
+            Some(t) => self.upload_fine(t, max_side)?,
             None => {
                 let white = Texture::from_rgba8(1, 1, &[255; 4])?;
-                self.upload(&white, max_side)?
+                self.upload_fine(&white, max_side)?
             }
         };
         cache.pictures.insert(
@@ -2744,6 +2806,10 @@ impl Gpu {
                                 binding,
                                 resource: wgpu::BindingResource::TextureView(view),
                             })
+                            .chain([wgpu::BindGroupEntry {
+                                binding: 4,
+                                resource: wgpu::BindingResource::Sampler(&self.space.fine),
+                            }])
                             .collect();
                         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
                             label: Some("orbe 3d object"),

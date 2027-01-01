@@ -91,6 +91,7 @@ const LABELS: &[(&str, &str)] = &[
     ("auto_translate_mode", "Translate"),
     ("autowrap_mode", "Word wrap"),
     ("button_pressed", "Pressed"),
+    ("clear_button_enabled", "Clear button"),
     ("clip_contents", "Clip contents"),
     ("clip_text", "Clip the text"),
     ("columns", "Columns"),

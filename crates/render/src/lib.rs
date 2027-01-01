@@ -49,10 +49,10 @@ pub use coat::{
 };
 pub use draw::{
     build_draw_list, build_draw_list_at, build_draw_list_with, Camera, DrawItem, DrawList, Shape,
-    FULL_UV, MAX_POLYGON_POINTS,
+    View, FULL_UV, MAX_POLYGON_POINTS,
 };
 pub use faces::{Corner, Faces};
-pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
+pub use font::{Block, Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use lights::{Light, Lighting, MAX_LIGHTS, MAX_WALLS, PLAIN_RADIUS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, CoatVertex, TexVertex, Vertex,
@@ -73,4 +73,4 @@ pub use raster::{
     check_size, render, render_on, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS,
 };
 pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
-pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES, PIXEL_FONT};
+pub use texture::{Filter, Fonts, Texture, Textures, MAX_FONTS, MAX_TEXTURES, PIXEL_FONT};

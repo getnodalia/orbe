@@ -591,11 +591,134 @@ fn sprite_3d() -> Section {
             spec("vframes", "Rows", Field::Int, Variant::Int(1)),
             spec("frame", "Frame", Field::Int, Variant::Int(0)),
             spec(
+                "offset",
+                "Offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(0.0, 0.0)),
+            ),
+            spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
+            spec(
+                "flip_h",
+                "Flip horizontally",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "flip_v",
+                "Flip vertically",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec("axis", "Front axis", Field::Enum("X,Y,Z"), Variant::Int(2)),
+        ],
+    }
+}
+
+/// How a picture or some words standing in space are drawn.
+fn standing() -> Section {
+    Section {
+        title: "Drawing",
+        specs: vec![
+            spec(
                 "billboard",
                 "Faces the camera",
                 Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
                 Variant::Int(0),
             ),
+            spec(
+                "fixed_size",
+                "Same size far",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "no_depth_test",
+                "Through walls",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec("shaded", "Takes light", Field::Bool, Variant::Bool(false)),
+            spec(
+                "double_sided",
+                "Both sides",
+                Field::Bool,
+                Variant::Bool(true),
+            ),
+            spec("render_priority", "Draw order", Field::Int, Variant::Int(0)),
+        ],
+    }
+}
+
+/// The words of a `Label3D`.
+fn label_3d() -> Section {
+    let shifted = Variant::Vec2(Vec2::new(0.0, 0.0));
+    Section {
+        title: "Text",
+        specs: vec![
+            spec("text", "Text", Field::Text, Variant::Str(String::new())),
+            spec(
+                "font",
+                "Font",
+                Field::File(Sort::Font),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "font_size",
+                "Letter size",
+                between(1.0, 512.0, 0.5),
+                Variant::Float(8.0),
+            ),
+            spec(
+                "pixel_size",
+                "Pixel size",
+                between(0.001, 10.0, 0.001),
+                Variant::Float(0.05),
+            ),
+            spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "outline_size",
+                "Outline width",
+                between(0.0, 256.0, 0.25),
+                Variant::Float(0.0),
+            ),
+            spec(
+                "outline_modulate",
+                "Outline colour",
+                Field::Color,
+                Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+            ),
+            spec(
+                "horizontal_alignment",
+                "Align",
+                Field::IntChoice(&[("0", "Left"), ("1", "Center"), ("2", "Right")]),
+                Variant::Int(1),
+            ),
+            spec(
+                "vertical_alignment",
+                "Vertical",
+                Field::IntChoice(&[("0", "Top"), ("1", "Middle"), ("2", "Bottom")]),
+                Variant::Int(1),
+            ),
+            spec(
+                "autowrap_mode",
+                "Wrap",
+                Field::IntChoice(&[("0", "Off"), ("2", "Words"), ("3", "Smart")]),
+                Variant::Int(0),
+            ),
+            spec(
+                "width",
+                "Width limit",
+                between(1.0, 100_000.0, 1.0),
+                Variant::Float(500.0),
+            ),
+            spec(
+                "line_spacing",
+                "Line spacing",
+                between(-512.0, 512.0, 0.25),
+                Variant::Float(0.0),
+            ),
+            spec("uppercase", "Uppercase", Field::Bool, Variant::Bool(false)),
+            spec("offset", "Offset", Field::Vec2, shifted),
         ],
     }
 }
@@ -623,6 +746,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Vec2,
                     Variant::Vec2(Vec2::new(1.0, 1.0)),
                 ),
+                spec("skew", "Skew", Field::Angle, Variant::Float(0.0)),
             ],
         });
         out.push(Section {
@@ -758,7 +882,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "AnimatedSprite3D" => out.push(sprite_3d()),
+        "AnimatedSprite3D" => out.extend([sprite_3d(), standing()]),
         _ => {}
     }
     match kind {
@@ -789,26 +913,8 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Sprite3D" => out.push(sprite_3d()),
-        "Label3D" => out.push(Section {
-            title: "Text",
-            specs: vec![
-                spec("text", "Text", Field::Text, Variant::Str(String::new())),
-                spec(
-                    "pixel_size",
-                    "Pixel size",
-                    between(0.001, 10.0, 0.001),
-                    Variant::Float(0.05),
-                ),
-                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec(
-                    "billboard",
-                    "Faces the camera",
-                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
-                    Variant::Int(0),
-                ),
-            ],
-        }),
+        "Sprite3D" => out.extend([sprite_3d(), standing()]),
+        "Label3D" => out.extend([label_3d(), standing()]),
         "Parallax2D" => out.push(Section {
             title: "Parallax",
             specs: vec![
@@ -848,6 +954,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.0),
                 ),
                 spec(
+                    "progress_ratio",
+                    "Part of the way",
+                    between(0.0, 1.0, 0.005),
+                    Variant::Float(0.0),
+                ),
+                spec(
                     "speed",
                     "Speed",
                     between(-10_000.0, 10_000.0, 1.0),
@@ -859,6 +971,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Turns with the path",
                     Field::Bool,
                     Variant::Bool(true),
+                ),
+                spec(
+                    "h_offset",
+                    "Ahead",
+                    between(-10_000.0, 10_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Beside",
+                    between(-10_000.0, 10_000.0, 1.0),
+                    Variant::Float(0.0),
                 ),
             ],
         }),
@@ -885,6 +1009,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.0),
                 ),
                 spec(
+                    "progress_ratio",
+                    "Part of the way",
+                    between(0.0, 1.0, 0.005),
+                    Variant::Float(0.0),
+                ),
+                spec(
                     "speed",
                     "Speed",
                     between(-10_000.0, 10_000.0, 0.1),
@@ -896,6 +1026,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Turns with the path",
                     Field::Bool,
                     Variant::Bool(true),
+                ),
+                spec(
+                    "h_offset",
+                    "To the right",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Up",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
                 ),
             ],
         }),
@@ -997,6 +1139,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     between(0.01, 100.0, 0.01),
                     Variant::Float(1.0),
                 ),
+                spec(
+                    "anchor_mode",
+                    "Its place is",
+                    Field::IntChoice(&[("1", "Middle"), ("0", "Corner")]),
+                    Variant::Int(1),
+                ),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
                 spec(
                     "offset",
@@ -1013,6 +1161,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "position_smoothing_speed",
                     "Speed",
+                    between(0.1, 100.0, 0.1),
+                    Variant::Float(5.0),
+                ),
+                spec(
+                    "ignore_rotation",
+                    "Stays upright",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+                spec(
+                    "rotation_smoothing_enabled",
+                    "Turns smoothly",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "rotation_smoothing_speed",
+                    "Turning speed",
                     between(0.1, 100.0, 0.1),
                     Variant::Float(5.0),
                 ),
@@ -1051,6 +1217,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Bottom margin",
                     between(0.0, 1.0, 0.01),
                     Variant::Float(0.2),
+                ),
+                spec(
+                    "limit_enabled",
+                    "Keeps in edges",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+                spec(
+                    "limit_smoothed",
+                    "Eases at edges",
+                    Field::Bool,
+                    Variant::Bool(false),
                 ),
                 spec(
                     "limit_left",
@@ -1407,7 +1585,8 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "cast_shadow",
                     "Shadows",
                     Field::Enum("Off,On,Double-Sided,Shadows Only"),
-                    Variant::Int(1),
+                    // Words throw none until they are told to.
+                    Variant::Int(i64::from(kind != "Label3D")),
                 ),
             ],
         });
@@ -2252,6 +2431,26 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         kind
     };
     match (kind, key) {
+        ("Label3D", "outline_modulate") => {
+            matches!(tree.property(h, "outline_size"), Some(Variant::Float(f)) if *f > 0.0)
+                || matches!(tree.property(h, "outline_size"), Some(Variant::Int(1..)))
+        }
+        ("Label3D", "width") => {
+            matches!(tree.property(h, "autowrap_mode"), Some(Variant::Int(1..)))
+        }
+        // How far a camera lets what it follows go, when it does.
+        ("Camera2D", "drag_left_margin" | "drag_right_margin") => {
+            matches!(
+                tree.property(h, "drag_horizontal_enabled"),
+                Some(Variant::Bool(true))
+            )
+        }
+        ("Camera2D", "drag_top_margin" | "drag_bottom_margin") => {
+            matches!(
+                tree.property(h, "drag_vertical_enabled"),
+                Some(Variant::Bool(true))
+            )
+        }
         // The states of a model say what it plays.
         (
             "MeshInstance3D",
@@ -2265,6 +2464,21 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             | "roughness" | "emission" | "emission_energy" | "alpha_mode" | "alpha_cutoff"
             | "soft_distance" | "unlit" | "double_sided",
         ) if is_model_path(&text("mesh")) => false,
+        ("Camera2D", "position_smoothing_speed" | "limit_smoothed") => matches!(
+            tree.property(h, "position_smoothing_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        ("Camera2D", "rotation_smoothing_enabled") => matches!(
+            tree.property(h, "ignore_rotation"),
+            Some(Variant::Bool(false))
+        ),
+        ("Camera2D", "rotation_smoothing_speed") => {
+            relevant(kind, "rotation_smoothing_enabled", tree, h)
+                && matches!(
+                    tree.property(h, "rotation_smoothing_enabled"),
+                    Some(Variant::Bool(true))
+                )
+        }
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
         }

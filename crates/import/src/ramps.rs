@@ -157,7 +157,9 @@ mod tests {
              gradient = SubResource(\"g\")\n\
              width_curve = SubResource(\"c\")\n\
              [node name=\"Round\" type=\"Line2D\" parent=\".\"]\n\
-             joint_mode = 2\n",
+             joint_mode = 2\n\
+             [node name=\"Words\" type=\"Label3D\" parent=\".\"]\n\
+             font_size = 64\n",
         )
         .unwrap();
         resources_to_properties(&mut s.tree, &s.sub_resources);
@@ -173,5 +175,8 @@ mod tests {
         assert!(matches!(t.property(trail, "color"), Some(Variant::Color(c)) if c.g > 0.99));
         let round = t.find(t.root(), "Round").unwrap();
         assert_eq!(t.property(round, "joint_mode"), Some(&Variant::Int(2)));
+        let words = t.find(t.root(), "Words").unwrap();
+        assert_eq!(t.property(words, "font_size"), Some(&Variant::Int(64)));
+        assert_eq!(t.property(words, "outline_size"), Some(&Variant::Int(12)));
     }
 }

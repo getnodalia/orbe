@@ -54,6 +54,9 @@ Novedades para la próxima versión de Orbe.
 - **Elegir colores es más fácil.** El selector tiene opacidad, el código del color y los últimos que usaste. Los degradados se hacen en una tira: un clic añade un color, arrastrar lo mueve y el botón secundario los reparte o les da la vuelta.
 - **Juegos 3D de estrategia y vistas de plano.** Una cámara 3D puede enseñar todo igual de grande, sin perspectiva. En el editor, la brújula de la esquina mira la escena de frente, desde arriba o de lado con un clic.
 - **Calcomanías.** Un nodo `Decal` pega una imagen sobre lo que tenga debajo: una mancha, una señal en el suelo, un agujero en la pared. Puede llevar relieve y brillo, y su caja se ajusta en la vista.
+- **Rótulos en el mundo 3D.** Un `Label3D` se escribe con la fuente que quieras, con contorno, en varias líneas y a cualquier tamaño. Puede verse a través de las paredes o igual de grande desde lejos, como el nombre de un jugador o una señal de objetivo.
+- **Texturas limpias a lo lejos.** Un suelo de baldosas, una valla o una hoja ya no parpadean al alejarse ni al mirarlos de lado, y cuestan menos de dibujar.
+- **Cámaras 2D con más oficio.** La cámara puede girar con el personaje, de golpe o con suavidad, sujetarse por una esquina y frenar poco a poco al llegar al borde. Los nodos 2D también se inclinan.
 - **Escenas grandes, más ligeras.** Un objeto se ve solo entre las distancias que digas, de golpe o poco a poco, y una luz se apaga al alejarte. Con más de 128 luces brillan las más cercanas.
 - **Un inspector más claro.** Los controles enseñan sus propiedades con nombres normales y por apartados, con lo propio de cada uno primero, y lo que todavía no hace nada ya no estorba.
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
@@ -114,6 +117,9 @@ Novedades para la próxima versión de Orbe.
 - **Picking colours is easier.** The picker has opacity, the colour's code and the last ones you used. Gradients are made on a strip: a click adds a colour, dragging moves it, and the secondary button spreads them or turns them round.
 - **3D strategy games and plan views.** A 3D camera can show everything as large wherever it stands, without perspective. In the editor, the compass in the corner looks at the scene from the front, the top or a side with one click.
 - **Decals.** A `Decal` node lays a picture on whatever is under it: a stain, a sign on the ground, a hole in a wall. It can carry relief and glow, and its box is fitted in the view.
+- **Words in the 3D world.** A `Label3D` is written with any font, with an outline, on several lines and at any size. It can be seen through walls or stay as large from afar, like a player's name or an objective marker.
+- **Clean textures in the distance.** A tiled floor, a fence or a leaf no longer flicker from afar or seen at a slant, and take less work to draw.
+- **2D cameras with more craft.** The camera can turn with the character, at once or smoothly, hold its place by a corner and slow down as it reaches the edge. 2D nodes can be slanted too.
 - **Large scenes, lighter.** An object shows only between the distances you say, at once or little by little, and a light goes out as you move away. With more than 128 lights, the nearest ones shine.
 - **A clearer inspector.** Controls show their properties with plain names and in sections, their own first, and what does nothing yet is out of the way.
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.

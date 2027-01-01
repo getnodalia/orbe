@@ -375,6 +375,27 @@ fn a_ray_sees_the_first_body_on_its_layers() {
 }
 
 #[test]
+fn a_ray_meets_what_it_starts_in_only_when_asked_to() {
+    let mut t = world();
+    let root = t.root();
+    let to = ("target_position", Variant::Vec2(v(200.0, 0.0)));
+    let ray = add(&mut t, root, "Ray", "RayCast2D", &[to]);
+    add(&mut t, root, "Fog", "StaticBody2D", &[at(5.0, 0.0)]);
+    add(&mut t, root, "Wall", "StaticBody2D", &[at(150.0, 0.0)]);
+    let mut g = run(t);
+    go(&mut g, 1);
+    let seen = |g: &Game| g.tree().property(ray, "collider").cloned();
+    assert_eq!(seen(&g), Some(Variant::Str("Wall".into())));
+    g.tree_mut()
+        .set_property(ray, "hit_from_inside", Variant::Bool(true))
+        .unwrap();
+    go(&mut g, 1);
+    assert_eq!(seen(&g), Some(Variant::Str("Fog".into())));
+    assert_eq!(vec_of(&g, ray, "collision_point"), Vec2::ZERO);
+    assert_eq!(vec_of(&g, ray, "collision_normal"), Vec2::ZERO);
+}
+
+#[test]
 fn a_ray_sees_areas_only_when_asked_to() {
     let mut t = world();
     let root = t.root();

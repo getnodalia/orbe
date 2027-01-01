@@ -192,7 +192,7 @@ impl Field<'_> {
         if !self.lines {
             let widths = (self.measure)(tree, h, &drawn(tree, h, w));
             let kept = orbe_ui::field_first(tree, h);
-            let first = orbe_ui::shown(&widths, kept, w.caret, self.room()).start;
+            let first = orbe_ui::shown(&widths, kept, w.caret, self.room(tree)).start;
             if first != kept {
                 set_count(tree, h, "scroll_column", Some(first));
             }
@@ -214,8 +214,41 @@ impl Field<'_> {
         }
     }
 
-    fn room(&self) -> f32 {
-        (self.size.x - FIELD_PADDING * 2.0).max(0.0)
+    fn room(&self, tree: &SceneTree) -> f32 {
+        let cross = orbe_ui::clear_width(tree, self.node, self.size);
+        (self.size.x - FIELD_PADDING * 2.0 - cross).max(0.0)
+    }
+
+    /// Whether `p` is on the cross that empties the field.
+    pub fn on_cross(&self, tree: &SceneTree, p: Vec2) -> bool {
+        let cross = orbe_ui::clear_width(tree, self.node, self.size);
+        let end = self.size.x - FIELD_PADDING / 2.0;
+        !self.lines && cross > 0.0 && p.x >= end - cross && p.x <= self.size.x
+    }
+
+    /// Takes all the text out, which can be undone.
+    pub fn clear(&self, tree: &mut SceneTree, history: &mut History, out: &mut Vec<Signal>) {
+        let mut w = read(tree, self.node, self.lines);
+        history.open(self.node, &w);
+        history.pause();
+        (w.anchor, w.caret) = (0, w.text.len());
+        if history.press(&mut w, "Cut", Mods::default()) {
+            history.close(&w);
+            self.store(tree, &w, 0);
+            self.say(tree, &w, out);
+            self.reveal(tree, &w);
+        }
+    }
+
+    /// Writes the text into the control and tells its script.
+    fn say(&self, tree: &mut SceneTree, w: &Writing, out: &mut Vec<Signal>) {
+        let text = Variant::Str(w.text.iter().collect());
+        let _ = tree.set_property(self.node, "text", text.clone());
+        out.push(Signal {
+            node: self.node,
+            name: "_text_changed",
+            arg: Some(text),
+        });
     }
 
     /// How far `at` is from the start of its line.
@@ -232,7 +265,7 @@ impl Field<'_> {
         if !self.lines {
             let widths = (self.measure)(tree, h, &drawn(tree, h, w));
             let first = orbe_ui::field_first(tree, h);
-            let shown = orbe_ui::shown(&widths, first, w.caret, self.room());
+            let shown = orbe_ui::shown(&widths, first, w.caret, self.room(tree));
             if p.x < 0.0 {
                 return shown.start.saturating_sub(1);
             }
@@ -382,13 +415,7 @@ impl Field<'_> {
         history.close(&w);
         self.store(tree, &w, aim);
         if changed {
-            let text = Variant::Str(w.text.iter().collect());
-            let _ = tree.set_property(h, "text", text.clone());
-            out.push(Signal {
-                node: h,
-                name: "_text_changed",
-                arg: Some(text),
-            });
+            self.say(tree, &w, out);
         }
         self.reveal(tree, &w);
         if !self.lines && keys.contains(&"Enter") {

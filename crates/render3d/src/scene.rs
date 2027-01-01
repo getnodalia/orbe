@@ -14,6 +14,7 @@ use crate::projector::Projector;
 use crate::reach;
 use crate::shape::{laid_out, Shape};
 use crate::soft;
+use crate::words;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_gltf::{Over, Play, Root, Since};
@@ -22,6 +23,7 @@ use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
 use orbe_tiles::grid;
 use std::collections::BTreeMap;
+use std::f32::consts::FRAC_PI_2;
 use std::sync::Arc;
 
 /// Most objects one scene may draw; later ones are ignored.
@@ -65,6 +67,11 @@ pub struct Facing {
     pub along: bool,
     /// How far it is turned in its own plane, in radians.
     pub turn: f32,
+    /// It does not turn at all: it only keeps its size.
+    pub still: bool,
+    /// It is as large in the picture however far it is. How many times its own size it has been
+    /// made for that, or 0 when it is not.
+    pub same: f32,
 }
 
 /// How many layers there are: what lights and cameras pick things by.
@@ -319,13 +326,14 @@ pub fn drawing_order(scene: &Scene3d) -> Vec<usize> {
     for (i, object) in scene.objects.iter().enumerate() {
         if object.skin.see_through() {
             let [low, .., high] = object.box_corners();
-            last.push((((low + high) * 0.5 - from).dot(ahead), i));
+            let away = ((low + high) * 0.5 - from).dot(ahead);
+            last.push(((object.skin.over, object.skin.turn), away, i));
         } else {
             first.push(i);
         }
     }
-    last.sort_by(|a, b| b.0.total_cmp(&a.0));
-    first.extend(last.into_iter().map(|(_, i)| i));
+    last.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
+    first.extend(last.into_iter().map(|(.., i)| i));
     first
 }
 
@@ -386,6 +394,8 @@ fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
         casts: match tree.property(h, "cast_shadow") {
             Some(Variant::Int(0)) => Casts::Off,
             Some(Variant::Int(3)) => Casts::Only,
+            // Words are there to be read: they only throw one when told to.
+            None if tree.node(h).is_some_and(|n| n.kind() == "Label3D") => Casts::Off,
             _ => Casts::On,
         },
     }
@@ -707,13 +717,17 @@ fn tiling(tree: &SceneTree, h: Handle<Node>) -> Option<([f32; 2], [f32; 2])> {
 
 /// How the `billboard` of a node turns it: fully (1), or only about the vertical (2).
 pub(crate) fn facing(tree: &SceneTree, h: Handle<Node>) -> Option<Facing> {
-    let upright = match tree.property(h, "billboard") {
-        Some(Variant::Int(1)) => false,
-        Some(Variant::Int(2)) => true,
+    let same = is_on(tree, h, "fixed_size");
+    let (still, upright) = match tree.property(h, "billboard") {
+        Some(Variant::Int(1)) => (false, false),
+        Some(Variant::Int(2)) => (false, true),
+        _ if same => (true, false),
         _ => return None,
     };
     Some(Facing {
         upright,
+        still,
+        same: if same { 1.0 } else { 0.0 },
         ..Facing::default()
     })
 }
@@ -763,6 +777,13 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
     let size = float(tree, node, "pixel_size")
         .filter(|s| *s > 0.0)
         .unwrap_or(0.01);
+    let mesh = laid(tree, node, mesh)?;
+    // Which way its front looks.
+    let world = match tree.property(node, "axis") {
+        Some(Variant::Int(0)) => world * turned(Vec3::Y, FRAC_PI_2),
+        Some(Variant::Int(1)) => world * turned(Vec3::X, -FRAC_PI_2),
+        _ => world,
+    };
     // Its soft edges blend unless it asks to be cut, which `alpha_cut` does with 1 and more.
     let (blend, cutoff) = if float(tree, node, "alpha_cut").is_some_and(|cut| cut >= 1.0) {
         let least = float(tree, node, "alpha_scissor_threshold").unwrap_or(0.5);
@@ -775,69 +796,60 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
         world: world * Mat4::from_scale(Vec3::new(size, size, size)),
         material: Material {
             albedo: color(tree, node, "modulate").unwrap_or(part.material.albedo),
+            unlit: !is_on(tree, node, "shaded"),
             ..part.material
         },
-        skin: Skin {
-            blend,
-            cutoff,
-            soft: soft_of(tree, node),
-            ..part.skin.clone()
-        },
+        skin: words::over(
+            tree,
+            node,
+            Skin {
+                blend,
+                cutoff,
+                soft: soft_of(tree, node),
+                double_sided: !matches!(
+                    tree.property(node, "double_sided"),
+                    Some(Variant::Bool(false))
+                ),
+                ..part.skin.clone()
+            },
+        ),
         source: Some(node),
         facing: facing(tree, node),
         showing: Showing::default(),
     })
 }
 
-/// The words a `Label3D` shows in the built-in pixel font, centred, as one small rectangle per
-/// lit run of pixels.
-fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
-    let Some(Variant::Str(text)) = tree.property(h, "text") else {
-        return None;
+fn turned(axis: Vec3, by: f32) -> Mat4 {
+    Quat::from_axis_angle(axis, by).map_or(Mat4::IDENTITY, Mat4::from_quat)
+}
+
+/// The rectangle of a sprite turned over (`flip_h`, `flip_v`) and moved (`offset`, `centered`) as
+/// its node says.
+fn laid(tree: &SceneTree, h: Handle<Node>, mesh: Arc<Mesh>) -> Option<Arc<Mesh>> {
+    let (across, down) = (is_on(tree, h, "flip_h"), is_on(tree, h, "flip_v"));
+    let mut by = match tree.property(h, "offset") {
+        Some(Variant::Vec2(v)) if v.is_finite() => Vec3::new(v.x, v.y, 0.0),
+        _ => Vec3::ZERO,
     };
-    let size = float(tree, h, "pixel_size")
-        .filter(|s| *s > 0.0)
-        .unwrap_or(0.05);
-    let bounds = orbe_render::measure_text(text);
-    let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
-    for (x, y, wide) in orbe_render::text_runs(text) {
-        let left = (x as f32 - bounds.x / 2.0) * size;
-        let right = left + wide as f32 * size;
-        let top = (bounds.y / 2.0 - y as f32) * size;
-        let bottom = top - size;
-        let first = u32::try_from(positions.len()).ok()?;
-        positions.extend([
-            Vec3::new(left, bottom, 0.0),
-            Vec3::new(right, bottom, 0.0),
-            Vec3::new(right, top, 0.0),
-            Vec3::new(left, top, 0.0),
-        ]);
-        normals.extend([Vec3::new(0.0, 0.0, 1.0); 4]);
-        indices.extend([0, 1, 2, 0, 2, 3].map(|i| first + i));
+    if matches!(tree.property(h, "centered"), Some(Variant::Bool(false))) {
+        by = by - mesh.bounds().0;
     }
-    let mesh = Mesh::new(positions, normals, indices).ok()?;
-    Some(Object {
-        mesh: Arc::new(mesh),
-        world,
-        material: Material {
-            albedo: color(tree, h, "modulate").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-            unlit: true,
-            ..Material::default()
-        },
-        skin: Skin {
-            double_sided: true,
-            blend: alpha_of(
-                tree,
-                h,
-                color(tree, h, "modulate").is_some_and(|c| c.a < 1.0),
-            )
-            .0,
-            ..Skin::default()
-        },
-        source: Some(h),
-        facing: facing(tree, h),
-        showing: Showing::default(),
-    })
+    if !across && !down && by == Vec3::ZERO {
+        return Some(mesh);
+    }
+    let (low, high) = (mesh.uvs().iter()).fold(([f32::MAX; 2], [f32::MIN; 2]), |(l, h), uv| {
+        let [u, v] = *uv;
+        ([l[0].min(u), l[1].min(v)], [h[0].max(u), h[1].max(v)])
+    });
+    let uvs = mesh.uvs().iter().map(|&[u, v]| {
+        let u = if across { low[0] + high[0] - u } else { u };
+        [u, if down { low[1] + high[1] - v } else { v }]
+    });
+    let moved = mesh.positions().iter().map(|p| *p + by).collect();
+    Mesh::new(moved, mesh.normals().to_vec(), mesh.indices().to_vec())
+        .and_then(|m| m.with_uvs(uvs.collect()))
+        .ok()
+        .map(Arc::new)
 }
 
 /// What a mesh gives off: its `emission` colour times `emission_energy`.
@@ -1252,7 +1264,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     .extend(model.and_then(|m| sprite(tree, h, m, world)));
             }
             "Label3D" if scene.objects.len() < MAX_OBJECTS => {
-                scene.objects.extend(label(tree, h, world));
+                scene.objects.extend(words::label(tree, h, models, world));
             }
             orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => {
                 let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
@@ -1757,6 +1769,42 @@ mod tests {
         assert_eq!(sprite.mesh.uvs().first().map(|uv| uv[0]), Some(0.5));
         let right = sprite.mesh.positions().get(1).map(|p| p.x);
         assert_eq!(right, Some(5.0), "half the picture is ten pixels wide");
+    }
+
+    #[test]
+    fn a_3d_sprite_is_turned_over_moved_and_looks_along_its_axis() {
+        let (mut t, root) = tree();
+        let p = t.add_child(root, "Coin", "Sprite3D").unwrap();
+        t.set_property(p, "texture", Variant::Str("coin.png".into()))
+            .unwrap();
+        let mut models = Models::default();
+        let svg = br#"<svg width="4" height="2"><rect width="4" height="2"/></svg>"#;
+        models.insert(
+            "coin.png",
+            Model3d::read(svg, &mut |_| Err("none".into())).unwrap(),
+        );
+        let one = |t: &SceneTree| build_scene3d_with(t, &models).objects.pop().unwrap();
+        let usual = one(&t);
+        for (key, value) in [
+            ("flip_h", Variant::Bool(true)),
+            ("offset", Variant::Vec2(orbe_math::Vec2::new(1.0, 2.0))),
+            ("centered", Variant::Bool(false)),
+            ("axis", Variant::Int(0)),
+            ("render_priority", Variant::Int(3)),
+            ("shaded", Variant::Bool(true)),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        let now = one(&t);
+        assert_eq!(now.mesh.bounds().0, Vec3::new(1.0, 2.0, 0.0));
+        assert_eq!(now.mesh.bounds().1, Vec3::new(5.0, 4.0, 0.0));
+        for (a, b) in usual.mesh.uvs().iter().zip(now.mesh.uvs()) {
+            assert_eq!((1.0 - a[0], a[1]), (b[0], b[1]));
+        }
+        let front = now.world.transform_vector(Vec3::Z).normalized().unwrap();
+        assert!((front - Vec3::X).length() < 1e-5, "{front:?}");
+        assert!(!now.material.unlit);
+        assert_eq!(now.skin.turn, 3);
     }
 
     #[test]

@@ -63,6 +63,7 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{along3, length3, Mat4, Quat, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
+use std::f64::consts::{PI, TAU};
 use std::sync::Arc;
 
 /// The sprite that animates itself.
@@ -683,11 +684,16 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
     let shifted = number(tree, h, "drag_horizontal_offset", 0.0) != 0.0
         || number(tree, h, "drag_vertical_offset", 0.0) != 0.0;
     // A camera that was moved once keeps following, so it returns when its offset is cleared.
+    let world = orbe_collision::world_transform(tree, h);
+    ease_turn(tree, h, dt, world.angle());
     if !smoothed && !drags && !shifted && point(tree, h, "screen_center").is_none() {
         return;
     }
-    let origin = orbe_collision::world_transform(tree, h).origin;
-    let target = dragged(tree, h, origin, view);
+    let origin = world.origin;
+    let mut target = dragged(tree, h, origin, view);
+    if smoothed && flag(tree, h, "limit_smoothed", false) {
+        target = within_limits(tree, h, target, view);
+    }
     let next = if smoothed {
         let speed = number(tree, h, "position_smoothing_speed", 5.0);
         let part = (speed * dt).clamp(0.0, 1.0) as f32;
@@ -698,6 +704,49 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
         target
     };
     let _ = tree.set_property(h, "screen_center", Variant::Vec2(next));
+}
+
+/// Brings a camera that turns with its node, and does so smoothly, to where it is turned.
+fn ease_turn(tree: &mut SceneTree, h: Handle<Node>, dt: f64, target: f32) {
+    let eased = flag(tree, h, "rotation_smoothing_enabled", false)
+        && !flag(tree, h, "ignore_rotation", true);
+    let before = tree.property(h, "screen_rotation").is_some();
+    if !eased && !before || !target.is_finite() {
+        return;
+    }
+    let target = f64::from(target);
+    let at = number(tree, h, "screen_rotation", target);
+    let next = if eased {
+        let speed = number(tree, h, "rotation_smoothing_speed", 5.0);
+        // The short way round.
+        let left = (target - at + PI).rem_euclid(TAU) - PI;
+        at + left * (speed * dt).clamp(0.0, 1.0)
+    } else {
+        target
+    };
+    let _ = tree.set_property(h, "screen_rotation", Variant::Float(next));
+}
+
+/// The nearest place to `at` where a view of `half` size keeps within the camera's limits.
+fn within_limits(tree: &SceneTree, h: Handle<Node>, at: Vec2, half: Option<Vec2>) -> Vec2 {
+    if !flag(tree, h, "limit_enabled", true) {
+        return at;
+    }
+    let half = half.unwrap_or(Vec2::ZERO);
+    let offset = point(tree, h, "offset").unwrap_or(Vec2::ZERO);
+    let hold = |at: f32, low: &str, high: &str, half: f32, offset: f32| {
+        let low = number(tree, h, low, f64::NEG_INFINITY) as f32 + half - offset;
+        let high = number(tree, h, high, f64::INFINITY) as f32 - half - offset;
+        if low <= high {
+            at.clamp(low, high)
+        } else {
+            (low + high) / 2.0
+        }
+    };
+    Vec2::new(
+        hold(at.x, "limit_left", "limit_right", half.x, offset.x),
+        hold(at.y, "limit_top", "limit_bottom", half.y, offset.y),
+    )
 }
 
 /// Moves a parallax layer with the view: at a `scroll_scale` of 1 it stays with the world, at
@@ -1140,18 +1189,34 @@ fn advance_progress(
     if length <= 0.0 || !length.is_finite() {
         return None;
     }
-    let before = number(tree, h, "progress", 0.0);
+    // Whoever wrote `progress_ratio` since the last step says where it is, as a part of the whole.
+    let ratio = tree.property(h, "progress_ratio").cloned();
+    let asked = match &ratio {
+        Some(Variant::Float(v)) if v.is_finite() => Some(*v),
+        Some(Variant::Int(v)) => Some(*v as f64),
+        _ => None,
+    }
+    .filter(|_| tree.property(h, "progress_was") != ratio.as_ref());
+    let before = asked.map_or_else(|| number(tree, h, "progress", 0.0), |part| part * length);
     let speed = number(tree, h, "speed", 0.0);
     let mut now = before + speed * dt;
     let mut done = false;
     if flag(tree, h, "loop", true) {
+        let whole = now;
         now = now.rem_euclid(length);
+        // All the way round is the end, not the start, so a move to it does not jump back.
+        if now == 0.0 && whole > 0.0 {
+            now = length;
+        }
     } else {
         now = now.clamp(0.0, length);
         done = speed > 0.0 && now >= length && before < length
             || speed < 0.0 && now <= 0.0 && before > 0.0;
     }
     let _ = tree.set_property(h, "progress", Variant::Float(now));
+    for key in ["progress_ratio", "progress_was"] {
+        let _ = tree.set_property(h, key, Variant::Float(now / length));
+    }
     Some((now, done))
 }
 
@@ -1611,6 +1676,92 @@ mod tests {
             t.property(camera, "screen_center"),
             Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
         );
+    }
+
+    #[test]
+    fn a_camera_turns_little_by_little_and_the_short_way() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let camera = t.add_child(t.root(), "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "rotation_smoothing_enabled",
+            Variant::Bool(true),
+        );
+        set(&mut t, camera, "rotation", Variant::Float(3.0));
+        step_with(&mut t, 0.1);
+        // One that does not turn with its node has nothing to smooth.
+        assert_eq!(t.property(camera, "screen_rotation"), None);
+        set(&mut t, camera, "ignore_rotation", Variant::Bool(false));
+        step_with(&mut t, 0.1);
+        let turn = |t: &SceneTree| number(t, camera, "screen_rotation", 9.0);
+        assert!((turn(&t) - 3.0).abs() < 1e-4);
+        set(&mut t, camera, "rotation", Variant::Float(-3.0));
+        step_with(&mut t, 0.1);
+        let half = 3.0 + (TAU - 6.0) / 2.0;
+        assert!((turn(&t) - half).abs() < 1e-4, "{}", turn(&t));
+        set(
+            &mut t,
+            camera,
+            "rotation_smoothing_enabled",
+            Variant::Bool(false),
+        );
+        step_with(&mut t, 0.1);
+        assert!((turn(&t) + 3.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_smoothed_camera_may_ease_into_its_limits() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let camera = t.add_child(t.root(), "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "position_smoothing_enabled",
+            Variant::Bool(true),
+        );
+        set(&mut t, camera, "limit_right", Variant::Int(300));
+        set(
+            &mut t,
+            camera,
+            "position",
+            Variant::Vec2(Vec2::new(900.0, 0.0)),
+        );
+        let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
+        let go = |t: &mut SceneTree| {
+            step(t, 1.0, &ModelClips::default(), view, &Default::default());
+            point(t, camera, "screen_center").unwrap().x
+        };
+        assert_eq!(go(&mut t), 900.0);
+        set(&mut t, camera, "limit_smoothed", Variant::Bool(true));
+        assert_eq!(go(&mut t), 200.0);
+    }
+
+    #[test]
+    fn a_follower_goes_by_part_of_the_way_as_well_as_by_distance() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let path = t.add_child(t.root(), "P", "Path2D").unwrap();
+        let line = [Vec2::new(0.0, 0.0), Vec2::new(200.0, 0.0)];
+        let line = line.map(Variant::Vec2).to_vec();
+        set(&mut t, path, "points", Variant::Array(line));
+        let car = t.add_child(path, "Car", FOLLOW).unwrap();
+        set(&mut t, car, "progress_ratio", Variant::Float(0.25));
+        step_with(&mut t, 0.1);
+        let x = |t: &SceneTree| point(t, car, "position").unwrap().x;
+        assert_eq!(x(&t), 50.0);
+        // The one that was written last says where it is.
+        set(&mut t, car, "progress", Variant::Float(100.0));
+        step_with(&mut t, 0.1);
+        assert_eq!(x(&t), 100.0);
+        assert_eq!(number(&t, car, "progress_ratio", 0.0), 0.5);
+        set(&mut t, car, "speed", Variant::Float(100.0));
+        step_with(&mut t, 0.5);
+        assert_eq!(number(&t, car, "progress_ratio", 0.0), 0.75);
+        // All the way is the end even when it loops.
+        set(&mut t, car, "speed", Variant::Float(0.0));
+        set(&mut t, car, "progress_ratio", Variant::Float(1.0));
+        step_with(&mut t, 0.1);
+        assert_eq!(x(&t), 200.0);
     }
 
     #[test]

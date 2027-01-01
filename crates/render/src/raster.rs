@@ -223,17 +223,12 @@ pub(crate) fn seen_at(
     width: u32,
     height: u32,
 ) -> impl Fn(Vec2) -> Vec2 {
-    let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
     let view = list
         .camera
         .filter(|_| !item.fixed)
-        .map(|c| (c.eye(width, height), c.zoom));
+        .map(|c| c.view(width, height));
     move |w| match view {
-        // The camera centre maps to the image centre, scaled by the zoom.
-        Some((center, zoom)) => Vec2::new(
-            (w.x - center.x) * zoom.x + half.x,
-            (w.y - center.y) * zoom.y + half.y,
-        ),
+        Some(view) => view.show(w),
         None => w,
     }
 }
@@ -686,6 +681,7 @@ fn draw(list: &DrawList, width: u32, height: u32, buf: &mut [[f32; 4]]) {
 mod tests {
     use super::*;
     use crate::draw::{build_draw_list, DrawItem};
+    use crate::Camera;
     use orbe_core::Variant;
     use orbe_math::Transform2D;
     use orbe_scene::SceneTree;
@@ -865,6 +861,58 @@ mod tests {
         assert_eq!(img.pixel(5, 5), Some([0, 255, 0, 255]));
         assert_eq!(img.pixel(1, 1), Some([0, 0, 0, 255]));
         assert_eq!(img.pixel(6, 6), Some([0, 0, 0, 255]));
+    }
+
+    #[test]
+    fn a_camera_turns_with_its_node_when_asked_and_may_stand_in_the_corner() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let r = t.add_child(root, "R", "ColorRect").unwrap();
+        let green = Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0));
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(2.0, 2.0)))
+            .unwrap();
+        t.set_property(r, "color", green).unwrap();
+        // To the right of the camera.
+        t.set_property(r, "position", Variant::Vec2(Vec2::new(2.0, -1.0)))
+            .unwrap();
+        let cam = t.add_child(root, "Cam", "Camera2D").unwrap();
+        let quarter = Variant::Float(std::f64::consts::FRAC_PI_2);
+        t.set_property(cam, "rotation", quarter).unwrap();
+        let lit = |t: &SceneTree| {
+            let img = render(&build_draw_list(t), 8, 8, BLACK).unwrap();
+            let on = |(x, y): &(u32, u32)| img.pixel(*x, *y) == Some([0, 255, 0, 255]);
+            let all = (0..8).flat_map(|y| (0..8).map(move |x| (x, y)));
+            all.filter(on).collect::<Vec<_>>()
+        };
+        let upright = vec![(6, 3), (7, 3), (6, 4), (7, 4)];
+        assert_eq!(lit(&t), upright);
+        // Turned a quarter clockwise, what was to the right is above.
+        t.set_property(cam, "ignore_rotation", Variant::Bool(false))
+            .unwrap();
+        assert_eq!(lit(&t), vec![(3, 0), (4, 0), (3, 1), (4, 1)]);
+        // Standing in the corner, it sees what is to the right and below.
+        t.set_property(cam, "ignore_rotation", Variant::Bool(true))
+            .unwrap();
+        t.set_property(cam, "anchor_mode", Variant::Int(0)).unwrap();
+        assert_eq!(lit(&t), vec![(2, 0), (3, 0)]);
+    }
+
+    #[test]
+    fn a_view_goes_there_and_back_and_a_turned_one_keeps_its_limits() {
+        let mut camera = Camera::new(Vec2::new(30.0, -12.0), Vec2::new(2.0, 0.5));
+        camera.turn = 0.7;
+        let view = camera.view(200, 100);
+        let p = Vec2::new(41.0, 7.0);
+        let seen = view.show(p);
+        assert!((view.under(seen) - p).length() < 1e-3);
+        assert!((view.transform().apply(p) - seen).length() < 1e-3);
+        // Turned a quarter, a 200 by 100 view is 100 wide and 200 high.
+        let mut camera = Camera::new(Vec2::ZERO, Vec2::ONE);
+        camera.turn = std::f32::consts::FRAC_PI_2;
+        (camera.low, camera.high) = (Vec2::ZERO, Vec2::new(1000.0, 1000.0));
+        assert!((camera.eye(200, 100) - Vec2::new(50.0, 100.0)).length() < 1e-3);
+        camera.turn = f32::NAN;
+        assert_eq!(camera.eye(200, 100), Vec2::new(100.0, 50.0));
     }
 
     #[test]

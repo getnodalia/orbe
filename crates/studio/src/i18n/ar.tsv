@@ -79,6 +79,7 @@ Adds bars	تضيف أشرطة
 Adds how it moves	تضيف حركتها
 Adds its pose	تضيف وضعيتها
 Adds light	يضيف ضوءًا
+Ahead	إلى الأمام
 Air	الهواء
 Air drag	مقاومة الهواء
 Align	محاذاة
@@ -159,6 +160,7 @@ Behind walls	خلف الجدران
 Below	أسفل
 Bend	ثني
 Bends towards	ينثني نحو
+Beside	إلى الجانب
 Bevel	شطب
 Bilinear (Fastest)	ثنائي الخطي (الأسرع)
 Bilinear (Left and Right)	ثنائي الخطي (يساراً ويميناً)
@@ -254,6 +256,7 @@ Circ	دائري
 Circle	دائرة
 Clamp to Border	تثبيت عند الحد
 Clamp to Edge	تثبيت عند الحافة
+Clear button	زر المسح
 Click	نقرة
 Clip + Draw	قص + رسم
 Clip Only	قص فقط
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسح
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
+Draw order	ترتيب الرسم
 Drawing	رسم
 Drive	الدفع
 Driven	تُدار بالمحرك
@@ -372,6 +376,7 @@ Dual Paraboloid	مكافئ مزدوج
 Duplicate	تكرار
 Dynamic	ديناميكي
 Each foot goes to the ground under it, on stairs and slopes	تذهب كل قدم إلى الأرض التي تحتها، على الدرج والمنحدرات
+Eases at edges	يتباطأ عند الحدود
 Echo	صدى
 Edge fade	تلاشي الحواف
 Edgecentered	مركز الحافة
@@ -483,10 +488,12 @@ Friction	الاحتكاك
 From	من
 From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
 From 0 to 1 as x goes from one to the other, gently	من 0 إلى 1 بسلاسة بينما ينتقل x من أحدهما إلى الآخر
+From inside	من الداخل
 From one to the other	من أحدهما إلى الآخر
 From the bone	من العظمة
 From, to	من، إلى
 Front	الأمام
+Front axis	محور الواجهة
 Frozen	مجمّد
 Frustum	هرم مقطوع
 Full	كامل
@@ -616,6 +623,7 @@ It flies	تطير
 It goes quieter while that bus sounds.	يخفت ما دام ذلك الناقل يُصدر صوتًا.
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
 Its colour	لونه
+Its place is	موضعه هو
 Its real size	حجمها الحقيقي
 Its shapes	أشكاله
 Itself	نفسه
@@ -634,6 +642,7 @@ Keep Size	إبقاء الحجم
 Keep Width	إبقاء العرض
 Keep the banner on screen	إبقاء اللافتة على الشاشة
 KeepActive	KeepActive
+Keeps in edges	يلتزم الحدود
 Keeps it in	يبقيه في الداخل
 Keeps its size	تحفظ حجمها
 Keeps shape	يحفظ شكله
@@ -678,6 +687,7 @@ Limited	محدود
 Limiter	محدد
 Line	خط
 Line numbers	أرقام الأسطر
+Line spacing	تباعد الأسطر
 Line {}	السطر {}
 Linear	خطي
 Linear Mipmap	Mipmap خطي
@@ -721,6 +731,8 @@ Maximize First	تكبير أولًا
 Maximized	مكبّر
 Maximum	الأقصى
 Medium	متوسط
+Meets areas	يلامس المناطق
+Meets bodies	يلامس الأجسام
 Mesh	الشبكة
 Message	الرسالة
 MetalFX (Spatial - Fast)	MetalFX (مكاني - سريع)
@@ -853,6 +865,8 @@ Out	خروج
 OutIn	خروج ثم دخول
 Outer radius	نصف القطر الخارجي
 Outline	حدّ خارجي
+Outline colour	لون الحد
+Outline width	عرض الحد
 Output	المخرجات
 Overdraw	إعادة الرسم
 Overflow	عند الفيض
@@ -870,6 +884,7 @@ Panorama	بانوراما
 Paper	ورق
 Parent	الأصل
 Part of Nodalia · Creator	جزء من Nodalia · Creator
+Part of the way	جزء المسار
 Particle attractor	جاذب للجسيمات
 Particle obstacle	عائق للجسيمات
 Particles	الجسيمات
@@ -1014,6 +1029,7 @@ Runs	يعمل
 SDFGI Cascades	تتالي SDFGI
 SDFGI Probes	مجسّات SDFGI
 SMAA (Average)	SMAA (متوسط)
+Same size far	حجم ثابت
 Sample	عيّنة
 Save	حفظ
 Save as	حفظ باسم
@@ -1091,6 +1107,7 @@ Single	مفرد
 Size	الحجم
 Size at the end	الحجم في النهاية
 Size over life	الحجم خلال العمر
+Skew	الميل
 Skid marks	آثار الانزلاق
 Skip parent	تخطي الأصل
 Skipped lines	أسطر متجاوزة
@@ -1143,6 +1160,7 @@ Starts in	تبدأ في
 Starts slowly	يبدأ ببطء
 State	حالة
 Static	ثابت
+Stays upright	يبقى معتدلًا
 Steepest	الأشد انحدارًا
 Steering	التوجيه
 Steers	توجّه
@@ -1185,6 +1203,7 @@ Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
 Take it off the map	إزالتها من الخريطة
 Takes its colour	يأخذ لونها
+Takes light	يتلقى الضوء
 Takes the handles of every point away	يزيل مقابض كل النقاط
 Takes their place	تحلّ محلّها
 Tell whoever is connected	إخبار كل من هو متصل
@@ -1285,6 +1304,7 @@ This slider or bar changes	يتغير هذا المنزلق أو الشريط
 This timer runs out	ينتهي هذا المؤقت
 This version of Orbe has no player for that system	لا يوجد مشغّل لهذا النظام في هذا الإصدار من Orbe
 Three numbers	ثلاثة أعداد
+Through walls	عبر الجدران
 Thumbnails	الصور المصغّرة
 Tick	علامة
 Ticked	معلَّم
@@ -1339,9 +1359,11 @@ Turn round	عكس الاتجاه
 Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)
 Turned about the origin	مُدار حول الأصل
+Turning speed	سرعة الدوران
 Turns from	يدور من
 Turns it too	يدور أيضًا
 Turns like it	يدور مثلها
+Turns smoothly	يدور بسلاسة
 Turns to	يدور إلى
 Turns with the path	يدور مع المسار
 Twist	التواء
@@ -1360,6 +1382,7 @@ Unshaded	بلا تظليل
 Until ready	حتى الجاهزية
 Untitled	بلا عنوان
 Untitled scene	مشهد بلا عنوان
+Up	أعلى
 Up to	حتى
 Uppercase	أحرف كبيرة
 Upright	منتصب
@@ -1432,6 +1455,7 @@ Whole numbers	أعداد صحيحة
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع
 Width curve	منحنى العرض
+Width limit	حد العرض
 Wind	الرياح
 Window Menu	قائمة النافذة
 Window controls	عناصر تحكم النافذة

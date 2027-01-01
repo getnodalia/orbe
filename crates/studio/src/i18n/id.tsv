@@ -79,6 +79,7 @@ Adds bars	Menambah bilah
 Adds how it moves	Menambahkan geraknya
 Adds its pose	Menambahkan posenya
 Adds light	Menambah cahaya
+Ahead	Ke depan
 Air	Udara
 Air drag	Hambatan udara
 Align	Rata
@@ -159,6 +160,7 @@ Behind walls	Di balik dinding
 Below	Di bawah
 Bend	Lengkungkan
 Bends towards	Menekuk ke
+Beside	Di samping
 Bevel	Pelengkung
 Bilinear (Fastest)	Bilinear (Tercepat)
 Bilinear (Left and Right)	Bilinear (Kiri dan Kanan)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Lingkaran
 Clamp to Border	Jepit ke batas
 Clamp to Edge	Jepit ke tepi
+Clear button	Tombol hapus
 Click	Klik
 Clip + Draw	Potong + Gambar
 Clip Only	Potong saja
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret den
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
 Drags up and down	Diseret naik dan turun
+Draw order	Urutan gambar
 Drawing	Gambar tangan
 Drive	Saturasi
 Driven	Digerakkan mesin
@@ -372,6 +376,7 @@ Dual Paraboloid	Paraboloid Ganda
 Duplicate	Duplikat
 Dynamic	Dinamis
 Each foot goes to the ground under it, on stairs and slopes	Setiap kaki menuju tanah di bawahnya, di tangga dan lereng
+Eases at edges	Melambat di tepi
 Echo	Gema
 Edge fade	Pudar tepi
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
 From 0 to 1 as x goes from one to the other, gently	Dari 0 ke 1 dengan lembut saat x bergerak dari satu ke yang lain
+From inside	Dari dalam
 From one to the other	Dari satu ke yang lain
 From the bone	Dari tulang
 From, to	Dari, ke
 Front	Depan
+Front axis	Sumbu depan
 Frozen	Dibekukan
 Frustum	Frustum
 Full	Penuh
@@ -616,6 +623,7 @@ It flies	Terbang
 It goes quieter while that bus sounds.	Suaranya mengecil selama bus itu berbunyi.
 It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
 Its colour	Warnanya
+Its place is	Tempatnya
 Its real size	Ukuran sebenarnya
 Its shapes	Bentuknya
 Itself	Dirinya
@@ -634,6 +642,7 @@ Keep Size	Pertahankan ukuran
 Keep Width	Pertahankan lebar
 Keep the banner on screen	Pertahankan banner di layar
 KeepActive	KeepActive
+Keeps in edges	Patuhi tepi
 Keeps it in	Tahan di dalam
 Keeps its size	Tetap ukurannya
 Keeps shape	Jaga bentuk
@@ -678,6 +687,7 @@ Limited	Terbatas
 Limiter	Pembatas
 Line	Garis
 Line numbers	Nomor baris
+Line spacing	Jarak baris
 Line {}	Baris {}
 Linear	Linear
 Linear Mipmap	Mipmap linear
@@ -721,6 +731,8 @@ Maximize First	Maksimalkan dulu
 Maximized	Dimaksimalkan
 Maximum	Maksimum
 Medium	Sedang
+Meets areas	Mengenai area
+Meets bodies	Mengenai benda
 Mesh	Mesh
 Message	Pesan
 MetalFX (Spatial - Fast)	MetalFX (Spasial - Cepat)
@@ -853,6 +865,8 @@ Out	Keluar
 OutIn	Keluar-Masuk
 Outer radius	Radius luar
 Outline	Garis luar
+Outline colour	Warna garis tepi
+Outline width	Tebal garis tepi
 Output	Keluaran
 Overdraw	Overdraw
 Overflow	Luapan
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Kertas
 Parent	Induk
 Part of Nodalia · Creator	Bagian dari Nodalia · Creator
+Part of the way	Bagian jalan
 Particle attractor	Penarik partikel
 Particle obstacle	Penghalang partikel
 Particles	Partikel
@@ -1014,6 +1029,7 @@ Runs	Berjalan
 SDFGI Cascades	Kaskade SDFGI
 SDFGI Probes	Probe SDFGI
 SMAA (Average)	SMAA (Rata-rata)
+Same size far	Ukuran tetap
 Sample	Sampel
 Save	Simpan
 Save as	Simpan sebagai
@@ -1091,6 +1107,7 @@ Single	Tunggal
 Size	Ukuran
 Size at the end	Ukuran di akhir
 Size over life	Ukuran selama hidup
+Skew	Kemiringan
 Skid marks	Bekas selip
 Skip parent	Lewati induk
 Skipped lines	Baris dilewati
@@ -1143,6 +1160,7 @@ Starts in	Mulai di
 Starts slowly	Mulai perlahan
 State	Status
 Static	Statis
+Stays upright	Tetap tegak
 Steepest	Paling curam
 Steering	Kemudi
 Steers	Membelok
@@ -1185,6 +1203,7 @@ Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
 Take it off the map	Hapus dari peta
 Takes its colour	Ambil warnanya
+Takes light	Menerima cahaya
 Takes the handles of every point away	Menghapus gagang semua titik
 Takes their place	Menggantikannya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
@@ -1285,6 +1304,7 @@ This slider or bar changes	Penggeser atau bilah ini berubah
 This timer runs out	Pengatur waktu ini habis
 This version of Orbe has no player for that system	Versi Orbe ini tidak punya pemutar untuk sistem itu
 Three numbers	Tiga angka
+Through walls	Menembus dinding
 Thumbnails	Miniatur
 Tick	Centang
 Ticked	Dicentang
@@ -1339,9 +1359,11 @@ Turn round	Balikkan
 Turn the piece (T)	Putar keping (T)
 Turned (°)	Kemiringan (°)
 Turned about the origin	Diputar mengelilingi titik asal
+Turning speed	Kecepatan putar
 Turns from	Berputar dari
 Turns it too	Juga berputar
 Turns like it	Berputar seperti itu
+Turns smoothly	Berputar halus
 Turns to	Berputar ke
 Turns with the path	Berputar mengikuti jalur
 Twist	Puntir
@@ -1360,6 +1382,7 @@ Unshaded	Tanpa bayangan
 Until ready	Sampai siap
 Untitled	Tanpa judul
 Untitled scene	Adegan tanpa judul
+Up	Ke atas
 Up to	Hingga
 Uppercase	Huruf besar
 Upright	Tegak
@@ -1432,6 +1455,7 @@ Whole numbers	Bilangan bulat
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi
 Width curve	Kurva lebar
+Width limit	Lebar maks.
 Wind	Angin
 Window Menu	Menu Jendela
 Window controls	Kontrol jendela

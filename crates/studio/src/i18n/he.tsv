@@ -79,6 +79,7 @@ Adds bars	מוסיף פסים
 Adds how it moves	מוסיפה את תנועתה
 Adds its pose	מוסיפה את תנוחתה
 Adds light	מוסיף אור
+Ahead	קדימה
 Air	אוויר
 Air drag	התנגדות אוויר
 Align	יישור
@@ -159,6 +160,7 @@ Behind walls	מאחורי קירות
 Below	מתחת
 Bend	כיפוף
 Bends towards	מתכופף אל
+Beside	לצד
 Bevel	שיפוע
 Bilinear (Fastest)	בילינארי (הכי מהיר)
 Bilinear (Left and Right)	בילינארי (שמאל וימין)
@@ -254,6 +256,7 @@ Circ	מעגלי
 Circle	מעגל
 Clamp to Border	הידוק לגבול
 Clamp to Edge	הידוק לקצה
+Clear button	כפתור ניקוי
 Click	לחיצה
 Clip + Draw	חיתוך + ציור
 Clip Only	חיתוך בלבד
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרי�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
+Draw order	סדר ציור
 Drawing	ציור
 Drive	הרוויה
 Driven	מונע
@@ -372,6 +376,7 @@ Dual Paraboloid	פרבולואיד כפול
 Duplicate	שכפול
 Dynamic	דינמי
 Each foot goes to the ground under it, on stairs and slopes	כל כף רגל מגיעה לקרקע שמתחתיה, במדרגות ובשיפועים
+Eases at edges	מאטה בגבולות
 Echo	הד
 Edge fade	דעיכת קצוות
 Edgecentered	ממורכז לקצה
@@ -483,10 +488,12 @@ Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
 From 0 to 1 as x goes from one to the other, gently	מ-0 עד 1 בעדינות כש-x עובר מהאחד לשני
+From inside	מבפנים
 From one to the other	מהאחד לשני
 From the bone	מהעצם
 From, to	מ־, עד
 Front	מלפנים
+Front axis	ציר קדמי
 Frozen	קפוא
 Frustum	פירמידה חתוכה
 Full	מלא
@@ -616,6 +623,7 @@ It flies	הוא עף
 It goes quieter while that bus sounds.	הוא נחלש כל עוד הערוץ ההוא נשמע.
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
 Its colour	הצבע שלו
+Its place is	המקום שלה הוא
 Its real size	הגודל האמיתי
 Its shapes	הצורות שלו
 Itself	עצמו
@@ -634,6 +642,7 @@ Keep Size	שמירה על הגודל
 Keep Width	שמירה על הרוחב
 Keep the banner on screen	שמירת הבאנר על המסך
 KeepActive	KeepActive
+Keeps in edges	נשארת בגבולות
 Keeps it in	שומר בפנים
 Keeps its size	שומר על גודלו
 Keeps shape	שומר צורה
@@ -678,6 +687,7 @@ Limited	מוגבל
 Limiter	מגביל
 Line	קו
 Line numbers	מספרי שורות
+Line spacing	ריווח שורות
 Line {}	שורה {}
 Linear	ליניארי
 Linear Mipmap	מיפמאפ ליניארי
@@ -721,6 +731,8 @@ Maximize First	הגדלה למקסימום קודם
 Maximized	מוגדל למקסימום
 Maximum	מרבי
 Medium	בינוני
+Meets areas	פוגע באזורים
+Meets bodies	פוגע בגופים
 Mesh	רשת
 Message	הודעה
 MetalFX (Spatial - Fast)	MetalFX (מרחבי - מהיר)
@@ -853,6 +865,8 @@ Out	יציאה
 OutIn	יציאה ואז כניסה
 Outer radius	רדיוס חיצוני
 Outline	קו מתאר
+Outline colour	צבע קו מתאר
+Outline width	עובי קו מתאר
 Output	פלט
 Overdraw	ציור כפול
 Overflow	גלישה
@@ -870,6 +884,7 @@ Panorama	פנורמה
 Paper	נייר
 Parent	הורה
 Part of Nodalia · Creator	חלק מ־Nodalia · Creator
+Part of the way	חלק מהדרך
 Particle attractor	מושך חלקיקים
 Particle obstacle	מכשול לחלקיקים
 Particles	חלקיקים
@@ -1014,6 +1029,7 @@ Runs	פועל
 SDFGI Cascades	מדרגות SDFGI
 SDFGI Probes	בדיקות SDFGI
 SMAA (Average)	SMAA (בינוני)
+Same size far	גודל קבוע
 Sample	דגימה
 Save	שמירה
 Save as	שמירה בשם
@@ -1091,6 +1107,7 @@ Single	יחיד
 Size	גודל
 Size at the end	גודל בסוף
 Size over life	גודל לאורך החיים
+Skew	הטיה
 Skid marks	סימני החלקה
 Skip parent	דילוג על ההורה
 Skipped lines	שורות שדולגו
@@ -1143,6 +1160,7 @@ Starts in	מתחילה ב
 Starts slowly	מתחיל לאט
 State	מצב
 Static	סטטי
+Stays upright	נשארת ישרה
 Steepest	התלול ביותר
 Steering	היגוי
 Steers	פונה
@@ -1185,6 +1203,7 @@ Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
 Take it off the map	הסרה מהמפה
 Takes its colour	לוקח את צבעו
+Takes light	מקבל אור
 Takes the handles of every point away	מסיר את הידיות של כל הנקודות
 Takes their place	מחליפה אותן
 Tell whoever is connected	ליידע את כל המחוברים
@@ -1285,6 +1304,7 @@ This slider or bar changes	המחוון או הפס הזה משתנים
 This timer runs out	הטיימר הזה מסתיים
 This version of Orbe has no player for that system	בגרסה הזו של Orbe אין נגן למערכת הזו
 Three numbers	שלושה מספרים
+Through walls	דרך קירות
 Thumbnails	תמונות מוקטנות
 Tick	סימן
 Ticked	מסומן
@@ -1339,9 +1359,11 @@ Turn round	היפוך
 Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)
 Turned about the origin	מסובב סביב הראשית
+Turning speed	מהירות סיבוב
 Turns from	מסתובב מ
 Turns it too	גם מסתובב
 Turns like it	מסתובב כמוהו
+Turns smoothly	מסתובבת בעדינות
 Turns to	מסתובב אל
 Turns with the path	מסתובב עם הנתיב
 Twist	פיתול
@@ -1360,6 +1382,7 @@ Unshaded	ללא הצללה
 Until ready	עד מוכנות
 Untitled	ללא שם
 Untitled scene	סצנה ללא שם
+Up	למעלה
 Up to	עד
 Uppercase	אותיות גדולות
 Upright	זקוף
@@ -1432,6 +1455,7 @@ Whole numbers	מספרים שלמים
 Width	רוחב
 Width Controls Height	הרוחב קובע את הגובה
 Width curve	עקומת רוחב
+Width limit	רוחב מרבי
 Wind	רוח
 Window Menu	תפריט חלון
 Window controls	פקדי חלון

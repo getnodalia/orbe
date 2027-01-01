@@ -1703,7 +1703,42 @@ impl<'a> Painter<'a> {
         let text = self.string("text").to_string();
         let face = color(self.tree, self.at.node, "color").unwrap_or(FACE);
         self.whole("normal", self.at.size, face);
-        self.typed_in(self.at.size, &text);
+        let size = self.at.size;
+        let cross = orbe_ui::clear_width(self.tree, self.at.node, size);
+        self.typed_in(Vec2::new(size.x - cross, size.y), &text);
+        if cross > 0.0 {
+            let ink = self.ink("clear_button_color", HINT);
+            let y = (size.y - cross) / 2.0;
+            self.x_mark(size.x - cross - FIELD_PADDING / 2.0, y, cross, ink);
+        }
+    }
+
+    /// Two strokes that cross in a square of `side`.
+    fn x_mark(&mut self, x: f32, y: f32, side: f32, c: Color) {
+        let p = |x: f32, y: f32| Vec2::new(x * side, y * side);
+        let (low, high, wide) = (0.28, 0.72, 0.045);
+        // Whole from corner to corner, and the other way in two halves, so they never overlap.
+        let whole = [
+            p(low - wide, low + wide),
+            p(low + wide, low - wide),
+            p(high + wide, high - wide),
+            p(high - wide, high + wide),
+        ];
+        let first = [
+            p(high - wide, low - wide),
+            p(high + wide, low + wide),
+            p(0.5 + wide * 2.0, 0.5),
+            p(0.5, 0.5 - wide * 2.0),
+        ];
+        let second = [
+            p(0.5 - wide * 2.0, 0.5),
+            p(0.5, 0.5 + wide * 2.0),
+            p(low + wide, high + wide),
+            p(low - wide, high - wide),
+        ];
+        for stroke in [whole, first, second] {
+            self.shape(x, y, Shape::Polygon(stroke.to_vec()), c);
+        }
     }
 
     /// What a text field holds, with its caret and what is marked in it.

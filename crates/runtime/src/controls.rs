@@ -1108,7 +1108,11 @@ impl Controls {
                         }
                         Some(Kind::Field) => {
                             if let Some((p, size)) = local(tree, h) {
-                                self.write_at(tree, frame, h, size, p);
+                                let field = text_field(tree, h, size, frame.measure);
+                                match field.filter(|f| f.on_cross(tree, p)) {
+                                    Some(field) => field.clear(tree, &mut self.history, out),
+                                    None => self.write_at(tree, frame, h, size, p),
+                                }
                             }
                         }
                         Some(Kind::Number) => {

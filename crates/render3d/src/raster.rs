@@ -405,7 +405,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
             }
             let idx = (y - target.top) * target.width + x;
             let solid = match target.depth.get(idx) {
-                Some(&d) if depth < d => d,
+                Some(&d) if depth < d || skin.over => d,
                 _ => continue,
             };
             let (w0, w1, w2) = (l0 * a.inv_w, l1 * b.inv_w, l2 * c.inv_w);

@@ -79,6 +79,7 @@ Adds bars	Adaugă benzi
 Adds how it moves	Își adaugă mișcarea
 Adds its pose	Își adaugă poziția
 Adds light	Adaugă lumină
+Ahead	Înainte
 Air	Aer
 Air drag	Frecarea aerului
 Align	Aliniere
@@ -159,6 +160,7 @@ Behind walls	După pereți
 Below	Dedesubt
 Bend	Curbează
 Bends towards	Se îndoaie spre
+Beside	Alături
 Bevel	Teșitură
 Bilinear (Fastest)	Biliniar (cel mai rapid)
 Bilinear (Left and Right)	Biliniar (stânga și dreapta)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Cerc
 Clamp to Border	Fixare la bordură
 Clamp to Edge	Fixare la margine
+Clear button	Buton de ștergere
 Click	Clic
 Clip + Draw	Decupare + desenare
 Clip Only	Doar decupare
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu buton
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
+Draw order	Ordinea desenării
 Drawing	Desen
 Drive	Saturație
 Driven	Motoare
@@ -372,6 +376,7 @@ Dual Paraboloid	Paraboloid dual
 Duplicate	Duplică
 Dynamic	Dinamic
 Each foot goes to the ground under it, on stairs and slopes	Fiecare picior merge la solul de sub el, pe scări și pante
+Eases at edges	Încetinește la margini
 Echo	Ecou
 Edge fade	Estompare margine
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
 From 0 to 1 as x goes from one to the other, gently	Lin de la 0 la 1 când x merge de la unul la celălalt
+From inside	Din interior
 From one to the other	De la unul la celălalt
 From the bone	De la osul
 From, to	De la, până la
 Front	Față
+Front axis	Axa frontală
 Frozen	Înghețat
 Frustum	Trunchi de piramidă
 Full	Complet
@@ -616,6 +623,7 @@ It flies	Zboară
 It goes quieter while that bus sounds.	Se aude mai încet cât timp sună acea magistrală.
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
 Its colour	Culoarea lui
+Its place is	Locul ei este
 Its real size	Mărimea reală
 Its shapes	Formele sale
 Itself	Sine însuși
@@ -634,6 +642,7 @@ Keep Size	Păstrează dimensiunea
 Keep Width	Păstrează lățimea
 Keep the banner on screen	Păstrează bannerul pe ecran
 KeepActive	KeepActive
+Keeps in edges	Respectă marginile
 Keeps it in	Ține înăuntru
 Keeps its size	Își păstrează mărimea
 Keeps shape	Păstrează forma
@@ -678,6 +687,7 @@ Limited	Limitat
 Limiter	Limitator
 Line	Linie
 Line numbers	Numere de rând
+Line spacing	Spațiere rânduri
 Line {}	Linia {}
 Linear	Liniar
 Linear Mipmap	Mipmap liniar
@@ -721,6 +731,8 @@ Maximize First	Maximizează primul
 Maximized	Maximizat
 Maximum	Maxim
 Medium	Mediu
+Meets areas	Atinge zone
+Meets bodies	Atinge corpuri
 Mesh	Mesh
 Message	Mesaj
 MetalFX (Spatial - Fast)	MetalFX (spațial, rapid)
@@ -853,6 +865,8 @@ Out	Afară
 OutIn	OutIn
 Outer radius	Rază exterioară
 Outline	Contur
+Outline colour	Culoare contur
+Outline width	Grosime contur
 Output	Ieșire
 Overdraw	Desenare multiplă
 Overflow	Depășire
@@ -870,6 +884,7 @@ Panorama	Panoramă
 Paper	Hârtie
 Parent	Părinte
 Part of Nodalia · Creator	Parte din Nodalia · Creator
+Part of the way	Parte din drum
 Particle attractor	Atractor de particule
 Particle obstacle	Obstacol pentru particule
 Particles	Particule
@@ -1014,6 +1029,7 @@ Runs	Rulează
 SDFGI Cascades	Cascade SDFGI
 SDFGI Probes	Sonde SDFGI
 SMAA (Average)	SMAA (mediu)
+Same size far	Mărime fixă
 Sample	Eșantion
 Save	Salvează
 Save as	Salvează ca
@@ -1091,6 +1107,7 @@ Single	Simplu
 Size	Dimensiune
 Size at the end	Dimensiune la sfârșit
 Size over life	Dimensiune pe durata vieții
+Skew	Înclinare
 Skid marks	Urme de frânare
 Skip parent	Sari peste părinte
 Skipped lines	Rânduri sărite
@@ -1143,6 +1160,7 @@ Starts in	Începe în
 Starts slowly	Începe lent
 State	Stare
 Static	Static
+Stays upright	Rămâne dreaptă
 Steepest	Cel mai abrupt
 Steering	Direcție
 Steers	Virează
@@ -1185,6 +1203,7 @@ Take a node out of the game	Scoate un nod din joc
 Take a property to a value over time	Duce o proprietate la o valoare în timp
 Take it off the map	Scoate de pe hartă
 Takes its colour	Îi ia culoarea
+Takes light	Primește lumină
 Takes the handles of every point away	Scoate mânerele tuturor punctelor
 Takes their place	Le înlocuiește
 Tell whoever is connected	Spune celui conectat
@@ -1285,6 +1304,7 @@ This slider or bar changes	Acest glisor sau această bară se schimbă
 This timer runs out	Acest cronometru expiră
 This version of Orbe has no player for that system	Această versiune de Orbe nu are player pentru acel sistem
 Three numbers	Trei numere
+Through walls	Prin pereți
 Thumbnails	Miniaturi
 Tick	Bifă
 Ticked	Bifat
@@ -1339,9 +1359,11 @@ Turn round	Inversează
 Turn the piece (T)	Rotește piesa (T)
 Turned (°)	Înclinare (°)
 Turned about the origin	Rotit în jurul originii
+Turning speed	Viteza de rotire
 Turns from	Se întoarce de la
 Turns it too	Se și rotește
 Turns like it	Se rotește ca el
+Turns smoothly	Se rotește lin
 Turns to	Se întoarce la
 Turns with the path	Se întoarce odată cu calea
 Twist	Răsucire
@@ -1360,6 +1382,7 @@ Unshaded	Fără umbrire
 Until ready	Până este gata
 Untitled	Fără titlu
 Untitled scene	Scenă fără titlu
+Up	În sus
 Up to	Până la
 Uppercase	Majuscule
 Upright	Drept
@@ -1432,6 +1455,7 @@ Whole numbers	Numere întregi
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea
 Width curve	Curba lățimii
+Width limit	Lățime max.
 Wind	Vânt
 Window Menu	Meniul Fereastră
 Window controls	Comenzi ale ferestrei

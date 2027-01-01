@@ -55,7 +55,8 @@ pub fn local_transform(tree: &SceneTree, layout: Option<&Layout>, h: Handle<Node
         .unwrap_or(Vec2::ZERO);
     let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
     let rotation = num(tree.property(h, "rotation")).unwrap_or(0.0);
-    let mut own = Transform2D::from_rotation_scale_origin(rotation, scale, position);
+    let skew = num(tree.property(h, "skew")).unwrap_or(0.0);
+    let mut own = Transform2D::from_rotation_scale_skew_origin(rotation, scale, skew, position);
     if let Some(size) = placed.map(|p| p.size) {
         let fixed = vec2(tree, h, "pivot_offset").unwrap_or(Vec2::ZERO);
         let ratio = vec2(tree, h, "pivot_offset_ratio").unwrap_or(Vec2::ZERO);
@@ -111,8 +112,9 @@ pub use choices::{
     menus, submenu, unfolded, BarTitle, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
-    bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
-    is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
+    bar_thumb, bar_value, clear_width, dialog_buttons, field_caret, field_first, grabbed_fraction,
+    grabber, is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING,
+    GRABBER,
 };
 pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{link_at, shown_characters, Line, Look, Rich};

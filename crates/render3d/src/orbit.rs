@@ -348,9 +348,30 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
 /// or only about the vertical. Calling it again with another camera turns them anew.
 pub fn face_camera(scene: &mut Scene3d, camera: &Camera3d) {
     for object in &mut scene.objects {
-        let Some(facing) = object.facing else {
+        let Some(mut facing) = object.facing else {
             continue;
         };
+        if facing.same > 0.0 {
+            // As large as it is seen from one metre away.
+            let from = object.world.transform_point(Vec3::ZERO) - camera.stand();
+            let ahead = camera.world.transform_vector(-Vec3::Z).normalized();
+            let away = match camera.tall {
+                Some(tall) => tall * 0.5,
+                None => ahead.map_or(1.0, |way| from.dot(way)),
+            };
+            let now = if away.is_finite() {
+                away.max(1e-3)
+            } else {
+                1.0
+            };
+            let more = now / facing.same;
+            object.world = object.world * Mat4::from_scale(Vec3::new(more, more, more));
+            facing.same = now;
+            object.facing = Some(facing);
+        }
+        if facing.still {
+            continue;
+        }
         let back = camera.world.transform_vector(Vec3::Z);
         let turned = if facing.along {
             let up = object.world.transform_vector(Vec3::Y);

@@ -79,6 +79,7 @@ Adds bars	ამატებს ზოლებს
 Adds how it moves	უმატებს თავის მოძრაობას
 Adds its pose	უმატებს თავის პოზას
 Adds light	სინათლის დამატება
+Ahead	წინ
 Air	ჰაერი
 Air drag	ჰაერის წინაღობა
 Align	გასწორება
@@ -159,6 +160,7 @@ Behind walls	კედლების მიღმა
 Below	ქვემოთ
 Bend	მოღუნვა
 Bends towards	იხრება მხარეს
+Beside	გვერდით
 Bevel	ფასკუნჯი
 Bilinear (Fastest)	ბილინეარული (ყველაზე სწრაფი)
 Bilinear (Left and Right)	ბილინეარული (მარცხნივ და მარჯვნივ)
@@ -254,6 +256,7 @@ Circ	წრიული
 Circle	წრე
 Clamp to Border	საზღვარზე შეზღუდვა
 Clamp to Edge	კიდეზე შეზღუდვა
+Clear button	გასუფთავების ღილაკი
 Click	დაწკაპუნება
 Clip + Draw	ამოჭრა + ხატვა
 Clip Only	მხოლოდ ამოჭრა
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
 Drags up and down	იგლება ზემოთ და ქვემოთ
+Draw order	ხატვის რიგი
 Drawing	ნახატი
 Drive	გაჯერება
 Driven	წამყვანი
@@ -372,6 +376,7 @@ Dual Paraboloid	ორმაგი პარაბოლოიდი
 Duplicate	დუბლირება
 Dynamic	დინამიური
 Each foot goes to the ground under it, on stairs and slopes	თითოეული ფეხი მის ქვეშ მყოფ მიწაზე დგება, კიბეებსა და ფერდობებზე
+Eases at edges	ნელდება კიდეებთან
 Echo	ექო
 Edge fade	კიდის გაქრობა
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	ხახუნი
 From	დან
 From -1 to 1 between two actions	-1-დან 1-მდე ორ მოქმედებას შორის
 From 0 to 1 as x goes from one to the other, gently	0-დან 1-მდე რბილად, როცა x ერთიდან მეორეზე გადადის
+From inside	შიგნიდან
 From one to the other	ერთიდან მეორემდე
 From the bone	ძვლიდან
 From, to	დან, მდე
 Front	წინ
+Front axis	წინა ღერძი
 Frozen	გაყინული
 Frustum	ხედვის არე
 Full	სრული
@@ -616,6 +623,7 @@ It flies	დაფრინავს
 It goes quieter while that bus sounds.	ის წყნარდება, სანამ ის სალტე ჟღერს.
 It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
 Its colour	მისი ფერი
+Its place is	მისი ადგილია
 Its real size	ნამდვილი ზომა
 Its shapes	მისი ფორმები
 Itself	თავისით
@@ -634,6 +642,7 @@ Keep Size	ზომის შენარჩუნება
 Keep Width	სიგანის შენარჩუნება
 Keep the banner on screen	ბანერის ეკრანზე შენარჩუნება
 KeepActive	KeepActive
+Keeps in edges	იცავს კიდეებს
 Keeps it in	შიგნით ტოვებს
 Keeps its size	ინარჩუნებს ზომას
 Keeps shape	ფორმას ინახავს
@@ -678,6 +687,7 @@ Limited	შეზღუდული
 Limiter	ლიმიტერი
 Line	ხაზი
 Line numbers	სტრიქონის ნომრები
+Line spacing	სტრიქონთშორისი
 Line {}	ხაზი {}
 Linear	წრფივი
 Linear Mipmap	წრფივი მიპმაპი
@@ -721,6 +731,8 @@ Maximize First	ჯერ მაქსიმიზაცია
 Maximized	მაქსიმიზებული
 Maximum	მაქსიმუმი
 Medium	საშუალო
+Meets areas	ეხება არეებს
+Meets bodies	ეხება სხეულებს
 Mesh	მესჰი
 Message	შეტყობინება
 MetalFX (Spatial - Fast)	MetalFX (სივრცითი - სწრაფი)
@@ -853,6 +865,8 @@ Out	გასვლა
 OutIn	გასვლა-შესვლა
 Outer radius	გარე რადიუსი
 Outline	კონტური
+Outline colour	კონტურის ფერი
+Outline width	კონტურის სისქე
 Output	გამოსავალი
 Overdraw	გადახატვა
 Overflow	გადავსება
@@ -870,6 +884,7 @@ Panorama	პანორამა
 Paper	ქაღალდი
 Parent	მშობელი
 Part of Nodalia · Creator	Nodalia · Creator-ის ნაწილი
+Part of the way	გზის ნაწილი
 Particle attractor	ნაწილაკების მიმზიდველი
 Particle obstacle	ნაწილაკების დაბრკოლება
 Particles	ნაწილაკები
@@ -1014,6 +1029,7 @@ Runs	მუშაობს
 SDFGI Cascades	SDFGI კასკადები
 SDFGI Probes	SDFGI ზონდები
 SMAA (Average)	SMAA (საშუალო)
+Same size far	მუდმივი ზომა
 Sample	ნიმუში
 Save	შენახვა
 Save as	შენახვა როგორც
@@ -1091,6 +1107,7 @@ Single	ერთეული
 Size	ზომა
 Size at the end	ზომა ბოლოს
 Size over life	ზომა სიცოცხლის განმავლობაში
+Skew	დახრა
 Skid marks	საბურავის კვალი
 Skip parent	მშობლის გამოტოვება
 Skipped lines	გამოტოვებული სტრიქონები
@@ -1143,6 +1160,7 @@ Starts in	იწყება აქ
 Starts slowly	ნელა იწყება
 State	მდგომარეობა
 Static	სტატიკური
+Stays upright	რჩება სწორად
 Steepest	ყველაზე ციცაბო
 Steering	საჭე
 Steers	უხვევს
@@ -1185,6 +1203,7 @@ Take a node out of the game	კვანძის თამაშიდან �
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
 Take it off the map	რუკიდან მოხსნა
 Takes its colour	იღებს მის ფერს
+Takes light	იღებს სინათლეს
 Takes the handles of every point away	ხსნის ყველა წერტილის სახელურებს
 Takes their place	ცვლის მათ
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
@@ -1285,6 +1304,7 @@ This slider or bar changes	ეს სლაიდერი ან ზოლი �
 This timer runs out	ეს ტაიმერი ამოიწურება
 This version of Orbe has no player for that system	Orbe-ს ამ ვერსიას არ აქვს დამკვრელი ამ სისტემისთვის
 Three numbers	სამი რიცხვი
+Through walls	კედლებს მიღმა
 Thumbnails	მინიატურები
 Tick	ნიშანი
 Ticked	მონიშნული
@@ -1339,9 +1359,11 @@ Turn round	შებრუნება
 Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)
 Turned about the origin	სათავის გარშემო მობრუნებული
+Turning speed	ბრუნვის სიჩქარე
 Turns from	ბრუნავს საიდან
 Turns it too	ბრუნავსაც
 Turns like it	მასავით ტრიალებს
+Turns smoothly	რბილად ბრუნავს
 Turns to	ბრუნავს საით
 Turns with the path	ბრუნავს გზის მიხედვით
 Twist	ბრუნვა
@@ -1360,6 +1382,7 @@ Unshaded	ჩრდილების გარეშე
 Until ready	მზადყოფნამდე
 Untitled	უსათაურო
 Untitled scene	უსათაურო სცენა
+Up	ზემოთ
 Up to	მდე
 Uppercase	დიდი ასოები
 Upright	ვერტიკალური
@@ -1432,6 +1455,7 @@ Whole numbers	მთელი რიცხვები
 Width	სიგანე
 Width Controls Height	სიგანე აკონტროლებს სიმაღლეს
 Width curve	სიგანის მრუდი
+Width limit	მაქს. სიგანე
 Wind	ქარი
 Window Menu	ფანჯრის მენიუ
 Window controls	ფანჯრის მართვის ღილაკები

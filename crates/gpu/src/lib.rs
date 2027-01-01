@@ -275,7 +275,7 @@ impl Gpu {
     ) -> Result<Gpu, GpuError> {
         let invalid = device.push_error_scope(wgpu::ErrorFilter::Validation);
         let gpu = Gpu {
-            space: three::Pipelines::new(&device),
+            space: three::Pipelines::new(&device, software),
             flat: flat::Pipelines::new(&device),
             present: present::Pipelines::new(&device),
             pictures: Default::default(),
@@ -355,13 +355,65 @@ impl Gpu {
         Ok(gpu_texture.create_view(&wgpu::TextureViewDescriptor::default()))
     }
 
-    /// Whether the adapter is a software implementation running on the processor, which is no
+    /// Uploads `texture` with all its halves, in numbers of 16 bits that the card mixes by itself.
+    fn upload_fine(&self, texture: &Texture, max_side: u32) -> Result<wgpu::TextureView, GpuError> {
+        let (w, h) = (texture.width(), texture.height());
+        if w > max_side || h > max_side {
+            return Err(GpuError::Image(RenderError::TooLarge));
+        }
+        let on_card = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("orbe 3d picture"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: w.max(h).max(1).ilog2() + 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba16Float,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let write = |level: u32, picture: &Texture| {
+            let all = picture.texels().as_flattened().iter();
+            let data: Vec<u8> = all.flat_map(|f| half(*f).to_le_bytes()).collect();
+            let (width, height) = (picture.width(), picture.height());
+            self.queue.write_texture(
+                wgpu::TexelCopyTextureInfo {
+                    mip_level: level,
+                    ..on_card.as_image_copy()
+                },
+                &data,
+                wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(width * 8),
+                    rows_per_image: Some(height),
+                },
+                wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+            );
+        };
+        write(0, texture);
+        let mut last = texture.halved();
+        for level in 1.. {
+            let Some(picture) = last else { break };
+            write(level, &picture);
+            last = picture.halved();
+        }
+        Ok(on_card.create_view(&wgpu::TextureViewDescriptor::default()))
+    }
+
     /// Whether a scene is drawn at twice the size for smooth edges, when it is not too large. It
     /// is until told otherwise; without it a picture takes a fourth of the work.
     pub fn set_smooth(&mut self, smooth: bool) {
         self.smooth = smooth;
     }
 
+    /// Whether the adapter is a software implementation running on the processor, which is no
     /// faster than the CPU renderer.
     pub fn is_software(&self) -> bool {
         self.software
@@ -447,12 +499,56 @@ impl Gpu {
     }
 }
 
+/// `v` in 16 bits, to the nearest; what does not fit is as large as can be, and what is not a
+/// number is nothing.
+fn half(v: f32) -> u16 {
+    let bits = v.abs().min(65504.0).to_bits();
+    let sign = if v.is_sign_negative() { 0x8000 } else { 0 };
+    if v.is_nan() || bits < 0x3300_0000 {
+        return 0;
+    }
+    let exponent = bits >> 23;
+    let (from, places) = if exponent < 113 {
+        // Too small for an exponent of its own.
+        ((bits & 0x7f_ffff) | 0x80_0000, 126 - exponent)
+    } else {
+        (bits - (112 << 23), 13)
+    };
+    let (kept, rest, middle) = (
+        from >> places,
+        from & ((1 << places) - 1),
+        1 << (places - 1),
+    );
+    let up = rest > middle || (rest == middle && kept & 1 == 1);
+    sign | (kept + u32::from(up)) as u16
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     // WebGL refuses any other size, and a game in a web page would then be drawn without the
     // card, a frame every few seconds.
+    #[test]
+    fn sixteen_bits_keep_a_number() {
+        for (v, bits) in [
+            (0.0, 0),
+            (1.0, 0x3c00),
+            (-2.0, 0xc000),
+            (0.5, 0x3800),
+            (65504.0, 0x7bff),
+            (1.0e9, 0x7bff),
+            (f32::INFINITY, 0x7bff),
+            (f32::NAN, 0),
+            (5.960_464_5e-8, 1),
+            (6.103_515_6e-5, 0x0400),
+            (0.333_251_95, 0x3555),
+            (1.0e-30, 0),
+        ] {
+            assert_eq!(super::half(v), bits, "{v}");
+        }
+    }
+
     #[test]
     fn every_shader_suits_webgl() {
         for source in [flat::shaders(), three::shaders(), coat::shaders()].concat() {

@@ -79,6 +79,7 @@ Adds bars	Lägger till band
 Adds how it moves	Lägger till sin rörelse
 Adds its pose	Lägger till sin pose
 Adds light	Lägger till ljus
+Ahead	Framåt
 Air	Luft
 Air drag	Luftmotstånd
 Align	Justera
@@ -159,6 +160,7 @@ Behind walls	Bakom väggar
 Below	Nedanför
 Bend	Böj
 Bends towards	Böjs mot
+Beside	Bredvid
 Bevel	Fas
 Bilinear (Fastest)	Bilinjär (snabbast)
 Bilinear (Left and Right)	Bilinjär (vänster och höger)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Cirkel
 Clamp to Border	Fäst vid kant
 Clamp to Edge	Fäst vid kant
+Clear button	Rensa-knapp
 Click	Klick
 Clip + Draw	Klipp + rita
 Clip Only	Endast klipp
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra 
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
+Draw order	Ritordning
 Drawing	Teckning
 Drive	Överstyrning
 Driven	Drivande
@@ -372,6 +376,7 @@ Dual Paraboloid	Dubbel paraboloid
 Duplicate	Duplicera
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Varje fot går till marken under den, i trappor och sluttningar
+Eases at edges	Bromsar vid kanten
 Echo	Eko
 Edge fade	Kantutjämning
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
 From 0 to 1 as x goes from one to the other, gently	Mjukt från 0 till 1 medan x går från den ena till den andra
+From inside	Inifrån
 From one to the other	Från den ena till den andra
 From the bone	Från benet
 From, to	Från, till
 Front	Framifrån
+Front axis	Frontaxel
 Frozen	Fryst
 Frustum	Stympad pyramid
 Full	Full
@@ -616,6 +623,7 @@ It flies	Den flyger
 It goes quieter while that bus sounds.	Den blir tystare medan den bussen låter.
 It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
 Its colour	Dess färg
+Its place is	Dess plats är
 Its real size	Den verkliga storleken
 Its shapes	Dess former
 Itself	Sig själv
@@ -634,6 +642,7 @@ Keep Size	Behåll storlek
 Keep Width	Behåll bredd
 Keep the banner on screen	Håll bannern på skärmen
 KeepActive	KeepActive
+Keeps in edges	Håller kanterna
 Keeps it in	Håller inne
 Keeps its size	Behåller sin storlek
 Keeps shape	Håller formen
@@ -678,6 +687,7 @@ Limited	Begränsad
 Limiter	Limiter
 Line	Linje
 Line numbers	Radnummer
+Line spacing	Radavstånd
 Line {}	Rad {}
 Linear	Linjär
 Linear Mipmap	Linjär mipmap
@@ -721,6 +731,8 @@ Maximize First	Maximera först
 Maximized	Maximerad
 Maximum	Högst
 Medium	Medel
+Meets areas	Träffar områden
+Meets bodies	Träffar kroppar
 Mesh	Mesh
 Message	Meddelande
 MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
@@ -853,6 +865,8 @@ Out	Ut
 OutIn	OutIn
 Outer radius	Yttre radie
 Outline	Kontur
+Outline colour	Konturfärg
+Outline width	Konturbredd
 Output	Utdata
 Overdraw	Överritning
 Overflow	Överflöd
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Papper
 Parent	Förälder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Part of the way	Del av vägen
 Particle attractor	Partikelattraktor
 Particle obstacle	Partikelhinder
 Particles	Partiklar
@@ -1014,6 +1029,7 @@ Runs	Körs
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-sonder
 SMAA (Average)	SMAA (medel)
+Same size far	Fast storlek
 Sample	Sampel
 Save	Spara
 Save as	Spara som
@@ -1091,6 +1107,7 @@ Single	Enkel
 Size	Storlek
 Size at the end	Storlek i slutet
 Size over life	Storlek under livstiden
+Skew	Skevhet
 Skid marks	Bromsspår
 Skip parent	Hoppa över förälder
 Skipped lines	Överhoppade rader
@@ -1143,6 +1160,7 @@ Starts in	Börjar i
 Starts slowly	Startar långsamt
 State	Tillstånd
 Static	Statisk
+Stays upright	Förblir upprätt
 Steepest	Brantast
 Steering	Styrning
 Steers	Svänger
@@ -1185,6 +1203,7 @@ Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
 Take it off the map	Ta bort från kartan
 Takes its colour	Tar dess färg
+Takes light	Tar emot ljus
 Takes the handles of every point away	Tar bort handtagen på alla punkter
 Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
@@ -1285,6 +1304,7 @@ This slider or bar changes	Det här reglaget eller stapeln ändras
 This timer runs out	Den här timern går ut
 This version of Orbe has no player for that system	Den här versionen av Orbe har ingen spelare för det systemet
 Three numbers	Tre tal
+Through walls	Genom väggar
 Thumbnails	Miniatyrer
 Tick	Bock
 Ticked	Ikryssad
@@ -1339,9 +1359,11 @@ Turn round	Vänd
 Turn the piece (T)	Vrid biten (T)
 Turned (°)	Vriden (°)
 Turned about the origin	Vriden runt origo
+Turning speed	Vridhastighet
 Turns from	Vänder från
 Turns it too	Vrider också
 Turns like it	Vrider sig som den
+Turns smoothly	Vrids mjukt
 Turns to	Vänder till
 Turns with the path	Vänder med vägen
 Twist	Vrid
@@ -1360,6 +1382,7 @@ Unshaded	Oskuggad
 Until ready	Tills klar
 Untitled	Namnlös
 Untitled scene	Namnlös scen
+Up	Uppåt
 Up to	Upp till
 Uppercase	Versaler
 Upright	Upprätt
@@ -1432,6 +1455,7 @@ Whole numbers	Heltal
 Width	Bredd
 Width Controls Height	Bredd styr höjd
 Width curve	Breddkurva
+Width limit	Maxbredd
 Wind	Vind
 Window Menu	Fönstermeny
 Window controls	Fönsterkontroller

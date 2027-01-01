@@ -79,6 +79,7 @@ Adds bars	Додає смуги
 Adds how it moves	Додає свій рух
 Adds its pose	Додає свою позу
 Adds light	Додає світло
+Ahead	Уперед
 Air	Повітря
 Air drag	Опір повітря
 Align	Вирівняти
@@ -159,6 +160,7 @@ Behind walls	За стінами
 Below	Нижче
 Bend	Зігнути
 Bends towards	Згинається до
+Beside	Збоку
 Bevel	Фаска
 Bilinear (Fastest)	Білінійна (найшвидша)
 Bilinear (Left and Right)	Білінійна (ліворуч і праворуч)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Коло
 Clamp to Border	Прив'язати до межі
 Clamp to Edge	Прив'язати до краю
+Clear button	Кнопка очищення
 Click	Клацання
 Clip + Draw	Обрізання + малювання
 Clip Only	Лише обрізання
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб мал�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
+Draw order	Порядок малювання
 Drawing	Малюнок
 Drive	Перевантаження
 Driven	Ведуче
@@ -372,6 +376,7 @@ Dual Paraboloid	Подвійний параболоїд
 Duplicate	Дублювати
 Dynamic	Динамічний
 Each foot goes to the ground under it, on stairs and slopes	Кожна нога стає на землю під нею, на сходах і схилах
+Eases at edges	Гальмує біля країв
 Echo	Відлуння
 Edge fade	Згасання краю
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Тертя
 From	Від
 From -1 to 1 between two actions	Від -1 до 1 між двома діями
 From 0 to 1 as x goes from one to the other, gently	Плавно від 0 до 1, поки x іде від одного до іншого
+From inside	Зсередини
 From one to the other	Від одного до іншого
 From the bone	Від кістки
 From, to	Від, до
 Front	Спереду
+Front axis	Передня вісь
 Frozen	Заморожено
 Frustum	Усічена піраміда
 Full	Повний
@@ -616,6 +623,7 @@ It flies	Летить
 It goes quieter while that bus sounds.	Тихішає, поки звучить та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
 Its colour	Його колір
+Its place is	Її місце
 Its real size	Справжній розмір
 Its shapes	Його форми
 Itself	Себе
@@ -634,6 +642,7 @@ Keep Size	Зберігати розмір
 Keep Width	Зберігати ширину
 Keep the banner on screen	Тримати банер на екрані
 KeepActive	KeepActive
+Keeps in edges	Тримається країв
 Keeps it in	Тримає всередині
 Keeps its size	Зберігає розмір
 Keeps shape	Тримає форму
@@ -678,6 +687,7 @@ Limited	Обмежено
 Limiter	Лімітер
 Line	Лінія
 Line numbers	Номери рядків
+Line spacing	Міжрядковий
 Line {}	Рядок {}
 Linear	Лінійний
 Linear Mipmap	Лінійний mipmap
@@ -721,6 +731,8 @@ Maximize First	Розгорнути першим
 Maximized	Розгорнуто
 Maximum	Найбільше
 Medium	Середній
+Meets areas	Торкається зон
+Meets bodies	Торкається тіл
 Mesh	Меш
 Message	Повідомлення
 MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
@@ -853,6 +865,8 @@ Out	Назовні
 OutIn	OutIn
 Outer radius	Зовнішній радіус
 Outline	Контур
+Outline colour	Колір контуру
+Outline width	Товщина контуру
 Output	Вивід
 Overdraw	Перемальовування
 Overflow	Переповнення
@@ -870,6 +884,7 @@ Panorama	Панорама
 Paper	Папір
 Parent	Батько
 Part of Nodalia · Creator	Частина Nodalia · Creator
+Part of the way	Частина шляху
 Particle attractor	Атрактор частинок
 Particle obstacle	Перешкода для частинок
 Particles	Частинки
@@ -1014,6 +1029,7 @@ Runs	Працює
 SDFGI Cascades	Каскади SDFGI
 SDFGI Probes	Зонди SDFGI
 SMAA (Average)	SMAA (середньо)
+Same size far	Сталий розмір
 Sample	Вибірка
 Save	Зберегти
 Save as	Зберегти як
@@ -1091,6 +1107,7 @@ Single	Одиничний
 Size	Розмір
 Size at the end	Розмір наприкінці
 Size over life	Розмір протягом життя
+Skew	Скіс
 Skid marks	Сліди шин
 Skip parent	Пропустити батька
 Skipped lines	Пропущено рядків
@@ -1143,6 +1160,7 @@ Starts in	Починає з
 Starts slowly	Починається повільно
 State	Стан
 Static	Статичний
+Stays upright	Лишається рівною
 Steepest	Найкрутіший
 Steering	Кермування
 Steers	Повертає
@@ -1185,6 +1203,7 @@ Take a node out of the game	Вилучити вузол із гри
 Take a property to a value over time	Поступово довести властивість до значення
 Take it off the map	Прибрати з карти
 Takes its colour	Бере її колір
+Takes light	Приймає світло
 Takes the handles of every point away	Прибирає важелі всіх точок
 Takes their place	Замінює їх
 Tell whoever is connected	Повідомити підключеному
@@ -1285,6 +1304,7 @@ This slider or bar changes	Цей повзунок або смуга зміню�
 This timer runs out	Цей таймер спливає
 This version of Orbe has no player for that system	Ця версія Orbe не має програвача для цієї системи
 Three numbers	Три числа
+Through walls	Крізь стіни
 Thumbnails	Мініатюри
 Tick	Галочка
 Ticked	З позначкою
@@ -1339,9 +1359,11 @@ Turn round	Розвернути
 Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
 Turned about the origin	Повернуто навколо початку координат
+Turning speed	Швидкість повороту
 Turns from	Повертається від
 Turns it too	І повертає
 Turns like it	Повертається як він
+Turns smoothly	Плавний поворот
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
 Twist	Закручування
@@ -1360,6 +1382,7 @@ Unshaded	Без затінення
 Until ready	Доки не буде готово
 Untitled	Без назви
 Untitled scene	Сцена без назви
+Up	Угору
 Up to	До
 Uppercase	Великі літери
 Upright	Прямо
@@ -1432,6 +1455,7 @@ Whole numbers	Цілі числа
 Width	Ширина
 Width Controls Height	Ширина визначає висоту
 Width curve	Крива ширини
+Width limit	Макс. ширина
 Wind	Вітер
 Window Menu	Меню вікна
 Window controls	Керування вікном

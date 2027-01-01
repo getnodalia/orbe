@@ -194,12 +194,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "Camera2D",
         &[
-            "anchor_mode",
-            "ignore_rotation",
             "process_callback",
-            "limit_smoothed",
-            "rotation_smoothing_enabled",
-            "rotation_smoothing_speed",
             "editor_draw_screen",
             "editor_draw_limits",
             "editor_draw_drag_margin",
@@ -582,17 +577,10 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "Label3D",
         &[
-            "shaded",
-            "no_depth_test",
-            "fixed_size",
             "alpha_hash_scale",
             "alpha_antialiasing_mode",
             "alpha_antialiasing_edge",
-            "render_priority",
             "outline_render_priority",
-            "outline_modulate",
-            "outline_size",
-            "line_spacing",
             "autowrap_trim_flags",
             "justification_flags",
             "text_direction",
@@ -681,7 +669,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "context_menu_enabled",
             "emoji_menu_enabled",
             "backspace_deletes_composite_character_enabled",
-            "clear_button_enabled",
             "shortcut_keys_enabled",
             "middle_mouse_paste_enabled",
             "deselect_on_focus_loss_enabled",
@@ -825,7 +812,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "editor_description",
         ],
     ),
-    ("Node2D", &["skew"]),
     (
         "Node3D",
         &[
@@ -913,11 +899,10 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     ("ParallaxBackground", &["scroll_ignore_camera_zoom"]),
     ("Path2D", &["curve"]),
     ("Path3D", &["curve", "debug_custom_color"]),
-    ("PathFollow2D", &["progress_ratio", "cubic_interp"]),
+    ("PathFollow2D", &["cubic_interp"]),
     (
         "PathFollow3D",
         &[
-            "progress_ratio",
             "rotation_mode",
             "use_model_front",
             "cubic_interp",
@@ -981,11 +966,9 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
         "ProgressBar",
         &["indeterminate", "editor_preview_indeterminate"],
     ),
-    ("RayCast2D", &["hit_from_inside"]),
     (
         "RayCast3D",
         &[
-            "hit_from_inside",
             "hit_back_faces",
             "debug_shape_custom_color",
             "debug_shape_thickness",
@@ -1157,13 +1140,9 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "SpriteBase3D",
         &[
-            "shaded",
-            "no_depth_test",
-            "fixed_size",
             "alpha_hash_scale",
             "alpha_antialiasing_mode",
             "alpha_antialiasing_edge",
-            "render_priority",
         ],
     ),
     ("StaticBody2D", &["physics_material_override"]),

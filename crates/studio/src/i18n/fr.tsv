@@ -79,6 +79,7 @@ Adds bars	Ajoute des bandes
 Adds how it moves	Ajoute son mouvement
 Adds its pose	Ajoute sa pose
 Adds light	Ajoute de la lumière
+Ahead	Devant
 Air	Air
 Air drag	Frein de l’air
 Align	Aligner
@@ -159,6 +160,7 @@ Behind walls	Derrière un mur
 Below	En dessous
 Bend	Courber
 Bends towards	Se plie vers
+Beside	À côté
 Bevel	Biseau
 Bilinear (Fastest)	Bilinéaire (le plus rapide)
 Bilinear (Left and Right)	Bilinéaire (gauche et droite)
@@ -254,6 +256,7 @@ Circ	Circulaire
 Circle	Cercle
 Clamp to Border	Serrer sur la bordure
 Clamp to Edge	Serrer sur le bord
+Clear button	Bouton effacer
 Click	Clic
 Clip + Draw	Découper + dessiner
 Clip Only	Découper uniquement
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Glisser pour peindre, clic dro
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Glisser pour tourner, Maj+glisser pour déplacer, Ctrl+glisser pour choisir, molette pour zoomer
 Drags sideways	Glisse latéralement
 Drags up and down	Glisse de haut en bas
+Draw order	Ordre de dessin
 Drawing	Dessin
 Drive	Saturation
 Driven	Motrice
@@ -372,6 +376,7 @@ Dual Paraboloid	Paraboloïde double
 Duplicate	Dupliquer
 Dynamic	Dynamique
 Each foot goes to the ground under it, on stairs and slopes	Chaque pied va au sol qu’il a dessous, dans les escaliers et les pentes
+Eases at edges	Ralentit aux bords
 Echo	Écho
 Edge fade	Fondu des bords
 Edgecentered	Centré sur le bord
@@ -483,10 +488,12 @@ Friction	Frottement
 From	De
 From -1 to 1 between two actions	De -1 à 1 entre deux actions
 From 0 to 1 as x goes from one to the other, gently	De 0 à 1 en douceur quand x va de l’un à l’autre
+From inside	De l’intérieur
 From one to the other	De l’un à l’autre
 From the bone	À partir de l’os
 From, to	De, à
 Front	Devant
+Front axis	Axe avant
 Frozen	Figé
 Frustum	Tronc de pyramide
 Full	Plein
@@ -616,6 +623,7 @@ It flies	Elle vole
 It goes quieter while that bus sounds.	Il baisse tant que ce bus sonne.
 It never happens by itself: give it a condition or let it wait for the end.	Cela n’arrive jamais tout seul : donnez une condition ou faites attendre la fin.
 Its colour	Sa couleur
+Its place is	Sa place est
 Its real size	Sa taille réelle
 Its shapes	Ses formes
 Itself	Lui-même
@@ -634,6 +642,7 @@ Keep Size	Conserver la taille
 Keep Width	Conserver la largeur
 Keep the banner on screen	Garder la bannière à l'écran
 KeepActive	KeepActive
+Keeps in edges	Respecte les bords
 Keeps it in	Garde dedans
 Keeps its size	Garde sa taille
 Keeps shape	Garde sa forme
@@ -678,6 +687,7 @@ Limited	Limité
 Limiter	Limiteur
 Line	Ligne
 Line numbers	Numéros de ligne
+Line spacing	Interligne
 Line {}	Ligne {}
 Linear	Linéaire
 Linear Mipmap	Mipmap linéaire
@@ -721,6 +731,8 @@ Maximize First	Maximiser d'abord
 Maximized	Maximisée
 Maximum	Maximum
 Medium	Moyen
+Meets areas	Touche les zones
+Meets bodies	Touche les corps
 Mesh	Maillage
 Message	Message
 MetalFX (Spatial - Fast)	MetalFX (spatial - rapide)
@@ -853,6 +865,8 @@ Out	Sortie
 OutIn	Sortie puis entrée
 Outer radius	Rayon extérieur
 Outline	Contour
+Outline colour	Couleur contour
+Outline width	Épaisseur contour
 Output	Sortie
 Overdraw	Surdessin
 Overflow	Débordement
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Papier
 Parent	Parent
 Part of Nodalia · Creator	Élément de Nodalia · Creator
+Part of the way	Part du trajet
 Particle attractor	Attracteur de particules
 Particle obstacle	Obstacle à particules
 Particles	Particules
@@ -1014,6 +1029,7 @@ Runs	Fonctionne
 SDFGI Cascades	Cascades SDFGI
 SDFGI Probes	Sondes SDFGI
 SMAA (Average)	SMAA (moyen)
+Same size far	Taille fixe
 Sample	Échantillon
 Save	Enregistrer
 Save as	Enregistrer sous
@@ -1091,6 +1107,7 @@ Single	Simple
 Size	Taille
 Size at the end	Taille à la fin
 Size over life	Taille au fil de la vie
+Skew	Inclinaison
 Skid marks	Traces de pneus
 Skip parent	Ignorer le parent
 Skipped lines	Lignes sautées
@@ -1143,6 +1160,7 @@ Starts in	Commence par
 Starts slowly	Démarre lentement
 State	État
 Static	Statique
+Stays upright	Reste droite
 Steepest	Le plus raide
 Steering	Direction
 Steers	Braque
@@ -1185,6 +1203,7 @@ Take a node out of the game	Retirer un nœud du jeu
 Take a property to a value over time	Faire passer une propriété à une valeur au fil du temps
 Take it off the map	Retirer de la carte
 Takes its colour	Prend sa couleur
+Takes light	Reçoit la lumière
 Takes the handles of every point away	Retire les poignées de tous les points
 Takes their place	Les remplace
 Tell whoever is connected	Prévenir tous les connectés
@@ -1285,6 +1304,7 @@ This slider or bar changes	Ce curseur ou cette barre change
 This timer runs out	Ce minuteur arrive à zéro
 This version of Orbe has no player for that system	Cette version d’Orbe n’a pas de lecteur pour ce système
 Three numbers	Trois nombres
+Through walls	À travers les murs
 Thumbnails	Miniatures
 Tick	Coche
 Ticked	Coché
@@ -1339,9 +1359,11 @@ Turn round	Inverser
 Turn the piece (T)	Tourner la pièce (T)
 Turned (°)	Inclinaison (°)
 Turned about the origin	Tourné autour de l’origine
+Turning speed	Vitesse de rotation
 Turns from	Tourne de
 Turns it too	Tourne aussi
 Turns like it	Tourne comme lui
+Turns smoothly	Tourne en douceur
 Turns to	Tourne vers
 Turns with the path	Tourne avec le chemin
 Twist	Torsion
@@ -1360,6 +1382,7 @@ Unshaded	Sans ombrage
 Until ready	Jusqu'à ce qu'il soit prêt
 Untitled	Sans titre
 Untitled scene	Scène sans titre
+Up	Vers le haut
 Up to	Jusqu’à
 Uppercase	Majuscules
 Upright	Debout
@@ -1432,6 +1455,7 @@ Whole numbers	Nombres entiers
 Width	Largeur
 Width Controls Height	La largeur détermine la hauteur
 Width curve	Courbe de largeur
+Width limit	Largeur max.
 Wind	Vent
 Window Menu	Menu Fenêtre
 Window controls	Commandes de fenêtre

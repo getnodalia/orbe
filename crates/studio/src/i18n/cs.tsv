@@ -79,6 +79,7 @@ Adds bars	Přidá pruhy
 Adds how it moves	Přidá svůj pohyb
 Adds its pose	Přidá svou pózu
 Adds light	Přidává světlo
+Ahead	Dopředu
 Air	Vzduch
 Air drag	Odpor vzduchu
 Align	Zarovnat
@@ -159,6 +160,7 @@ Behind walls	Za zdmi
 Below	Dole
 Bend	Ohnout
 Bends towards	Ohýbá se k
+Beside	Stranou
 Bevel	Zkosení
 Bilinear (Fastest)	Bilineární (nejrychlejší)
 Bilinear (Left and Right)	Bilineární (vlevo a vpravo)
@@ -254,6 +256,7 @@ Circ	Kruhové
 Circle	Kruh
 Clamp to Border	Ořezat na okraj
 Clamp to Edge	Ořezat k hraně
+Clear button	Tlačítko vymazání
 Click	Kliknutí
 Clip + Draw	Oříznout + kreslit
 Clip Only	Pouze oříznout
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým t
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
+Draw order	Pořadí kreslení
 Drawing	Kresba
 Drive	Přebuzení
 Driven	Poháněné
@@ -372,6 +376,7 @@ Dual Paraboloid	Duální paraboloid
 Duplicate	Duplikovat
 Dynamic	Dynamické
 Each foot goes to the ground under it, on stairs and slopes	Každá noha jde na zem pod sebou, na schodech i svazích
+Eases at edges	Zpomalí u okrajů
 Echo	Ozvěna
 Edge fade	Vyblednutí okrajů
 Edgecentered	Střed hrany
@@ -483,10 +488,12 @@ Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
 From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 pozvolna, jak x jde od jednoho k druhému
+From inside	Zevnitř
 From one to the other	Od jednoho k druhému
 From the bone	Od kosti
 From, to	Od, do
 Front	Zepředu
+Front axis	Přední osa
 Frozen	Zmrazeno
 Frustum	Komolý jehlan
 Full	Plné
@@ -616,6 +623,7 @@ It flies	Letí
 It goes quieter while that bus sounds.	Ztiší se, dokud ta sběrnice hraje.
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
 Its colour	Jeho barva
+Its place is	Její místo je
 Its real size	Skutečná velikost
 Its shapes	Jeho tvary
 Itself	Sám ze sebe
@@ -634,6 +642,7 @@ Keep Size	Zachovat velikost
 Keep Width	Zachovat šířku
 Keep the banner on screen	Ponechat banner na obrazovce
 KeepActive	KeepActive
+Keeps in edges	Drží se okrajů
 Keeps it in	Drží uvnitř
 Keeps its size	Zachová velikost
 Keeps shape	Drží tvar
@@ -678,6 +687,7 @@ Limited	Omezené
 Limiter	Limiter
 Line	Čára
 Line numbers	Čísla řádků
+Line spacing	Řádkování
 Line {}	Řádek {}
 Linear	Lineární
 Linear Mipmap	Lineární mipmapa
@@ -721,6 +731,8 @@ Maximize First	Nejprve maximalizovat
 Maximized	Maximalizováno
 Maximum	Maximum
 Medium	Střední
+Meets areas	Naráží na oblasti
+Meets bodies	Naráží na tělesa
 Mesh	Síť
 Message	Zpráva
 MetalFX (Spatial - Fast)	MetalFX (prostorové - rychlé)
@@ -853,6 +865,8 @@ Out	Ven
 OutIn	Ven a pak dovnitř
 Outer radius	Vnější poloměr
 Outline	Obrys
+Outline colour	Barva obrysu
+Outline width	Tloušťka obrysu
 Output	Výstup
 Overdraw	Překreslení
 Overflow	Přetečení
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Papír
 Parent	Rodič
 Part of Nodalia · Creator	Součást Nodalia · Creator
+Part of the way	Část cesty
 Particle attractor	Atraktor částic
 Particle obstacle	Překážka pro částice
 Particles	Částice
@@ -1014,6 +1029,7 @@ Runs	Běží
 SDFGI Cascades	Kaskády SDFGI
 SDFGI Probes	Sondy SDFGI
 SMAA (Average)	SMAA (střední)
+Same size far	Stálá velikost
 Sample	Vzorek
 Save	Uložit
 Save as	Uložit jako
@@ -1091,6 +1107,7 @@ Single	Jednoduché
 Size	Velikost
 Size at the end	Velikost na konci
 Size over life	Velikost během života
+Skew	Zkosení
 Skid marks	Stopy smyku
 Skip parent	Přeskočit rodiče
 Skipped lines	Přeskočené řádky
@@ -1143,6 +1160,7 @@ Starts in	Začíná v
 Starts slowly	Začíná pomalu
 State	Stav
 Static	Statické
+Stays upright	Zůstává rovně
 Steepest	Nejstrmější
 Steering	Řízení
 Steers	Zatáčí
@@ -1185,6 +1203,7 @@ Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
 Take it off the map	Odebrat z mapy
 Takes its colour	Převezme barvu
+Takes light	Přijímá světlo
 Takes the handles of every point away	Odebere táhla všech bodů
 Takes their place	Nahradí je
 Tell whoever is connected	Informovat všechny připojené
@@ -1285,6 +1304,7 @@ This slider or bar changes	Tento posuvník nebo lišta se mění
 This timer runs out	Tento časovač doběhne
 This version of Orbe has no player for that system	Tato verze Orbe nemá přehrávač pro tento systém
 Three numbers	Tři čísla
+Through walls	Skrz stěny
 Thumbnails	Náhledy
 Tick	Zaškrtnutí
 Ticked	Zaškrtnuto
@@ -1339,9 +1359,11 @@ Turn round	Otočit
 Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)
 Turned about the origin	Otočeno kolem počátku
+Turning speed	Rychlost otáčení
 Turns from	Otáčí se z
 Turns it too	Také otáčí
 Turns like it	Otáčí se jako on
+Turns smoothly	Plynulé otáčení
 Turns to	Otáčí se do
 Turns with the path	Otáčí se s cestou
 Twist	Zkroucení
@@ -1360,6 +1382,7 @@ Unshaded	Bez stínování
 Until ready	Dokud nebude připraveno
 Untitled	Bez názvu
 Untitled scene	Scéna bez názvu
+Up	Nahoru
 Up to	Až do
 Uppercase	Velká písmena
 Upright	Vzpřímené
@@ -1432,6 +1455,7 @@ Whole numbers	Celá čísla
 Width	Šířka
 Width Controls Height	Šířka určuje výšku
 Width curve	Křivka šířky
+Width limit	Max. šířka
 Wind	Vítr
 Window Menu	Nabídka Okno
 Window controls	Ovládací prvky okna

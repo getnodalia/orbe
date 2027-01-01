@@ -84,6 +84,8 @@ fn sample(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
     return smooth_at(map, fract(uv) * vec2<f32>(dims), dims);
 }
 
+fn sample_seen(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> { return sample(map, uv); }
+
 // What was drawn before, at a place of the screen.
 fn coat_behind(at: vec2<f32>) -> vec3<f32> {
     let dims = vec2<i32>(textureDimensions(behind_map));
@@ -217,7 +219,7 @@ impl Gpu {
         let layouts = [
             Some(&self.flat.frame_layout),
             Some(&self.flat.texture_layout),
-            Some(&self.space.layouts.coat),
+            Some(&self.space.layouts.flat_coat),
         ];
         let made = pipeline(
             &self.device,
@@ -269,7 +271,7 @@ impl Gpu {
         let entries: Vec<_> = std::iter::once(told).chain(pictured).collect();
         Ok(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("orbe 2d paint"),
-            layout: &self.space.layouts.coat,
+            layout: &self.space.layouts.flat_coat,
             entries: &entries,
         }))
     }

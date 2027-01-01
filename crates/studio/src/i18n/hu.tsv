@@ -79,6 +79,7 @@ Adds bars	Sávokat ad hozzá
 Adds how it moves	Hozzáadja a mozgását
 Adds its pose	Hozzáadja a testtartását
 Adds light	Fényt ad hozzá
+Ahead	Előre
 Air	Levegő
 Air drag	Légellenállás
 Align	Igazítás
@@ -159,6 +160,7 @@ Behind walls	Falak mögött
 Below	Alatta
 Bend	Hajlítás
 Bends towards	Erre hajlik
+Beside	Mellette
 Bevel	Letörés
 Bilinear (Fastest)	Bilineáris (leggyorsabb)
 Bilinear (Left and Right)	Bilineáris (bal és jobb)
@@ -254,6 +256,7 @@ Circ	Körszerű
 Circle	Kör
 Clamp to Border	Szorítás a szegélyre
 Clamp to Edge	Szorítás a szélre
+Clear button	Törlés gomb
 Click	Kattintás
 Clip + Draw	Vágás + rajzolás
 Clip Only	Csak vágás
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
+Draw order	Rajzolási sorrend
 Drawing	Rajz
 Drive	Túlvezérlés
 Driven	Hajtott
@@ -372,6 +376,7 @@ Dual Paraboloid	Kettős paraboloid
 Duplicate	Duplikálás
 Dynamic	Dinamikus
 Each foot goes to the ground under it, on stairs and slopes	Mindkét láb az alatta lévő talajra megy, lépcsőn és lejtőn
+Eases at edges	Lassít a széleken
 Echo	Visszhang
 Edge fade	Szél elhalványítása
 Edgecentered	Szélre központosítva
@@ -483,10 +488,12 @@ Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
 From 0 to 1 as x goes from one to the other, gently	0-ról 1-re lágyan, ahogy x egyikből a másikba megy
+From inside	Belülről
 From one to the other	Egyikből a másikba
 From the bone	Ettől a csonttól
 From, to	Ettől, eddig
 Front	Elöl
+Front axis	Elülső tengely
 Frozen	Befagyasztva
 Frustum	Csonka gúla
 Full	Teljes
@@ -616,6 +623,7 @@ It flies	Repül
 It goes quieter while that bus sounds.	Lehalkul, amíg az a busz szól.
 It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
 Its colour	A színe
+Its place is	A helye
 Its real size	Valódi méret
 Its shapes	Az alakjai
 Itself	Önmagából
@@ -634,6 +642,7 @@ Keep Size	Méret megtartása
 Keep Width	Szélesség megtartása
 Keep the banner on screen	A banner maradjon a képernyőn
 KeepActive	KeepActive
+Keeps in edges	Széleken belül
 Keeps it in	Bent tartja
 Keeps its size	Megtartja a méretét
 Keeps shape	Alaktartó
@@ -678,6 +687,7 @@ Limited	Korlátozott
 Limiter	Limiter
 Line	Vonal
 Line numbers	Sorszámok
+Line spacing	Sorköz
 Line {}	{}. sor
 Linear	Lineáris
 Linear Mipmap	Lineáris mipmap
@@ -721,6 +731,8 @@ Maximize First	Először maximalizálás
 Maximized	Maximalizálva
 Maximum	Legnagyobb
 Medium	Közepes
+Meets areas	Területeket érint
+Meets bodies	Testeket érint
 Mesh	Háló
 Message	Üzenet
 MetalFX (Spatial - Fast)	MetalFX (térbeli – gyors)
@@ -853,6 +865,8 @@ Out	Ki
 OutIn	Ki, majd be
 Outer radius	Külső sugár
 Outline	Körvonal
+Outline colour	Körvonal színe
+Outline width	Körvonal vastagsága
 Output	Kimenet
 Overdraw	Túlrajzolás
 Overflow	Túlcsordulás
@@ -870,6 +884,7 @@ Panorama	Panoráma
 Paper	Papír
 Parent	Szülő
 Part of Nodalia · Creator	A Nodalia · Creator része
+Part of the way	Az út része
 Particle attractor	Részecskevonzó
 Particle obstacle	Részecskeakadály
 Particles	Részecskék
@@ -1014,6 +1029,7 @@ Runs	Fut
 SDFGI Cascades	SDFGI-kaszkádok
 SDFGI Probes	SDFGI-szondák
 SMAA (Average)	SMAA (közepes)
+Same size far	Állandó méret
 Sample	Minta
 Save	Mentés
 Save as	Mentés másként
@@ -1091,6 +1107,7 @@ Single	Egyszerű
 Size	Méret
 Size at the end	Méret a végén
 Size over life	Méret az élettartam alatt
+Skew	Dőlés
 Skid marks	Féknyomok
 Skip parent	Szülő kihagyása
 Skipped lines	Kihagyott sorok
@@ -1143,6 +1160,7 @@ Starts in	Kezdete
 Starts slowly	Lassan indul
 State	Állapot
 Static	Statikus
+Stays upright	Egyenes marad
 Steepest	Legmeredekebb
 Steering	Kormányzás
 Steers	Kormányzott
@@ -1185,6 +1203,7 @@ Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
 Take it off the map	Levétel a térképről
 Takes its colour	Átveszi a színét
+Takes light	Fényt kap
 Takes the handles of every point away	Eltávolítja minden pont fogantyúit
 Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
@@ -1285,6 +1304,7 @@ This slider or bar changes	Ez a csúszka vagy sáv változik
 This timer runs out	Ez az időzítő lejár
 This version of Orbe has no player for that system	Az Orbe e verziójának nincs lejátszója ehhez a rendszerhez
 Three numbers	Három szám
+Through walls	Falakon át
 Thumbnails	Bélyegképek
 Tick	Pipa
 Ticked	Bejelölve
@@ -1339,9 +1359,11 @@ Turn round	Megfordítás
 Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
 Turned about the origin	Az origó körül elforgatva
+Turning speed	Fordulási sebesség
 Turns from	Innen fordul el
 Turns it too	Forgatja is
 Turns like it	Vele fordul
+Turns smoothly	Lágyan fordul
 Turns to	Ide fordul el
 Turns with the path	Az útvonallal fordul
 Twist	Csavarás
@@ -1360,6 +1382,7 @@ Unshaded	Árnyékolatlan
 Until ready	Amíg kész nem lesz
 Untitled	Névtelen
 Untitled scene	Névtelen jelenet
+Up	Fel
 Up to	Eddig
 Uppercase	Nagybetűk
 Upright	Függőleges
@@ -1432,6 +1455,7 @@ Whole numbers	Egész számok
 Width	Szélesség
 Width Controls Height	A szélesség határozza meg a magasságot
 Width curve	Szélességgörbe
+Width limit	Max. szélesség
 Wind	Szél
 Window Menu	Ablak menü
 Window controls	Ablakvezérlők

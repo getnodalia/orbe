@@ -79,6 +79,7 @@ Adds bars	띠를 넣음
 Adds how it moves	움직임 더하기
 Adds its pose	자세 더하기
 Adds light	빛을 더함
+Ahead	앞으로
 Air	공기
 Air drag	공기 저항
 Align	정렬
@@ -159,6 +160,7 @@ Behind walls	벽 뒤
 Below	아래
 Bend	구부리기
 Bends towards	굽히는 방향
+Beside	옆으로
 Bevel	베벨
 Bilinear (Fastest)	바이리니어 (가장 빠름)
 Bilinear (Left and Right)	바이리니어 (좌우)
@@ -254,6 +256,7 @@ Circ	원형
 Circle	원
 Clamp to Border	테두리에 고정
 Clamp to Edge	가장자리에 고정
+Clear button	지우기 버튼
 Click	클릭
 Clip + Draw	자르기 + 그리기
 Clip Only	자르기만
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
 Drags up and down	위아래로 드래그
+Draw order	그리기 순서
 Drawing	그림체
 Drive	드라이브
 Driven	구동 바퀴
@@ -372,6 +376,7 @@ Dual Paraboloid	이중 파라볼로이드
 Duplicate	복제
 Dynamic	동적
 Each foot goes to the ground under it, on stairs and slopes	계단과 경사에서 각 발이 그 아래 바닥에 닿습니다
+Eases at edges	가장자리에서 감속
 Echo	에코
 Edge fade	가장자리 페이드
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	마찰
 From	시작
 From -1 to 1 between two actions	두 동작 사이 -1에서 1까지
 From 0 to 1 as x goes from one to the other, gently	x가 하나에서 다른 하나로 갈 때 0에서 1로 부드럽게
+From inside	안쪽부터
 From one to the other	하나에서 다른 하나로
 From the bone	시작 뼈
 From, to	시작, 끝
 Front	앞
+Front axis	정면 축
 Frozen	고정됨
 Frustum	절두체
 Full	전체
@@ -616,6 +623,7 @@ It flies	나는 동안
 It goes quieter while that bus sounds.	그 버스가 울리는 동안 소리가 작아집니다.
 It never happens by itself: give it a condition or let it wait for the end.	저절로 일어나지 않습니다. 조건을 주거나 끝을 기다리게 하세요.
 Its colour	색
+Its place is	위치 기준
 Its real size	실제 크기
 Its shapes	자체 모양
 Itself	자기 자신
@@ -634,6 +642,7 @@ Keep Size	크기 유지
 Keep Width	너비 유지
 Keep the banner on screen	배너를 화면에 유지
 KeepActive	KeepActive
+Keeps in edges	가장자리 지킴
 Keeps it in	안에 유지
 Keeps its size	크기를 유지함
 Keeps shape	모양 유지
@@ -678,6 +687,7 @@ Limited	제한됨
 Limiter	리미터
 Line	선
 Line numbers	줄 번호
+Line spacing	줄 간격
 Line {}	{} 줄
 Linear	선형
 Linear Mipmap	선형 밉맵
@@ -721,6 +731,8 @@ Maximize First	먼저 최대화
 Maximized	최대화됨
 Maximum	최댓값
 Medium	중간
+Meets areas	영역에 닿음
+Meets bodies	물체에 닿음
 Mesh	메시
 Message	메시지
 MetalFX (Spatial - Fast)	MetalFX (공간 - 빠름)
@@ -853,6 +865,8 @@ Out	나감
 OutIn	나감-들어옴
 Outer radius	바깥 반지름
 Outline	윤곽선
+Outline colour	외곽선 색
+Outline width	외곽선 두께
 Output	출력
 Overdraw	오버드로
 Overflow	넘침
@@ -870,6 +884,7 @@ Panorama	파노라마
 Paper	종이
 Parent	부모
 Part of Nodalia · Creator	Nodalia · Creator의 일부
+Part of the way	경로 비율
 Particle attractor	파티클 끌개
 Particle obstacle	파티클 장애물
 Particles	파티클
@@ -1014,6 +1029,7 @@ Runs	실행 조건
 SDFGI Cascades	SDFGI 캐스케이드
 SDFGI Probes	SDFGI 프로브
 SMAA (Average)	SMAA (보통)
+Same size far	고정 크기
 Sample	샘플
 Save	저장
 Save as	다른 이름으로 저장
@@ -1091,6 +1107,7 @@ Single	단일
 Size	크기
 Size at the end	끝에서 크기
 Size over life	수명 동안의 크기
+Skew	기울임
 Skid marks	스키드 마크
 Skip parent	부모 건너뛰기
 Skipped lines	건너뛴 줄
@@ -1143,6 +1160,7 @@ Starts in	시작 상태
 Starts slowly	천천히 시작
 State	상태
 Static	정적
+Stays upright	똑바로 유지
 Steepest	가장 가파름
 Steering	조향
 Steers	조향 바퀴
@@ -1185,6 +1203,7 @@ Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
 Take it off the map	맵에서 빼기
 Takes its colour	색 이어받기
+Takes light	빛을 받음
 Takes the handles of every point away	모든 점의 핸들을 없앱니다
 Takes their place	대체
 Tell whoever is connected	연결된 대상에게 알림
@@ -1285,6 +1304,7 @@ This slider or bar changes	이 슬라이더 또는 막대가 바뀜
 This timer runs out	이 타이머가 끝남
 This version of Orbe has no player for that system	이 버전의 Orbe에는 그 시스템용 플레이어가 없습니다
 Three numbers	숫자 세 개
+Through walls	벽 너머로 보임
 Thumbnails	미리보기
 Tick	체크 표시
 Ticked	선택됨
@@ -1339,9 +1359,11 @@ Turn round	뒤집기
 Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)
 Turned about the origin	원점을 중심으로 회전
+Turning speed	회전 속도
 Turns from	회전 시작
 Turns it too	회전도 적용
 Turns like it	같이 회전
+Turns smoothly	부드럽게 회전
 Turns to	회전 끝
 Turns with the path	경로를 따라 회전
 Twist	비틀기
@@ -1360,6 +1382,7 @@ Unshaded	음영 없음
 Until ready	준비될 때까지
 Untitled	제목 없음
 Untitled scene	제목 없는 씬
+Up	위로
 Up to	최대 거리
 Uppercase	대문자
 Upright	똑바로
@@ -1432,6 +1455,7 @@ Whole numbers	정수만
 Width	너비
 Width Controls Height	너비가 높이를 제어
 Width curve	너비 곡선
+Width limit	최대 너비
 Wind	바람
 Window Menu	창 메뉴
 Window controls	창 컨트롤

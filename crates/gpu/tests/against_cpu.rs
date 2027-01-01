@@ -22,6 +22,8 @@ fn gpu() -> Option<Gpu> {
             eprintln!("using adapter: {}", g.adapter_name());
             Some(g)
         }
+        // A card that refuses what Orbe asks for is a fault of Orbe's, not a machine without one.
+        Err(GpuError::Device(e)) if e.contains("Validation") => panic!("{e}"),
         Err(GpuError::NoAdapter | GpuError::Device(_)) => {
             eprintln!("skipped: no usable graphics adapter");
             None
@@ -438,6 +440,33 @@ fn lights_and_their_shadows_match_the_cpu_rasteriser() {
         gpu.render(&list, w, h, clear).unwrap().pixel(20, 8),
         cpu.pixel(20, 8)
     );
+}
+
+#[test]
+fn a_turned_camera_sees_the_same_on_the_card_and_lights_turn_with_it() {
+    let mut list = dark_room();
+    let camera = list.camera.as_mut().unwrap();
+    (camera.turn, camera.zoom) = (0.6, Vec2::new(1.5, 1.1));
+    let (w, h) = (160, 120);
+    let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+    let cpu = render(&list, w, h, clear).unwrap();
+    // The lamp, which stands at (-20, 0), is where the view says it is.
+    let at = list.camera.unwrap().view(w, h).show(Vec2::new(-20.0, 0.0));
+    let brightness = |x: f32, y: f32| {
+        let p = cpu.pixel(x as u32, y as u32).unwrap();
+        p[..3].iter().map(|c| u32::from(*c)).sum::<u32>()
+    };
+    assert!(brightness(at.x, at.y) > 2 * brightness(2.0, 2.0));
+    let Some(gpu) = gpu() else { return };
+    let on_gpu = gpu.render(&list, w, h, clear).unwrap();
+    let differing = cpu
+        .pixels()
+        .chunks(4)
+        .zip(on_gpu.pixels().chunks(4))
+        .filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > 3))
+        .count();
+    // The edges of the turned floor are smoothed a little differently.
+    assert!(differing <= 300, "{differing} pixels differ");
 }
 
 #[test]

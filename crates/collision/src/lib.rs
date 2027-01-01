@@ -116,9 +116,10 @@ pub fn points(tree: &SceneTree, h: Handle<Node>, key: &str) -> Vec<Vec2> {
 
 /// The transform from the node's own space to its parent's.
 pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
-    Transform2D::from_rotation_scale_origin(
+    Transform2D::from_rotation_scale_skew_origin(
         number(tree, h, "rotation").unwrap_or(0.0),
         vector(tree, h, "scale").unwrap_or(Vec2::ONE),
+        number(tree, h, "skew").unwrap_or(0.0),
         vector(tree, h, "position").unwrap_or(Vec2::ZERO),
     )
 }

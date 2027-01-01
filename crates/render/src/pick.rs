@@ -48,11 +48,16 @@ impl Shown {
     pub fn seen(&self) -> (Vec2, Vec2) {
         let (w, h) = self.size;
         let at = |x, y| image_to_world(self.camera, w, h, Vec2::new(x, y));
-        let (a, b) = (at(0.0, 0.0), at(w as f32, h as f32));
-        (
-            Vec2::new(a.x.min(b.x), a.y.min(b.y)),
-            Vec2::new(a.x.max(b.x), a.y.max(b.y)),
-        )
+        let (w, h) = (w as f32, h as f32);
+        let first = at(0.0, 0.0);
+        // A turned view is seen by the box around it.
+        let others = [at(w, 0.0), at(w, h), at(0.0, h)];
+        others.into_iter().fold((first, first), |(low, high), p| {
+            (
+                Vec2::new(low.x.min(p.x), low.y.min(p.y)),
+                Vec2::new(high.x.max(p.x), high.y.max(p.y)),
+            )
+        })
     }
 }
 
@@ -60,13 +65,7 @@ impl Shown {
 /// with `camera` (`None`: the world's origin is the image's top-left corner at scale one).
 pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
-            let eye = c.eye(width, height);
-            Vec2::new(
-                (point.x - width as f32 / 2.0) / c.zoom.x + eye.x,
-                (point.y - height as f32 / 2.0) / c.zoom.y + eye.y,
-            )
-        }
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => c.view(width, height).under(point),
         _ => point,
     }
 }
@@ -74,13 +73,7 @@ pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Ve
 /// Where the world point `point` is in the image: the inverse of [`image_to_world`].
 pub fn world_to_image(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) => {
-            let eye = c.eye(width, height);
-            Vec2::new(
-                (point.x - eye.x) * c.zoom.x + width as f32 / 2.0,
-                (point.y - eye.y) * c.zoom.y + height as f32 / 2.0,
-            )
-        }
+        Some(c) => c.view(width, height).show(point),
         None => point,
     }
 }
@@ -504,9 +497,7 @@ pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Opt
 /// A distance in image pixels as a distance in the world.
 pub fn image_delta_to_world(camera: Option<Camera>, delta: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
-            Vec2::new(delta.x / c.zoom.x, delta.y / c.zoom.y)
-        }
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => c.view(0, 0).step(delta),
         _ => delta,
     }
 }

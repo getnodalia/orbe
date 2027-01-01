@@ -5,6 +5,7 @@ use crate::lens::Lens;
 use crate::projector::Slide;
 use crate::scene::Material;
 use crate::spring::Memory;
+use crate::words::Words;
 use crate::{mesh::Mesh, MeshError};
 use orbe_core::{Handle, Variant};
 use orbe_gltf::{Borrowed, Root};
@@ -82,6 +83,10 @@ pub struct Skin {
     pub soft: f32,
     /// The paint over all that.
     pub coat: Option<Arc<Coat>>,
+    /// It is seen over everything, even what is in front of it.
+    pub over: bool,
+    /// Among see-through things, those with a higher one are drawn later, wherever they are.
+    pub turn: i16,
 }
 
 impl Skin {
@@ -93,7 +98,7 @@ impl Skin {
     /// The part of a see-through surface at `depth` that is left so near the solid thing behind
     /// it, whose depth is `solid`, for a camera that sees from `near` to `far`.
     pub(crate) fn softened(&self, depth: f32, solid: f32, lens: &Lens) -> f32 {
-        if !(self.soft > 0.0 && self.see_through() && solid < 1.0) {
+        if self.over || !(self.soft > 0.0 && self.see_through() && solid < 1.0) {
             return 1.0;
         }
         ((lens.away(solid) - lens.away(depth)) / self.soft).clamp(0.0, 1.0)
@@ -282,7 +287,7 @@ impl Model3d {
                     double_sided: true,
                     blend: Blend::Opaque,
                     soft: 0.0,
-                    coat: None,
+                    ..Skin::default()
                 },
             }],
             ..Model3d::default()
@@ -359,7 +364,6 @@ impl Model3d {
                     double_sided: s.double_sided,
                     blend: if s.blend { Blend::Mix } else { Blend::Opaque },
                     soft: 0.0,
-                    coat: None,
                     glow: s
                         .emissive_image
                         .and_then(|i| textures.get(i).cloned().flatten()),
@@ -367,6 +371,8 @@ impl Model3d {
                     normal: s
                         .normal_image
                         .and_then(|i| numbers(i).map(|m| (m, s.normal_scale))),
+                    coat: None,
+                    ..Skin::default()
                 },
             });
         }
@@ -393,6 +399,8 @@ pub struct Models {
     taught: BTreeMap<String, Taught>,
     /// How the bones that swing go.
     pub(crate) swings: Memory,
+    /// What writes the words in space.
+    pub(crate) words: Words,
 }
 
 /// A model with the animations of others.
@@ -404,6 +412,12 @@ struct Taught {
 }
 
 impl Models {
+    /// Gives the words in space their letters: those of [`orbe_render::Textures::fonts`]. Without
+    /// them they are drawn with the letters made of square pixels.
+    pub fn set_fonts(&mut self, fonts: &orbe_render::Fonts) {
+        self.words.set_fonts(fonts);
+    }
+
     /// Keeps `model` under `value`.
     pub fn insert(&mut self, value: &str, model: Model3d) {
         // What was fitted to it or taken from it no longer holds.

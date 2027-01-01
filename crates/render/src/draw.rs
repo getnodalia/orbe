@@ -195,7 +195,7 @@ impl DrawItem {
 /// The view onto the world.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
-    /// World point shown at the centre of the image.
+    /// World point shown at the centre of the image, or at its top left `corner`.
     pub center: Vec2,
     /// Magnification.
     pub zoom: Vec2,
@@ -203,6 +203,63 @@ pub struct Camera {
     pub low: Vec2,
     /// The bottom right corner the view may not go past.
     pub high: Vec2,
+    /// How far the view is turned, in radians: the world is seen turned the other way.
+    pub turn: f32,
+    /// Whether `center` is where the top left corner looks rather than the middle.
+    pub corner: bool,
+}
+
+/// How an image shows the world: what [`Camera::view`] says for one size of image.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct View {
+    /// The world point in the middle.
+    pub eye: Vec2,
+    /// Magnification, along the sides of the image.
+    pub zoom: Vec2,
+    /// The cosine and the sine of how far the view is turned.
+    pub turn: (f32, f32),
+    /// The middle of the image, in pixels.
+    pub half: Vec2,
+}
+
+impl View {
+    /// Where a point of the world is in the image.
+    pub fn show(&self, world: Vec2) -> Vec2 {
+        let d = world - self.eye;
+        let (c, s) = self.turn;
+        Vec2::new(
+            (d.x * c + d.y * s) * self.zoom.x + self.half.x,
+            (d.y * c - d.x * s) * self.zoom.y + self.half.y,
+        )
+    }
+
+    /// The point of the world shown at a place of the image.
+    pub fn under(&self, place: Vec2) -> Vec2 {
+        self.eye + self.step(place - self.half)
+    }
+
+    /// How far in the world a distance in the image goes.
+    pub fn step(&self, by: Vec2) -> Vec2 {
+        turned(Vec2::new(by.x / self.zoom.x, by.y / self.zoom.y), self.turn)
+    }
+
+    /// The same as a transform from the world to the image.
+    pub fn transform(&self) -> Transform2D {
+        let (c, s) = self.turn;
+        let way = Transform2D {
+            x: Vec2::new(c * self.zoom.x, -s * self.zoom.y),
+            y: Vec2::new(s * self.zoom.x, c * self.zoom.y),
+            origin: Vec2::ZERO,
+        };
+        Transform2D {
+            origin: self.half - way.apply_vector(self.eye),
+            ..way
+        }
+    }
+}
+
+fn turned(v: Vec2, (c, s): (f32, f32)) -> Vec2 {
+    Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c)
 }
 
 impl Camera {
@@ -213,14 +270,41 @@ impl Camera {
             zoom,
             low: Vec2::new(f32::NEG_INFINITY, f32::NEG_INFINITY),
             high: Vec2::new(f32::INFINITY, f32::INFINITY),
+            turn: 0.0,
+            corner: false,
         }
+    }
+
+    /// The cosine and the sine of its turn; a turn that is no number is none.
+    fn way(&self) -> (f32, f32) {
+        let (s, c) = if self.turn.is_finite() {
+            self.turn.sin_cos()
+        } else {
+            (0.0, 1.0)
+        };
+        (c, s)
     }
 
     /// The world point shown at the centre of a `width` by `height` image: the centre, moved so
     /// the view stays within the limits. A view wider than its limits sits between them.
     pub fn eye(&self, width: u32, height: u32) -> Vec2 {
-        let hold = |at: f32, low: f32, high: f32, size: u32, zoom: f32| {
-            let half = size as f32 / 2.0 / zoom;
+        let way = self.way();
+        let half = Vec2::new(
+            width as f32 / 2.0 / self.zoom.x,
+            height as f32 / 2.0 / self.zoom.y,
+        );
+        let mut at = self.center;
+        if self.corner && half.is_finite() {
+            at = at + turned(half, way);
+        }
+        // How far a turned view goes sideways and up.
+        let (c, s) = (way.0.abs(), way.1.abs());
+        let reach = if s == 0.0 {
+            half
+        } else {
+            Vec2::new(c * half.x + s * half.y, s * half.x + c * half.y)
+        };
+        let hold = |at: f32, low: f32, high: f32, half: f32| {
             if !half.is_finite() {
                 return at;
             }
@@ -232,9 +316,19 @@ impl Camera {
             }
         };
         Vec2::new(
-            hold(self.center.x, self.low.x, self.high.x, width, self.zoom.x),
-            hold(self.center.y, self.low.y, self.high.y, height, self.zoom.y),
+            hold(at.x, self.low.x, self.high.x, reach.x),
+            hold(at.y, self.low.y, self.high.y, reach.y),
         )
+    }
+
+    /// How a `width` by `height` image shows the world.
+    pub fn view(&self, width: u32, height: u32) -> View {
+        View {
+            eye: self.eye(width, height),
+            zoom: self.zoom,
+            turn: self.way(),
+            half: Vec2::new(width as f32 / 2.0, height as f32 / 2.0),
+        }
     }
 }
 
@@ -317,11 +411,14 @@ impl DrawList {
                 0.0
             }
         };
-        let center = Vec2::new(
-            eye.x - along(w / 2.0, corner.x, to.0, zoom.x),
-            eye.y - along(h / 2.0, corner.y, to.1, zoom.y),
+        let off = Vec2::new(
+            along(w / 2.0, corner.x, to.0, zoom.x),
+            along(h / 2.0, corner.y, to.1, zoom.y),
         );
-        self.camera = Some(Camera::new(center, zoom));
+        self.camera = Some(Camera {
+            turn: from.turn,
+            ..Camera::new(eye - turned(off, from.way()), zoom)
+        });
         self
     }
 }
@@ -684,12 +781,23 @@ pub fn build_draw_list_at(tree: &SceneTree, textures: &Textures, time: f32) -> D
     build_at(tree, textures, time).0
 }
 
-/// What a `Camera2D` at `origin` looks at: where smoothing has got it to while a game runs, moved
-/// by its offset and held by its limits.
-pub(crate) fn camera(tree: &SceneTree, node: Handle<Node>, origin: Vec2, zoom: Vec2) -> Camera {
-    let at = vec2(tree, node, "screen_center").unwrap_or(origin);
+/// What a `Camera2D` at `world` looks at: where smoothing has got it to while a game runs, moved
+/// by its offset and held by its limits. It turns with the node when `ignore_rotation` is off.
+pub(crate) fn camera(tree: &SceneTree, node: Handle<Node>, world: Transform2D) -> Camera {
+    let zoom = vec2(tree, node, "zoom")
+        .filter(|z| z.x > 0.0 && z.y > 0.0)
+        .unwrap_or(Vec2::ONE);
+    let at = vec2(tree, node, "screen_center").unwrap_or(world.origin);
     let offset = vec2(tree, node, "offset").unwrap_or(Vec2::ZERO);
     let mut camera = Camera::new(at + offset, zoom);
+    camera.corner = tree.property(node, "anchor_mode").and_then(number) == Some(0.0);
+    if matches!(
+        tree.property(node, "ignore_rotation"),
+        Some(Variant::Bool(false))
+    ) {
+        let eased = tree.property(node, "screen_rotation").and_then(number);
+        camera.turn = eased.unwrap_or_else(|| world.angle());
+    }
     if !matches!(
         tree.property(node, "limit_enabled"),
         Some(Variant::Bool(false))
@@ -1090,10 +1198,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                             Some(Variant::Bool(false))
                         ) =>
                 {
-                    let zoom = vec2(tree, f.node, "zoom")
-                        .filter(|z| z.x > 0.0 && z.y > 0.0)
-                        .unwrap_or(Vec2::ONE);
-                    list.camera = Some(camera(tree, f.node, world.origin, zoom));
+                    list.camera = Some(camera(tree, f.node, world));
                 }
                 _ => {}
             }

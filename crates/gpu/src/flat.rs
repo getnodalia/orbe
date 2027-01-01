@@ -8,7 +8,7 @@ use std::sync::{Arc, PoisonError};
 use orbe_math::{Color, Vec2};
 use orbe_render::{
     build_batches, check_size, Batch, Camera, DrawList, Filter, Image, Light, Lighting,
-    RenderError, TexVertex, Texture, Vertex, MAX_LOOKS, MAX_WALLS,
+    RenderError, TexVertex, Texture, Vertex, View, MAX_LOOKS, MAX_WALLS,
 };
 
 use crate::flat_coat::{corner_floats, Paints};
@@ -143,6 +143,7 @@ struct Lamp {
     centre: vec4<f32>,
     // From world points to the light's own.
     axes: vec4<f32>,
+    // Where the world's origin is, then the cosine and the sine of the camera's turn.
     origin: vec4<f32>,
     // Colour, then 1 when a picture shapes it.
     color: vec4<f32>,
@@ -169,7 +170,9 @@ fn side(o: vec2<f32>, p: vec2<f32>, q: vec2<f32>) -> f32 {
 
 @fragment
 fn fs_main(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
-    let world = (at.xy - lamp.view.xy) / lamp.view.zw + lamp.centre.xy;
+    let d = (at.xy - lamp.view.xy) / lamp.view.zw;
+    let turn = lamp.origin.zw;
+    let world = vec2<f32>(d.x * turn.x - d.y * turn.y, d.x * turn.y + d.y * turn.x) + lamp.centre.xy;
     let p = (lamp.axes.xy * world.x + lamp.axes.zw * world.y + lamp.origin.xy) / lamp.centre.zw;
     if (!(abs(p.x) <= 1.0 && abs(p.y) <= 1.0)) {
         discard;
@@ -486,15 +489,12 @@ fn floats(out: &mut Vec<u8>, values: impl IntoIterator<Item = f32>) {
     }
 }
 
-/// How the picture looks on the world: its middle and the zoom.
-fn seen(camera: Option<Camera>, width: u32, height: u32) -> (Vec2, Vec2) {
-    match camera {
-        Some(c) => (c.eye(width, height), c.zoom),
-        None => (
-            Vec2::new(width as f32 / 2.0, height as f32 / 2.0),
-            Vec2::ONE,
-        ),
-    }
+/// How the picture looks on the world.
+fn seen(camera: Option<Camera>, width: u32, height: u32) -> View {
+    let middle = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
+    camera
+        .unwrap_or_else(|| Camera::new(middle, Vec2::ONE))
+        .view(width, height)
 }
 
 /// The part of the picture `light` can reach, as `[x, y, width, height]`; `None` when it is all
@@ -504,17 +504,14 @@ fn reach(light: &Light, camera: Option<Camera>, width: u32, height: u32) -> Opti
     let Some(placed) = light.to_local.inverse() else {
         return whole;
     };
-    let (centre, zoom) = seen(camera, width, height);
+    let view = seen(camera, width, height);
     let (mut least, mut most) = (
         Vec2::new(f32::INFINITY, f32::INFINITY),
         Vec2::new(f32::NEG_INFINITY, f32::NEG_INFINITY),
     );
     for (x, y) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
         let world = placed.apply(Vec2::new(x * light.half.x, y * light.half.y));
-        let p = Vec2::new(
-            (world.x - centre.x) * zoom.x + width as f32 / 2.0,
-            (world.y - centre.y) * zoom.y + height as f32 / 2.0,
-        );
+        let p = view.show(world);
         if !p.is_finite() {
             return whole;
         }
@@ -635,7 +632,9 @@ impl Gpu {
         }
         edges.resize(MAX_WALLS * 16, 0);
         let edges = self.filled("orbe 2d walls", &edges, wgpu::BufferUsages::UNIFORM);
-        let (centre, zoom) = seen(camera, width, height);
+        let View {
+            eye, zoom, turn, ..
+        } = seen(camera, width, height);
         let mut lamps = Vec::with_capacity(lighting.lights.len());
         for light in &lighting.lights {
             let Some(area) = reach(light, camera, width, height) else {
@@ -654,9 +653,9 @@ impl Gpu {
                 &mut data,
                 [width as f32 / 2.0, height as f32 / 2.0, zoom.x, zoom.y],
             );
-            floats(&mut data, [centre.x, centre.y, light.half.x, light.half.y]);
+            floats(&mut data, [eye.x, eye.y, light.half.x, light.half.y]);
             floats(&mut data, [l.x.x, l.x.y, l.y.x, l.y.y]);
-            floats(&mut data, [l.origin.x, l.origin.y, 0.0, 0.0]);
+            floats(&mut data, [l.origin.x, l.origin.y, turn.0, turn.1]);
             let shaped = f32::from(u8::from(light.texture.is_some()));
             floats(&mut data, [r, g, b, shaped]);
             floats(&mut data, [from.x, from.y, casts, 0.0]);

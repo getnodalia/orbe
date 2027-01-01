@@ -79,6 +79,7 @@ Adds bars	Добавя ленти
 Adds how it moves	Добавя движението си
 Adds its pose	Добавя позата си
 Adds light	Добавя светлина
+Ahead	Напред
 Air	Въздух
 Air drag	Въздушно триене
 Align	Подравняване
@@ -159,6 +160,7 @@ Behind walls	Зад стени
 Below	Отдолу
 Bend	Огъни
 Bends towards	Сгъва се към
+Beside	Встрани
 Bevel	Фасета
 Bilinear (Fastest)	Билинейно (най-бързо)
 Bilinear (Left and Right)	Билинейно (ляво и дясно)
@@ -254,6 +256,7 @@ Circ	Кръгов
 Circle	Кръг
 Clamp to Border	Ограничи до границата
 Clamp to Edge	Ограничи до ръба
+Clear button	Бутон за изчистване
 Click	Щракване
 Clip + Draw	Изрязване + рисуване
 Clip Only	Само изрязване
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисув
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, Ctrl + влачи за избор, превърти за мащаб
 Drags sideways	Влачене хоризонтално
 Drags up and down	Влачене нагоре и надолу
+Draw order	Ред на рисуване
 Drawing	Рисунка
 Drive	Насищане
 Driven	Задвижва се
@@ -372,6 +376,7 @@ Dual Paraboloid	Двоен параболоид
 Duplicate	Дублирай
 Dynamic	Динамичен
 Each foot goes to the ground under it, on stairs and slopes	Всеки крак стъпва на земята под него, по стълби и наклони
+Eases at edges	Забавя в краищата
 Echo	Ехо
 Edge fade	Избледняване на ръбовете
 Edgecentered	Център на ръба
@@ -483,10 +488,12 @@ Friction	Триене
 From	От
 From -1 to 1 between two actions	От -1 до 1 между две действия
 From 0 to 1 as x goes from one to the other, gently	От 0 до 1 плавно, докато x минава от едното до другото
+From inside	Отвътре
 From one to the other	От едното към другото
 From the bone	От костта
 From, to	От, до
 Front	Отпред
+Front axis	Предна ос
 Frozen	Замръзнал
 Frustum	Пресечена пирамида
 Full	Пълен
@@ -616,6 +623,7 @@ It flies	Лети
 It goes quieter while that bus sounds.	Затихва, докато тази шина звучи.
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
 Its colour	Цветът му
+Its place is	Мястото му е
 Its real size	Истинският размер
 Its shapes	Формите му
 Itself	Себе си
@@ -634,6 +642,7 @@ Keep Size	Запази размера
 Keep Width	Запази ширината
 Keep the banner on screen	Запази банера на екрана
 KeepActive	KeepActive
+Keeps in edges	Спазва краищата
 Keeps it in	Държи го вътре
 Keeps its size	Пази размера си
 Keeps shape	Пази форма
@@ -678,6 +687,7 @@ Limited	Ограничен
 Limiter	Лимитер
 Line	Линия
 Line numbers	Номера на редовете
+Line spacing	Междуредие
 Line {}	Ред {}
 Linear	Линеен
 Linear Mipmap	Линейно Mipmap
@@ -721,6 +731,8 @@ Maximize First	Първо максимизирай
 Maximized	Максимизиран
 Maximum	Максимум
 Medium	Средно
+Meets areas	Среща зони
+Meets bodies	Среща тела
 Mesh	Мрежа
 Message	Съобщение
 MetalFX (Spatial - Fast)	MetalFX (пространствен - бърз)
@@ -853,6 +865,8 @@ Out	Изход
 OutIn	Изход и вход
 Outer radius	Външен радиус
 Outline	Контур
+Outline colour	Цвят на контура
+Outline width	Дебелина на контура
 Output	Изход
 Overdraw	Презапис на пиксели
 Overflow	Препълване
@@ -870,6 +884,7 @@ Panorama	Панорама
 Paper	Хартия
 Parent	Родител
 Part of Nodalia · Creator	Част от Nodalia · Creator
+Part of the way	Част от пътя
 Particle attractor	Привличащ за частици
 Particle obstacle	Препятствие за частици
 Particles	Частици
@@ -1014,6 +1029,7 @@ Runs	Работи
 SDFGI Cascades	Каскади на SDFGI
 SDFGI Probes	Проби на SDFGI
 SMAA (Average)	SMAA (средно)
+Same size far	Постоянен размер
 Sample	Проба
 Save	Запази
 Save as	Запази като
@@ -1091,6 +1107,7 @@ Single	Единичен
 Size	Размер
 Size at the end	Размер в края
 Size over life	Размер през живота
+Skew	Наклон
 Skid marks	Следи от гуми
 Skip parent	Пропусни родителя
 Skipped lines	Пропуснати редове
@@ -1143,6 +1160,7 @@ Starts in	Започва в
 Starts slowly	Започва бавно
 State	Състояние
 Static	Статичен
+Stays upright	Стои изправена
 Steepest	Най-стръмен
 Steering	Управление
 Steers	Завива
@@ -1185,6 +1203,7 @@ Take a node out of the game	Извади възел от играта
 Take a property to a value over time	Промени свойство до стойност във времето
 Take it off the map	Махане от картата
 Takes its colour	Взема цвета ѝ
+Takes light	Приема светлина
 Takes the handles of every point away	Маха дръжките на всички точки
 Takes their place	Заменя ги
 Tell whoever is connected	Уведоми всеки, който е свързан
@@ -1285,6 +1304,7 @@ This slider or bar changes	Този плъзгач или лента се про
 This timer runs out	Този таймер изтича
 This version of Orbe has no player for that system	Тази версия на Orbe няма плейър за тази система
 Three numbers	Три числа
+Through walls	През стени
 Thumbnails	Миниатюри
 Tick	Отметка
 Ticked	С отметка
@@ -1339,9 +1359,11 @@ Turn round	Обръщане
 Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)
 Turned about the origin	Завъртяно около началото
+Turning speed	Скорост на въртене
 Turns from	Завива от
 Turns it too	И се завърта
 Turns like it	Върти се като него
+Turns smoothly	Плавно въртене
 Turns to	Завива към
 Turns with the path	Завива по пътя
 Twist	Усукване
@@ -1360,6 +1382,7 @@ Unshaded	Без засенчване
 Until ready	До готовност
 Untitled	Без име
 Untitled scene	Сцена без име
+Up	Нагоре
 Up to	До
 Uppercase	Главни букви
 Upright	Изправен
@@ -1432,6 +1455,7 @@ Whole numbers	Цели числа
 Width	Ширина
 Width Controls Height	Ширината определя височината
 Width curve	Крива на ширина
+Width limit	Макс. ширина
 Wind	Вятър
 Window Menu	Меню Прозорец
 Window controls	Контроли на прозореца

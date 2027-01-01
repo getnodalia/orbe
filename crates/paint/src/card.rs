@@ -300,11 +300,18 @@ fn step(steps: &[Step], step: &Step) -> String {
     }
 }
 
-fn body(out: &mut String, paint: &Paint, order: &[Reg]) {
+/// `seen` is whether it is worked out for each pixel, which can tell how fine a picture is seen.
+fn body(out: &mut String, paint: &Paint, order: &[Reg], seen: bool) {
     for r in order {
-        if let Some(s) = paint.steps.get(*r as usize) {
-            let _ = writeln!(out, "    let r{r} = {};", step(&paint.steps, s));
-        }
+        let Some(s) = paint.steps.get(*r as usize) else {
+            continue;
+        };
+        let _ = match s.op {
+            Op::Picture(i, a) if seen => {
+                writeln!(out, "    let r{r} = sample_seen(coat_picture{i}, r{a});")
+            }
+            _ => writeln!(out, "    let r{r} = {};", step(&paint.steps, s)),
+        };
     }
 }
 
@@ -314,21 +321,21 @@ pub(crate) fn write(paint: &Paint) -> String {
     out.push_str(HELP);
 
     out.push_str("fn coat_move(v: CoatIn) -> vec3<f32> {\n");
-    body(&mut out, paint, &paint.moving);
+    body(&mut out, paint, &paint.moving, false);
     let _ = match paint.reg(Output::Move) {
         Some(r) => writeln!(out, "    return r{r};\n}}"),
         None => writeln!(out, "    return vec3<f32>(0.0);\n}}"),
     };
 
     out.push_str("fn coat_alpha(v: CoatIn) -> f32 {\n");
-    body(&mut out, paint, &paint.fading);
+    body(&mut out, paint, &paint.fading, true);
     let _ = match paint.reg(Output::Alpha) {
         Some(r) => writeln!(out, "    return clamp(r{r}, 0.0, 1.0);\n}}"),
         None => writeln!(out, "    return v.alpha;\n}}"),
     };
 
     out.push_str("fn coat_look(v: CoatIn) -> CoatIn {\n    var out = v;\n");
-    body(&mut out, paint, &paint.looking);
+    body(&mut out, paint, &paint.looking, true);
     for output in Output::LOOK {
         let Some(r) = paint.reg(*output) else {
             continue;

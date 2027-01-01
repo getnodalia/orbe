@@ -195,6 +195,62 @@ impl Texture {
         &self.texels
     }
 
+    /// The picture at half its size, or `None` when it is a single dot. What is see-through does
+    /// not stain the colour of what is beside it.
+    pub fn halved(&self) -> Option<Texture> {
+        if self.width <= 1 && self.height <= 1 {
+            return None;
+        }
+        let (width, height) = ((self.width / 2).max(1), (self.height / 2).max(1));
+        // The dots each new one is over, with how much of each.
+        let over = |from: u32, to: u32| -> Vec<Vec<(usize, f32)>> {
+            let wide = from as f32 / to as f32;
+            (0..to)
+                .map(|i| {
+                    let (start, end) = (i as f32 * wide, (i + 1) as f32 * wide);
+                    (start.floor() as u32..(end.ceil() as u32).min(from))
+                        .map(|k| {
+                            let part = end.min(k as f32 + 1.0) - start.max(k as f32);
+                            (k as usize, part.max(0.0) / wide)
+                        })
+                        .collect()
+                })
+                .collect()
+        };
+        let (across, down) = (over(self.width, width), over(self.height, height));
+        let mut texels = Vec::with_capacity(width as usize * height as usize);
+        for rows in &down {
+            for columns in &across {
+                let (mut seen, mut plain) = ([0.0f32; 4], [0.0f32; 3]);
+                for (y, tall) in rows {
+                    let row = y * self.width as usize;
+                    for (x, wide) in columns {
+                        let [r, g, b, a] = self.texels.get(row + x).copied().unwrap_or_default();
+                        let part = tall * wide;
+                        for (sum, c) in plain.iter_mut().zip([r, g, b]) {
+                            *sum += c * part;
+                        }
+                        for (sum, c) in seen.iter_mut().zip([r * a, g * a, b * a, a]) {
+                            *sum += c * part;
+                        }
+                    }
+                }
+                let [r, g, b, a] = seen;
+                let [r, g, b] = if a > 1e-6 {
+                    [r / a, g / a, b / a]
+                } else {
+                    plain
+                };
+                texels.push([r, g, b, a]);
+            }
+        }
+        Some(Texture {
+            width,
+            height,
+            texels,
+        })
+    }
+
     fn texel(&self, x: i64, y: i64) -> [f32; 4] {
         let x = x.clamp(0, i64::from(self.width) - 1) as usize;
         let y = y.clamp(0, i64::from(self.height) - 1) as usize;
@@ -256,13 +312,38 @@ impl Texture {
 /// Drawn text by (font path, text, size in hundredths of a pixel).
 type TextCache = BTreeMap<(String, String, u32), Arc<Texture>>;
 
+/// The fonts text can name, by their path. A copy costs nothing.
+#[derive(Clone, Debug, Default)]
+pub struct Fonts(Arc<Faces>);
+
+#[derive(Clone, Debug, Default)]
+struct Faces {
+    named: BTreeMap<String, Font>,
+    /// The letters of text that names no font, or one that is not here.
+    plain: Option<Font>,
+}
+
+impl Fonts {
+    /// The font of text that names `path`, which is empty when it names none. `None` for text
+    /// drawn with the letters made of square pixels.
+    pub fn get(&self, path: &str) -> Option<&Font> {
+        if path == PIXEL_FONT {
+            return None;
+        }
+        self.0.named.get(path).or(self.0.plain.as_ref())
+    }
+
+    /// Whether they are the very same ones as `other`.
+    pub fn same(&self, other: &Fonts) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 /// The textures a scene can name, looked up by the path its `texture` property holds.
 #[derive(Clone, Debug, Default)]
 pub struct Textures {
     map: BTreeMap<String, Arc<Texture>>,
-    fonts: BTreeMap<String, Font>,
-    /// The letters of text that names no font, or one that is not here.
-    plain: Option<Font>,
+    fonts: Fonts,
     /// Who measures the letters of those fonts, once there is one.
     letters: Option<Letters>,
     /// Text already drawn, so a label that does not change is not filled again every frame.
@@ -350,10 +431,12 @@ impl Textures {
 
     /// Adds or replaces the font at `path`. Returns `false` when the store is full.
     pub fn insert_font(&mut self, path: &str, font: Font) -> bool {
-        if self.fonts.len() >= MAX_FONTS && !self.fonts.contains_key(path) {
+        let named = &self.fonts.0.named;
+        if named.len() >= MAX_FONTS && !named.contains_key(path) {
             return false;
         }
-        self.fonts.insert(path.to_string(), font);
+        let faces = Arc::make_mut(&mut self.fonts.0);
+        faces.named.insert(path.to_string(), font);
         self.measure();
         if let Ok(mut cache) = self.text.lock() {
             cache.clear();
@@ -364,7 +447,7 @@ impl Textures {
     /// Sets the font of text that names none, or names one that is not here. Without it such text
     /// is drawn with the pixel letters, as text whose font is [`PIXEL_FONT`] always is.
     pub fn set_plain_font(&mut self, font: Font) {
-        self.plain = Some(font);
+        Arc::make_mut(&mut self.fonts.0).plain = Some(font);
         self.measure();
         if let Ok(mut cache) = self.text.lock() {
             cache.clear();
@@ -373,26 +456,20 @@ impl Textures {
 
     /// Makes what measures the letters anew, for the fonts there are now.
     fn measure(&mut self) {
-        let (fonts, plain) = (self.fonts.clone(), self.plain.clone());
+        let fonts = self.fonts.clone();
         self.letters = Some(Letters::new(move |path, text| {
-            if path == PIXEL_FONT {
-                return None;
-            }
-            fonts.get(path).or(plain.as_ref())?.letters(text)
+            fonts.get(path)?.letters(text)
         }));
+    }
+
+    /// The fonts there are now.
+    pub fn fonts(&self) -> &Fonts {
+        &self.fonts
     }
 
     /// Who measures the letters of these fonts, for [`orbe_scene::SceneTree::set_letters`].
     pub fn letters(&self) -> Option<Letters> {
         self.letters.clone()
-    }
-
-    /// The font of text that names `path`, which is empty when it names none.
-    fn face(&self, path: &str) -> Option<&Font> {
-        if path == PIXEL_FONT {
-            return None;
-        }
-        self.fonts.get(path).or(self.plain.as_ref())
     }
 
     /// Says how many pixels of the picture each of the scene's takes (see
@@ -410,13 +487,13 @@ impl Textures {
 
     /// Whether a font is stored at `path`.
     pub fn has_font(&self, path: &str) -> bool {
-        self.fonts.contains_key(path)
+        self.fonts.0.named.contains_key(path)
     }
 
     /// `text` drawn with the font at `path` at `px` pixels per em, as a white texture whose alpha
     /// is the glyph coverage. `None` when there is no such font or nothing to draw.
     pub fn text_texture(&self, path: &str, text: &str, px: f32) -> Option<Arc<Texture>> {
-        let font = self.face(path)?;
+        let font = self.fonts.get(path)?;
         let key = (path.to_string(), text.to_string(), px.to_bits());
         if let Some(hit) = self.text.lock().ok().and_then(|c| c.get(&key).cloned()) {
             return Some(hit);
@@ -434,7 +511,7 @@ impl Textures {
 
     /// The advance of each character of `text` and the line height of the font at `path`.
     pub fn text_metrics(&self, path: &str, text: &str, px: f32) -> Option<(Vec<(char, f32)>, f32)> {
-        self.face(path)?.metrics(text, px)
+        self.fonts.get(path)?.metrics(text, px)
     }
 
     /// The path and size in pixels of every texture.
@@ -456,6 +533,29 @@ mod tests {
 
     fn two_by_one() -> Texture {
         Texture::from_rgba8(2, 1, &[255, 0, 0, 255, 0, 0, 255, 255]).unwrap()
+    }
+
+    #[test]
+    fn a_picture_is_halved_down_to_a_dot() {
+        let red = [255, 0, 0, 255];
+        let clear = [0, 255, 0, 0];
+        let bytes: Vec<u8> = [red, clear, red, red, clear, red].concat();
+        let mut t = Texture::from_rgba8(3, 2, &bytes).unwrap();
+        t = t.halved().unwrap();
+        assert_eq!((t.width(), t.height()), (1, 1));
+        let [r, g, b, a] = t.texels()[0];
+        assert_eq!([r, g, b], [1.0, 0.0, 0.0]);
+        assert!((a - 4.0 / 6.0).abs() < 1e-5, "{a}");
+        assert!(t.halved().is_none());
+        let long = Texture::from_rgba8(7, 1, &[255; 28]).unwrap();
+        let mut last = long.halved();
+        let mut sizes = Vec::new();
+        while let Some(t) = last {
+            assert!(t.texels().iter().flatten().all(|v| (v - 1.0).abs() < 1e-5));
+            sizes.push((t.width(), t.height()));
+            last = t.halved();
+        }
+        assert_eq!(sizes, [(3, 1), (1, 1)]);
     }
 
     #[test]

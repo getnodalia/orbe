@@ -296,6 +296,23 @@ fn ray_and_shape_casts_find_the_first_body() {
 }
 
 #[test]
+fn a_ray_meets_what_it_starts_in_only_when_asked_to() {
+    let mut t = world();
+    add(&mut t, "Fog", "StaticBody3D", &[("size", v(2.0, 2.0, 2.0))]);
+    let to = ("target_position", v(0.0, 5.0, 0.0));
+    let ray = add(&mut t, "Ray", "RayCast3D", &[to]);
+    let mut g = run(t);
+    go(&mut g, 1);
+    assert!(!flag_of(&g, ray, "colliding"));
+    g.tree_mut()
+        .set_property(ray, "hit_from_inside", Variant::Bool(true))
+        .unwrap();
+    go(&mut g, 1);
+    assert_eq!(g.tree().property(ray, "collider"), Some(&text("Fog")));
+    close(vec_of(&g, ray, "collision_point"), Vec3::ZERO, 1e-6);
+}
+
+#[test]
 fn an_area_tells_who_enters_and_leaves() {
     let mut t = world();
     let script = "let log = \"\"

@@ -186,6 +186,7 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        models.set_fonts(textures.fonts());
         models.lend(all.iter().copied());
         let words = project.translations.as_ref().and_then(|value| {
             let read = orbe_project::translation_files(value)

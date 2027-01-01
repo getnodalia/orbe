@@ -237,6 +237,20 @@ impl World {
         })
     }
 
+    /// A body on the layers of `mask` that `at` is inside of, other than those in `skip`.
+    pub fn around(&self, at: Vec3, mask: u32, skip: &[BodyId]) -> Option<BodyId> {
+        if !finite_vec(at) {
+            return None;
+        }
+        let point = [Placed::point(at)];
+        self.bodies
+            .iter()
+            .find(|(id, b)| {
+                b.traits().layer & mask != 0 && !skip.contains(id) && touches(&point, b)
+            })
+            .map(|(id, _)| id)
+    }
+
     /// The first body on the layers of `mask` that `pieces`, standing at `position` turned by
     /// `rotation`, meet when they move along `motion`, other than those in `skip`.
     pub fn cast(

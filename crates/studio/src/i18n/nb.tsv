@@ -79,6 +79,7 @@ Adds bars	Legger til striper
 Adds how it moves	Legger til bevegelsen sin
 Adds its pose	Legger til stillingen sin
 Adds light	Legger til lys
+Ahead	Framover
 Air	Luft
 Air drag	Luftmotstand
 Align	Juster
@@ -159,6 +160,7 @@ Behind walls	Bak vegger
 Below	Under
 Bend	Bøy
 Bends towards	Bøyer mot
+Beside	Ved siden av
 Bevel	Skråkant
 Bilinear (Fastest)	Bilineær (raskest)
 Bilinear (Left and Right)	Bilineær (venstre og høyre)
@@ -254,6 +256,7 @@ Circ	Sirk
 Circle	Sirkel
 Clamp to Border	Lås til kanten
 Clamp to Edge	Lås til kant
+Clear button	Tøm-knapp
 Click	Klikk
 Clip + Draw	Klipp + tegn
 Clip Only	Bare klipp
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
+Draw order	Tegnerekkefølge
 Drawing	Tegning
 Drive	Overstyring
 Driven	Drevet
@@ -372,6 +376,7 @@ Dual Paraboloid	Dual paraboloid
 Duplicate	Dupliser
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Hver fot går til bakken under den, i trapper og bakker
+Eases at edges	Bremser ved kanten
 Echo	Ekko
 Edge fade	Kanttoning
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
 From 0 to 1 as x goes from one to the other, gently	Mykt fra 0 til 1 mens x går fra den ene til den andre
+From inside	Innenfra
 From one to the other	Fra den ene til den andre
 From the bone	Fra beinet
 From, to	Fra, til
 Front	Forfra
+Front axis	Frontakse
 Frozen	Frosset
 Frustum	Frustum
 Full	Full
@@ -616,6 +623,7 @@ It flies	Den flyr
 It goes quieter while that bus sounds.	Den blir lavere mens den bussen lyder.
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
 Its colour	Fargen
+Its place is	Plassen er
 Its real size	Den virkelige størrelsen
 Its shapes	Dens former
 Itself	Seg selv
@@ -634,6 +642,7 @@ Keep Size	Behold størrelse
 Keep Width	Behold bredde
 Keep the banner on screen	Behold banneret på skjermen
 KeepActive	KeepActive
+Keeps in edges	Holder kantene
 Keeps it in	Holder det inne
 Keeps its size	Beholder størrelsen
 Keeps shape	Holder formen
@@ -678,6 +687,7 @@ Limited	Begrenset
 Limiter	Limiter
 Line	Linje
 Line numbers	Linjenumre
+Line spacing	Linjeavstand
 Line {}	Linje {}
 Linear	Lineær
 Linear Mipmap	Lineær mipmap
@@ -721,6 +731,8 @@ Maximize First	Maksimer først
 Maximized	Maksimert
 Maximum	Maksimum
 Medium	Medium
+Meets areas	Treffer områder
+Meets bodies	Treffer legemer
 Mesh	Mesh
 Message	Melding
 MetalFX (Spatial - Fast)	MetalFX (romlig - rask)
@@ -853,6 +865,8 @@ Out	Ut
 OutIn	Ut-inn
 Outer radius	Ytre radius
 Outline	Omriss
+Outline colour	Konturfarge
+Outline width	Konturbredde
 Output	Utdata
 Overdraw	Overtegning
 Overflow	Overflyt
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Papir
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Part of the way	Del av veien
 Particle attractor	Partikkeltiltrekker
 Particle obstacle	Partikkelhindring
 Particles	Partikler
@@ -1014,6 +1029,7 @@ Runs	Kjører
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-prober
 SMAA (Average)	SMAA (gjennomsnittlig)
+Same size far	Fast størrelse
 Sample	Utvalg
 Save	Lagre
 Save as	Lagre som
@@ -1091,6 +1107,7 @@ Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til slutt
 Size over life	Størrelse gjennom levetiden
+Skew	Skjevhet
 Skid marks	Bremsespor
 Skip parent	Hopp over forelder
 Skipped lines	Hoppet over linjer
@@ -1143,6 +1160,7 @@ Starts in	Starter i
 Starts slowly	Starter langsomt
 State	Tilstand
 Static	Statisk
+Stays upright	Forblir rett
 Steepest	Brattest
 Steering	Styring
 Steers	Svinger
@@ -1185,6 +1203,7 @@ Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
 Take it off the map	Fjern fra kartet
 Takes its colour	Tar fargen dens
+Takes light	Tar imot lys
 Takes the handles of every point away	Fjerner håndtakene på alle punktene
 Takes their place	Tar plassen deres
 Tell whoever is connected	Si fra til alle som er koblet til
@@ -1285,6 +1304,7 @@ This slider or bar changes	Denne skyveknappen eller linjen endres
 This timer runs out	Denne tidtakeren går ut
 This version of Orbe has no player for that system	Denne versjonen av Orbe har ingen spiller for det systemet
 Three numbers	Tre tall
+Through walls	Gjennom vegger
 Thumbnails	Miniatyrbilder
 Tick	Hake
 Ticked	Avkrysset
@@ -1339,9 +1359,11 @@ Turn round	Snu
 Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
 Turned about the origin	Dreid om origo
+Turning speed	Snufart
 Turns from	Snur fra
 Turns it too	Dreier også
 Turns like it	Snur som den
+Turns smoothly	Snur mykt
 Turns to	Snur til
 Turns with the path	Snur med stien
 Twist	Vri
@@ -1360,6 +1382,7 @@ Unshaded	Uten skygge
 Until ready	Inntil klar
 Untitled	Uten tittel
 Untitled scene	Scene uten tittel
+Up	Opp
 Up to	Opptil
 Uppercase	Store bokstaver
 Upright	Loddrett
@@ -1432,6 +1455,7 @@ Whole numbers	Hele tall
 Width	Bredde
 Width Controls Height	Bredde styrer høyde
 Width curve	Breddekurve
+Width limit	Maks. bredde
 Wind	Vind
 Window Menu	Vindusmeny
 Window controls	Vindureskontroller

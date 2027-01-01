@@ -79,6 +79,7 @@ Adds bars	Şerit ekler
 Adds how it moves	Hareketini ekler
 Adds its pose	Duruşunu ekler
 Adds light	Işık ekler
+Ahead	İleri
 Air	Hava
 Air drag	Hava direnci
 Align	Hizala
@@ -159,6 +160,7 @@ Behind walls	Duvar arkası
 Below	Altında
 Bend	Bük
 Bends towards	Büküldüğü yön
+Beside	Yanında
 Bevel	Eğim
 Bilinear (Fastest)	Çift doğrusal (En hızlı)
 Bilinear (Left and Right)	Çift doğrusal (Sol ve sağ)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Daire
 Clamp to Border	Kenara sabitle
 Clamp to Edge	Kenara sabitle
+Clear button	Temizle düğmesi
 Click	Tıklama
 Clip + Draw	Kırp + çiz
 Clip Only	Yalnızca kırp
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, d�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
 Drags up and down	Yukarı ve aşağı sürüklenir
+Draw order	Çizim sırası
 Drawing	Çizim
 Drive	Doygunluk
 Driven	Çekişli
@@ -372,6 +376,7 @@ Dual Paraboloid	Çift paraboloid
 Duplicate	Çoğalt
 Dynamic	Dinamik
 Each foot goes to the ground under it, on stairs and slopes	Her ayak altındaki zemine basar; merdivenlerde ve yokuşlarda
+Eases at edges	Kenarda yavaşlar
 Echo	Yankı
 Edge fade	Kenar solması
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
 From 0 to 1 as x goes from one to the other, gently	x birinden diğerine giderken 0’dan 1’e yumuşakça
+From inside	İçeriden
 From one to the other	Birinden diğerine
 From the bone	Kemikten itibaren
 From, to	Başlangıç, bitiş
 Front	Ön
+Front axis	Ön eksen
 Frozen	Donmuş
 Frustum	Kesik piramit
 Full	Tam
@@ -616,6 +623,7 @@ It flies	Uçarken
 It goes quieter while that bus sounds.	O veri yolu çalarken sesi kısılır.
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
 Its colour	Rengi
+Its place is	Yeri
 Its real size	Gerçek boyutu
 Its shapes	Kendi şekilleri
 Itself	Kendisi
@@ -634,6 +642,7 @@ Keep Size	Boyutu koru
 Keep Width	Genişliği koru
 Keep the banner on screen	Afişi ekranda tut
 KeepActive	KeepActive
+Keeps in edges	Kenarlara uyar
 Keeps it in	İçeride tutar
 Keeps its size	Boyutunu korur
 Keeps shape	Şeklini korur
@@ -678,6 +687,7 @@ Limited	Sınırlı
 Limiter	Sınırlayıcı
 Line	Çizgi
 Line numbers	Satır numaraları
+Line spacing	Satır aralığı
 Line {}	Satır {}
 Linear	Doğrusal
 Linear Mipmap	Doğrusal mipmap
@@ -721,6 +731,8 @@ Maximize First	Önce büyüt
 Maximized	Büyütülmüş
 Maximum	En çok
 Medium	Orta
+Meets areas	Alanlara değer
+Meets bodies	Cisimlere değer
 Mesh	Mesh
 Message	İleti
 MetalFX (Spatial - Fast)	MetalFX (Uzamsal - Hızlı)
@@ -853,6 +865,8 @@ Out	Dışarı
 OutIn	OutIn
 Outer radius	Dış yarıçap
 Outline	Dış çizgi
+Outline colour	Kontur rengi
+Outline width	Kontur kalınlığı
 Output	Çıktı
 Overdraw	Aşırı çizim
 Overflow	Taşma
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Kâğıt
 Parent	Üst
 Part of Nodalia · Creator	Nodalia · Creator'ın parçası
+Part of the way	Yolun bölümü
 Particle attractor	Parçacık çekici
 Particle obstacle	Parçacık engeli
 Particles	Parçacıklar
@@ -1014,6 +1029,7 @@ Runs	Çalışır
 SDFGI Cascades	SDFGI Kaskadları
 SDFGI Probes	SDFGI Problar
 SMAA (Average)	SMAA (Orta)
+Same size far	Sabit boyut
 Sample	Örnek
 Save	Kaydet
 Save as	Farklı kaydet
@@ -1091,6 +1107,7 @@ Single	Tek
 Size	Boyut
 Size at the end	Sonda boyut
 Size over life	Ömür boyunca boyut
+Skew	Eğiklik
 Skid marks	Fren izleri
 Skip parent	Üstü atla
 Skipped lines	Atlanan satırlar
@@ -1143,6 +1160,7 @@ Starts in	Başlangıcı
 Starts slowly	Yavaş başlar
 State	Durum
 Static	Durağan
+Stays upright	Dik kalır
 Steepest	En dik
 Steering	Direksiyon
 Steers	Yönlenir
@@ -1185,6 +1203,7 @@ Take a node out of the game	Bir düğümü oyundan çıkar
 Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
 Take it off the map	Haritadan çıkar
 Takes its colour	Rengini alır
+Takes light	Işık alır
 Takes the handles of every point away	Tüm noktaların tutamaçlarını kaldırır
 Takes their place	Yerlerini alır
 Tell whoever is connected	Bağlı olana söyle
@@ -1285,6 +1304,7 @@ This slider or bar changes	Bu kaydırıcı veya çubuk değişir
 This timer runs out	Bu zamanlayıcı bitiyor
 This version of Orbe has no player for that system	Orbe’nin bu sürümünde o sistem için oynatıcı yok
 Three numbers	Üç sayı
+Through walls	Duvarların ardından
 Thumbnails	Küçük resimler
 Tick	Onay imi
 Ticked	İşaretli
@@ -1339,9 +1359,11 @@ Turn round	Ters çevir
 Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
 Turned about the origin	Başlangıç noktası çevresinde döndürülmüş
+Turning speed	Dönme hızı
 Turns from	Şundan döner
 Turns it too	Dönüşü de al
 Turns like it	Onun gibi döner
+Turns smoothly	Yumuşak döner
 Turns to	Şuna döner
 Turns with the path	Yolla birlikte döner
 Twist	Burkma
@@ -1360,6 +1382,7 @@ Unshaded	Gölgesiz
 Until ready	Hazır olana kadar
 Untitled	Adsız
 Untitled scene	Adsız sahne
+Up	Yukarı
 Up to	En çok
 Uppercase	Büyük harf
 Upright	Dik
@@ -1432,6 +1455,7 @@ Whole numbers	Tam sayılar
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler
 Width curve	Genişlik eğrisi
+Width limit	Azami genişlik
 Wind	Rüzgâr
 Window Menu	Pencere menüsü
 Window controls	Pencere denetimleri

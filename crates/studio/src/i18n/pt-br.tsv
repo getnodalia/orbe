@@ -79,6 +79,7 @@ Adds bars	Adiciona faixas
 Adds how it moves	Soma seu movimento
 Adds its pose	Soma sua pose
 Adds light	Soma luz
+Ahead	À frente
 Air	Ar
 Air drag	Atrito do ar
 Align	Alinhar
@@ -159,6 +160,7 @@ Behind walls	Atrás de paredes
 Below	Abaixo
 Bend	Curvar
 Bends towards	Dobra para
+Beside	Ao lado
 Bevel	Chanfro
 Bilinear (Fastest)	Bilinear (mais rápido)
 Bilinear (Left and Right)	Bilinear (esquerda e direita)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Círculo
 Clamp to Border	Fixar na borda
 Clamp to Edge	Fixar na margem
+Clear button	Botão limpar
 Click	Clique
 Clip + Draw	Recortar + desenhar
 Clip Only	Apenas recortar
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Arraste para pintar, com o bot
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Arraste para girar, Shift+arrastar para deslizar, Ctrl+arrastar para escolher, role para dar zoom
 Drags sideways	Arrasta para os lados
 Drags up and down	Arrasta para cima e para baixo
+Draw order	Ordem de desenho
 Drawing	Desenho
 Drive	Saturação
 Driven	Com tração
@@ -372,6 +376,7 @@ Dual Paraboloid	Paraboloide dual
 Duplicate	Duplicar
 Dynamic	Dinâmico
 Each foot goes to the ground under it, on stairs and slopes	Cada pé vai ao chão que tem embaixo, em escadas e rampas
+Eases at edges	Freia nas bordas
 Echo	Eco
 Edge fade	Esmaecimento de borda
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Atrito
 From	De
 From -1 to 1 between two actions	De -1 a 1 entre duas ações
 From 0 to 1 as x goes from one to the other, gently	De 0 a 1 suavemente enquanto x vai de um ao outro
+From inside	De dentro
 From one to the other	De um ao outro
 From the bone	A partir do osso
 From, to	De, até
 Front	Frente
+Front axis	Eixo frontal
 Frozen	Congelado
 Frustum	Tronco de pirâmide
 Full	Completo
@@ -616,6 +623,7 @@ It flies	Voa
 It goes quieter while that bus sounds.	Ele abaixa enquanto aquele barramento soa.
 It never happens by itself: give it a condition or let it wait for the end.	Nunca acontece sozinho: dê uma condição ou faça esperar o fim.
 Its colour	A sua cor
+Its place is	O lugar dela é
 Its real size	O tamanho real
 Its shapes	Suas formas
 Itself	Si mesmo
@@ -634,6 +642,7 @@ Keep Size	Manter tamanho
 Keep Width	Manter largura
 Keep the banner on screen	Manter o banner na tela
 KeepActive	KeepActive
+Keeps in edges	Respeita bordas
 Keeps it in	Mantém dentro
 Keeps its size	Mantém o tamanho
 Keeps shape	Mantém a forma
@@ -678,6 +687,7 @@ Limited	Limitado
 Limiter	Limitador
 Line	Linha
 Line numbers	Números de linha
+Line spacing	Entrelinha
 Line {}	Linha {}
 Linear	Linear
 Linear Mipmap	Mipmap linear
@@ -721,6 +731,8 @@ Maximize First	Maximizar primeiro
 Maximized	Maximizado
 Maximum	Máximo
 Medium	Médio
+Meets areas	Toca áreas
+Meets bodies	Toca corpos
 Mesh	Malha
 Message	Mensagem
 MetalFX (Spatial - Fast)	MetalFX (espacial - rápido)
@@ -853,6 +865,8 @@ Out	Saída
 OutIn	Saída-entrada
 Outer radius	Raio externo
 Outline	Contorno
+Outline colour	Cor do contorno
+Outline width	Espessura contorno
 Output	Saída
 Overdraw	Overdraw
 Overflow	Transbordo
@@ -870,6 +884,7 @@ Panorama	Panorama
 Paper	Papel
 Parent	Pai
 Part of Nodalia · Creator	Parte do Nodalia · Creator
+Part of the way	Parte do caminho
 Particle attractor	Atrator de partículas
 Particle obstacle	Obstáculo para partículas
 Particles	Partículas
@@ -1014,6 +1029,7 @@ Runs	Funciona
 SDFGI Cascades	Cascatas de SDFGI
 SDFGI Probes	Sondas de SDFGI
 SMAA (Average)	SMAA (Médio)
+Same size far	Tamanho fixo
 Sample	Amostra
 Save	Salvar
 Save as	Salvar como
@@ -1091,6 +1107,7 @@ Single	Único
 Size	Tamanho
 Size at the end	Tamanho no final
 Size over life	Tamanho ao longo da vida
+Skew	Inclinação
 Skid marks	Marcas de pneu
 Skip parent	Pular pai
 Skipped lines	Linhas puladas
@@ -1143,6 +1160,7 @@ Starts in	Começa em
 Starts slowly	Começa devagar
 State	Estado
 Static	Estático
+Stays upright	Fica reta
 Steepest	Mais íngreme
 Steering	Direção
 Steers	Esterça
@@ -1185,6 +1203,7 @@ Take a node out of the game	Tirar um nó do jogo
 Take a property to a value over time	Levar uma propriedade a um valor ao longo do tempo
 Take it off the map	Tirar do mapa
 Takes its colour	Toma a cor dela
+Takes light	Recebe luz
 Takes the handles of every point away	Tira as alças de todos os pontos
 Takes their place	Substitui as outras
 Tell whoever is connected	Avisar quem estiver conectado
@@ -1285,6 +1304,7 @@ This slider or bar changes	Este controle deslizante ou barra muda
 This timer runs out	Este timer termina
 This version of Orbe has no player for that system	Esta versão do Orbe não tem reprodutor para esse sistema
 Three numbers	Três números
+Through walls	Através de paredes
 Thumbnails	Miniaturas
 Tick	Marca
 Ticked	Marcado
@@ -1339,9 +1359,11 @@ Turn round	Inverter
 Turn the piece (T)	Girar a peça (T)
 Turned (°)	Inclinação (°)
 Turned about the origin	Girado em torno da origem
+Turning speed	Velocidade de giro
 Turns from	Gira de
 Turns it too	Também gira
 Turns like it	Gira como ele
+Turns smoothly	Gira suavemente
 Turns to	Gira para
 Turns with the path	Gira com o caminho
 Twist	Torção
@@ -1360,6 +1382,7 @@ Unshaded	Sem sombreamento
 Until ready	Até estar pronto
 Untitled	Sem título
 Untitled scene	Cena sem título
+Up	Para cima
 Up to	Até
 Uppercase	Maiúsculas
 Upright	Vertical
@@ -1432,6 +1455,7 @@ Whole numbers	Números inteiros
 Width	Largura
 Width Controls Height	Largura controla a altura
 Width curve	Curva da largura
+Width limit	Largura máx.
 Wind	Vento
 Window Menu	Menu Janela
 Window controls	Controles da janela

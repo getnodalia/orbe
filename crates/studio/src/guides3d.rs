@@ -387,6 +387,7 @@ pub fn bare(tree: &SceneTree) -> Vec<Guide> {
                             | "GridMap"
                             | "Sprite3D"
                             | "AnimatedSprite3D"
+                            | "Label3D"
                     )
             })
         })

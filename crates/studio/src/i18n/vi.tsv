@@ -79,6 +79,7 @@ Adds bars	Thêm dải đen
 Adds how it moves	Cộng thêm chuyển động
 Adds its pose	Cộng thêm tư thế
 Adds light	Thêm ánh sáng
+Ahead	Phía trước
 Air	Không khí
 Air drag	Cản không khí
 Align	Căn chỉnh
@@ -159,6 +160,7 @@ Behind walls	Sau tường
 Below	Bên dưới
 Bend	Uốn cong
 Bends towards	Gập về phía
+Beside	Bên cạnh
 Bevel	Vát cạnh
 Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
 Bilinear (Left and Right)	Song tuyến tính (Trái và phải)
@@ -254,6 +256,7 @@ Circ	Circ
 Circle	Hình tròn
 Clamp to Border	Kẹp vào viền
 Clamp to Edge	Kẹp vào cạnh
+Clear button	Nút xóa
 Click	Nhấp
 Clip + Draw	Cắt + vẽ
 Clip Only	Chỉ cắt
@@ -365,6 +368,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột p
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
+Draw order	Thứ tự vẽ
 Drawing	Nét vẽ
 Drive	Độ bão hòa
 Driven	Dẫn động
@@ -372,6 +376,7 @@ Dual Paraboloid	Paraboloid kép
 Duplicate	Nhân bản
 Dynamic	Động
 Each foot goes to the ground under it, on stairs and slopes	Mỗi bàn chân đặt xuống mặt đất bên dưới, trên cầu thang và dốc
+Eases at edges	Chậm lại ở mép
 Echo	Tiếng vọng
 Edge fade	Mờ viền
 Edgecentered	Edgecentered
@@ -483,10 +488,12 @@ Friction	Ma sát
 From	Từ
 From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
 From 0 to 1 as x goes from one to the other, gently	Nhẹ nhàng từ 0 đến 1 khi x đi từ cái này sang cái kia
+From inside	Từ bên trong
 From one to the other	Từ cái này sang cái kia
 From the bone	Từ xương
 From, to	Từ, đến
 Front	Trước
+Front axis	Trục trước
 Frozen	Đóng băng
 Frustum	Hình chóp cụt
 Full	Đầy đủ
@@ -616,6 +623,7 @@ It flies	Nó bay
 It goes quieter while that bus sounds.	Nó nhỏ đi khi bus kia đang phát.
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
 Its colour	Màu của nó
+Its place is	Vị trí của nó là
 Its real size	Cỡ thật
 Its shapes	Các hình của nó
 Itself	Chính nó
@@ -634,6 +642,7 @@ Keep Size	Giữ kích thước
 Keep Width	Giữ chiều rộng
 Keep the banner on screen	Giữ biểu ngữ trên màn hình
 KeepActive	KeepActive
+Keeps in edges	Giữ trong mép
 Keeps it in	Giữ bên trong
 Keeps its size	Giữ nguyên cỡ
 Keeps shape	Giữ hình
@@ -678,6 +687,7 @@ Limited	Giới hạn
 Limiter	Bộ giới hạn
 Line	Đường
 Line numbers	Số dòng
+Line spacing	Giãn dòng
 Line {}	Dòng {}
 Linear	Tuyến tính
 Linear Mipmap	Mipmap tuyến tính
@@ -721,6 +731,8 @@ Maximize First	Phóng to trước
 Maximized	Đã phóng to
 Maximum	Tối đa
 Medium	Trung bình
+Meets areas	Chạm vùng
+Meets bodies	Chạm vật thể
 Mesh	Mesh
 Message	Thông báo
 MetalFX (Spatial - Fast)	MetalFX (Không gian - Nhanh)
@@ -853,6 +865,8 @@ Out	Ra
 OutIn	OutIn
 Outer radius	Bán kính ngoài
 Outline	Đường viền
+Outline colour	Màu viền
+Outline width	Độ dày viền
 Output	Đầu ra
 Overdraw	Vẽ đè
 Overflow	Tràn
@@ -870,6 +884,7 @@ Panorama	Toàn cảnh
 Paper	Giấy
 Parent	Cha
 Part of Nodalia · Creator	Một phần của Nodalia · Creator
+Part of the way	Phần quãng đường
 Particle attractor	Vật hút hạt
 Particle obstacle	Vật cản hạt
 Particles	Hạt
@@ -1014,6 +1029,7 @@ Runs	Chạy
 SDFGI Cascades	Tầng SDFGI
 SDFGI Probes	Đầu dò SDFGI
 SMAA (Average)	SMAA (Trung bình)
+Same size far	Cỡ cố định
 Sample	Mẫu
 Save	Lưu
 Save as	Lưu thành
@@ -1091,6 +1107,7 @@ Single	Đơn
 Size	Kích thước
 Size at the end	Kích thước ở cuối
 Size over life	Kích thước trong suốt vòng đời
+Skew	Độ xiên
 Skid marks	Vết trượt
 Skip parent	Bỏ qua cha
 Skipped lines	Dòng bỏ qua
@@ -1143,6 +1160,7 @@ Starts in	Bắt đầu ở
 Starts slowly	Bắt đầu chậm
 State	Trạng thái
 Static	Tĩnh
+Stays upright	Giữ thẳng
 Steepest	Dốc nhất
 Steering	Đánh lái
 Steers	Bẻ lái
@@ -1185,6 +1203,7 @@ Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
 Take it off the map	Bỏ khỏi bản đồ
 Takes its colour	Lấy màu của nó
+Takes light	Nhận ánh sáng
 Takes the handles of every point away	Bỏ tay nắm của mọi điểm
 Takes their place	Thay thế chúng
 Tell whoever is connected	Báo cho bên đang kết nối
@@ -1285,6 +1304,7 @@ This slider or bar changes	Thanh trượt hoặc thanh này thay đổi
 This timer runs out	Bộ hẹn giờ này hết giờ
 This version of Orbe has no player for that system	Phiên bản Orbe này không có trình phát cho hệ thống đó
 Three numbers	Ba số
+Through walls	Xuyên tường
 Thumbnails	Ảnh thu nhỏ
 Tick	Dấu chọn
 Ticked	Đã đánh dấu
@@ -1339,9 +1359,11 @@ Turn round	Đảo chiều
 Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)
 Turned about the origin	Xoay quanh gốc tọa độ
+Turning speed	Tốc độ xoay
 Turns from	Quay từ
 Turns it too	Xoay cả hướng
 Turns like it	Xoay theo nó
+Turns smoothly	Xoay mượt
 Turns to	Quay đến
 Turns with the path	Quay theo đường dẫn
 Twist	Xoắn
@@ -1360,6 +1382,7 @@ Unshaded	Không đổ bóng
 Until ready	Cho đến khi sẵn sàng
 Untitled	Chưa đặt tên
 Untitled scene	Cảnh chưa đặt tên
+Up	Lên trên
 Up to	Tối đa
 Uppercase	Chữ hoa
 Upright	Thẳng đứng
@@ -1432,6 +1455,7 @@ Whole numbers	Số nguyên
 Width	Chiều rộng
 Width Controls Height	Chiều rộng quyết định chiều cao
 Width curve	Đường cong rộng
+Width limit	Rộng tối đa
 Wind	Gió
 Window Menu	Menu cửa sổ
 Window controls	Điều khiển cửa sổ
