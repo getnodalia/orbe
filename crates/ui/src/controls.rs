@@ -25,8 +25,15 @@ pub struct Range {
     pub max: f64,
     /// Distance between the values it can take; 0 for any value.
     pub step: f64,
-    /// Its value, between `min` and `max`.
+    /// Its value, between `min` and `max` unless it may go past them.
     pub value: f64,
+    /// Whether a typed or written value may go under `min` and past `max`.
+    pub past: [bool; 2],
+    /// Whether each part of the way multiplies the value instead of adding to it, as loudness and
+    /// zoom feel even; only with a `min` over zero.
+    pub exponential: bool,
+    /// Whether it only takes whole numbers.
+    pub whole: bool,
 }
 
 fn float(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
@@ -47,16 +54,36 @@ impl Range {
     pub fn read(tree: &SceneTree, h: Handle<Node>) -> Range {
         let min = float(tree, h, "min_value", 0.0);
         let max = float(tree, h, "max_value", 100.0).max(min);
-        Range {
+        let on = |key: &str| tree.property(h, key) == Some(&Variant::Bool(true));
+        let mut out = Range {
             min,
             max,
             step: float(tree, h, "step", 1.0).max(0.0),
-            value: float(tree, h, "value", 0.0).clamp(min, max),
+            value: float(tree, h, "value", 0.0),
+            past: [on("allow_lesser"), on("allow_greater")],
+            exponential: on("exp_edit") && min > 0.0,
+            whole: on("rounded"),
+        };
+        out.value = out.hold(out.value);
+        out
+    }
+
+    /// `value` kept inside, on the sides it may not go past.
+    fn hold(&self, value: f64) -> f64 {
+        let [under, over] = self.past;
+        let value = if under { value } else { value.max(self.min) };
+        if over {
+            value
+        } else {
+            value.min(self.max)
         }
     }
 
     /// The value written with as many decimals as its step has, up to six.
     pub fn text(&self) -> String {
+        if self.whole {
+            return format!("{:.0}", self.value);
+        }
         let mut decimals = 0;
         let mut scaled = self.step;
         while decimals < 6 && (self.step == 0.0 || (scaled - scaled.round()).abs() > 1.0e-6) {
@@ -75,7 +102,11 @@ impl Range {
     pub fn fraction(&self) -> f32 {
         let span = self.max - self.min;
         if span > 0.0 {
-            ((self.value - self.min) / span) as f32
+            let value = self.value.clamp(self.min, self.max);
+            if self.exponential {
+                return ((value / self.min).ln() / (self.max / self.min).ln()) as f32;
+            }
+            ((value - self.min) / span) as f32
         } else {
             0.0
         }
@@ -89,7 +120,7 @@ impl Range {
         } else {
             value
         };
-        stepped.clamp(self.min, self.max)
+        self.hold(if self.whole { stepped.round() } else { stepped })
     }
 
     /// The value at `fraction` of the way from the smallest to the largest.
@@ -100,7 +131,12 @@ impl Range {
         } else {
             0.0
         };
-        self.snap(self.min + (self.max - self.min) * f)
+        let value = if self.exponential {
+            self.min * (self.max / self.min).powf(f)
+        } else {
+            self.min + (self.max - self.min) * f
+        };
+        self.snap(value).clamp(self.min, self.max)
     }
 }
 
@@ -264,6 +300,9 @@ mod tests {
                 max: 100.0,
                 step,
                 value,
+                past: [true; 2],
+                exponential: false,
+                whole: false,
             }
             .text()
         };
@@ -287,6 +326,30 @@ mod tests {
         let r = Range::read(&t, h);
         assert_eq!((r.min, r.max, r.value), (10.0, 10.0, 10.0));
         assert_eq!((r.fraction(), r.at(f32::NAN)), (0.0, 10.0));
+    }
+
+    #[test]
+    fn a_range_may_go_past_its_ends_double_and_be_whole() {
+        let mut t = SceneTree::new("Bar", "HSlider").unwrap();
+        let h = t.root();
+        for (key, value) in [("min_value", 1.0), ("max_value", 100.0), ("value", 250.0)] {
+            t.set_property(h, key, Variant::Float(value)).unwrap();
+        }
+        assert_eq!(Range::read(&t, h).value, 100.0);
+        t.set_property(h, "allow_greater", Variant::Bool(true))
+            .unwrap();
+        let r = Range::read(&t, h);
+        assert_eq!((r.value, r.fraction(), r.at(1.0)), (250.0, 1.0, 100.0));
+        assert_eq!((r.snap(-5.0), r.snap(300.0)), (1.0, 300.0));
+        // Half the way of a slider that multiplies is ten times its start.
+        t.set_property(h, "exp_edit", Variant::Bool(true)).unwrap();
+        t.set_property(h, "value", Variant::Float(10.0)).unwrap();
+        let r = Range::read(&t, h);
+        assert_eq!((r.at(0.5), r.fraction()), (10.0, 0.5));
+        t.set_property(h, "step", Variant::Float(0.5)).unwrap();
+        t.set_property(h, "rounded", Variant::Bool(true)).unwrap();
+        let r = Range::read(&t, h);
+        assert_eq!((r.snap(3.4), r.text().as_str()), (4.0, "10"));
     }
 
     #[test]

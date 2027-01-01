@@ -82,6 +82,7 @@ Air	Hava
 Air drag	Hava direnci
 Align	Hizala
 Align to Velocity	Hıza göre hizala
+Alignment	Hizalama
 All	Tümü
 All at once	Hepsi bir anda
 All of it blocks	Tamamı engeller
@@ -150,7 +151,10 @@ Bass	Bas
 Before every physics step	Her fizik adımından önce
 Begin	Başlangıç
 Begin to End	Baştan sona
+Behaviour	Davranış
+Behind parent	Üst düğümün arkasında
 Behind walls	Duvar arkası
+Below	Altında
 Bend	Bük
 Bends towards	Büküldüğü yön
 Bevel	Eğim
@@ -234,6 +238,7 @@ Centred and expand	Ortalanmış ve genişlet
 Change a property of a node	Bir düğümün özelliğini değiştir
 Change a setting of the custom material of a node	Bir düğümün özel malzemesinin ayarını değiştir
 Change the game's language	Oyunun dilini değiştir
+Change the shape of the pointer	İmlecin biçimini değiştirir
 Changes (1/s)	Değişim (1/sn)
 Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
@@ -249,6 +254,8 @@ Clamp to Edge	Kenara sabitle
 Click	Tıklama
 Clip + Draw	Kırp + çiz
 Clip Only	Yalnızca kırp
+Clip contents	İçeriği kırp
+Clip the text	Metni kırp
 Clockwise	Saat yönünde
 Clockwise and Counter Clockwise	Saat yönünde ve saat yönünün tersine
 Close	Kapat
@@ -293,6 +300,7 @@ Cross	Çapraz
 Cross-fade (s)	Çapraz geçiş (sn)
 Cube	Küp
 Cubic	Kübik
+Cursor	İmleç
 Curve graph	Eğri grafiği
 Curves	Eğriler
 Custom	Özel
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Kenarlar
 Edit	Düzenle
 Edit script	Betiği düzenle
+Editable	Düzenlenebilir
 Elastic	Esnek
 Ellipsis	Üç nokta
 Ellipsis (6+ Characters)	Üç nokta (6+ karakterde)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Özel tam ekran
 Expand	Genişlet
 Expected {}	{} bekleniyordu
 Expo	Üstel
+Exponential	Üstel
 Export	Dışa aktar
 Export for {}	{} için dışa aktar
 Export game	Oyunu dışa aktar
@@ -434,6 +444,7 @@ Fixed	Sabit
 Fixed Top Left	Sabit sol üst
 Fixed edges	Sabit kenarlar
 Flash	Parlama
+Flat	Düz
 Flies outwards	Dışarı doğru uçar
 Flip horizontally	Yatay çevir
 Flip vertically	Dikey çevir
@@ -441,6 +452,7 @@ Floating	Yüzen
 Floats	Yüzer
 Floor hold	Zeminde tut
 Floor {}	Kat {}
+Focus	Odak
 Following	Takip ediyor
 Following a path	Bir yolu takip ediyor
 Follows	Takip ettiği
@@ -483,6 +495,7 @@ Gap across	Yatay boşluk
 Gap down	Dikey boşluk
 Gears	Vitesler
 General	Genel
+Give the keyboard to a control	Klavyeyi bir denetime verir
 Give the layer a texture or a colour in the inspector	Müfettişte katmana bir doku veya renk verin
 Give the signal and the function a name	Sinyale ve işleve bir ad verin
 Gives every point handles to shape the curve with; a double click does it with one	Her noktaya eğriyi biçimlendirecek tutamaçlar verir; çift tıklama bunu tek noktada yapar
@@ -525,14 +538,17 @@ High pass	Yüksek geçiren
 HingeJoint	HingeJoint
 Hint	İpucu
 Hologram	Hologram
+Horizontal	Yatay
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
+Horizontal growth	Yatay büyüme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
 Hot air	Sıcak hava
 How big the screen of the game is	Oyun ekranının ne kadar büyük olduğu
 How far along a path the nearest place is	En yakın yerin yol boyunca uzaklığı
 How far from zero	Sıfırdan ne kadar uzak
 How far one is from the other	Birinin diğerinden uzaklığı
+How far the mouse has gone	Farenin ne kadar gittiği
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
 How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
 How long a path is	Bir yolun uzunluğu
@@ -548,10 +564,13 @@ Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
 I-Beam	Metin imleci
 Icon	Simge
+Icon alignment	Simge tarafı
+Icon fills	Simge doldurur
 Idle	Boşta
 Idle rpm	Rölanti devri
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
+Ignores it	Yok sayar
 Ignores the light	Işığı yok sayar
 Image	Resim
 Image offset	Görüntü kaydırma
@@ -559,6 +578,7 @@ Image tiling	Görüntü yineleme
 Immediate	Hemen
 Imported {}	{} içe aktarıldı
 In	İçinde
+In its container	Kapsayıcısında
 In layers	Katmanlarda
 In other windows	Diğer pencerelerde
 InOut	InOut
@@ -605,6 +625,7 @@ Keeps its size	Boyutunu korur
 Keeps shape	Şeklini korur
 Keeps step	Adımı korur
 Kept between two; between 0 and 1 when they are not given	İki sınır arasında tutulur; verilmezse 0 ile 1 arasında
+Keyboard focus	Klavye odağı
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
 Kinematic	Kinematik
@@ -613,6 +634,7 @@ Last frame	Son kare
 Lava	Lav
 Layer	Katman
 Layers	Katmanlar
+Layout	Yerleşim
 Leave the network game	Ağ oyunundan ayrıl
 Leaves a trail	İz bırakır
 Leaves in the wind	Rüzgârda yapraklar
@@ -626,6 +648,7 @@ Left to Right	Soldan sağa
 Left-to-Right	Soldan sağa
 Length	Uzunluk
 Let a held game go on	Durdurulan oyunu sürdür
+Lets it through	Geçirir
 Letter size	Harf boyutu
 Level	Yatay
 Lifetime	Ömür
@@ -651,6 +674,7 @@ Listen to a signal of a node	Bir düğümün sinyalini dinle
 Loading banner	Yükleme afişi
 Local Billboard	Yerel billboard
 Logarithmic	Logaritmik
+Longest text	En uzun metin
 Look	Bakış
 Look at what is picked	Seçilene bak
 Looks	Bakar
@@ -675,6 +699,7 @@ Material	Malzeme
 Maximize	Büyüt
 Maximize First	Önce büyüt
 Maximized	Büyütülmüş
+Maximum	En çok
 Medium	Orta
 Mesh	Mesh
 Message	İleti
@@ -685,6 +710,8 @@ Middle	Orta
 Middle tones	Orta sesler
 Minimize	Küçült
 Minimized	Küçültülmüş
+Minimum	En az
+Minimum size	En küçük boyut
 Mirror	Ayna
 Mirror Clamp to Edge	Kenarda kıstırılmış ayna
 Mirror the scene	Sahneyi yansıt
@@ -696,8 +723,10 @@ Mixer	Mikser
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
 Most at once	En çok birlikte
+Most lines	En çok satır
 Motion Vectors	Hareket vektörleri
 Motor	Motor
+Mouse	Fare
 Move	Taşı
 Move (V)	Taşı (V)
 Move a character, sliding along walls	Bir karakteri duvarlar boyunca kaydırarak hareket ettir
@@ -729,6 +758,7 @@ New action	Yeni eylem
 New piece	Yeni parça
 New scene based on this one	Bunu temel alan yeni sahne
 New script	Yeni betik
+Next	Sonraki
 Next Frame	Sonraki kare
 Night	Gece
 No animation	Animasyon yok
@@ -756,6 +786,7 @@ OK button	Tamam düğmesi
 Occlusion Culling Buffer	Örtüşme eleme arabelleği
 Off	Kapalı
 Offset	Ofset
+Offsets	Kaymalar
 OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
 On Hover	Üzerine gelince
@@ -791,6 +822,7 @@ Open the mixer	Mikseri aç
 Opened {}	{} açıldı
 Orbe scene	Orbe sahnesi
 Orbit (turns/s)	Yörünge (tur/sn)
+Order	Sıra
 Oriented	Yönlendirilmiş
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (Hızlı)
@@ -801,11 +833,14 @@ Outer radius	Dış yarıçap
 Outline	Dış çizgi
 Output	Çıktı
 Overdraw	Aşırı çizim
+Overflow	Taşma
 Overlay	Kaplama
+Own tint	Kendi tonu
 PCF13 (Slow)	PCF13 (Yavaş)
 PCF5 (Average)	PCF5 (Orta)
 PSSM 2 Splits (Average)	PSSM 2 Bölme (Orta)
 PSSM 4 Splits (Slow)	PSSM 4 Bölme (Yavaş)
+Page	Sayfa
 Paint (B)	Boya (B)
 Paint tiles	Kiremitleri boya
 Painting with the layer's colour	Katmanın rengiyle boyama
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Geç (yukarı yay)
 Pass through	Geçir
 Passes by	İçinden geçer
 Password	Parola
+Password character	Parola karakteri
+Past the maximum	En çoğu aşma
 Paste inside	İçine yapıştır
 Path	Yol
 Pausable	Duraklatılabilir
@@ -837,9 +874,11 @@ Pick with a box in 3D	3B’de kutuyla seç
 Piece	Parça
 Pieces	Parçalar
 PinJoint	PinJoint
+Pivot	Dönme noktası
 Pixels	Piksel
 Place	Yer
 Placed at	Konumu
+Placeholder	Örnek metin
 Plane	Düzlem
 Play	Oynat
 Play a sound	Bir ses çal
@@ -857,10 +896,13 @@ Polygon	Çokgen
 Position	Konum
 Precision	Hassasiyet
 Preferences	Tercihler
+Prefix	Ön ek
+Preset	Hazır ayar
 Pressed	Basılı
 Pressed by sliding in	Üzerine kaydırınca basılır
 Pressed texture	Basılı doku
 Pressure	Basınç
+Previous	Önceki
 Prism	Prizma
 Project	Proje
 Project name	Proje adı
@@ -899,6 +941,8 @@ Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
 Reflections	Yansımalar
 Reinhard	Reinhard
+Relative layer	Göreli katman
+Relative pivot	Göreli nokta
 Release	Bırakma
 Remembers	Hatırlar
 Remove	Kaldır
@@ -941,6 +985,7 @@ Roughness	Pürüzlülük
 Round	Yuvarlak
 Row	Satır
 Rows	Satırlar
+Runs	Çalışır
 SDFGI Cascades	SDFGI Kaskadları
 SDFGI Probes	SDFGI Problar
 SMAA (Average)	SMAA (Orta)
@@ -983,6 +1028,9 @@ Segments	Parçalar
 Select a node beside the player to key it	Anahtar koymak için oynatıcının yanındaki bir düğümü seçin
 Select a node to write its script	Betiğini yazmak için bir düğüm seçin
 Select a node, put the playhead on a moment and press Add key	Bir düğüm seçin, oynatma imlecini bir ana getirin ve Anahtar ekle'ye basın
+Select on focus	Odakta seç
+Selectable	Seçilebilir
+Selected	Seçili
 Self	Kendisi
 Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Several, over two values	Birkaç tane, iki değere göre
@@ -997,12 +1045,14 @@ Shadows Only	Yalnızca gölgeler
 Shake the gamepads, or one of them	Oyun kollarını veya birini titreştirir
 Shape	Şekil
 Shape keys	Şekil anahtarları
+Share of room	Yer payı
 Sharp	Keskin
 Shift time	Vites süresi
 Show	Göster
 Show Active Only	Yalnızca etkinleri göster
 Show Always	Her zaman göster
 Show Never	Asla gösterme
+Show, hide, capture or confine the pointer	İmleci gösterir, gizler, yakalar veya sınırlar
 Shows more	Daha fazlasını gösterir
 Shrinks	Çeker
 Signal	Sinyal
@@ -1014,6 +1064,7 @@ Size at the end	Sonda boyut
 Size over life	Ömür boyunca boyut
 Skid marks	Fren izleri
 Skip parent	Üstü atla
+Skipped lines	Atlanan satırlar
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
 Slow at both ends	İki uçta yavaş
@@ -1029,6 +1080,7 @@ Soft edges	Yumuşak kenar
 Softness	Yumuşaklık
 Solid	Katı
 Solids	Katılar
+Sort by height	Yüksekliğe göre sırala
 Sound	Ses
 Sound file	Ses dosyası
 Source code	Kaynak kodu
@@ -1063,6 +1115,7 @@ Static	Durağan
 Steepest	En dik
 Steering	Direksiyon
 Steers	Yönlenir
+Step	Adım
 Step into	Fonksiyona gir
 Step out	Fonksiyondan çık
 Step over	Çağrıyı atla
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Sesi yavaşça kısarak durdurur
 Stop listening to it	Dinlemeyi bırak
 Stop only when	Yalnızca şu durumda dur
 Stopped at line {}	{}. satırda durduruldu
+Stops the mouse	Fareyi durdurur
 Straight	Düz
 Straighten	Düzleştir
 Stream	Akış
@@ -1084,6 +1138,7 @@ Sub Thread	Alt iş parçacığı
 Subdivide	Böl
 Subtract	Çıkar
 Subtraction	Çıkarma
+Suffix	Son ek
 Surface	Yüzey
 Surround	Çevre
 Suspension	Süspansiyon
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Bu kosinüse sahip açı
 The angle that has this sine	Bu sinüse sahip açı
 The bus another one goes into	Başka bir veri yolunun gittiği veri yolu
 The cell a place is in	Bir yerin bulunduğu hücre
+The control under the pointer	İmlecin altındaki denetim
+The control with the keyboard	Klavyeyi tutan denetim
 The cosine	Kosinüs
 The engine calls	Motor çağırır
 The exponential	Üstel fonksiyon
@@ -1148,6 +1205,8 @@ The place that far along a path	Yol boyunca o uzaklıktaki yer
 The player could not be downloaded: {}	Oynatıcı indirilemedi: {}
 The player is missing: {}	Oynatıcı eksik: {}
 The player that arrived is damaged; try again	Oynatıcı bozuk geldi; yeniden deneyin
+The pointer comes over this control	İmleç bu denetimin üzerine gelir
+The pointer leaves this control	İmleç bu denetimden çıkar
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
 The project has no files of this kind	Projede bu türden dosya yok
@@ -1178,6 +1237,8 @@ There is no node to paste	Yapıştırılacak düğüm yok
 Thickness	Kalınlık
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
+This control loses the keyboard	Bu denetim klavyeyi kaybeder
+This control takes the keyboard	Bu denetim klavyeyi alır
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
 This folder has no project with a main scene	Bu klasörde ana sahnesi olan bir proje yok
 This game has joined the host	Bu oyun ana bilgisayara katıldı
@@ -1205,9 +1266,12 @@ Tint	Renk tonu
 Title	Başlık
 Title when folded	Katlıyken başlık
 To	Hedef
+To the left	Sola
+To the right	Sağa
 To the sides	Yanlara
 Toggle	Geçiş
 Tone curve	Ton eğrisi
+Tooltip	İpucu balonu
 Top	Üst
 Top Left	Sol üst
 Top Right	Sağ üst
@@ -1227,6 +1291,7 @@ Trail	İz
 Trail time (s)	İz süresi (sn)
 Trails	İzler
 Transform	Dönüşüm
+Translate	Çevir
 Translations	Çeviriler
 Transparency	Saydamlık
 Travel	Hareket payı
@@ -1248,6 +1313,7 @@ Turns with the path	Yolla birlikte döner
 Twist	Burkma
 Two numbers	İki sayı
 Uncontrolled	Kontrolsüz
+Under the minimum	En azın altı
 Under the pointer	İşaretçinin altında
 Undo	Geri al
 Unexpected character {}	Beklenmeyen karakter {}
@@ -1261,6 +1327,7 @@ Until ready	Hazır olana kadar
 Untitled	Adsız
 Untitled scene	Adsız sahne
 Up to	En çok
+Uppercase	Büyük harf
 Upright	Dik
 Upwards	Dikey
 Use Add node to start building your game.	Oyununuzu oluşturmaya başlamak için Düğüm ekle'yi kullanın.
@@ -1269,17 +1336,21 @@ VCenter Wide	Dikeyde ortada, geniş
 Value	Değer
 Vanishes	Kaybolur
 Variables	Değişkenler
+Variation	Çeşit
 Vehicle	Araç
 Velocity	Hız
 Version {}	Sürüm {}
 Vertical	Dikey
 Vertical Resize	Dikey yeniden boyutlandırma
 Vertical Split	Dikey bölme
+Vertical growth	Dikey büyüme
 Very fine	Çok ince
 View	Görünüm
 View Depth	Görünüm derinliği
 Viewport	Görüntü alanı
 Visible	Görünür
+Visible letters	Görünen harfler
+Visible part	Görünen kısım
 Volume	Hacim
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emisyon
@@ -1323,6 +1394,7 @@ Whether there is a node there	Orada bir düğüm varsa
 Which node	Hangi düğüm
 Which way the surface faces	Yüzeyin baktığı yön
 While playing, {}	Oynatılırken, {}
+Whole numbers	Tam sayılar
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler
 Wind	Rüzgâr
@@ -1331,12 +1403,14 @@ Window controls	Pencere denetimleri
 Windowed	Pencere modu
 Wireframe	Tel kafes
 With the keyboard	Klavyeyle
+Without effect yet	Henüz etkisiz
 Without sky	Gökyüzü olmadan
 Word	Kelime
 Word (Smart)	Kelime (Akıllı)
 Word Ellipsis	Kelime üç noktası
 Word Ellipsis (6+ Characters)	Kelime üç noktası (6+ karakterde)
 Word Ellipsis (Always)	Kelime üç noktası (her zaman)
+Word wrap	Satır kaydırma
 Words	Kelimeler
 World (Global)	Dünya (Genel)
 Wrap	Kaydır

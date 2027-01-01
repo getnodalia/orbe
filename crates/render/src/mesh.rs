@@ -31,6 +31,9 @@ pub struct TexVertex {
     pub color: [f32; 4],
 }
 
+/// How little two edges turn, as a sine, to count as one.
+const STRAIGHT: f32 = 1.0e-6;
+
 /// One corner of a triangle that wears a paint.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CoatVertex {
@@ -334,7 +337,7 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
     let mut out = Vec::with_capacity(n - 2);
     while idx.len() > 3 {
         let m = idx.len();
-        let mut clipped = false;
+        let mut cut = None;
         for k in 0..m {
             let (ia, ib, ic) = (
                 *idx.get((k + m - 1) % m)?,
@@ -342,29 +345,29 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
                 *idx.get((k + 1) % m)?,
             );
             let (a, b, c) = (*poly.get(ia)?, *poly.get(ib)?, *poly.get(ic)?);
-            if (b - a).cross(c - b) * sign <= 0.0 {
+            let turn = (b - a).cross(c - b) * sign;
+            // A corner that adds nothing goes away: two in one place, or one along a line.
+            if turn.abs() <= (b - a).length() * (c - b).length() * STRAIGHT {
+                cut = Some((k, None));
+                break;
+            }
+            if turn < 0.0 {
                 continue;
             }
+            let (a2, b2, c2) = if sign > 0.0 { (a, b, c) } else { (c, b, a) };
             let blocked = idx.iter().any(|&j| {
-                j != ia
-                    && j != ib
-                    && j != ic
-                    && poly.get(j).is_some_and(|&p| {
-                        let (a2, b2, c2) = if sign > 0.0 { (a, b, c) } else { (c, b, a) };
-                        in_triangle(p, a2, b2, c2)
-                    })
+                // An outline that goes in to a hole and back passes twice by the same corners.
+                poly.get(j)
+                    .is_some_and(|&p| ![a, b, c].contains(&p) && in_triangle(p, a2, b2, c2))
             });
-            if blocked {
-                continue;
+            if !blocked {
+                cut = Some((k, Some([ia, ib, ic])));
+                break;
             }
-            out.push([ia, ib, ic]);
-            idx.remove(k);
-            clipped = true;
-            break;
         }
-        if !clipped {
-            return None;
-        }
+        let (k, triangle) = cut?;
+        out.extend(triangle);
+        idx.remove(k);
     }
     if let [a, b, c] = idx[..] {
         out.push([a, b, c]);

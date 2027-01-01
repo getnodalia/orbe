@@ -82,6 +82,7 @@ Air	Luft
 Air drag	Luftmodstand
 Align	Justér
 Align to Velocity	Justér efter hastighed
+Alignment	Justering
 All	Alle
 All at once	Alle på én gang
 All of it blocks	Hele feltet spærrer
@@ -150,7 +151,10 @@ Bass	Bas
 Before every physics step	Før hvert fysiktrin
 Begin	Start
 Begin to End	Fra start til slut
+Behaviour	Opførsel
+Behind parent	Bag forælder
 Behind walls	Bag vægge
+Below	Nedenfor
 Bend	Bøj
 Bends towards	Bøjer mod
 Bevel	Facet
@@ -234,6 +238,7 @@ Centred and expand	Centreret og udvid
 Change a property of a node	Ændr en egenskab for en node
 Change a setting of the custom material of a node	Ændr en indstilling i en nodes eget materiale
 Change the game's language	Skift spillets sprog
+Change the shape of the pointer	Ændrer markørens form
 Changes (1/s)	Ændringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn efter formning
@@ -249,6 +254,8 @@ Clamp to Edge	Klem til kant
 Click	Klik
 Clip + Draw	Klip + tegn
 Clip Only	Kun klip
+Clip contents	Beskær indhold
+Clip the text	Beskær teksten
 Clockwise	Med uret
 Clockwise and Counter Clockwise	Med og mod uret
 Close	Luk
@@ -293,6 +300,7 @@ Cross	Kryds
 Cross-fade (s)	Overgang (s)
 Cube	Terning
 Cubic	Kubisk
+Cursor	Markør
 Curve graph	Kurvegraf
 Curves	Kurver
 Custom	Brugerdefineret
@@ -364,6 +372,7 @@ Edgecentered	Midt på kanten
 Edges	Kanter
 Edit	Rediger
 Edit script	Rediger script
+Editable	Kan redigeres
 Elastic	Elastisk
 Ellipsis	Ellipse
 Ellipsis (6+ Characters)	Ellipse (6+ tegn)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Eksklusiv fuldskærm
 Expand	Udvid
 Expected {}	Forventede {}
 Expo	Eksponentiel
+Exponential	Eksponentiel
 Export	Eksportér
 Export for {}	Eksportér til {}
 Export game	Eksportér spil
@@ -434,6 +444,7 @@ Fixed	Fast
 Fixed Top Left	Fast øverst til venstre
 Fixed edges	Faste kanter
 Flash	Glimt
+Flat	Flad
 Flies outwards	Flyver udad
 Flip horizontally	Vend vandret
 Flip vertically	Vend lodret
@@ -441,6 +452,7 @@ Floating	Svævende
 Floats	Kommatal
 Floor hold	Hold på gulvet
 Floor {}	Etage {}
+Focus	Fokus
 Following	Følger
 Following a path	Følger en sti
 Follows	Følger
@@ -483,6 +495,7 @@ Gap across	Vandret afstand
 Gap down	Lodret afstand
 Gears	Gear
 General	Generelt
+Give the keyboard to a control	Giver tastaturet til et kontrolelement
 Give the layer a texture or a colour in the inspector	Giv laget en tekstur eller farve i inspektøren
 Give the signal and the function a name	Giv signalet og funktionen et navn
 Gives every point handles to shape the curve with; a double click does it with one	Giver hvert punkt håndtag til at forme kurven; et dobbeltklik gør det for ét
@@ -525,14 +538,17 @@ High pass	Højpas
 HingeJoint	HingeJoint
 Hint	Tip
 Hologram	Hologram
+Horizontal	Vandret
 Horizontal Resize	Vandret størrelsesændring
 Horizontal Split	Vandret opdeling
+Horizontal growth	Vokser i bredden
 Host a game that others can join	Vær vært for et spil, andre kan være med i
 Hot air	Varm luft
 How big the screen of the game is	Hvor stor spillets skærm er
 How far along a path the nearest place is	Hvor langt henne ad en sti det nærmeste sted er
 How far from zero	Hvor langt fra nul
 How far one is from the other	Hvor langt den ene er fra den anden
+How far the mouse has gone	Hvor langt musen er flyttet
 How far the nearest of some strewn points is, from 0 to 1	Afstanden til det nærmeste af nogle spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overfladen går fra sit sted
 How long a path is	Hvor lang en sti er
@@ -548,10 +564,13 @@ Hue turn	Farvetonedrejning
 Humanoid	Humanoid
 I-Beam	I-bjælke
 Icon	Ikon
+Icon alignment	Ikonets side
+Icon fills	Ikonet fylder
 Idle	Inaktiv
 Idle rpm	Tomgang
 Ignore	Ignorér
 Ignore Size	Ignorér størrelse
+Ignores it	Ignorerer den
 Ignores the light	Ignorerer lyset
 Image	Billede
 Image offset	Forskydning af billede
@@ -559,6 +578,7 @@ Image tiling	Gentagelse af billede
 Immediate	Øjeblikkelig
 Imported {}	Importeret {}
 In	Ind
+In its container	I sin beholder
 In layers	I lagene
 In other windows	I andre vinduer
 InOut	Ind og ud
@@ -605,6 +625,7 @@ Keeps its size	Beholder størrelsen
 Keeps shape	Holder form
 Keeps step	Holder trit
 Kept between two; between 0 and 1 when they are not given	Holdt mellem to; mellem 0 og 1, når de ikke er givet
+Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastaturgenveje
 Kind	Type
 Kinematic	Kinematisk
@@ -613,6 +634,7 @@ Last frame	Sidste billedramme
 Lava	Lava
 Layer	Lag
 Layers	Lag
+Layout	Layout
 Leave the network game	Forlad netværksspillet
 Leaves a trail	Efterlader et spor
 Leaves in the wind	Blade i vinden
@@ -626,6 +648,7 @@ Left to Right	Venstre mod højre
 Left-to-Right	Venstre-til-højre
 Length	Længde
 Let a held game go on	Lad et standset spil fortsætte
+Lets it through	Lader den passere
 Letter size	Skriftstørrelse
 Level	Vandret
 Lifetime	Levetid
@@ -651,6 +674,7 @@ Listen to a signal of a node	Lyt til et signal fra en node
 Loading banner	Indlæsningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Longest text	Længste tekst
 Look	Blik
 Look at what is picked	Se på det valgte
 Looks	Ser
@@ -675,6 +699,7 @@ Material	Materiale
 Maximize	Maksimér
 Maximize First	Maksimér først
 Maximized	Maksimeret
+Maximum	Maksimum
 Medium	Medium
 Mesh	Mesh
 Message	Besked
@@ -685,6 +710,8 @@ Middle	Midt
 Middle tones	Mellemtone
 Minimize	Minimér
 Minimized	Minimeret
+Minimum	Minimum
+Minimum size	Mindste størrelse
 Mirror	Spejl
 Mirror Clamp to Edge	Spejl klem til kant
 Mirror the scene	Spejl scenen
@@ -696,8 +723,10 @@ Mixer	Mixer
 Moment (s)	Moment (s)
 More properties	Flere egenskaber
 Most at once	Højst samtidig
+Most lines	Flest linjer
 Motion Vectors	Bevægelsesvektorer
 Motor	Motor
+Mouse	Mus
 Move	Flyt
 Move (V)	Flyt (V)
 Move a character, sliding along walls	Flyt en figur, glidende langs vægge
@@ -729,6 +758,7 @@ New action	Ny handling
 New piece	Ny brik
 New scene based on this one	Ny scene baseret på denne
 New script	Nyt script
+Next	Næste
 Next Frame	Næste billedramme
 Night	Nat
 No animation	Ingen animation
@@ -756,6 +786,7 @@ OK button	OK-knap
 Occlusion Culling Buffer	Buffer til occlusion culling
 Off	Fra
 Offset	Forskydning
+Offsets	Forskydninger
 OmniLight3D Cluster	OmniLight3D-klynge
 On	Til
 On Hover	Ved svæv
@@ -791,6 +822,7 @@ Open the mixer	Åbn mixeren
 Opened {}	Åbnet {}
 Orbe scene	Orbe-scene
 Orbit (turns/s)	Kredsløb (omdr./s)
+Order	Rækkefølge
 Oriented	Orienteret
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (hurtig)
@@ -801,11 +833,14 @@ Outer radius	Ydre radius
 Outline	Kontur
 Output	Udgang
 Overdraw	Overtegning
+Overflow	Overløb
 Overlay	Overlejring
+Own tint	Egen farvetone
 PCF13 (Slow)	PCF13 (langsom)
 PCF5 (Average)	PCF5 (gennemsnitlig)
 PSSM 2 Splits (Average)	PSSM 2 opdelinger (gennemsnitlig)
 PSSM 4 Splits (Slow)	PSSM 4 opdelinger (langsom)
+Page	Side
 Paint (B)	Mal (B)
 Paint tiles	Mal fliser
 Painting with the layer's colour	Maling med lagets farve
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Videregiv (propager opad)
 Pass through	Gennemgang
 Passes by	Går igennem
 Password	Adgangskode
+Password character	Adgangskodetegn
+Past the maximum	Over maksimum
 Paste inside	Indsæt indeni
 Path	Sti
 Pausable	Kan sættes på pause
@@ -837,9 +874,11 @@ Pick with a box in 3D	Vælg med en ramme i 3D
 Piece	Brik
 Pieces	Stykker
 PinJoint	PinJoint
+Pivot	Drejepunkt
 Pixels	Pixels
 Place	Sted
 Placed at	Placeret ved
+Placeholder	Pladsholder
 Plane	Plan
 Play	Afspil
 Play a sound	Afspil en lyd
@@ -857,10 +896,13 @@ Polygon	Polygon
 Position	Position
 Precision	Præcision
 Preferences	Indstillinger
+Prefix	Præfiks
+Preset	Forvalg
 Pressed	Trykket
 Pressed by sliding in	Trykkes ved at glide ind
 Pressed texture	Trykket tekstur
 Pressure	Tryk
+Previous	Forrige
 Prism	Prisme
 Project	Projekt
 Project name	Projektnavn
@@ -899,6 +941,8 @@ Redo	Gentag
 ReflectionProbe Cluster	ReflectionProbe-klynge
 Reflections	Refleksioner
 Reinhard	Reinhard
+Relative layer	Relativt lag
+Relative pivot	Relativt drejepunkt
 Release	Udløb
 Remembers	Husker
 Remove	Fjern
@@ -941,6 +985,7 @@ Roughness	Ruhed
 Round	Afrundet
 Row	Række
 Rows	Rækker
+Runs	Kører
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-sonder
 SMAA (Average)	SMAA (gennemsnitlig)
@@ -983,6 +1028,9 @@ Segments	Segmenter
 Select a node beside the player to key it	Vælg en node ved siden af afspilleren for at tilføje en nøgle
 Select a node to write its script	Vælg en node for at skrive dens script
 Select a node, put the playhead on a moment and press Add key	Vælg en node, sæt afspilningshovedet på et øjeblik, og tryk på Tilføj nøgle
+Select on focus	Markér ved fokus
+Selectable	Kan markeres
+Selected	Valgt
 Self	Selv
 Send a value to the others, or to one	Send en værdi til de andre eller til én
 Several, over two values	Flere, efter to værdier
@@ -997,12 +1045,14 @@ Shadows Only	Kun skygger
 Shake the gamepads, or one of them	Får controllerne eller en af dem til at vibrere
 Shape	Form
 Shape keys	Formnøgler
+Share of room	Andel af pladsen
 Sharp	Skarp
 Shift time	Skiftetid
 Show	Vis
 Show Active Only	Vis kun aktive
 Show Always	Vis altid
 Show Never	Vis aldrig
+Show, hide, capture or confine the pointer	Viser, skjuler, fanger eller begrænser markøren
 Shows more	Viser mere
 Shrinks	Krymper
 Signal	Signal
@@ -1014,6 +1064,7 @@ Size at the end	Størrelse til sidst
 Size over life	Størrelse gennem livet
 Skid marks	Bremsespor
 Skip parent	Spring forælder over
+Skipped lines	Oversprungne linjer
 Sky Only	Kun himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsom i begge ender
@@ -1029,6 +1080,7 @@ Soft edges	Bløde kanter
 Softness	Blødhed
 Solid	Solid
 Solids	Solide legemer
+Sort by height	Sortér efter højde
 Sound	Lyd
 Sound file	Lydfil
 Source code	Kildekode
@@ -1063,6 +1115,7 @@ Static	Statisk
 Steepest	Stejlest
 Steering	Styring
 Steers	Styrer
+Step	Trin
 Step into	Gå ind i funktionen
 Step out	Gå ud af funktionen
 Step over	Spring kaldet over
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Stop en lyd, der toner ud
 Stop listening to it	Stop med at lytte til det
 Stop only when	Stop kun når
 Stopped at line {}	Stoppet ved linje {}
+Stops the mouse	Stopper musen
 Straight	Lige
 Straighten	Ret ud
 Stream	Strøm
@@ -1084,6 +1138,7 @@ Sub Thread	Undertråd
 Subdivide	Underinddel
 Subtract	Træk fra
 Subtraction	Subtraktion
+Suffix	Suffiks
 Surface	Overflade
 Surround	Omgiv
 Suspension	Affjedring
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Vinklen med denne cosinus
 The angle that has this sine	Vinklen med denne sinus
 The bus another one goes into	Bussen, som en anden går ind i
 The cell a place is in	Cellen, et sted er i
+The control under the pointer	Kontrolelementet under markøren
+The control with the keyboard	Kontrolelementet med tastaturet
 The cosine	Cosinus
 The engine calls	Motoren kalder
 The exponential	Eksponentialfunktionen
@@ -1148,6 +1205,8 @@ The place that far along a path	Stedet så langt henne ad en sti
 The player could not be downloaded: {}	Afspilleren kunne ikke hentes: {}
 The player is missing: {}	Afspilleren mangler: {}
 The player that arrived is damaged; try again	Afspilleren kom beskadiget frem; prøv igen
+The pointer comes over this control	Markøren kommer ind over dette element
+The pointer leaves this control	Markøren forlader dette element
 The project file keeps its name	Projektfilen beholder sit navn
 The project file stays where it is	Projektfilen bliver, hvor den er
 The project has no files of this kind	Projektet har ingen filer af denne slags
@@ -1178,6 +1237,8 @@ There is no node to paste	Der er ingen node at indsætte
 Thickness	Tykkelse
 This button is pressed	Denne knap er trykket ned
 This button is switched	Denne knap er slået til
+This control loses the keyboard	Dette element mister tastaturet
+This control takes the keyboard	Dette element får tastaturet
 This folder has more files than are shown	Denne mappe har flere filer, end der vises
 This folder has no project with a main scene	Denne mappe har intet projekt med en hovedscene
 This game has joined the host	Dette spil er koblet på værten
@@ -1205,9 +1266,12 @@ Tint	Farvetone
 Title	Titel
 Title when folded	Titel når foldet
 To	Til
+To the left	Til venstre
+To the right	Til højre
 To the sides	Til siderne
 Toggle	Skift
 Tone curve	Tonekurve
+Tooltip	Værktøjstip
 Top	Top
 Top Left	Øverst til venstre
 Top Right	Øverst til højre
@@ -1227,6 +1291,7 @@ Trail	Spor
 Trail time (s)	Sporets tid (s)
 Trails	Spor
 Transform	Transformation
+Translate	Oversæt
 Translations	Oversættelser
 Transparency	Gennemsigtighed
 Travel	Vandring
@@ -1248,6 +1313,7 @@ Turns with the path	Drejer med stien
 Twist	Snoning
 Two numbers	To tal
 Uncontrolled	Ukontrolleret
+Under the minimum	Under minimum
 Under the pointer	Under markøren
 Undo	Fortryd
 Unexpected character {}	Uventet tegn {}
@@ -1261,6 +1327,7 @@ Until ready	Indtil klar
 Untitled	Unavngivet
 Untitled scene	Unavngiven scene
 Up to	Op til
+Uppercase	Store bogstaver
 Upright	Oprejst
 Upwards	Lodret
 Use Add node to start building your game.	Brug Tilføj node til at begynde at bygge dit spil.
@@ -1269,17 +1336,21 @@ VCenter Wide	Lodret centreret bred
 Value	Værdi
 Vanishes	Forsvinder
 Variables	Variabler
+Variation	Variant
 Vehicle	Køretøj
 Velocity	Hastighed
 Version {}	Version {}
 Vertical	Lodret
 Vertical Resize	Lodret størrelsesændring
 Vertical Split	Lodret opdeling
+Vertical growth	Vokser i højden
 Very fine	Meget fin
 View	Vis
 View Depth	Visningsdybde
 Viewport	Visningsport
 Visible	Synlig
+Visible letters	Synlige bogstaver
+Visible part	Synlig del
 Volume	Lydstyrke
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emission
@@ -1323,6 +1394,7 @@ Whether there is a node there	Om der er en node dér
 Which node	Hvilken node
 Which way the surface faces	Hvilken vej overfladen vender
 While playing, {}	Mens der afspilles, {}
+Whole numbers	Hele tal
 Width	Bredde
 Width Controls Height	Bredden styrer højden
 Wind	Vind
@@ -1331,12 +1403,14 @@ Window controls	Vinduesknapper
 Windowed	I vindue
 Wireframe	Trådmodel
 With the keyboard	Med tastaturet
+Without effect yet	Endnu uden virkning
 Without sky	Uden himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ord-ellipse
 Word Ellipsis (6+ Characters)	Ord-ellipse (6+ tegn)
 Word Ellipsis (Always)	Ord-ellipse (altid)
+Word wrap	Linjeombrydning
 Words	Ord
 World (Global)	Verden (global)
 Wrap	Ombrydning

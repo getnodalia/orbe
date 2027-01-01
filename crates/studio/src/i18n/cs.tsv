@@ -82,6 +82,7 @@ Air	Vzduch
 Air drag	Odpor vzduchu
 Align	Zarovnat
 Align to Velocity	Zarovnat podle rychlosti
+Alignment	Zarovnání
 All	Vše
 All at once	Všechny najednou
 All of it blocks	Blokuje celá
@@ -150,7 +151,10 @@ Bass	Basy
 Before every physics step	Před každým krokem fyziky
 Begin	Začátek
 Begin to End	Od začátku do konce
+Behaviour	Chování
+Behind parent	Za rodičem
 Behind walls	Za zdmi
+Below	Dole
 Bend	Ohnout
 Bends towards	Ohýbá se k
 Bevel	Zkosení
@@ -234,6 +238,7 @@ Centred and expand	Na střed a roztáhnout
 Change a property of a node	Změnit vlastnost uzlu
 Change a setting of the custom material of a node	Změní nastavení vlastního materiálu uzlu
 Change the game's language	Změnit jazyk hry
+Change the shape of the pointer	Změní tvar ukazatele
 Changes (1/s)	Změny (1/s)
 Character	Znak
 Characters After Shaping	Znaky po tvarování
@@ -249,6 +254,8 @@ Clamp to Edge	Ořezat k hraně
 Click	Kliknutí
 Clip + Draw	Oříznout + kreslit
 Clip Only	Pouze oříznout
+Clip contents	Oříznout obsah
+Clip the text	Oříznout text
 Clockwise	Ve směru hodinových ručiček
 Clockwise and Counter Clockwise	Po i proti směru hodinových ručiček
 Close	Zavřít
@@ -293,6 +300,7 @@ Cross	Kříž
 Cross-fade (s)	Prolínání (s)
 Cube	Krychle
 Cubic	Kubické
+Cursor	Kurzor
 Curve graph	Graf křivky
 Curves	Křivky
 Custom	Vlastní
@@ -364,6 +372,7 @@ Edgecentered	Střed hrany
 Edges	Hrany
 Edit	Upravit
 Edit script	Upravit skript
+Editable	Upravitelné
 Elastic	Pružné
 Ellipsis	Výpustka
 Ellipsis (6+ Characters)	Výpustka (6+ znaků)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Výhradní celá obrazovka
 Expand	Roztáhnout
 Expected {}	Očekáváno: {}
 Expo	Exponenciální
+Exponential	Exponenciální
 Export	Exportovat
 Export for {}	Exportovat pro {}
 Export game	Exportovat hru
@@ -434,6 +444,7 @@ Fixed	Pevné
 Fixed Top Left	Pevně vlevo nahoře
 Fixed edges	Pevné okraje
 Flash	Záblesk
+Flat	Ploché
 Flies outwards	Letí ven
 Flip horizontally	Překlopit vodorovně
 Flip vertically	Překlopit svisle
@@ -441,6 +452,7 @@ Floating	Plovoucí
 Floats	Čísla s pohyblivou řádovou čárkou
 Floor hold	Držet na zemi
 Floor {}	Patro {}
+Focus	Fokus
 Following	Následování
 Following a path	Následování cesty
 Follows	Sleduje
@@ -483,6 +495,7 @@ Gap across	Vodorovná mezera
 Gap down	Svislá mezera
 Gears	Převody
 General	Obecné
+Give the keyboard to a control	Předá klávesnici ovládacímu prvku
 Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru texturu nebo barvu
 Give the signal and the function a name	Pojmenujte signál a funkci
 Gives every point handles to shape the curve with; a double click does it with one	Dá každému bodu táhla k tvarování křivky; dvojklik to udělá u jednoho
@@ -525,14 +538,17 @@ High pass	Horní propust
 HingeJoint	HingeJoint
 Hint	Nápověda
 Hologram	Hologram
+Horizontal	Vodorovně
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
+Horizontal growth	Růst do šířky
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
 Hot air	Horký vzduch
 How big the screen of the game is	Jak velká je obrazovka hry
 How far along a path the nearest place is	Jak daleko po cestě je nejbližší místo
 How far from zero	Jak daleko od nuly
 How far one is from the other	Jak daleko je jeden od druhého
+How far the mouse has gone	Jak daleko se myš posunula
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
 How long a path is	Jak dlouhá je cesta
@@ -548,10 +564,13 @@ Hue turn	Posun odstínu
 Humanoid	Humanoid
 I-Beam	Textový kurzor
 Icon	Ikona
+Icon alignment	Strana ikony
+Icon fills	Ikona vyplní
 Idle	Nečinný
 Idle rpm	Volnoběh
 Ignore	Ignorovat
 Ignore Size	Ignorovat velikost
+Ignores it	Ignoruje ji
 Ignores the light	Ignoruje světlo
 Image	Obrázek
 Image offset	Posun obrázku
@@ -559,6 +578,7 @@ Image tiling	Opakování obrázku
 Immediate	Okamžité
 Imported {}	Importováno: {}
 In	Dovnitř
+In its container	Ve svém kontejneru
 In layers	Ve vrstvách
 In other windows	V jiných oknech
 InOut	Dovnitř a ven
@@ -605,6 +625,7 @@ Keeps its size	Zachová velikost
 Keeps shape	Drží tvar
 Keeps step	Drží krok
 Kept between two; between 0 and 1 when they are not given	Omezeno mezi dvěma; mezi 0 a 1, když nejsou zadány
+Keyboard focus	Fokus klávesnice
 Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
 Kinematic	Kinematické
@@ -613,6 +634,7 @@ Last frame	Poslední snímek
 Lava	Láva
 Layer	Vrstva
 Layers	Vrstvy
+Layout	Rozložení
 Leave the network game	Opustit síťovou hru
 Leaves a trail	Zanechává stopu
 Leaves in the wind	Listí ve větru
@@ -626,6 +648,7 @@ Left to Right	Zleva doprava
 Left-to-Right	Zleva doprava
 Length	Délka
 Let a held game go on	Pustit pozastavenou hru dál
+Lets it through	Propustí ji
 Letter size	Velikost písma
 Level	Vodorovně
 Lifetime	Životnost
@@ -651,6 +674,7 @@ Listen to a signal of a node	Poslouchat signál uzlu
 Loading banner	Banner načítání
 Local Billboard	Lokální billboard
 Logarithmic	Logaritmické
+Longest text	Nejdelší text
 Look	Pohled
 Look at what is picked	Podívat se na výběr
 Looks	Dívá se
@@ -675,6 +699,7 @@ Material	Materiál
 Maximize	Maximalizovat
 Maximize First	Nejprve maximalizovat
 Maximized	Maximalizováno
+Maximum	Maximum
 Medium	Střední
 Mesh	Síť
 Message	Zpráva
@@ -685,6 +710,8 @@ Middle	Střed
 Middle tones	Středy
 Minimize	Minimalizovat
 Minimized	Minimalizováno
+Minimum	Minimum
+Minimum size	Nejmenší velikost
 Mirror	Zrcadlo
 Mirror Clamp to Edge	Zrcadlově ořezat k hraně
 Mirror the scene	Zrcadlit scénu
@@ -696,8 +723,10 @@ Mixer	Mixér
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
 Most at once	Najednou nejvýše
+Most lines	Nejvíce řádků
 Motion Vectors	Vektory pohybu
 Motor	Motor
+Mouse	Myš
 Move	Přesunout
 Move (V)	Přesunout (V)
 Move a character, sliding along walls	Pohyb postavy s klouzáním podél stěn
@@ -729,6 +758,7 @@ New action	Nová akce
 New piece	Nový dílek
 New scene based on this one	Nová scéna založená na této
 New script	Nový skript
+Next	Další
 Next Frame	Další snímek
 Night	Noc
 No animation	Bez animace
@@ -756,6 +786,7 @@ OK button	Tlačítko OK
 Occlusion Culling Buffer	Vyrovnávací paměť pro vyřazení zakrytého
 Off	Vypnuto
 Offset	Posun
+Offsets	Odsazení
 OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
 On Hover	Při přejetí myší
@@ -791,6 +822,7 @@ Open the mixer	Otevřít mixér
 Opened {}	Otevřeno: {}
 Orbe scene	Scéna Orbe
 Orbit (turns/s)	Oběh (otáčky/s)
+Order	Pořadí
 Oriented	Orientované
 Orthogonal	Ortogonální
 Orthogonal (Fast)	Ortogonální (rychlé)
@@ -801,11 +833,14 @@ Outer radius	Vnější poloměr
 Outline	Obrys
 Output	Výstup
 Overdraw	Překreslení
+Overflow	Přetečení
 Overlay	Překrytí
+Own tint	Vlastní odstín
 PCF13 (Slow)	PCF13 (pomalé)
 PCF5 (Average)	PCF5 (střední)
 PSSM 2 Splits (Average)	PSSM 2 dělení (střední)
 PSSM 4 Splits (Slow)	PSSM 4 dělení (pomalé)
+Page	Stránka
 Paint (B)	Malovat (B)
 Paint tiles	Malovat dlaždice
 Painting with the layer's colour	Malování barvou vrstvy
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Průchod (šířit nahoru)
 Pass through	Průchozí
 Passes by	Projde skrz
 Password	Heslo
+Password character	Znak hesla
+Past the maximum	Nad maximum
 Paste inside	Vložit dovnitř
 Path	Cesta
 Pausable	Lze pozastavit
@@ -837,9 +874,11 @@ Pick with a box in 3D	Výběr rámečkem ve 3D
 Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
+Pivot	Střed otáčení
 Pixels	Pixely
 Place	Místo
 Placed at	Umístěno v
+Placeholder	Zástupný text
 Plane	Rovina
 Play	Přehrát
 Play a sound	Přehrát zvuk
@@ -857,10 +896,13 @@ Polygon	Mnohoúhelník
 Position	Pozice
 Precision	Přesnost
 Preferences	Předvolby
+Prefix	Předpona
+Preset	Předvolba
 Pressed	Stisknuto
 Pressed by sliding in	Stiskne se najetím
 Pressed texture	Textura po stisku
 Pressure	Tlak
+Previous	Předchozí
 Prism	Hranol
 Project	Projekt
 Project name	Název projektu
@@ -899,6 +941,8 @@ Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
 Reflections	Odrazy
 Reinhard	Reinhard
+Relative layer	Relativní vrstva
+Relative pivot	Relativní střed
 Release	Uvolnění
 Remembers	Pamatuje si
 Remove	Odebrat
@@ -941,6 +985,7 @@ Roughness	Drsnost
 Round	Zaoblené
 Row	Řádek
 Rows	Řádky
+Runs	Běží
 SDFGI Cascades	Kaskády SDFGI
 SDFGI Probes	Sondy SDFGI
 SMAA (Average)	SMAA (střední)
@@ -983,6 +1028,9 @@ Segments	Úsečky
 Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vytvořte pro něj klíč
 Select a node to write its script	Vyberte uzel, pro který chcete napsat skript
 Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nastavte hlavu přehrávání na okamžik a stiskněte Přidat klíč
+Select on focus	Vybrat při fokusu
+Selectable	Lze vybrat
+Selected	Vybráno
 Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Several, over two values	Několik, podle dvou hodnot
@@ -997,12 +1045,14 @@ Shadows Only	Pouze stíny
 Shake the gamepads, or one of them	Rozvibruje ovladače, nebo jeden z nich
 Shape	Tvar
 Shape keys	Tvarové klíče
+Share of room	Podíl místa
 Sharp	Ostré
 Shift time	Doba řazení
 Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
 Show Always	Zobrazit vždy
 Show Never	Nikdy nezobrazovat
+Show, hide, capture or confine the pointer	Ukáže, skryje, zachytí nebo omezí ukazatel
 Shows more	Ukáže více
 Shrinks	Smrští se
 Signal	Signál
@@ -1014,6 +1064,7 @@ Size at the end	Velikost na konci
 Size over life	Velikost během života
 Skid marks	Stopy smyku
 Skip parent	Přeskočit rodiče
+Skipped lines	Přeskočené řádky
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
 Slow at both ends	Na obou koncích pomalu
@@ -1029,6 +1080,7 @@ Soft edges	Měkké okraje
 Softness	Měkkost
 Solid	Plné
 Solids	Plná tělesa
+Sort by height	Řadit podle výšky
 Sound	Zvuk
 Sound file	Zvukový soubor
 Source code	Zdrojový kód
@@ -1063,6 +1115,7 @@ Static	Statické
 Steepest	Nejstrmější
 Steering	Řízení
 Steers	Zatáčí
+Step	Krok
 Step into	Vstoupit do funkce
 Step out	Vystoupit z funkce
 Step over	Překročit volání
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Zastaví zvuk s dozněním
 Stop listening to it	Přestat poslouchat
 Stop only when	Zastavit jen když
 Stopped at line {}	Zastaveno na řádku {}
+Stops the mouse	Zastaví myš
 Straight	Přímka
 Straighten	Narovnat
 Stream	Proud
@@ -1084,6 +1138,7 @@ Sub Thread	Dílčí vlákno
 Subdivide	Rozdělit
 Subtract	Odečíst
 Subtraction	Odečítání
+Suffix	Přípona
 Surface	Povrch
 Surround	Obklopit
 Suspension	Odpružení
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Úhel s tímto kosinem
 The angle that has this sine	Úhel s tímto sinem
 The bus another one goes into	Sběrnice, do které vede jiná
 The cell a place is in	Buňka, ve které je místo
+The control under the pointer	Ovládací prvek pod ukazatelem
+The control with the keyboard	Ovládací prvek s klávesnicí
 The cosine	Kosinus
 The engine calls	Engine volá
 The exponential	Exponenciála
@@ -1148,6 +1205,8 @@ The place that far along a path	Místo v této vzdálenosti po cestě
 The player could not be downloaded: {}	Přehrávač se nepodařilo stáhnout: {}
 The player is missing: {}	Chybí přehrávač: {}
 The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu
+The pointer comes over this control	Ukazatel vstoupí na tento prvek
+The pointer leaves this control	Ukazatel opustí tento prvek
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
 The project has no files of this kind	Projekt nemá soubory tohoto druhu
@@ -1178,6 +1237,8 @@ There is no node to paste	Není žádný uzel k vložení
 Thickness	Tloušťka
 This button is pressed	Toto tlačítko je stisknuto
 This button is switched	Toto tlačítko je přepnuto
+This control loses the keyboard	Tento prvek ztratí klávesnici
+This control takes the keyboard	Tento prvek získá klávesnici
 This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno
 This folder has no project with a main scene	V této složce není projekt s hlavní scénou
 This game has joined the host	Tato hra se připojila k hostiteli
@@ -1205,9 +1266,12 @@ Tint	Odstín
 Title	Nadpis
 Title when folded	Titulek po sbalení
 To	Do
+To the left	Vlevo
+To the right	Vpravo
 To the sides	Do stran
 Toggle	Přepínač
 Tone curve	Tónová křivka
+Tooltip	Bublina
 Top	Nahoře
 Top Left	Vlevo nahoře
 Top Right	Vpravo nahoře
@@ -1227,6 +1291,7 @@ Trail	Stopa
 Trail time (s)	Doba stopy (s)
 Trails	Stopy
 Transform	Transformace
+Translate	Překládat
 Translations	Překlady
 Transparency	Průhlednost
 Travel	Zdvih
@@ -1248,6 +1313,7 @@ Turns with the path	Otáčí se s cestou
 Twist	Zkroucení
 Two numbers	Dvě čísla
 Uncontrolled	Nekontrolované
+Under the minimum	Pod minimum
 Under the pointer	Pod ukazatelem
 Undo	Zpět
 Unexpected character {}	Neočekávaný znak {}
@@ -1261,6 +1327,7 @@ Until ready	Dokud nebude připraveno
 Untitled	Bez názvu
 Untitled scene	Scéna bez názvu
 Up to	Až do
+Uppercase	Velká písmena
 Upright	Vzpřímené
 Upwards	Svisle
 Use Add node to start building your game.	Pomocí Přidat uzel začněte stavět svou hru.
@@ -1269,17 +1336,21 @@ VCenter Wide	Svisle uprostřed široké
 Value	Hodnota
 Vanishes	Zmizí
 Variables	Proměnné
+Variation	Varianta
 Vehicle	Vozidlo
 Velocity	Rychlost
 Version {}	Verze {}
 Vertical	Svisle
 Vertical Resize	Změna velikosti svisle
 Vertical Split	Svislé rozdělení
+Vertical growth	Růst do výšky
 Very fine	Velmi jemné
 View	Zobrazení
 View Depth	Hloubka zobrazení
 Viewport	Výřez
 Visible	Viditelné
+Visible letters	Viditelná písmena
+Visible part	Viditelná část
 Volume	Hlasitost
 VoxelGI Albedo	VoxelGI albedo
 VoxelGI Emission	VoxelGI emise
@@ -1323,6 +1394,7 @@ Whether there is a node there	Zda je tam uzel
 Which node	Který uzel
 Which way the surface faces	Kam je povrch obrácen
 While playing, {}	Při přehrávání {}
+Whole numbers	Celá čísla
 Width	Šířka
 Width Controls Height	Šířka určuje výšku
 Wind	Vítr
@@ -1331,12 +1403,14 @@ Window controls	Ovládací prvky okna
 Windowed	V okně
 Wireframe	Drátový model
 With the keyboard	S klávesnicí
+Without effect yet	Zatím bez účinku
 Without sky	Bez oblohy
 Word	Slovo
 Word (Smart)	Slovo (chytře)
 Word Ellipsis	Výpustka slov
 Word Ellipsis (6+ Characters)	Výpustka slov (6+ znaků)
 Word Ellipsis (Always)	Výpustka slov (vždy)
+Word wrap	Zalamování
 Words	Slova
 World (Global)	Svět (globální)
 Wrap	Zalamování

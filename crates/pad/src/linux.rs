@@ -55,7 +55,7 @@ impl Device {
                             Event::Axis { axis, .. } => {
                                 self.moved.insert(axis);
                             }
-                            Event::MousePosition(_) => {}
+                            Event::MousePosition(_) | Event::MouseMoved(_) => {}
                         }
                         events.push(event);
                     }

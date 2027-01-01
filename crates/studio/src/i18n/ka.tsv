@@ -82,6 +82,7 @@ Air	ჰაერი
 Air drag	ჰაერის წინაღობა
 Align	გასწორება
 Align to Velocity	სიჩქარეზე გასწორება
+Alignment	სწორება
 All	ყველა
 All at once	ერთდროულად
 All of it blocks	მთლიანად აჩერებს
@@ -150,7 +151,10 @@ Bass	ბანი
 Before every physics step	ყოველი ფიზიკური ნაბიჯის წინ
 Begin	დაწყება
 Begin to End	დასაწყისიდან ბოლომდე
+Behaviour	ქცევა
+Behind parent	მშობლის უკან
 Behind walls	კედლების მიღმა
+Below	ქვემოთ
 Bend	მოღუნვა
 Bends towards	იხრება მხარეს
 Bevel	ფასკუნჯი
@@ -234,6 +238,7 @@ Centred and expand	ცენტრში და გაფართოება
 Change a property of a node	კვანძის თვისების შეცვლა
 Change a setting of the custom material of a node	კვანძის საკუთარი მასალის პარამეტრის შეცვლა
 Change the game's language	თამაშის ენის შეცვლა
+Change the shape of the pointer	ცვლის მაჩვენებლის ფორმას
 Changes (1/s)	ცვლილება (1/წმ)
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
@@ -249,6 +254,8 @@ Clamp to Edge	კიდეზე შეზღუდვა
 Click	დაწკაპუნება
 Clip + Draw	ამოჭრა + ხატვა
 Clip Only	მხოლოდ ამოჭრა
+Clip contents	შიგთავსის მოჭრა
+Clip the text	ტექსტის მოჭრა
 Clockwise	საათის ისრის მიმართულებით
 Clockwise and Counter Clockwise	საათის ისრის მიმართულებით და საწინააღმდეგოდ
 Close	დახურვა
@@ -293,6 +300,7 @@ Cross	ჯვარი
 Cross-fade (s)	გადასვლა (წმ)
 Cube	კუბი
 Cubic	კუბური
+Cursor	კურსორი
 Curve graph	მრუდის გრაფიკი
 Curves	მრუდები
 Custom	მორგებული
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	კიდეები
 Edit	რედაქტირება
 Edit script	სკრიპტის რედაქტირება
+Editable	რედაქტირებადი
 Elastic	ელასტიკური
 Ellipsis	მრავალწერტილი
 Ellipsis (6+ Characters)	მრავალწერტილი (6+ სიმბოლო)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	ექსკლუზიური სრული ეკრ
 Expand	გაფართოება
 Expected {}	მოსალოდნელია {}
 Expo	ექსპონენციალური
+Exponential	ექსპონენციალური
 Export	ექსპორტი
 Export for {}	ექსპორტი: {}
 Export game	თამაშის ექსპორტი
@@ -434,6 +444,7 @@ Fixed	ფიქსირებული
 Fixed Top Left	ფიქსირებული ზედა მარცხენა
 Fixed edges	უძრავი კიდეები
 Flash	გაელვება
+Flat	ბრტყელი
 Flies outwards	გარეთ მიფრინავს
 Flip horizontally	ჰორიზონტალურად შებრუნება
 Flip vertically	ვერტიკალურად შებრუნება
@@ -441,6 +452,7 @@ Floating	მცურავი
 Floats	ცურავს
 Floor hold	იატაკზე დაჭერა
 Floor {}	სართული {}
+Focus	ფოკუსი
 Following	მიყოლა
 Following a path	გზის მიყოლა
 Follows	მიჰყვება
@@ -483,6 +495,7 @@ Gap across	ჰორიზონტალური დაშორება
 Gap down	ვერტიკალური დაშორება
 Gears	გადაცემები
 General	ზოგადი
+Give the keyboard to a control	კლავიატურას აძლევს ელემენტს
 Give the layer a texture or a colour in the inspector	მიანიჭეთ ფენას ტექსტურა ან ფერი ინსპექტორში
 Give the signal and the function a name	დაასახელეთ სიგნალი და ფუნქცია
 Gives every point handles to shape the curve with; a double click does it with one	ყველა წერტილს აძლევს სახელურებს მრუდის მოსაყვანად; ორმაგი წკაპი ერთისთვის აკეთებს
@@ -525,14 +538,17 @@ High pass	მაღალი გამტარი
 HingeJoint	HingeJoint
 Hint	მინიშნება
 Hologram	ჰოლოგრამა
+Horizontal	ჰორიზონტალური
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
+Horizontal growth	ზრდა სიგანეში
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
 Hot air	ცხელი ჰაერი
 How big the screen of the game is	რამხელაა თამაშის ეკრანი
 How far along a path the nearest place is	ბილიკის რა მანძილზეა უახლოესი ადგილი
 How far from zero	რამდენად შორსაა ნულიდან
 How far one is from the other	რამდენად შორსაა ერთი მეორისგან
+How far the mouse has gone	რამდენით გადაადგილდა თაგვი
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
 How long a path is	რა სიგრძისაა ბილიკი
@@ -548,10 +564,13 @@ Hue turn	ტონის ბრუნვა
 Humanoid	ჰუმანოიდი
 I-Beam	I-სხივი
 Icon	ხატულა
+Icon alignment	ხატულის მხარე
+Icon fills	ხატულა ავსებს
 Idle	უმოქმედო
 Idle rpm	უქმი ბრუნები
 Ignore	უგულებელყოფა
 Ignore Size	ზომის უგულებელყოფა
+Ignores it	უგულებელყოფს
 Ignores the light	სინათლის უგულებელყოფა
 Image	სურათი
 Image offset	გამოსახულების წანაცვლება
@@ -559,6 +578,7 @@ Image tiling	გამოსახულების გამეორება
 Immediate	უშუალო
 Imported {}	იმპორტირებულია {}
 In	შესვლა
+In its container	თავის კონტეინერში
 In layers	ფენებში
 In other windows	სხვა ფანჯრებში
 InOut	შესვლა-გასვლა
@@ -605,6 +625,7 @@ Keeps its size	ინარჩუნებს ზომას
 Keeps shape	ფორმას ინახავს
 Keeps step	ნაბიჯს ინარჩუნებს
 Kept between two; between 0 and 1 when they are not given	ორ ზღვარს შორის; თუ არ არის მითითებული, 0-სა და 1-ს შორის
+Keyboard focus	კლავიატურის ფოკუსი
 Keyboard shortcuts	კლავიატურის მალსახმობები
 Kind	სახეობა
 Kinematic	კინემატიკური
@@ -613,6 +634,7 @@ Last frame	ბოლო კადრი
 Lava	ლავა
 Layer	ფენა
 Layers	ფენები
+Layout	განლაგება
 Leave the network game	გადი ქსელური თამაშიდან
 Leaves a trail	ტოვებს კვალს
 Leaves in the wind	ფოთლები ქარში
@@ -626,6 +648,7 @@ Left to Right	მარცხნიდან მარჯვნივ
 Left-to-Right	მარცხნიდან მარჯვნივ
 Length	სიგრძე
 Let a held game go on	შეჩერებული თამაშის გაგრძელება
+Lets it through	ატარებს
 Letter size	ასოების ზომა
 Level	ჰორიზონტალური
 Lifetime	სიცოცხლის ხანგრძლივობა
@@ -651,6 +674,7 @@ Listen to a signal of a node	კვანძის სიგნალის მ�
 Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
 Logarithmic	ლოგარითმული
+Longest text	უგრძესი ტექსტი
 Look	მზერა
 Look at what is picked	არჩეულის ნახვა
 Looks	უყურებს
@@ -675,6 +699,7 @@ Material	მასალა
 Maximize	მაქსიმიზაცია
 Maximize First	ჯერ მაქსიმიზაცია
 Maximized	მაქსიმიზებული
+Maximum	მაქსიმუმი
 Medium	საშუალო
 Mesh	მესჰი
 Message	შეტყობინება
@@ -685,6 +710,8 @@ Middle	შუა
 Middle tones	საშუალო
 Minimize	მინიმიზაცია
 Minimized	მინიმიზებული
+Minimum	მინიმუმი
+Minimum size	მინიმალური ზომა
 Mirror	სარკე
 Mirror Clamp to Edge	სარკისებური კიდეზე შეზღუდვა
 Mirror the scene	სცენის არეკვლა
@@ -696,8 +723,10 @@ Mixer	მიქსერი
 Moment (s)	მომენტი (წმ)
 More properties	მეტი თვისება
 Most at once	ერთდროულად
+Most lines	მაქს. სტრიქონები
 Motion Vectors	მოძრაობის ვექტორები
 Motor	მოტორი
+Mouse	თაგვი
 Move	გადაადგილება
 Move (V)	გადაადგილება (V)
 Move a character, sliding along walls	პერსონაჟის გადაადგილება, კედლების გასწვრივ სრიალით
@@ -729,6 +758,7 @@ New action	ახალი მოქმედება
 New piece	ახალი ნაწილი
 New scene based on this one	ახალი სცენა ამის საფუძველზე
 New script	ახალი სკრიპტი
+Next	შემდეგი
 Next Frame	შემდეგი კადრი
 Night	ღამე
 No animation	ანიმაციის გარეშე
@@ -756,6 +786,7 @@ OK button	ღილაკი OK
 Occlusion Culling Buffer	ოკლუზიური კულინგის ბუფერი
 Off	გამორთული
 Offset	წანაცვლება
+Offsets	წანაცვლებები
 OmniLight3D Cluster	OmniLight3D კლასტერი
 On	ჩართული
 On Hover	მაუსის მოტანისას
@@ -791,6 +822,7 @@ Open the mixer	მიქსერის გახსნა
 Opened {}	გახსნილია {}
 Orbe scene	Orbe-ს სცენა
 Orbit (turns/s)	ორბიტა (ბრუნი/წმ)
+Order	რიგითობა
 Oriented	ორიენტირებული
 Orthogonal	ორთოგონალური
 Orthogonal (Fast)	ორთოგონალური (სწრაფი)
@@ -801,11 +833,14 @@ Outer radius	გარე რადიუსი
 Outline	კონტური
 Output	გამოსავალი
 Overdraw	გადახატვა
+Overflow	გადავსება
 Overlay	გადაფარვა
+Own tint	საკუთარი ელფერი
 PCF13 (Slow)	PCF13 (ნელი)
 PCF5 (Average)	PCF5 (საშუალო)
 PSSM 2 Splits (Average)	PSSM 2 დაყოფა (საშუალო)
 PSSM 4 Splits (Slow)	PSSM 4 დაყოფა (ნელი)
+Page	გვერდი
 Paint (B)	შეღებვა (B)
 Paint tiles	ტაილების შეღებვა
 Painting with the layer's colour	შეღებვა ფენის ფერით
@@ -820,6 +855,8 @@ Pass (Propagate Up)	გავლა (ზევით გავრცელებ
 Pass through	გავლა
 Passes by	გადის
 Password	პაროლი
+Password character	პაროლის სიმბოლო
+Past the maximum	მაქსიმუმს ზემოთ
 Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
@@ -837,9 +874,11 @@ Pick with a box in 3D	ჩარჩოთი არჩევა 3D-ში
 Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
+Pivot	ბრუნვის ცენტრი
 Pixels	პიქსელები
 Place	ადგილი
 Placed at	მდებარეობა
+Placeholder	ნიმუშის ტექსტი
 Plane	სიბრტყე
 Play	დაკვრა
 Play a sound	ხმის დაკვრა
@@ -857,10 +896,13 @@ Polygon	მრავალკუთხედი
 Position	პოზიცია
 Precision	სიზუსტე
 Preferences	პარამეტრები
+Prefix	პრეფიქსი
+Preset	მზა განლაგება
 Pressed	დაჭერილი
 Pressed by sliding in	იჭირება გადასრიალებით
 Pressed texture	დაჭერილის ტექსტურა
 Pressure	წნევა
+Previous	წინა
 Prism	პრიზმა
 Project	პროექტი
 Project name	პროექტის სახელი
@@ -899,6 +941,8 @@ Redo	გამეორება
 ReflectionProbe Cluster	ReflectionProbe კლასტერი
 Reflections	ანარეკლები
 Reinhard	Reinhard
+Relative layer	ფარდობითი ფენა
+Relative pivot	ფარდობითი ცენტრი
 Release	გაშვება
 Remembers	ახსოვს
 Remove	წაშლა
@@ -941,6 +985,7 @@ Roughness	უხეშობა
 Round	მომრგვალება
 Row	მწკრივი
 Rows	მწკრივები
+Runs	მუშაობს
 SDFGI Cascades	SDFGI კასკადები
 SDFGI Probes	SDFGI ზონდები
 SMAA (Average)	SMAA (საშუალო)
@@ -983,6 +1028,9 @@ Segments	სეგმენტები
 Select a node beside the player to key it	აირჩიეთ კვანძი დამკვრელის გვერდით, რომ მისთვის გასაღები დააყენოთ
 Select a node to write its script	აირჩიეთ კვანძი მისი სკრიპტის დასაწერად
 Select a node, put the playhead on a moment and press Add key	აირჩიეთ კვანძი, დააყენეთ დაკვრის ხაზი მომენტზე და დააჭირეთ გასაღების დამატებას
+Select on focus	მონიშვნა ფოკუსისას
+Selectable	მონიშვნადი
+Selected	არჩეული
 Self	საკუთარი თავი
 Send a value to the others, or to one	გაუგზავნე მნიშვნელობა სხვებს ან ერთს
 Several, over two values	რამდენიმე, ორი მნიშვნელობით
@@ -997,12 +1045,14 @@ Shadows Only	მხოლოდ ჩრდილები
 Shake the gamepads, or one of them	აკანკალებს გეიმპადებს ან ერთ-ერთ მათგანს
 Shape	ფორმა
 Shape keys	ფორმის გასაღებები
+Share of room	ადგილის წილი
 Sharp	მკვეთრი
 Shift time	გადართვის დრო
 Show	ჩვენება
 Show Active Only	მხოლოდ აქტიურის ჩვენება
 Show Always	ყოველთვის ჩვენება
 Show Never	არასდროს ჩვენება
+Show, hide, capture or confine the pointer	აჩვენებს, მალავს, იჭერს ან ზღუდავს მაჩვენებელს
 Shows more	აჩვენებს მეტს
 Shrinks	იკუმშება
 Signal	სიგნალი
@@ -1014,6 +1064,7 @@ Size at the end	ზომა ბოლოს
 Size over life	ზომა სიცოცხლის განმავლობაში
 Skid marks	საბურავის კვალი
 Skip parent	მშობლის გამოტოვება
+Skipped lines	გამოტოვებული სტრიქონები
 Sky Only	მხოლოდ ცა
 SliderJoint	SliderJoint
 Slow at both ends	ნელი ორივე ბოლოში
@@ -1029,6 +1080,7 @@ Soft edges	რბილი კიდეები
 Softness	სირბილე
 Solid	მყარი
 Solids	მყარი სხეულები
+Sort by height	დალაგება სიმაღლით
 Sound	ხმა
 Sound file	ხმის ფაილი
 Source code	საწყისი კოდი
@@ -1063,6 +1115,7 @@ Static	სტატიკური
 Steepest	ყველაზე ციცაბო
 Steering	საჭე
 Steers	უხვევს
+Step	ბიჯი
 Step into	ფუნქციაში შესვლა
 Step out	ფუნქციიდან გამოსვლა
 Step over	გამოძახების გამოტოვება
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	ხმის გამორთვა თანდა�
 Stop listening to it	მისი მოსმენის შეწყვეტა
 Stop only when	გაჩერდეს მხოლოდ მაშინ, როცა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
+Stops the mouse	აჩერებს თაგვს
 Straight	სწორი
 Straighten	გასწორება
 Stream	ნაკადი
@@ -1084,6 +1138,7 @@ Sub Thread	ქვენაკადი
 Subdivide	დაყოფა
 Subtract	გამოკლება
 Subtraction	გამოკლება
+Suffix	სუფიქსი
 Surface	ზედაპირი
 Surround	გარშემო
 Suspension	საკიდარი
@@ -1111,6 +1166,8 @@ The angle that has this cosine	კუთხე, რომელსაც ეს 
 The angle that has this sine	კუთხე, რომელსაც ეს სინუსი აქვს
 The bus another one goes into	სალტე, რომელშიც სხვა შედის
 The cell a place is in	უჯრა, რომელშიც ადგილია
+The control under the pointer	ელემენტი მაჩვენებლის ქვეშ
+The control with the keyboard	ელემენტი კლავიატურით
 The cosine	კოსინუსი
 The engine calls	ძრავა იძახებს
 The exponential	ექსპონენტა
@@ -1148,6 +1205,8 @@ The place that far along a path	ადგილი ბილიკის ამ 
 The player could not be downloaded: {}	დამკვრელის ჩამოტვირთვა ვერ მოხერხდა: {}
 The player is missing: {}	დამკვრელი აკლია: {}
 The player that arrived is damaged; try again	დამკვრელი დაზიანებული მოვიდა; სცადეთ ხელახლა
+The pointer comes over this control	მაჩვენებელი შედის ამ ელემენტზე
+The pointer leaves this control	მაჩვენებელი ტოვებს ამ ელემენტს
 The project file keeps its name	პროექტის ფაილი თავის სახელს ინარჩუნებს
 The project file stays where it is	პროექტის ფაილი რჩება თავის ადგილას
 The project has no files of this kind	პროექტს ამ ტიპის ფაილები არ აქვს
@@ -1178,6 +1237,8 @@ There is no node to paste	ჩასასმელი კვანძი არ 
 Thickness	სისქე
 This button is pressed	ეს ღილაკი დაჭერილია
 This button is switched	ეს ღილაკი გადართულია
+This control loses the keyboard	ეს ელემენტი კარგავს კლავიატურას
+This control takes the keyboard	ეს ელემენტი იღებს კლავიატურას
 This folder has more files than are shown	ამ საქაღალდეში ნაჩვენებზე მეტი ფაილია
 This folder has no project with a main scene	ამ საქაღალდეში არ არის პროექტი მთავარი სცენით
 This game has joined the host	ეს თამაში მასპინძელს შეუერთდა
@@ -1205,9 +1266,12 @@ Tint	ტონი
 Title	სათაური
 Title when folded	სათაური დაკეცვისას
 To	მიზნობრივი
+To the left	მარცხნივ
+To the right	მარჯვნივ
 To the sides	გვერდებზე
 Toggle	გადართვა
 Tone curve	ტონების მრუდი
+Tooltip	მინიშნება
 Top	ზედა
 Top Left	ზედა მარცხენა
 Top Right	ზედა მარჯვენა
@@ -1227,6 +1291,7 @@ Trail	კვალი
 Trail time (s)	კვალის დრო (წმ)
 Trails	კვალი
 Transform	გარდაქმნა
+Translate	თარგმნა
 Translations	თარგმანები
 Transparency	გამჭვირვალობა
 Travel	სვლა
@@ -1248,6 +1313,7 @@ Turns with the path	ბრუნავს გზის მიხედვით
 Twist	ბრუნვა
 Two numbers	ორი რიცხვი
 Uncontrolled	უკონტროლო
+Under the minimum	მინიმუმს ქვემოთ
 Under the pointer	მაჩვენებლის ქვეშ
 Undo	გაუქმება
 Unexpected character {}	მოულოდნელი სიმბოლო {}
@@ -1261,6 +1327,7 @@ Until ready	მზადყოფნამდე
 Untitled	უსათაურო
 Untitled scene	უსათაურო სცენა
 Up to	მდე
+Uppercase	დიდი ასოები
 Upright	ვერტიკალური
 Upwards	ვერტიკალურად
 Use Add node to start building your game.	დაიწყეთ თქვენი თამაშის აწყობა „კვანძის დამატების“ გამოყენებით.
@@ -1269,17 +1336,21 @@ VCenter Wide	ვერტიკალურად ცენტრში, გა�
 Value	მნიშვნელობა
 Vanishes	ქრება
 Variables	ცვლადები
+Variation	ვარიანტი
 Vehicle	სატრანსპორტო საშუალება
 Velocity	სიჩქარე
 Version {}	ვერსია {}
 Vertical	ვერტიკალური
 Vertical Resize	ვერტიკალური ზომის შეცვლა
 Vertical Split	ვერტიკალური გაყოფა
+Vertical growth	ზრდა სიმაღლეში
 Very fine	ძალიან წვრილი
 View	ხედი
 View Depth	ხედის სიღრმე
 Viewport	ხედვის პორტი
 Visible	ხილული
+Visible letters	ხილული ასოები
+Visible part	ხილული ნაწილი
 Volume	ხმის დონე
 VoxelGI Albedo	VoxelGI ალბედო
 VoxelGI Emission	VoxelGI გამოსხივება
@@ -1323,6 +1394,7 @@ Whether there is a node there	არის თუ არა იქ კვან�
 Which node	რომელი კვანძი
 Which way the surface faces	საით იყურება ზედაპირი
 While playing, {}	დაკვრისას, {}
+Whole numbers	მთელი რიცხვები
 Width	სიგანე
 Width Controls Height	სიგანე აკონტროლებს სიმაღლეს
 Wind	ქარი
@@ -1331,12 +1403,14 @@ Window controls	ფანჯრის მართვის ღილაკე�
 Windowed	ფანჯრიანი
 Wireframe	მავთულჩარჩო
 With the keyboard	კლავიატურით
+Without effect yet	ჯერ უშედეგო
 Without sky	ცის გარეშე
 Word	სიტყვა
 Word (Smart)	სიტყვა (ჭკვიანი)
 Word Ellipsis	სიტყვის მრავალწერტილი
 Word Ellipsis (6+ Characters)	სიტყვის მრავალწერტილი (6+ სიმბოლო)
 Word Ellipsis (Always)	სიტყვის მრავალწერტილი (ყოველთვის)
+Word wrap	სტრიქონის გადატანა
 Words	სიტყვები
 World (Global)	სამყარო (გლობალური)
 Wrap	გადატანა ხაზზე

@@ -458,6 +458,10 @@ pub struct Studio {
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
     pub(crate) shown: Option<orbe_render::Shown>,
+    /// The pointer over the game being tried.
+    mouse: orbe_screen::Mouse,
+    /// Whether Escape took the pointer back from the game that holds it.
+    pointer_back: bool,
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
     pub(crate) pieces: pieces::PiecePaint,
@@ -581,6 +585,8 @@ impl Studio {
             buses: Vec::new(),
             view_rect: None,
             shown: None,
+            mouse: Default::default(),
+            pointer_back: false,
             tiles: tiles::TilePaint::default(),
             pieces: pieces::PiecePaint::default(),
             script: Default::default(),
@@ -1728,9 +1734,13 @@ impl Studio {
             // A sound heard from the inspector may turn out not to be readable.
             self.play_sounds(Vec::new());
         }
-        let Some(game) = &mut self.play else { return };
+        let Some(game) = &mut self.play else {
+            self.mouse.release(ctx);
+            return;
+        };
         // Held at a breakpoint until told to go on.
         if self.debugger.held.is_some() {
+            self.mouse.release(ctx);
             return;
         }
         game.set_breakpoints(self.script.breakpoints.clone());
@@ -1741,10 +1751,30 @@ impl Studio {
             .view_rect
             .zip(pointer)
             .is_some_and(|(rect, pos)| rect.contains(pos));
+        // Escape gives the pointer back to the editor until the game is clicked again.
+        let (mode, shape) = game.pointer();
+        let captured = mode == orbe_input::MouseMode::Captured;
+        let (escape, click) =
+            ctx.input(|i| (i.key_pressed(egui::Key::Escape), i.pointer.any_pressed()));
+        if escape || !mode.is_held() {
+            self.pointer_back = escape && mode.is_held();
+        } else if click && over {
+            self.pointer_back = false;
+        }
+        let has = !self.pointer_back;
+        self.mouse.show(ctx, mode, shape, over, has);
+        if self.mouse.is_captured() {
+            let by = self.mouse.moved(ctx);
+            if by != Vec2::ZERO {
+                game.handle(orbe_input::Event::MouseMoved(by));
+            }
+        }
         // Before the buttons, so that a click lands where it was made; and out of the view too
         // while one is held, for what is dragged there.
         let held = ctx.input(|i| i.pointer.any_down());
-        if let (Some(shown), Some(pos)) = (&self.shown, pointer.filter(|_| over || held)) {
+        if let (Some(shown), Some(pos)) =
+            (&self.shown, pointer.filter(|_| (over || held) && !captured))
+        {
             let (pixel, world) = shown.under(Vec2::new(pos.x, pos.y));
             game.mouse_at(pixel);
             game.point_at(world);

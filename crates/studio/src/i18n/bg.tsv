@@ -82,6 +82,7 @@ Air	Въздух
 Air drag	Въздушно триене
 Align	Подравняване
 Align to Velocity	Подравни по скоростта
+Alignment	Подравняване
 All	Всички
 All at once	Всички наведнъж
 All of it blocks	Цялата спира
@@ -150,7 +151,10 @@ Bass	Ниски
 Before every physics step	Преди всяка стъпка на физиката
 Begin	Начало
 Begin to End	От началото към края
+Behaviour	Поведение
+Behind parent	Зад родителя
 Behind walls	Зад стени
+Below	Отдолу
 Bend	Огъни
 Bends towards	Сгъва се към
 Bevel	Фасета
@@ -234,6 +238,7 @@ Centred and expand	Центрирано и разширено
 Change a property of a node	Промени свойство на възел
 Change a setting of the custom material of a node	Променя настройка на собствения материал на възел
 Change the game's language	Смяна на езика на играта
+Change the shape of the pointer	Променя формата на показалеца
 Changes (1/s)	Промени (1/s)
 Character	Знак
 Characters After Shaping	Знаците след оформяне
@@ -249,6 +254,8 @@ Clamp to Edge	Ограничи до ръба
 Click	Щракване
 Clip + Draw	Изрязване + рисуване
 Clip Only	Само изрязване
+Clip contents	Изрязване
+Clip the text	Изрязване на текста
 Clockwise	По часовниковата стрелка
 Clockwise and Counter Clockwise	По и обратно на часовниковата стрелка
 Close	Затвори
@@ -293,6 +300,7 @@ Cross	Кръст
 Cross-fade (s)	Плавен преход (с)
 Cube	Куб
 Cubic	Кубичен
+Cursor	Курсор
 Curve graph	Графика на кривата
 Curves	Криви
 Custom	Персонализиран
@@ -364,6 +372,7 @@ Edgecentered	Център на ръба
 Edges	Ръбове
 Edit	Редактирай
 Edit script	Редактирай скрипта
+Editable	Редактируемо
 Elastic	Еластичен
 Ellipsis	Многоточие
 Ellipsis (6+ Characters)	Многоточие (6+ знака)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Изключителен цял екран
 Expand	Разширяване
 Expected {}	Очаквано: {}
 Expo	Експоненциално
+Exponential	Експоненциално
 Export	Експортиране
 Export for {}	Експортиране за {}
 Export game	Експорт на играта
@@ -434,6 +444,7 @@ Fixed	Фиксиран
 Fixed Top Left	Фиксиран горе вляво
 Fixed edges	Неподвижни краища
 Flash	Проблясък
+Flat	Плосък
 Flies outwards	Лети навън
 Flip horizontally	Обърни хоризонтално
 Flip vertically	Обърни вертикално
@@ -441,6 +452,7 @@ Floating	Плаваща
 Floats	Числа с плаваща запетая
 Floor hold	Задържане на пода
 Floor {}	Етаж {}
+Focus	Фокус
 Following	Следване
 Following a path	Следване на път
 Follows	Следва
@@ -483,6 +495,7 @@ Gap across	Разстояние хоризонтално
 Gap down	Разстояние вертикално
 Gears	Предавки
 General	Общи
+Give the keyboard to a control	Дава клавиатурата на контрола
 Give the layer a texture or a colour in the inspector	Задай на слоя текстура или цвят в инспектора
 Give the signal and the function a name	Дай име на сигнала и на функцията
 Gives every point handles to shape the curve with; a double click does it with one	Дава на всяка точка дръжки за оформяне на кривата; двойно щракване го прави само за една
@@ -525,14 +538,17 @@ High pass	Високочестотен
 HingeJoint	HingeJoint
 Hint	Подсказка
 Hologram	Холограма
+Horizontal	Хоризонтално
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
+Horizontal growth	Растеж настрани
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
 Hot air	Горещ въздух
 How big the screen of the game is	Колко голям е екранът на играта
 How far along a path the nearest place is	На какво разстояние по пътя е най-близкото място
 How far from zero	Колко е далеч от нулата
 How far one is from the other	Разстоянието между двете
+How far the mouse has gone	Колко се е преместила мишката
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
 How long a path is	Колко е дълъг пътят
@@ -548,10 +564,13 @@ Hue turn	Завъртане на тона
 Humanoid	Човекоподобен
 I-Beam	Текстов курсор
 Icon	Икона
+Icon alignment	Място на иконата
+Icon fills	Иконата запълва
 Idle	Бездействие
 Idle rpm	Обороти празен ход
 Ignore	Игнорирай
 Ignore Size	Игнорирай размера
+Ignores it	Пренебрегва я
 Ignores the light	Пренебрегва светлината
 Image	Изображение
 Image offset	Отместване на изображението
@@ -559,6 +578,7 @@ Image tiling	Повторение на изображението
 Immediate	Незабавно
 Imported {}	Импортирано: {}
 In	Вход
+In its container	В контейнера си
 In layers	В слоеве
 In other windows	В други прозорци
 InOut	Вход и изход
@@ -605,6 +625,7 @@ Keeps its size	Пази размера си
 Keeps shape	Пази форма
 Keeps step	Пази крачката
 Kept between two; between 0 and 1 when they are not given	Ограничено между две стойности; между 0 и 1, ако не са дадени
+Keyboard focus	Фокус на клавиатурата
 Keyboard shortcuts	Клавишни комбинации
 Kind	Вид
 Kinematic	Кинематичен
@@ -613,6 +634,7 @@ Last frame	Последен кадър
 Lava	Лава
 Layer	Слой
 Layers	Слоеве
+Layout	Разположение
 Leave the network game	Напускане на мрежовата игра
 Leaves a trail	Оставя следа
 Leaves in the wind	Листа на вятъра
@@ -626,6 +648,7 @@ Left to Right	Отляво надясно
 Left-to-Right	Отляво надясно
 Length	Дължина
 Let a held game go on	Пусни спряната игра
+Lets it through	Пропуска я
 Letter size	Размер на буквите
 Level	Равно
 Lifetime	Продължителност
@@ -651,6 +674,7 @@ Listen to a signal of a node	Слушай сигнал на възел
 Loading banner	Банер за зареждане
 Local Billboard	Локален билборд
 Logarithmic	Логаритмичен
+Longest text	Най-дълъг текст
 Look	Поглед
 Look at what is picked	Поглед към избраното
 Looks	Гледа
@@ -675,6 +699,7 @@ Material	Материал
 Maximize	Максимизирай
 Maximize First	Първо максимизирай
 Maximized	Максимизиран
+Maximum	Максимум
 Medium	Средно
 Mesh	Мрежа
 Message	Съобщение
@@ -685,6 +710,8 @@ Middle	Среден
 Middle tones	Средни
 Minimize	Минимизирай
 Minimized	Минимизиран
+Minimum	Минимум
+Minimum size	Минимален размер
 Mirror	Огледало
 Mirror Clamp to Edge	Огледално притискане към ръба
 Mirror the scene	Отразяване на сцената
@@ -696,8 +723,10 @@ Mixer	Смесител
 Moment (s)	Момент (s)
 More properties	Още свойства
 Most at once	Най-много
+Most lines	Най-много редове
 Motion Vectors	Вектори на движението
 Motor	Мотор
+Mouse	Мишка
 Move	Преместване
 Move (V)	Преместване (V)
 Move a character, sliding along walls	Придвижване на знак с плъзгане по стените
@@ -729,6 +758,7 @@ New action	Ново действие
 New piece	Нова част
 New scene based on this one	Нова сцена на база тази
 New script	Нов скрипт
+Next	Следващ
 Next Frame	Следващ кадър
 Night	Нощ
 No animation	Без анимация
@@ -756,6 +786,7 @@ OK button	Бутон OK
 Occlusion Culling Buffer	Буфер за отсичане на закритото
 Off	Изключено
 Offset	Отместване
+Offsets	Отмествания
 OmniLight3D Cluster	Клъстер на OmniLight3D
 On	Включено
 On Hover	При задържане с курсора
@@ -791,6 +822,7 @@ Open the mixer	Отваряне на смесителя
 Opened {}	Отворено: {}
 Orbe scene	Сцена на Orbe
 Orbit (turns/s)	Орбита (обороти/с)
+Order	Ред
 Oriented	Ориентиран
 Orthogonal	Ортогонален
 Orthogonal (Fast)	Ортогонален (бързо)
@@ -801,11 +833,14 @@ Outer radius	Външен радиус
 Outline	Контур
 Output	Изход
 Overdraw	Презапис на пиксели
+Overflow	Препълване
 Overlay	Наслагване
+Own tint	Собствен оттенък
 PCF13 (Slow)	PCF13 (бавно)
 PCF5 (Average)	PCF5 (средно)
 PSSM 2 Splits (Average)	PSSM с 2 деления (средно)
 PSSM 4 Splits (Slow)	PSSM с 4 деления (бавно)
+Page	Страница
 Paint (B)	Боядисване (B)
 Paint tiles	Боядисване на плочки
 Painting with the layer's colour	Боядисване с цвета на слоя
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Минаване (разпространи нагоре)
 Pass through	Минаване през
 Passes by	Минава през
 Password	Парола
+Password character	Знак за парола
+Past the maximum	Над максимума
 Paste inside	Постави вътре
 Path	Път
 Pausable	Може да се постави на пауза
@@ -837,9 +874,11 @@ Pick with a box in 3D	Избор с рамка в 3D
 Piece	Част
 Pieces	Части
 PinJoint	PinJoint
+Pivot	Ос
 Pixels	Пиксели
 Place	Място
 Placed at	Поставен в
+Placeholder	Примерен текст
 Plane	Равнина
 Play	Възпроизведи
 Play a sound	Възпроизведи звук
@@ -857,10 +896,13 @@ Polygon	Многоъгълник
 Position	Позиция
 Precision	Точност
 Preferences	Предпочитания
+Prefix	Представка
+Preset	Готова наредба
 Pressed	Натиснат
 Pressed by sliding in	Натиска се с плъзгане
 Pressed texture	Текстура при натискане
 Pressure	Налягане
+Previous	Предишен
 Prism	Призма
 Project	Проект
 Project name	Име на проекта
@@ -899,6 +941,8 @@ Redo	Повтори
 ReflectionProbe Cluster	Клъстер на ReflectionProbe
 Reflections	Отражения
 Reinhard	Reinhard
+Relative layer	Относителен слой
+Relative pivot	Относителна ос
 Release	Отпускане
 Remembers	Помни
 Remove	Премахни
@@ -941,6 +985,7 @@ Roughness	Грапавост
 Round	Закръглено
 Row	Ред
 Rows	Редове
+Runs	Работи
 SDFGI Cascades	Каскади на SDFGI
 SDFGI Probes	Проби на SDFGI
 SMAA (Average)	SMAA (средно)
@@ -983,6 +1028,9 @@ Segments	Сегменти
 Select a node beside the player to key it	Избери възел до плейъра, за да му зададеш ключ
 Select a node to write its script	Избери възел, за да напишеш скрипта му
 Select a node, put the playhead on a moment and press Add key	Избери възел, постави главата за възпроизвеждане на момент и натисни Добави ключ
+Select on focus	Избор при фокус
+Selectable	Избираем
+Selected	Избран
 Self	Себе си
 Send a value to the others, or to one	Изпращане на стойност до другите или до един
 Several, over two values	Няколко, по две стойности
@@ -997,12 +1045,14 @@ Shadows Only	Само сенки
 Shake the gamepads, or one of them	Разтърсва геймпадите или един от тях
 Shape	Форма
 Shape keys	Ключове за форма
+Share of room	Дял от мястото
 Sharp	Остър
 Shift time	Време за смяна
 Show	Покажи
 Show Active Only	Показвай само активните
 Show Always	Показвай винаги
 Show Never	Никога не показвай
+Show, hide, capture or confine the pointer	Показва, скрива, улавя или ограничава показалеца
 Shows more	Показва повече
 Shrinks	Свива се
 Signal	Сигнал
@@ -1014,6 +1064,7 @@ Size at the end	Размер в края
 Size over life	Размер през живота
 Skid marks	Следи от гуми
 Skip parent	Пропусни родителя
+Skipped lines	Пропуснати редове
 Sky Only	Само небе
 SliderJoint	SliderJoint
 Slow at both ends	Бавно в двата края
@@ -1029,6 +1080,7 @@ Soft edges	Меки краища
 Softness	Мекота
 Solid	Плътен
 Solids	Плътни тела
+Sort by height	Ред по височина
 Sound	Звук
 Sound file	Звуков файл
 Source code	Изходен код
@@ -1063,6 +1115,7 @@ Static	Статичен
 Steepest	Най-стръмен
 Steering	Управление
 Steers	Завива
+Step	Стъпка
 Step into	Влез във функцията
 Step out	Излез от функцията
 Step over	Прескочи извикването
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Спира звук с плавен край
 Stop listening to it	Спри да го слушаш
 Stop only when	Спри само когато
 Stopped at line {}	Спряно на ред {}
+Stops the mouse	Спира мишката
 Straight	Направо
 Straighten	Изправи
 Stream	Поток
@@ -1084,6 +1138,7 @@ Sub Thread	Подпоток
 Subdivide	Подразделяне
 Subtract	Изваждане
 Subtraction	Изваждане
+Suffix	Наставка
 Surface	Повърхност
 Surround	Заобикаляне
 Suspension	Окачване
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Ъгълът с този косинус
 The angle that has this sine	Ъгълът с този синус
 The bus another one goes into	Шината, в която влиза друга
 The cell a place is in	Клетката, в която е дадено място
+The control under the pointer	Контролата под показалеца
+The control with the keyboard	Контролата с клавиатурата
 The cosine	Косинусът
 The engine calls	Двигателят извиква
 The exponential	Експонентата
@@ -1148,6 +1205,8 @@ The place that far along a path	Мястото на това разстояни�
 The player could not be downloaded: {}	Плейърът не можа да бъде изтеглен: {}
 The player is missing: {}	Липсва плейърът: {}
 The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново
+The pointer comes over this control	Показалецът влиза в тази контрола
+The pointer leaves this control	Показалецът напуска тази контрола
 The project file keeps its name	Файлът на проекта запазва името си
 The project file stays where it is	Файлът на проекта остава където е
 The project has no files of this kind	В проекта няма файлове от този вид
@@ -1178,6 +1237,8 @@ There is no node to paste	Няма възел за поставяне
 Thickness	Дебелина
 This button is pressed	Този бутон е натиснат
 This button is switched	Този бутон е превключен
+This control loses the keyboard	Тази контрола губи клавиатурата
+This control takes the keyboard	Тази контрола получава клавиатурата
 This folder has more files than are shown	Тази папка има повече файлове, отколкото се показват
 This folder has no project with a main scene	В тази папка няма проект с главна сцена
 This game has joined the host	Тази игра се присъедини към домакина
@@ -1205,9 +1266,12 @@ Tint	Оцветяване
 Title	Заглавие
 Title when folded	Заглавие при свиване
 To	До
+To the left	Наляво
+To the right	Надясно
 To the sides	Встрани
 Toggle	Превключвател
 Tone curve	Тонална крива
+Tooltip	Изскачащ съвет
 Top	Горе
 Top Left	Горе вляво
 Top Right	Горе вдясно
@@ -1227,6 +1291,7 @@ Trail	Следа
 Trail time (s)	Време на следата (с)
 Trails	Следи
 Transform	Трансформация
+Translate	Превод
 Translations	Преводи
 Transparency	Прозрачност
 Travel	Ход
@@ -1248,6 +1313,7 @@ Turns with the path	Завива по пътя
 Twist	Усукване
 Two numbers	Две числа
 Uncontrolled	Неконтролиран
+Under the minimum	Под минимума
 Under the pointer	Под показалеца
 Undo	Отмени
 Unexpected character {}	Неочакван знак {}
@@ -1261,6 +1327,7 @@ Until ready	До готовност
 Untitled	Без име
 Untitled scene	Сцена без име
 Up to	До
+Uppercase	Главни букви
 Upright	Изправен
 Upwards	Вертикално
 Use Add node to start building your game.	Използвай „Добави възел“, за да започнеш да изграждаш играта си.
@@ -1269,17 +1336,21 @@ VCenter Wide	Централно вертикално широко
 Value	Стойност
 Vanishes	Изчезва
 Variables	Променливи
+Variation	Вариант
 Vehicle	Превозно средство
 Velocity	Скорост
 Version {}	Версия {}
 Vertical	Вертикално
 Vertical Resize	Вертикална промяна на размера
 Vertical Split	Вертикално разделяне
+Vertical growth	Растеж нагоре
 Very fine	Много фино
 View	Изглед
 View Depth	Дълбочина на изгледа
 Viewport	Изглед
 Visible	Видим
+Visible letters	Видими букви
+Visible part	Видима част
 Volume	Сила на звука
 VoxelGI Albedo	Албедо на VoxelGI
 VoxelGI Emission	Емисия на VoxelGI
@@ -1323,6 +1394,7 @@ Whether there is a node there	Дали там има възел
 Which node	Кой възел
 Which way the surface faces	Накъде гледа повърхността
 While playing, {}	Докато се възпроизвежда, {}
+Whole numbers	Цели числа
 Width	Ширина
 Width Controls Height	Ширината определя височината
 Wind	Вятър
@@ -1331,12 +1403,14 @@ Window controls	Контроли на прозореца
 Windowed	Прозорец
 Wireframe	Тел (wireframe)
 With the keyboard	С клавиатурата
+Without effect yet	Още без действие
 Without sky	Без небето
 Word	Дума
 Word (Smart)	Дума (умно)
 Word Ellipsis	Многоточие за думи
 Word Ellipsis (6+ Characters)	Многоточие за думи (6+ знака)
 Word Ellipsis (Always)	Многоточие за думи (винаги)
+Word wrap	Пренасяне
 Words	Думи
 World (Global)	Свят (глобален)
 Wrap	Пренасяне

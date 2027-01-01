@@ -7,8 +7,11 @@ use crate::Content;
 use eframe::egui_wgpu::{wgpu, WgpuSetup};
 use orbe_export::page::{CANVAS, GAME, STATUS};
 use orbe_gpu::Renderer;
+use orbe_math::Vec2;
 use orbe_runtime::Store;
 use orbe_screen::Screen;
+use std::cell::Cell;
+use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Document, HtmlCanvasElement};
 
@@ -74,6 +77,51 @@ async fn run(document: &Document) -> Result<(), String> {
             let said = String::from(js_sys::Error::from(e).message());
             format!("this browser cannot draw the game: {said}")
         })
+}
+
+thread_local! {
+    /// How far the mouse has gone since it was last asked, while the page holds it.
+    static MOVED: Cell<Vec2> = const { Cell::new(Vec2::ZERO) };
+    /// Whether the page is told of every movement, and whether the game wanted the mouse last.
+    static LISTENS: Cell<(bool, bool)> = const { Cell::new((false, false)) };
+}
+
+/// Holds the pointer while the game wants it captured, and says how far the mouse went; `None`
+/// while the page does not hold it. A browser gives the pointer only after a click, and the player
+/// takes it back with Escape, so it is asked for again at each click.
+pub(crate) fn moved(captured: bool, clicked: bool) -> Option<Vec2> {
+    let document = web_sys::window().and_then(|w| w.document())?;
+    let holds = document.pointer_lock_element().is_some();
+    let (listens, wanted) = LISTENS.get();
+    LISTENS.set((listens || captured, captured));
+    if !captured {
+        if holds {
+            document.exit_pointer_lock();
+        }
+        return None;
+    }
+    if !listens {
+        let heard = Closure::<dyn Fn(web_sys::MouseEvent)>::new(|e: web_sys::MouseEvent| {
+            let held = web_sys::window().and_then(|w| w.document());
+            if held.is_some_and(|d| d.pointer_lock_element().is_some()) {
+                let by = Vec2::new(e.movement_x() as f32, e.movement_y() as f32);
+                MOVED.set(MOVED.get() + by);
+            }
+        });
+        let listening = heard.as_ref().unchecked_ref();
+        if let Err(e) = document.add_event_listener_with_callback("mousemove", listening) {
+            web_sys::console::warn_1(&e);
+        }
+        // It is there for as long as the page is.
+        heard.forget();
+    }
+    if !holds && (clicked || !wanted) {
+        if let Some(canvas) = document.get_element_by_id(CANVAS) {
+            canvas.request_pointer_lock();
+        }
+    }
+    let by = MOVED.replace(Vec2::ZERO);
+    holds.then_some(by)
 }
 
 /// The browser's language, such as `es-ES`, or nothing.

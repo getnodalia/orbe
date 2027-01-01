@@ -82,6 +82,7 @@ Air	空気
 Air drag	空気抵抗
 Align	整列
 Align to Velocity	速度に合わせる
+Alignment	配置
 All	すべて
 All at once	一度にすべて
 All of it blocks	全体が当たる
@@ -150,7 +151,10 @@ Bass	低音
 Before every physics step	物理ステップごとに前
 Begin	開始
 Begin to End	始点から終点
+Behaviour	動作
+Behind parent	親の後ろ
 Behind walls	壁の向こう
+Below	下
 Bend	曲げる
 Bends towards	曲げる向き
 Bevel	ベベル
@@ -234,6 +238,7 @@ Centred and expand	中央揃えして広げる
 Change a property of a node	ノードのプロパティを変更
 Change a setting of the custom material of a node	ノードのカスタムマテリアルの設定を変える
 Change the game's language	ゲームの言語を変更
+Change the shape of the pointer	ポインターの形を変える
 Changes (1/s)	変化 (1/s)
 Character	文字
 Characters After Shaping	整形後の文字
@@ -249,6 +254,8 @@ Clamp to Edge	端で固定
 Click	クリック
 Clip + Draw	クリップ＋描画
 Clip Only	クリップのみ
+Clip contents	中身を切り抜く
+Clip the text	テキストを切る
 Clockwise	時計回り
 Clockwise and Counter Clockwise	時計回りと反時計回り
 Close	閉じる
@@ -293,6 +300,7 @@ Cross	十字
 Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
 Cubic	三次
+Cursor	カーソル
 Curve graph	カーブのグラフ
 Curves	カーブ
 Custom	カスタム
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	辺
 Edit	編集
 Edit script	スクリプトを編集
+Editable	編集可能
 Elastic	弾性
 Ellipsis	省略記号
 Ellipsis (6+ Characters)	省略記号（6文字以上）
@@ -392,6 +401,7 @@ Exclusive Fullscreen	排他的フルスクリーン
 Expand	展開
 Expected {}	{}が必要です
 Expo	指数
+Exponential	指数
 Export	書き出す
 Export for {}	{} 向けに書き出す
 Export game	ゲームをエクスポート
@@ -434,6 +444,7 @@ Fixed	固定
 Fixed Top Left	左上に固定
 Fixed edges	固定する端
 Flash	フラッシュ
+Flat	フラット
 Flies outwards	外側へ飛ぶ
 Flip horizontally	左右反転
 Flip vertically	上下反転
@@ -441,6 +452,7 @@ Floating	浮動
 Floats	浮く
 Floor hold	床で保持
 Floor {}	{} 階
+Focus	フォーカス
 Following	追従
 Following a path	パスに沿って追従
 Follows	追従先
@@ -483,6 +495,7 @@ Gap across	横の間隔
 Gap down	縦の間隔
 Gears	ギア
 General	一般
+Give the keyboard to a control	コントロールにキーボードを渡す
 Give the layer a texture or a colour in the inspector	インスペクターでレイヤーにテクスチャまたは色を設定
 Give the signal and the function a name	シグナルと関数に名前を付ける
 Gives every point handles to shape the curve with; a double click does it with one	すべての点に曲線を整えるハンドルを付けます。ダブルクリックなら一点だけ
@@ -525,14 +538,17 @@ High pass	ハイパス
 HingeJoint	HingeJoint
 Hint	ヒント
 Hologram	ホログラム
+Horizontal	横
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
+Horizontal growth	横への伸び
 Host a game that others can join	他の人が参加できるゲームを開く
 Hot air	熱気
 How big the screen of the game is	ゲームの画面の大きさ
 How far along a path the nearest place is	最も近い位置までのパス上の距離
 How far from zero	0からの距離
 How far one is from the other	2つの間の距離
+How far the mouse has gone	マウスが動いた距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
 How long a path is	パスの長さ
@@ -548,10 +564,13 @@ Hue turn	色相の回転
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
 Icon	アイコン
+Icon alignment	アイコンの位置
+Icon fills	アイコンを広げる
 Idle	アイドル
 Idle rpm	アイドル回転数
 Ignore	無視
 Ignore Size	サイズを無視
+Ignores it	無視する
 Ignores the light	光を無視
 Image	画像
 Image offset	画像のオフセット
@@ -559,6 +578,7 @@ Image tiling	画像の繰り返し
 Immediate	即時
 Imported {}	{}をインポートしました
 In	入
+In its container	コンテナの中で
 In layers	属するレイヤー
 In other windows	他のウィンドウでは
 InOut	入出
@@ -605,6 +625,7 @@ Keeps its size	大きさを保つ
 Keeps shape	形を保つ
 Keeps step	歩調を保つ
 Kept between two; between 0 and 1 when they are not given	2つの値の間に収める。指定がなければ0〜1
+Keyboard focus	キーボードフォーカス
 Keyboard shortcuts	キーボードショートカット
 Kind	種類
 Kinematic	キネマティック
@@ -613,6 +634,7 @@ Last frame	最後のフレーム
 Lava	溶岩
 Layer	レイヤー
 Layers	レイヤー
+Layout	レイアウト
 Leave the network game	ネットワークゲームから抜ける
 Leaves a trail	軌跡を残す
 Leaves in the wind	風に揺れる葉
@@ -626,6 +648,7 @@ Left to Right	左から右
 Left-to-Right	左から右
 Length	長さ
 Let a held game go on	止めたゲームを続ける
+Lets it through	後ろへ通す
 Letter size	文字の大きさ
 Level	水平
 Lifetime	寿命
@@ -651,6 +674,7 @@ Listen to a signal of a node	ノードのシグナルを受け取る
 Loading banner	読み込み中のバナー
 Local Billboard	ローカルビルボード
 Logarithmic	対数
+Longest text	最大文字数
 Look	視線
 Look at what is picked	選んだものを見る
 Looks	見る
@@ -675,6 +699,7 @@ Material	マテリアル
 Maximize	最大化
 Maximize First	先に最大化
 Maximized	最大化済み
+Maximum	最大
 Medium	中
 Mesh	メッシュ
 Message	メッセージ
@@ -685,6 +710,8 @@ Middle	中央
 Middle tones	中音
 Minimize	最小化
 Minimized	最小化済み
+Minimum	最小
+Minimum size	最小サイズ
 Mirror	ミラー
 Mirror Clamp to Edge	ミラー（端で固定）
 Mirror the scene	シーンを映す
@@ -696,8 +723,10 @@ Mixer	ミキサー
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
 Most at once	同時に鳴る数
+Most lines	最大行数
 Motion Vectors	モーションベクトル
 Motor	モーター
+Mouse	マウス
 Move	移動
 Move (V)	移動 (V)
 Move a character, sliding along walls	キャラクターを移動（壁沿いに滑る）
@@ -729,6 +758,7 @@ New action	新しいアクション
 New piece	新しいピース
 New scene based on this one	これを元に新しいシーン
 New script	新規スクリプト
+Next	次
 Next Frame	次のフレーム
 Night	夜
 No animation	アニメーションなし
@@ -756,6 +786,7 @@ OK button	OKボタン
 Occlusion Culling Buffer	オクルージョンカリングバッファー
 Off	オフ
 Offset	オフセット
+Offsets	オフセット
 OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
 On Hover	ホバー時
@@ -791,6 +822,7 @@ Open the mixer	ミキサーを開く
 Opened {}	{}を開きました
 Orbe scene	Orbeシーン
 Orbit (turns/s)	軌道 (回転/秒)
+Order	順番
 Oriented	向き付き
 Orthogonal	正投影
 Orthogonal (Fast)	正投影（高速）
@@ -801,11 +833,14 @@ Outer radius	外側の半径
 Outline	輪郭線
 Output	出力
 Overdraw	オーバードロー
+Overflow	はみ出し
 Overlay	オーバーレイ
+Own tint	自身の色合い
 PCF13 (Slow)	PCF13（低速）
 PCF5 (Average)	PCF5（標準）
 PSSM 2 Splits (Average)	PSSM 2分割（標準）
 PSSM 4 Splits (Slow)	PSSM 4分割（低速）
+Page	ページ
 Paint (B)	ペイント (B)
 Paint tiles	タイルを描く
 Painting with the layer's colour	レイヤーの色で描画
@@ -820,6 +855,8 @@ Pass (Propagate Up)	パス（上へ伝播）
 Pass through	通過
 Passes by	すり抜ける
 Password	パスワード
+Password character	パスワード文字
+Past the maximum	最大を超える
 Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
@@ -837,9 +874,11 @@ Pick with a box in 3D	3D で枠を引いて選ぶ
 Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
+Pivot	回転の中心
 Pixels	ピクセル
 Place	位置
 Placed at	位置
+Placeholder	入力例
 Plane	平面
 Play	再生
 Play a sound	サウンドを再生
@@ -857,10 +896,13 @@ Polygon	ポリゴン
 Position	位置
 Precision	精度
 Preferences	環境設定
+Prefix	接頭辞
+Preset	プリセット
 Pressed	押したとき
 Pressed by sliding in	スライドして入ると押す
 Pressed texture	押下時のテクスチャ
 Pressure	圧力
+Previous	前
 Prism	角柱
 Project	プロジェクト
 Project name	プロジェクト名
@@ -899,6 +941,8 @@ Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
 Reflections	反射
 Reinhard	Reinhard
+Relative layer	相対レイヤー
+Relative pivot	相対中心
 Release	リリース
 Remembers	記憶する
 Remove	削除
@@ -941,6 +985,7 @@ Roughness	粗さ
 Round	丸め
 Row	行
 Rows	行
+Runs	動作条件
 SDFGI Cascades	SDFGI カスケード
 SDFGI Probes	SDFGI プローブ
 SMAA (Average)	SMAA（標準）
@@ -983,6 +1028,9 @@ Segments	セグメント
 Select a node beside the player to key it	プレーヤーの横にあるノードを選んでキーを打つ
 Select a node to write its script	スクリプトを書くノードを選択
 Select a node, put the playhead on a moment and press Add key	ノードを選び、再生ヘッドを時点に合わせて「キーを追加」を押す
+Select on focus	フォーカスで全選択
+Selectable	選択可能
+Selected	選択中
 Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
 Several, over two values	2つの値で複数を混合
@@ -997,12 +1045,14 @@ Shadows Only	影のみ
 Shake the gamepads, or one of them	ゲームパッド（またはその 1 台）を振動させる
 Shape	形状
 Shape keys	シェイプキー
+Share of room	空きの割合
 Sharp	シャープ
 Shift time	変速時間
 Show	表示
 Show Active Only	有効なものだけ表示
 Show Always	常に表示
 Show Never	表示しない
+Show, hide, capture or confine the pointer	ポインターを表示・非表示・捕捉・制限する
 Shows more	広く見せる
 Shrinks	縮み
 Signal	シグナル
@@ -1014,6 +1064,7 @@ Size at the end	終了時のサイズ
 Size over life	寿命中のサイズ
 Skid marks	スキッドマーク
 Skip parent	親をスキップ
+Skipped lines	飛ばす行数
 Sky Only	空のみ
 SliderJoint	SliderJoint
 Slow at both ends	両端で低速
@@ -1029,6 +1080,7 @@ Soft edges	柔らかい端
 Softness	柔らかさ
 Solid	実体
 Solids	実体
+Sort by height	高さで並べる
 Sound	サウンド
 Sound file	サウンドファイル
 Source code	ソースコード
@@ -1063,6 +1115,7 @@ Static	静的
 Steepest	最急
 Steering	ステアリング
 Steers	操舵輪
+Step	刻み
 Step into	関数に入る
 Step out	関数から出る
 Step over	呼び出しを飛ばす
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	音を止める（フェードアウト）
 Stop listening to it	受信をやめる
 Stop only when	この条件のときだけ止める
 Stopped at line {}	{} 行目で停止
+Stops the mouse	マウスを止める
 Straight	直線
 Straighten	まっすぐに
 Stream	ストリーム
@@ -1084,6 +1138,7 @@ Sub Thread	サブスレッド
 Subdivide	分割
 Subtract	減算
 Subtraction	減算
+Suffix	接尾辞
 Surface	面
 Surround	サラウンド
 Suspension	サスペンション
@@ -1111,6 +1166,8 @@ The angle that has this cosine	このコサインを持つ角度
 The angle that has this sine	このサインを持つ角度
 The bus another one goes into	別のバスの送り先のバス
 The cell a place is in	ある位置が入っているセル
+The control under the pointer	ポインターの下のコントロール
+The control with the keyboard	キーボードを持つコントロール
 The cosine	コサイン
 The engine calls	エンジンが呼び出す
 The exponential	指数関数
@@ -1148,6 +1205,8 @@ The place that far along a path	パスをその距離だけ進んだ位置
 The player could not be downloaded: {}	プレーヤーをダウンロードできませんでした: {}
 The player is missing: {}	プレーヤーが見つかりません: {}
 The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください
+The pointer comes over this control	ポインターがこのコントロールに入る
+The pointer leaves this control	ポインターがこのコントロールを離れる
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
 The project has no files of this kind	この種類のファイルはプロジェクトにありません
@@ -1178,6 +1237,8 @@ There is no node to paste	貼り付けるノードがありません
 Thickness	厚み
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
+This control loses the keyboard	このコントロールがキーボードを失う
+This control takes the keyboard	このコントロールがキーボードを得る
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
 This folder has no project with a main scene	このフォルダーにはメインシーンのあるプロジェクトがありません
 This game has joined the host	このゲームがホストに参加した
@@ -1205,9 +1266,12 @@ Tint	ティント
 Title	タイトル
 Title when folded	折りたたみ時の見出し
 To	終点
+To the left	左へ
+To the right	右へ
 To the sides	左右への振れ
 Toggle	切り替え
 Tone curve	トーンカーブ
+Tooltip	ツールチップ
 Top	上
 Top Left	左上
 Top Right	右上
@@ -1227,6 +1291,7 @@ Trail	軌跡
 Trail time (s)	軌跡の時間 (秒)
 Trails	軌跡
 Transform	変形
+Translate	翻訳
 Translations	翻訳
 Transparency	透明度
 Travel	ストローク
@@ -1248,6 +1313,7 @@ Turns with the path	パスに沿って回転
 Twist	ねじり
 Two numbers	2つの数
 Uncontrolled	制御なし
+Under the minimum	最小を下回る
 Under the pointer	ポインターの下
 Undo	元に戻す
 Unexpected character {}	予期しない文字 {}
@@ -1261,6 +1327,7 @@ Until ready	準備ができるまで
 Untitled	無題
 Untitled scene	無題のシーン
 Up to	範囲
+Uppercase	大文字
 Upright	直立
 Upwards	縦方向
 Use Add node to start building your game.	「ノードを追加」を使ってゲームの作成を始めましょう。
@@ -1269,17 +1336,21 @@ VCenter Wide	垂直中央（幅いっぱい）
 Value	値
 Vanishes	消える
 Variables	変数
+Variation	バリエーション
 Vehicle	乗り物
 Velocity	速度
 Version {}	バージョン {}
 Vertical	垂直
 Vertical Resize	垂直方向のサイズ変更
 Vertical Split	垂直分割
+Vertical growth	縦への伸び
 Very fine	とても細かい
 View	表示
 View Depth	表示深度
 Viewport	ビューポート
 Visible	表示
+Visible letters	見える文字数
+Visible part	見える割合
 Volume	音量
 VoxelGI Albedo	VoxelGI アルベド
 VoxelGI Emission	VoxelGI 放射
@@ -1323,6 +1394,7 @@ Whether there is a node there	そこにノードがあるかどうか
 Which node	どのノード
 Which way the surface faces	面の向き
 While playing, {}	再生中、{}
+Whole numbers	整数のみ
 Width	幅
 Width Controls Height	幅で高さを制御
 Wind	風
@@ -1331,12 +1403,14 @@ Window controls	ウィンドウの操作ボタン
 Windowed	ウィンドウ
 Wireframe	ワイヤーフレーム
 With the keyboard	キーボード操作中
+Without effect yet	まだ効果なし
 Without sky	空を除く
 Word	単語
 Word (Smart)	単語（スマート）
 Word Ellipsis	単語の省略記号
 Word Ellipsis (6+ Characters)	単語の省略記号（6文字以上）
 Word Ellipsis (Always)	単語の省略記号（常に）
+Word wrap	折り返し
 Words	単語
 World (Global)	ワールド（グローバル）
 Wrap	折り返し

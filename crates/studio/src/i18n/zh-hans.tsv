@@ -82,6 +82,7 @@ Air	空气
 Air drag	空气阻力
 Align	对齐
 Align to Velocity	沿速度对齐
+Alignment	对齐
 All	全部
 All at once	一次全部
 All of it blocks	整块阻挡
@@ -150,7 +151,10 @@ Bass	低音
 Before every physics step	每个物理步骤之前
 Begin	开始
 Begin to End	从开始到结束
+Behaviour	行为
+Behind parent	在父节点后面
 Behind walls	隔墙
+Below	下方
 Bend	弯曲
 Bends towards	弯曲朝向
 Bevel	斜面
@@ -234,6 +238,7 @@ Centred and expand	居中并扩展
 Change a property of a node	更改节点的属性
 Change a setting of the custom material of a node	更改节点自定义材质的设置
 Change the game's language	更改游戏语言
+Change the shape of the pointer	改变指针的形状
 Changes (1/s)	变化 (1/s)
 Character	角色
 Characters After Shaping	整形后的字符
@@ -249,6 +254,8 @@ Clamp to Edge	夹紧到边缘
 Click	点击
 Clip + Draw	裁剪 + 绘制
 Clip Only	仅裁剪
+Clip contents	裁剪内容
+Clip the text	截断文本
 Clockwise	顺时针
 Clockwise and Counter Clockwise	顺时针和逆时针
 Close	关闭
@@ -293,6 +300,7 @@ Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方体
 Cubic	三次
+Cursor	光标
 Curve graph	曲线图
 Curves	曲线
 Custom	自定义
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	边缘
 Edit	编辑
 Edit script	编辑脚本
+Editable	可编辑
 Elastic	弹性
 Ellipsis	省略号
 Ellipsis (6+ Characters)	省略号（6 个及以上字符）
@@ -392,6 +401,7 @@ Exclusive Fullscreen	独占全屏
 Expand	展开
 Expected {}	应为 {}
 Expo	指数
+Exponential	指数
 Export	导出
 Export for {}	导出到 {}
 Export game	导出游戏
@@ -434,6 +444,7 @@ Fixed	固定
 Fixed Top Left	固定在左上角
 Fixed edges	固定边缘
 Flash	闪白
+Flat	扁平
 Flies outwards	向外飞
 Flip horizontally	水平翻转
 Flip vertically	垂直翻转
@@ -441,6 +452,7 @@ Floating	浮动
 Floats	浮动
 Floor hold	在地面上保持
 Floor {}	第 {} 层
+Focus	焦点
 Following	跟随
 Following a path	沿路径跟随
 Follows	跟随
@@ -483,6 +495,7 @@ Gap across	水平间距
 Gap down	垂直间距
 Gears	挡位
 General	常规
+Give the keyboard to a control	把键盘交给控件
 Give the layer a texture or a colour in the inspector	在检查器中为图层设置纹理或颜色
 Give the signal and the function a name	为信号和函数命名
 Gives every point handles to shape the curve with; a double click does it with one	给每个点加上控制柄来调整曲线；双击只对一个点生效
@@ -525,14 +538,17 @@ High pass	高通
 HingeJoint	HingeJoint
 Hint	提示文字
 Hologram	全息影像
+Horizontal	水平
 Horizontal Resize	水平调整大小
 Horizontal Split	水平分割
+Horizontal growth	横向扩展
 Host a game that others can join	创建可供他人加入的游戏
 Hot air	热气
 How big the screen of the game is	游戏屏幕有多大
 How far along a path the nearest place is	最近位置沿路径有多远
 How far from zero	离零有多远
 How far one is from the other	两者之间的距离
+How far the mouse has gone	鼠标移动了多远
 How far the nearest of some strewn points is, from 0 to 1	到散布点中最近一点的距离，0 到 1
 How far the surface goes from its place	表面离开原位的距离
 How long a path is	路径有多长
@@ -548,10 +564,13 @@ Hue turn	色相旋转
 Humanoid	人形
 I-Beam	工字形光标
 Icon	图标
+Icon alignment	图标位置
+Icon fills	图标填满
 Idle	空闲
 Idle rpm	怠速转速
 Ignore	忽略
 Ignore Size	忽略大小
+Ignores it	忽略鼠标
 Ignores the light	忽略光照
 Image	图像
 Image offset	图像偏移
@@ -559,6 +578,7 @@ Image tiling	图像平铺
 Immediate	立即
 Imported {}	已导入 {}
 In	内部
+In its container	在容器中
 In layers	所在图层
 In other windows	在其他窗口中
 InOut	InOut
@@ -605,6 +625,7 @@ Keeps its size	保持大小
 Keeps shape	保持形状
 Keeps step	保持步伐
 Kept between two; between 0 and 1 when they are not given	限制在两者之间；未给出时在 0 到 1 之间
+Keyboard focus	键盘焦点
 Keyboard shortcuts	键盘快捷键
 Kind	类型
 Kinematic	运动学
@@ -613,6 +634,7 @@ Last frame	最后一帧
 Lava	熔岩
 Layer	图层
 Layers	图层
+Layout	布局
 Leave the network game	退出联网游戏
 Leaves a trail	留下拖尾
 Leaves in the wind	风中的树叶
@@ -626,6 +648,7 @@ Left to Right	从左到右
 Left-to-Right	从左到右
 Length	长度
 Let a held game go on	让停住的游戏继续
+Lets it through	让鼠标穿过
 Letter size	字号
 Level	水平
 Lifetime	生命周期
@@ -651,6 +674,7 @@ Listen to a signal of a node	监听节点的信号
 Loading banner	加载横幅
 Local Billboard	局部公告板
 Logarithmic	对数
+Longest text	最大字数
 Look	视线
 Look at what is picked	查看所选内容
 Looks	观察
@@ -675,6 +699,7 @@ Material	材质
 Maximize	最大化
 Maximize First	优先最大化
 Maximized	已最大化
+Maximum	最大值
 Medium	中
 Mesh	网格
 Message	消息
@@ -685,6 +710,8 @@ Middle	中间
 Middle tones	中音
 Minimize	最小化
 Minimized	已最小化
+Minimum	最小值
+Minimum size	最小尺寸
 Mirror	镜像
 Mirror Clamp to Edge	边缘夹紧镜像
 Mirror the scene	映照场景
@@ -696,8 +723,10 @@ Mixer	混音器
 Moment (s)	时刻（秒）
 More properties	更多属性
 Most at once	同时最多
+Most lines	最多行数
 Motion Vectors	运动矢量
 Motor	电机
+Mouse	鼠标
 Move	移动
 Move (V)	移动 (V)
 Move a character, sliding along walls	移动角色，沿墙滑动
@@ -729,6 +758,7 @@ New action	新建动作
 New piece	新建部件
 New scene based on this one	基于此场景新建场景
 New script	新建脚本
+Next	下一个
 Next Frame	下一帧
 Night	夜晚
 No animation	无动画
@@ -756,6 +786,7 @@ OK button	确定按钮
 Occlusion Culling Buffer	遮挡剔除缓冲区
 Off	关
 Offset	偏移
+Offsets	偏移量
 OmniLight3D Cluster	OmniLight3D 簇
 On	开
 On Hover	悬停时
@@ -791,6 +822,7 @@ Open the mixer	打开混音器
 Opened {}	已打开 {}
 Orbe scene	Orbe 场景
 Orbit (turns/s)	环绕（圈/秒）
+Order	顺序
 Oriented	定向
 Orthogonal	正交
 Orthogonal (Fast)	正交（快）
@@ -801,11 +833,14 @@ Outer radius	外半径
 Outline	轮廓
 Output	输出
 Overdraw	过度绘制
+Overflow	溢出
 Overlay	叠加
+Own tint	自身色调
 PCF13 (Slow)	PCF13（慢）
 PCF5 (Average)	PCF5（中等）
 PSSM 2 Splits (Average)	PSSM 2 分割（中等）
 PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
+Page	页
 Paint (B)	绘制 (B)
 Paint tiles	绘制瓦片
 Painting with the layer's colour	使用图层颜色绘制
@@ -820,6 +855,8 @@ Pass (Propagate Up)	穿透（向上传播）
 Pass through	穿过
 Passes by	穿过
 Password	密码
+Password character	密码字符
+Past the maximum	超过最大值
 Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
@@ -837,9 +874,11 @@ Pick with a box in 3D	在 3D 中框选
 Piece	部件
 Pieces	段数
 PinJoint	PinJoint
+Pivot	轴心
 Pixels	像素
 Place	位置
 Placed at	位于
+Placeholder	占位文本
 Plane	平面
 Play	播放
 Play a sound	播放声音
@@ -857,10 +896,13 @@ Polygon	多边形
 Position	位置
 Precision	精度
 Preferences	偏好设置
+Prefix	前缀
+Preset	预设
 Pressed	按下
 Pressed by sliding in	滑入即按下
 Pressed texture	按下时的纹理
 Pressure	压力
+Previous	上一个
 Prism	棱柱
 Project	项目
 Project name	项目名称
@@ -899,6 +941,8 @@ Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 簇
 Reflections	反射
 Reinhard	Reinhard
+Relative layer	相对图层
+Relative pivot	相对轴心
 Release	释放
 Remembers	记住
 Remove	移除
@@ -941,6 +985,7 @@ Roughness	粗糙度
 Round	圆角
 Row	行
 Rows	行
+Runs	运行条件
 SDFGI Cascades	SDFGI 级联
 SDFGI Probes	SDFGI 探针
 SMAA (Average)	SMAA（中等）
@@ -983,6 +1028,9 @@ Segments	线段
 Select a node beside the player to key it	选择播放器旁边的节点以为其设置关键帧
 Select a node to write its script	选择一个节点以编写其脚本
 Select a node, put the playhead on a moment and press Add key	选择一个节点，将播放头移动到某个时刻，然后按“添加关键帧”
+Select on focus	获得焦点时全选
+Selectable	可选择
+Selected	已选
 Self	自身
 Send a value to the others, or to one	向其他人或某一人发送值
 Several, over two values	多个，按两个数值
@@ -997,12 +1045,14 @@ Shadows Only	仅阴影
 Shake the gamepads, or one of them	让所有手柄或其中一个振动
 Shape	形状
 Shape keys	形态键
+Share of room	空间份额
 Sharp	锐利
 Shift time	换挡时间
 Show	显示
 Show Active Only	仅显示活动项
 Show Always	始终显示
 Show Never	从不显示
+Show, hide, capture or confine the pointer	显示、隐藏、捕获或限制指针
 Shows more	显示更多
 Shrinks	收缩
 Signal	信号
@@ -1014,6 +1064,7 @@ Size at the end	末尾大小
 Size over life	生命周期大小
 Skid marks	刹车痕
 Skip parent	跳过父级
+Skipped lines	跳过的行
 Sky Only	仅天空
 SliderJoint	SliderJoint
 Slow at both ends	两端缓动
@@ -1029,6 +1080,7 @@ Soft edges	柔和边缘
 Softness	柔软度
 Solid	实体
 Solids	实体
+Sort by height	按高度排序
 Sound	声音
 Sound file	声音文件
 Source code	源代码
@@ -1063,6 +1115,7 @@ Static	静态
 Steepest	最陡
 Steering	转向
 Steers	转向轮
+Step	步长
 Step into	进入函数
 Step out	跳出函数
 Step over	跳过调用
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	停止声音并淡出
 Stop listening to it	停止监听
 Stop only when	仅在此时停止
 Stopped at line {}	停在第 {} 行
+Stops the mouse	挡住鼠标
 Straight	直线
 Straighten	拉直
 Stream	流
@@ -1084,6 +1138,7 @@ Sub Thread	子线程
 Subdivide	细分
 Subtract	减去
 Subtraction	减法
+Suffix	后缀
 Surface	表面
 Surround	环绕
 Suspension	悬挂
@@ -1111,6 +1166,8 @@ The angle that has this cosine	具有此余弦的角度
 The angle that has this sine	具有此正弦的角度
 The bus another one goes into	另一条总线送入的总线
 The cell a place is in	某位置所在的单元格
+The control under the pointer	指针下的控件
+The control with the keyboard	拥有键盘的控件
 The cosine	余弦
 The engine calls	引擎调用
 The exponential	指数函数
@@ -1148,6 +1205,8 @@ The place that far along a path	沿路径该距离处的位置
 The player could not be downloaded: {}	无法下载播放器：{}
 The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已损坏，请重试
+The pointer comes over this control	指针进入此控件
+The pointer leaves this control	指针离开此控件
 The project file keeps its name	项目文件保留其名称
 The project file stays where it is	项目文件保持原位
 The project has no files of this kind	项目中没有此类文件
@@ -1178,6 +1237,8 @@ There is no node to paste	没有可粘贴的节点
 Thickness	厚度
 This button is pressed	此按钮被按下
 This button is switched	此按钮已切换
+This control loses the keyboard	此控件失去键盘
+This control takes the keyboard	此控件获得键盘
 This folder has more files than are shown	此文件夹中的文件多于显示的数量
 This folder has no project with a main scene	此文件夹中没有带主场景的项目
 This game has joined the host	本游戏已加入主机
@@ -1205,9 +1266,12 @@ Tint	色调
 Title	标题
 Title when folded	折叠时的标题
 To	到
+To the left	向左
+To the right	向右
 To the sides	左右偏移
 Toggle	切换
 Tone curve	色调曲线
+Tooltip	工具提示
 Top	顶部
 Top Left	左上
 Top Right	右上
@@ -1227,6 +1291,7 @@ Trail	拖尾
 Trail time (s)	拖尾时长（秒）
 Trails	轨迹
 Transform	变换
+Translate	翻译
 Translations	翻译
 Transparency	透明度
 Travel	行程
@@ -1248,6 +1313,7 @@ Turns with the path	随路径转动
 Twist	扭转
 Two numbers	两个数
 Uncontrolled	不受控制
+Under the minimum	低于最小值
 Under the pointer	指针下方
 Undo	撤销
 Unexpected character {}	意外字符 {}
@@ -1261,6 +1327,7 @@ Until ready	就绪前
 Untitled	未命名
 Untitled scene	未命名场景
 Up to	范围
+Uppercase	大写
 Upright	直立
 Upwards	纵向
 Use Add node to start building your game.	点击“添加节点”开始构建你的游戏。
@@ -1269,17 +1336,21 @@ VCenter Wide	垂直居中，宽
 Value	值
 Vanishes	消失
 Variables	变量
+Variation	变体
 Vehicle	车辆
 Velocity	速度
 Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直调整大小
 Vertical Split	垂直分割
+Vertical growth	纵向扩展
 Very fine	很细
 View	视图
 View Depth	视图深度
 Viewport	视口
 Visible	可见
+Visible letters	可见字数
+Visible part	可见部分
 Volume	音量
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
@@ -1323,6 +1394,7 @@ Whether there is a node there	那里是否有节点
 Which node	哪个节点
 Which way the surface faces	表面朝向
 While playing, {}	播放时，{}
+Whole numbers	仅整数
 Width	宽度
 Width Controls Height	宽度决定高度
 Wind	风
@@ -1331,12 +1403,14 @@ Window controls	窗口控件
 Windowed	窗口化
 Wireframe	线框
 With the keyboard	键盘操作时
+Without effect yet	尚无效果
 Without sky	不含天空
 Word	单词
 Word (Smart)	单词（智能）
 Word Ellipsis	按单词省略
 Word Ellipsis (6+ Characters)	按单词省略（6 个及以上字符）
 Word Ellipsis (Always)	按单词省略（始终）
+Word wrap	自动换行
 Words	单词
 World (Global)	世界（全局）
 Wrap	换行

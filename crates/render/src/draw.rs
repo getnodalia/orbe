@@ -641,28 +641,6 @@ fn tile_items(
     }
 }
 
-/// A node's own transform, with a control's position taken from `layout` when a container placed it.
-pub(crate) fn local_transform_in(
-    tree: &SceneTree,
-    layout: Option<&orbe_ui::Layout>,
-    h: Handle<Node>,
-) -> Transform2D {
-    if tree
-        .node(h)
-        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
-    {
-        return orbe_ui::layer_transform(tree, h);
-    }
-    let position = layout
-        .and_then(|l| l.get(h))
-        .map(|p| p.position)
-        .or_else(|| vec2(tree, h, "position"))
-        .unwrap_or(Vec2::ZERO);
-    let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
-    let rotation = tree.property(h, "rotation").and_then(number).unwrap_or(0.0);
-    Transform2D::from_rotation_scale_origin(rotation, scale, position)
-}
-
 pub(crate) fn multiply(a: Color, b: Color) -> Color {
     Color::new(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a)
 }
@@ -671,6 +649,8 @@ struct Frame {
     node: Handle<Node>,
     world: Transform2D,
     z: i64,
+    /// The height that `z_as_relative` off counts from.
+    ground: i64,
     modulate: Color,
     clip: Option<Clip>,
     fixed: bool,
@@ -730,14 +710,17 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
+    let mut hints = Vec::new();
     let mut lights = Vec::new();
     let mut walls = Vec::new();
     let mut sun: Option<[f32; 3]> = None;
     let mut around: Option<orbe_particles::Surroundings> = None;
+    let mut order = crate::order::Order::default();
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
         z: 0,
+        ground: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
         clip: None,
         fixed: false,
@@ -764,6 +747,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                         node: f.node,
                         world: screen,
                         z: f.z.saturating_add(above),
+                        ground: f.z.saturating_add(above),
                         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
                         clip: Some(clip.clone()),
                         fixed: f.fixed,
@@ -773,6 +757,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                         node: f.node,
                         world: Transform2D::IDENTITY,
                         z: above << 32,
+                        ground: above << 32,
                         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
                         clip: None,
                         fixed: true,
@@ -784,8 +769,14 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
             };
             let world = f
                 .world
-                .then(local_transform_in(tree, Some(&layout), f.node));
-            let z = f.z.saturating_add(match tree.property(f.node, "z_index") {
+                .then(orbe_ui::local_transform(tree, Some(&layout), f.node));
+            order.note(tree, f.node, world.origin.y);
+            let alone = matches!(
+                tree.property(f.node, "z_as_relative"),
+                Some(Variant::Bool(false))
+            );
+            let base = if alone { f.ground } else { f.z };
+            let z = base.saturating_add(match tree.property(f.node, "z_index") {
                 Some(Variant::Int(i)) => (*i).clamp(-4096, 4096),
                 _ => 0,
             });
@@ -793,6 +784,22 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                 Some(m) => multiply(f.modulate, m),
                 None => f.modulate,
             };
+            // What it holds takes `modulate` and not its own tint.
+            let passed = modulate;
+            let modulate = match color(tree, f.node, "self_modulate") {
+                Some(own) => multiply(modulate, own),
+                None => modulate,
+            };
+            if let Some(tip) = orbe_ui::tip(tree, f.node) {
+                let place = crate::widgets::Place {
+                    node: f.node,
+                    size: tip.size,
+                    world,
+                    z: i64::MAX,
+                    modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                };
+                hints.push((place, tip));
+            }
             let lit = (lights.len(), walls.len(), sun);
             match node.kind() {
                 "ColorRect" => {
@@ -1108,6 +1115,14 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     clip = Some(Clip::new(world, s.view, clip.as_ref()));
                 }
             }
+            if matches!(
+                tree.property(f.node, "clip_contents"),
+                Some(Variant::Bool(true))
+            ) {
+                if let Some(size) = layout.get(f.node).map(|p| p.size) {
+                    clip = Some(Clip::new(world, size, clip.as_ref()));
+                }
+            }
             let mut view = f.view.clone();
             let mut inner = world;
             if node.kind() == "SubViewport" {
@@ -1141,7 +1156,8 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     node: child,
                     world: inner,
                     z,
-                    modulate,
+                    ground: f.ground,
+                    modulate: passed,
                     clip: clip.clone(),
                     fixed: f.fixed,
                     view: view.clone(),
@@ -1155,6 +1171,14 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
         let first = list.items.len();
         let fixed = orbe_ui::canvas_layer(tree, place.node).is_some();
         crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
+        for item in list.items.iter_mut().skip(first) {
+            item.fixed = fixed;
+        }
+    }
+    for (place, tip) in &hints {
+        let first = list.items.len();
+        let fixed = orbe_ui::canvas_layer(tree, place.node).is_some();
+        crate::widgets::draw_hint(tree, &layout, textures, (place, tip), &mut list, &mut nodes);
         for item in list.items.iter_mut().skip(first) {
             item.fixed = fixed;
         }
@@ -1188,7 +1212,8 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
             item.color = multiply(item.color, tint);
         }
     }
-    let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
+    let pairs = list.items.drain(..).zip(nodes).collect();
+    let mut pairs = order.sorted(tree, pairs);
     repeated(tree, &mut pairs);
     pairs.sort_by_key(|(item, _)| item.z);
     let (items, nodes) = pairs.into_iter().unzip();

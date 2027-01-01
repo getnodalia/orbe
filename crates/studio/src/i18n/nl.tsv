@@ -82,6 +82,7 @@ Air	Lucht
 Air drag	Luchtweerstand
 Align	Uitlijnen
 Align to Velocity	Uitlijnen op snelheid
+Alignment	Uitlijning
 All	Alle
 All at once	Allemaal tegelijk
 All of it blocks	Blokkeert helemaal
@@ -150,7 +151,10 @@ Bass	Lage tonen
 Before every physics step	Vóór elke natuurkundige stap
 Begin	Begin
 Begin to End	Begin tot einde
+Behaviour	Gedrag
+Behind parent	Achter ouder
 Behind walls	Achter muren
+Below	Eronder
 Bend	Buigen
 Bends towards	Buigt naar
 Bevel	Afschuining
@@ -234,6 +238,7 @@ Centred and expand	Gecentreerd en uitbreiden
 Change a property of a node	Een eigenschap van een node wijzigen
 Change a setting of the custom material of a node	Een instelling van het eigen materiaal van een node wijzigen
 Change the game's language	De taal van het spel wijzigen
+Change the shape of the pointer	Verandert de vorm van de aanwijzer
 Changes (1/s)	Wisselingen (1/s)
 Character	Teken
 Characters After Shaping	Tekens na vormgeving
@@ -249,6 +254,8 @@ Clamp to Edge	Vastklemmen aan kant
 Click	Klik
 Clip + Draw	Knippen + tekenen
 Clip Only	Alleen knippen
+Clip contents	Inhoud bijsnijden
+Clip the text	Tekst afkappen
 Clockwise	Met de klok mee
 Clockwise and Counter Clockwise	Met en tegen de klok in
 Close	Sluiten
@@ -293,6 +300,7 @@ Cross	Kruis
 Cross-fade (s)	Overvloeien (s)
 Cube	Kubus
 Cubic	Kubisch
+Cursor	Aanwijzer
 Curve graph	Curvegrafiek
 Curves	Curven
 Custom	Aangepast
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Randen
 Edit	Bewerken
 Edit script	Script bewerken
+Editable	Bewerkbaar
 Elastic	Elastisch
 Ellipsis	Weglatingsteken
 Ellipsis (6+ Characters)	Weglatingsteken (6+ tekens)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Exclusief volledig scherm
 Expand	Uitbreiden
 Expected {}	Verwacht {}
 Expo	Exponentieel
+Exponential	Exponentieel
 Export	Exporteren
 Export for {}	Exporteren voor {}
 Export game	Spel exporteren
@@ -434,6 +444,7 @@ Fixed	Vast
 Fixed Top Left	Vast linksboven
 Fixed edges	Vaste randen
 Flash	Flits
+Flat	Vlak
 Flies outwards	Vliegt naar buiten
 Flip horizontally	Horizontaal spiegelen
 Flip vertically	Verticaal spiegelen
@@ -441,6 +452,7 @@ Floating	Zwevend
 Floats	Zweeft
 Floor hold	Op de grond houden
 Floor {}	Verdieping {}
+Focus	Focus
 Following	Volgend
 Following a path	Een pad volgen
 Follows	Volgt
@@ -483,6 +495,7 @@ Gap across	Tussenruimte horizontaal
 Gap down	Tussenruimte verticaal
 Gears	Versnellingen
 General	Algemeen
+Give the keyboard to a control	Geeft het toetsenbord aan een element
 Give the layer a texture or a colour in the inspector	Geef de laag een textuur of kleur in de inspecteur
 Give the signal and the function a name	Geef het signaal en de functie een naam
 Gives every point handles to shape the curve with; a double click does it with one	Geeft elk punt handgrepen om de kromme te vormen; dubbelklikken doet het bij één
@@ -525,14 +538,17 @@ High pass	Hoogdoorlaat
 HingeJoint	HingeJoint
 Hint	Hint
 Hologram	Hologram
+Horizontal	Horizontaal
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
+Horizontal growth	Groeit in de breedte
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
 Hot air	Hete lucht
 How big the screen of the game is	Hoe groot het scherm van het spel is
 How far along a path the nearest place is	Hoe ver langs een pad de dichtstbijzijnde plek ligt
 How far from zero	Hoe ver van nul
 How far one is from the other	Hoe ver de een van de ander is
+How far the mouse has gone	Hoe ver de muis is bewogen
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
 How long a path is	Hoe lang een pad is
@@ -548,10 +564,13 @@ Hue turn	Tintdraaiing
 Humanoid	Humanoïde
 I-Beam	I-balk
 Icon	Pictogram
+Icon alignment	Kant van pictogram
+Icon fills	Pictogram vult
 Idle	Inactief
 Idle rpm	Stationair toerental
 Ignore	Negeren
 Ignore Size	Grootte negeren
+Ignores it	Negeert hem
 Ignores the light	Negeert het licht
 Image	Afbeelding
 Image offset	Verschuiving van afbeelding
@@ -559,6 +578,7 @@ Image tiling	Herhaling van afbeelding
 Immediate	Direct
 Imported {}	{} geïmporteerd
 In	In
+In its container	In zijn container
 In layers	In de lagen
 In other windows	In andere vensters
 InOut	In-uit
@@ -605,6 +625,7 @@ Keeps its size	Houdt zijn grootte
 Keeps shape	Houdt vorm
 Keeps step	Houdt de pas
 Kept between two; between 0 and 1 when they are not given	Tussen twee grenzen gehouden; tussen 0 en 1 als ze niet zijn gegeven
+Keyboard focus	Toetsenbordfocus
 Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
@@ -613,6 +634,7 @@ Last frame	Laatste frame
 Lava	Lava
 Layer	Laag
 Layers	Lagen
+Layout	Indeling
 Leave the network game	Het netwerkspel verlaten
 Leaves a trail	Laat een spoor na
 Leaves in the wind	Bladeren in de wind
@@ -626,6 +648,7 @@ Left to Right	Links naar rechts
 Left-to-Right	Links-naar-rechts
 Length	Lengte
 Let a held game go on	Een stilgezet spel laten doorgaan
+Lets it through	Laat hem door
 Letter size	Lettergrootte
 Level	Vlak
 Lifetime	Levensduur
@@ -651,6 +674,7 @@ Listen to a signal of a node	Luisteren naar een signaal van een node
 Loading banner	Laadbanner
 Local Billboard	Lokale billboard
 Logarithmic	Logaritmisch
+Longest text	Langste tekst
 Look	Blik
 Look at what is picked	Kijk naar wat gekozen is
 Looks	Kijkt
@@ -675,6 +699,7 @@ Material	Materiaal
 Maximize	Maximaliseren
 Maximize First	Eerst maximaliseren
 Maximized	Gemaximaliseerd
+Maximum	Maximum
 Medium	Gemiddeld
 Mesh	Mesh
 Message	Bericht
@@ -685,6 +710,8 @@ Middle	Midden
 Middle tones	Middentonen
 Minimize	Minimaliseren
 Minimized	Geminimaliseerd
+Minimum	Minimum
+Minimum size	Minimale grootte
 Mirror	Spiegel
 Mirror Clamp to Edge	Spiegel klemmen aan rand
 Mirror the scene	Scène weerspiegelen
@@ -696,8 +723,10 @@ Mixer	Mengpaneel
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
 Most at once	Tegelijk hoogstens
+Most lines	Meeste regels
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
+Mouse	Muis
 Move	Verplaatsen
 Move (V)	Verplaatsen (V)
 Move a character, sliding along walls	Een personage verplaatsen, langs muren glijdend
@@ -729,6 +758,7 @@ New action	Nieuwe actie
 New piece	Nieuw stuk
 New scene based on this one	Nieuwe scène op basis van deze
 New script	Nieuw script
+Next	Volgende
 Next Frame	Volgend frame
 Night	Nacht
 No animation	Geen animatie
@@ -756,6 +786,7 @@ OK button	OK-knop
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Uit
 Offset	Verschuiving
+Offsets	Verschuivingen
 OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
@@ -791,6 +822,7 @@ Open the mixer	Mengpaneel openen
 Opened {}	{} geopend
 Orbe scene	Orbe-scène
 Orbit (turns/s)	Baan (omwentelingen/s)
+Order	Volgorde
 Oriented	Georiënteerd
 Orthogonal	Orthogonaal
 Orthogonal (Fast)	Orthogonaal (snel)
@@ -801,11 +833,14 @@ Outer radius	Buitenstraal
 Outline	Omtrek
 Output	Uitvoer
 Overdraw	Overtekening
+Overflow	Overloop
 Overlay	Overlay
+Own tint	Eigen tint
 PCF13 (Slow)	PCF13 (traag)
 PCF5 (Average)	PCF5 (gemiddeld)
 PSSM 2 Splits (Average)	PSSM 2 splitsingen (gemiddeld)
 PSSM 4 Splits (Slow)	PSSM 4 splitsingen (traag)
+Page	Pagina
 Paint (B)	Schilderen (B)
 Paint tiles	Tegels schilderen
 Painting with the layer's colour	Schilderen met de kleur van de laag
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Doorgeven (omhoog verspreiden)
 Pass through	Doorlaten
 Passes by	Gaat door
 Password	Wachtwoord
+Password character	Wachtwoordteken
+Past the maximum	Boven het maximum
 Paste inside	Plakken binnen
 Path	Pad
 Pausable	Pauzeerbaar
@@ -837,9 +874,11 @@ Pick with a box in 3D	Kiezen met een kader in 3D
 Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
+Pivot	Draaipunt
 Pixels	Pixels
 Place	Plaats
 Placed at	Geplaatst op
+Placeholder	Voorbeeldtekst
 Plane	Vlak
 Play	Afspelen
 Play a sound	Een geluid afspelen
@@ -857,10 +896,13 @@ Polygon	Veelhoek
 Position	Positie
 Precision	Precisie
 Preferences	Voorkeuren
+Prefix	Voorvoegsel
+Preset	Voorinstelling
 Pressed	Ingedrukt
 Pressed by sliding in	Indrukken door erop te schuiven
 Pressed texture	Ingedrukte textuur
 Pressure	Druk
+Previous	Vorige
 Prism	Prisma
 Project	Project
 Project name	Projectnaam
@@ -899,6 +941,8 @@ Redo	Opnieuw
 ReflectionProbe Cluster	ReflectionProbe-cluster
 Reflections	Weerspiegelingen
 Reinhard	Reinhard
+Relative layer	Relatieve laag
+Relative pivot	Relatief draaipunt
 Release	Uitloop
 Remembers	Onthoudt
 Remove	Verwijderen
@@ -941,6 +985,7 @@ Roughness	Ruwheid
 Round	Afgerond
 Row	Rij
 Rows	Rijen
+Runs	Werkt
 SDFGI Cascades	SDFGI-cascades
 SDFGI Probes	SDFGI-probes
 SMAA (Average)	SMAA (gemiddeld)
@@ -983,6 +1028,9 @@ Segments	Segmenten
 Select a node beside the player to key it	Selecteer een node naast de speler om er een sleutel voor in te stellen
 Select a node to write its script	Selecteer een node om het script te schrijven
 Select a node, put the playhead on a moment and press Add key	Selecteer een node, zet de afspeelkop op een moment en druk op Sleutel toevoegen
+Select on focus	Selecteren bij focus
+Selectable	Selecteerbaar
+Selected	Gekozen
 Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Several, over two values	Meerdere, volgens twee waarden
@@ -997,12 +1045,14 @@ Shadows Only	Alleen schaduwen
 Shake the gamepads, or one of them	Laat de gamepads, of een ervan, trillen
 Shape	Vorm
 Shape keys	Vormsleutels
+Share of room	Deel van de ruimte
 Sharp	Scherp
 Shift time	Schakeltijd
 Show	Tonen
 Show Active Only	Alleen actieve tonen
 Show Always	Altijd tonen
 Show Never	Nooit tonen
+Show, hide, capture or confine the pointer	Toont, verbergt, vangt of begrenst de aanwijzer
 Shows more	Toont meer
 Shrinks	Krimpt
 Signal	Signaal
@@ -1014,6 +1064,7 @@ Size at the end	Grootte aan het einde
 Size over life	Grootte tijdens het leven
 Skid marks	Remsporen
 Skip parent	Ouder overslaan
+Skipped lines	Overgeslagen regels
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
 Slow at both ends	Traag aan beide uiteinden
@@ -1029,6 +1080,7 @@ Soft edges	Zachte randen
 Softness	Zachtheid
 Solid	Massief
 Solids	Massieve vormen
+Sort by height	Sorteren op hoogte
 Sound	Geluid
 Sound file	Geluidsbestand
 Source code	Broncode
@@ -1063,6 +1115,7 @@ Static	Statisch
 Steepest	Steilst
 Steering	Besturing
 Steers	Stuurt
+Step	Stap
 Step into	De functie in
 Step out	De functie uit
 Step over	Aanroep overslaan
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Stop een geluid dat wegsterft
 Stop listening to it	Stop met luisteren ernaar
 Stop only when	Alleen stoppen als
 Stopped at line {}	Gestopt bij regel {}
+Stops the mouse	Houdt de muis tegen
 Straight	Recht
 Straighten	Rechtmaken
 Stream	Stroom
@@ -1084,6 +1138,7 @@ Sub Thread	Subthread
 Subdivide	Onderverdelen
 Subtract	Aftrekken
 Subtraction	Aftrekking
+Suffix	Achtervoegsel
 Surface	Oppervlak
 Surround	Surround
 Suspension	Vering
@@ -1111,6 +1166,8 @@ The angle that has this cosine	De hoek met deze cosinus
 The angle that has this sine	De hoek met deze sinus
 The bus another one goes into	De bus waar een andere naartoe gaat
 The cell a place is in	De cel waarin een plek ligt
+The control under the pointer	Het element onder de aanwijzer
+The control with the keyboard	Het element met het toetsenbord
 The cosine	De cosinus
 The engine calls	De engine roept aan
 The exponential	De exponentiële functie
@@ -1148,6 +1205,8 @@ The place that far along a path	De plek zo ver langs een pad
 The player could not be downloaded: {}	De speler kon niet worden gedownload: {}
 The player is missing: {}	De speler ontbreekt: {}
 The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw
+The pointer comes over this control	De aanwijzer komt op dit element
+The pointer leaves this control	De aanwijzer verlaat dit element
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
 The project has no files of this kind	Het project heeft geen bestanden van deze soort
@@ -1178,6 +1237,8 @@ There is no node to paste	Er is geen node om te plakken
 Thickness	Dikte
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
+This control loses the keyboard	Dit element verliest het toetsenbord
+This control takes the keyboard	Dit element krijgt het toetsenbord
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
 This folder has no project with a main scene	Deze map bevat geen project met een hoofdscène
 This game has joined the host	Dit spel doet mee bij de host
@@ -1205,9 +1266,12 @@ Tint	Tint
 Title	Titel
 Title when folded	Titel ingeklapt
 To	Naar
+To the left	Naar links
+To the right	Naar rechts
 To the sides	Naar opzij
 Toggle	Schakelen
 Tone curve	Tooncurve
+Tooltip	Knopinfo
 Top	Boven
 Top Left	Linksboven
 Top Right	Rechtsboven
@@ -1227,6 +1291,7 @@ Trail	Spoor
 Trail time (s)	Duur van het spoor (s)
 Trails	Sporen
 Transform	Transformeren
+Translate	Vertalen
 Translations	Vertalingen
 Transparency	Transparantie
 Travel	Veerweg
@@ -1248,6 +1313,7 @@ Turns with the path	Draait met het pad
 Twist	Draaien
 Two numbers	Twee getallen
 Uncontrolled	Ongecontroleerd
+Under the minimum	Onder het minimum
 Under the pointer	Onder de aanwijzer
 Undo	Ongedaan maken
 Unexpected character {}	Onverwacht teken {}
@@ -1261,6 +1327,7 @@ Until ready	Tot klaar
 Untitled	Naamloos
 Untitled scene	Naamloze scène
 Up to	Tot
+Uppercase	Hoofdletters
 Upright	Rechtop
 Upwards	Verticaal
 Use Add node to start building your game.	Gebruik Node toevoegen om je spel te gaan bouwen.
@@ -1269,17 +1336,21 @@ VCenter Wide	Midden breed verticaal
 Value	Waarde
 Vanishes	Verdwijnt
 Variables	Variabelen
+Variation	Variant
 Vehicle	Voertuig
 Velocity	Snelheid
 Version {}	Versie {}
 Vertical	Verticaal
 Vertical Resize	Verticaal formaat wijzigen
 Vertical Split	Verticaal splitsen
+Vertical growth	Groeit in de hoogte
 Very fine	Zeer fijn
 View	Beeld
 View Depth	Zichtdiepte
 Viewport	Viewport
 Visible	Zichtbaar
+Visible letters	Zichtbare letters
+Visible part	Zichtbaar deel
 Volume	Volume
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emissie
@@ -1323,6 +1394,7 @@ Whether there is a node there	Of er daar een node is
 Which node	Welke node
 Which way the surface faces	Welke kant het oppervlak op kijkt
 While playing, {}	Tijdens het afspelen, {}
+Whole numbers	Hele getallen
 Width	Breedte
 Width Controls Height	Breedte bepaalt hoogte
 Wind	Wind
@@ -1331,12 +1403,14 @@ Window controls	Vensterbediening
 Windowed	In venster
 Wireframe	Draadmodel
 With the keyboard	Met het toetsenbord
+Without effect yet	Nog zonder effect
 Without sky	Zonder lucht
 Word	Woord
 Word (Smart)	Woord (slim)
 Word Ellipsis	Woordweglatingsteken
 Word Ellipsis (6+ Characters)	Woordweglatingsteken (6+ tekens)
 Word Ellipsis (Always)	Woordweglatingsteken (altijd)
+Word wrap	Regelafbreking
 Words	Woorden
 World (Global)	Wereld (globaal)
 Wrap	Terugloop

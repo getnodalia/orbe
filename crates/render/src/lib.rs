@@ -14,7 +14,8 @@
 //! Colours are linear; [`Image`] holds 8-bit sRGB-encoded RGBA, as a display wants it.
 //!
 //! Scene properties read: `position`, `rotation` (radians), `scale`, `z_index` (relative to the
-//! parent), `visible` and `modulate` on every node (they inherit down the tree); `size` and
+//! parent), `visible` and `modulate` on every node (they inherit down the tree), with `self_modulate`, `z_as_relative`,
+//! `y_sort_enabled`, `show_behind_parent` and, on controls, `clip_contents` and `pivot_offset`; `size` and
 //! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `handles`, `smooth`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with the font named by `font` (a path in the [`Textures`] store) at `font_size` pixels per em, smoothed, or with the store's plain font when there is none, or with built-in pixel letters when that is not set either or `font` is `pixel`; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
 //! and `zoom` on `Camera2D`.
@@ -25,6 +26,7 @@ mod draw;
 mod font;
 mod lights;
 mod mesh;
+mod order;
 mod particles;
 mod pick;
 mod pictures;

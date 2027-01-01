@@ -6,6 +6,10 @@
 //! window uses OpenGL and the processor draws. Whatever the card refuses, the processor draws. In a
 //! web page the device is WebGL.
 
+mod mouse;
+
+pub use mouse::Mouse;
+
 use eframe::egui_wgpu::RenderState;
 use egui::{ColorImage, Context, TextureHandle, TextureId, TextureOptions};
 use orbe_gpu::{Gpu, Picture, Renderer, Subject};

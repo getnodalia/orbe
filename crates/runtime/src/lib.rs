@@ -32,6 +32,11 @@
 //! | `apply_torque_impulse(path, impulse)` | Turns a rigid body at once: a number in 2D, a `vec3` in 3D |
 //! | `ray(from, to)`, `ray(from, to, mask)` | The first body between two places of the scene: `{node, position, normal}`, or `nil`. `vec2`s look among 2D bodies and `vec3`s among 3D ones |
 //! | `mouse()` | The mouse position as a `vec2` |
+//! | `mouse_moved()` | How far the mouse has gone since the last update, also while its pointer is captured |
+//! | `mouse_mode(mode)` | What the pointer does: `"visible"`, `"hidden"`, `"captured"` (unseen and still, for looking around) or `"confined"` (it cannot leave the window); without a mode, which it is |
+//! | `set_cursor(shape)` | The shape of the pointer, by its name on the web: `"crosshair"`, `"pointer"`, `"grab"`, `"wait"`…; `nil` leaves it to what is under it |
+//! | `focus(path)` | Gives the keyboard to a control; `nil` takes it from whoever has it |
+//! | `focused()`, `mouse_over()` | The path of the control with the keyboard, and of the one that answers the pointer, or `nil` |
 //! | `screen_size()` | How big the screen of the game is, as a `vec2`, in its own units |
 //! | `time()` | Seconds since the game started |
 //! | `print(value)` | Appends to [`Game::log`] |
@@ -66,6 +71,7 @@ mod pause;
 mod picker;
 mod po;
 mod rays;
+mod reach;
 mod remote;
 mod rows;
 mod saves;
@@ -101,7 +107,7 @@ use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 pub use orbe_audio::{Bus, Heard};
 use orbe_core::{Handle, Variant};
-use orbe_input::{Event, Input, InputMap, InputState, Vibration};
+use orbe_input::{Event, Input, InputMap, InputState, MouseMode, Vibration};
 use orbe_math::{Mat4, Vec2};
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
@@ -154,6 +160,8 @@ struct Scripted {
     node: Handle<Node>,
     vm: Vm,
     ready_done: bool,
+    /// How many scripts began before it, which says who goes first among equals.
+    rank: u64,
 }
 
 pub use saves::{save_folder, Store};
@@ -166,6 +174,9 @@ pub type Breakpoints = BTreeMap<String, BTreeMap<u32, String>>;
 pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
+    /// How many scripts have begun, and whether any has a `process_priority` that moves it.
+    ranks: u64,
+    ranked: bool,
     /// The lines to stop at while someone looks for what goes wrong.
     breakpoints: Option<Breakpoints>,
     /// The seconds each node's script has taken since last asked, while that is measured.
@@ -225,6 +236,22 @@ pub struct Game {
     /// Whether `pause(true)` holds the game.
     paused: bool,
     touch: touch::Touch,
+    /// What the scripts want of the pointer and of the keyboard.
+    wants: Wants,
+}
+
+/// What the scripts want of the pointer and of the keyboard, and what they are told of them.
+#[derive(Default)]
+struct Wants {
+    mouse: MouseMode,
+    /// The shape of the pointer everywhere, whatever is under it.
+    cursor: Option<&'static str>,
+    /// Which control is to have the keyboard from the next update on; `None` inside for none.
+    focus: Option<Option<Handle<Node>>>,
+    /// Which control has the keyboard.
+    focused: Option<Handle<Node>>,
+    /// Which control answers the pointer.
+    under: Option<Handle<Node>>,
 }
 
 /// The view of the game a running script gets.
@@ -250,6 +277,7 @@ struct NodeHost<'a> {
     translations: &'a Translations,
     locale: &'a mut String,
     paused: &'a mut bool,
+    wants: &'a mut Wants,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -378,8 +406,20 @@ fn described(event: Event, mouse: Vec2) -> Variant {
             ("position", Variant::Vec2(at)),
             ("relative", Variant::Vec2(at - mouse)),
         ],
+        Event::MouseMoved(by) => vec![
+            ("type", text("mouse_motion")),
+            ("position", Variant::Vec2(mouse)),
+            ("relative", Variant::Vec2(by)),
+        ],
     };
     Variant::Dict(parts.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+}
+
+/// Whether an action of the game's own is on the cross of a pad.
+fn uses_cross(actions: &InputMap) -> bool {
+    let own = actions.actions().filter(|a| !a.starts_with("ui_"));
+    own.flat_map(|a| actions.bindings(a))
+        .any(|i| matches!(i, Input::PadButton(11..=14)))
 }
 
 /// Most web addresses waiting to be opened.
@@ -990,6 +1030,64 @@ impl Host for NodeHost<'_> {
                 }))
             }
             ("mouse", 0) => Some(Ok(Variant::Vec2(self.input.mouse_position()))),
+            ("mouse_moved", 0) => Some(Ok(Variant::Vec2(self.input.mouse_moved()))),
+            ("mouse_mode", 0) => Some(Ok(Variant::from(self.wants.mouse.name()))),
+            ("mouse_mode", 1) => Some(match args.first() {
+                Some(Variant::Str(name)) => match MouseMode::named(name) {
+                    Some(mode) => {
+                        self.wants.mouse = mode;
+                        Ok(Variant::Nil)
+                    }
+                    None => Err(format!(
+                        "mouse_mode: `{name}` is none of \"visible\", \"hidden\", \"captured\" and \"confined\""
+                    )),
+                },
+                _ => return bad(),
+            }),
+            ("set_cursor", 1) => Some(match args.first() {
+                Some(Variant::Nil) => {
+                    self.wants.cursor = None;
+                    Ok(Variant::Nil)
+                }
+                Some(Variant::Str(name)) => {
+                    match reach::CURSORS.into_iter().find(|c| c == name) {
+                        Some(shape) => {
+                            self.wants.cursor = Some(shape);
+                            Ok(Variant::Nil)
+                        }
+                        None => Err(format!(
+                            "set_cursor: `{name}` is none of {}",
+                            reach::CURSORS.join(", ")
+                        )),
+                    }
+                }
+                _ => return bad(),
+            }),
+            ("focus", 1) => Some(match args.first() {
+                Some(Variant::Nil) => {
+                    self.wants.focus = Some(None);
+                    Ok(Variant::Nil)
+                }
+                Some(Variant::Str(path)) => match self.tree.find(self.node, path) {
+                    Some(h) if controls::focusable(self.tree, h) => {
+                        self.wants.focus = Some(Some(h));
+                        Ok(Variant::Nil)
+                    }
+                    Some(_) => Err(format!("focus: `{path}` cannot have the keyboard now")),
+                    None => Err(format!("focus: no node at `{path}`")),
+                },
+                _ => return bad(),
+            }),
+            ("focused" | "mouse_over", 0) => {
+                let h = match name {
+                    "focused" => self.wants.focus.unwrap_or(self.wants.focused),
+                    _ => self.wants.under,
+                };
+                let path = h.and_then(|h| self.tree.path_of(h));
+                Some(Ok(path.map_or(Variant::Nil, |p| {
+                    Variant::Str(if p == "." { "/".into() } else { format!("/{p}") })
+                })))
+            }
             ("screen_size", 0) => Some(Ok(Variant::Vec2(self.tree.screen()))),
             ("time", 0) => Some(Ok(Variant::Float(self.time))),
             ("print", 1) => {
@@ -1118,6 +1216,7 @@ impl Game {
             locale: String::new(),
             paused: false,
             touch: touch::Touch::default(),
+            wants: Wants::default(),
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -1132,6 +1231,8 @@ impl Game {
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
+            ranks: 0,
+            ranked: false,
             breakpoints: None,
             costs: None,
             stopped: None,
@@ -1234,7 +1335,9 @@ impl Game {
                         node: h,
                         vm: Vm::new(script),
                         ready_done: false,
+                        rank: self.ranks,
                     });
+                    self.ranks = self.ranks.wrapping_add(1);
                 }
                 Err(error) => {
                     let node = self.tree.path_of(h).unwrap_or_default();
@@ -1407,6 +1510,16 @@ impl Game {
         self.scripts.len()
     }
 
+    /// What the scripts want the pointer to do.
+    pub fn mouse_mode(&self) -> MouseMode {
+        self.wants.mouse
+    }
+
+    /// The shape of the pointer, as the web names it: `default`, `pointer`, `text`…
+    pub fn cursor(&self) -> &'static str {
+        self.wants.cursor.unwrap_or(self.controls.cursor())
+    }
+
     /// Feeds one input event; it is visible to scripts from the next [`Game::update`].
     pub fn handle(&mut self, event: Event) {
         if matches!(event, Event::Button { down: true, .. }) {
@@ -1481,7 +1594,7 @@ impl Game {
     }
 
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
-    /// script in tree order, then `_physics_process` and a physics step for each 1/60 s that has gone
+    /// script in tree order (the lowest `process_priority` first), then `_physics_process` and a physics step for each 1/60 s that has gone
     /// by. Non-finite or negative `dt` counts as zero.
     ///
     /// Clicks on a text are placed with the built-in letters; [`Game::update_with`] takes others.
@@ -1498,6 +1611,7 @@ impl Game {
         for h in std::mem::take(&mut self.orders.born) {
             self.attach(h);
         }
+        self.line_up();
         let mail = std::mem::take(&mut self.orders.mail);
         let still = pause::stopped(&self.tree, self.paused);
         {
@@ -1535,12 +1649,18 @@ impl Game {
         );
         // Before the scripts run, so they see the actions this update.
         self.input.hold_actions(actions);
+        if let Some(h) = self.wants.focus.take() {
+            self.controls.give_focus(&mut self.tree, h);
+        }
+        // A captured pointer is over nothing.
+        let captured = self.wants.mouse == MouseMode::Captured;
+        let place = |at: Vec2| if captured { controls::FAR } else { at };
         let mut signals = self.controls.step(
             &mut self.tree,
             &Frame {
                 input: &self.input,
-                pointer: self.pointer.unwrap_or(self.input.mouse_position()),
-                screen: self.input.mouse_position(),
+                pointer: place(self.pointer.unwrap_or(self.input.mouse_position())),
+                screen: place(self.input.mouse_position()),
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
                 dt,
@@ -1549,8 +1669,10 @@ impl Game {
                 seen: self.seen,
                 measure,
                 still: &still,
+                cross: !uses_cross(&self.actions),
             },
         );
+        (self.wants.focused, self.wants.under) = self.controls.told();
         signals.extend(touched_signals);
         self.note_links(&signals);
         remote::step(&mut self.tree);
@@ -1725,6 +1847,23 @@ impl Game {
         steps as u32
     }
 
+    /// Puts the scripts in the order they go in: the lowest `process_priority` first, and those
+    /// with the same one as they began.
+    fn line_up(&mut self) {
+        let tree = &self.tree;
+        let priority = |h| match tree.property(h, "process_priority") {
+            Some(Variant::Int(i)) => *i,
+            _ => 0,
+        };
+        let moved = self.scripts.iter().any(|s| priority(s.node) != 0);
+        // Once more after the last goes back to its place.
+        if moved || self.ranked {
+            self.scripts
+                .sort_by_cached_key(|s| (priority(s.node), s.rank));
+        }
+        self.ranked = moved;
+    }
+
     /// Lets every script do something for `delta` seconds, in tree order: `call` gets its node,
     /// whether it is the first time and the script. One that fails is stopped and written down.
     fn each_script(
@@ -1764,6 +1903,7 @@ impl Game {
                 translations: &self.translations,
                 locale: &mut self.locale,
                 paused: &mut self.paused,
+                wants: &mut self.wants,
                 time: self.time,
                 delta,
             };
@@ -1895,6 +2035,8 @@ mod navigation_tests;
 mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
+#[cfg(test)]
+mod reach_tests;
 #[cfg(test)]
 mod soft_tests;
 #[cfg(test)]

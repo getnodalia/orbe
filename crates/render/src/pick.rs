@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Finding what is under a point of the picture: the editor's way to select a node by clicking.
 
-use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
+use crate::draw::{build_with_nodes, Camera, Shape};
 use crate::texture::Textures;
 use orbe_collision as collision;
 use orbe_core::{Handle, Variant};
@@ -116,7 +116,7 @@ fn after(
     world: Transform2D,
     h: Handle<Node>,
 ) -> Transform2D {
-    let own = local_transform_in(tree, Some(layout), h);
+    let own = orbe_ui::local_transform(tree, Some(layout), h);
     if tree
         .node(h)
         .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))

@@ -10,6 +10,7 @@
 use orbe_core::Variant;
 use orbe_math::{Color, Vec2, Vec3};
 
+mod idle;
 mod table;
 
 /// The kind of value a property holds, as far as the inspector can edit it.
@@ -196,6 +197,16 @@ pub fn extras(name: &str) -> &'static [Prop] {
         "VehicleWheel3D" => WHEEL,
         _ => &[],
     }
+}
+
+/// Whether the property `name` that `class` declares is kept in a scene and changes nothing yet: no
+/// part of the engine reads it.
+pub fn is_idle(class: &str, name: &str) -> bool {
+    let all = idle::IDLE;
+    all.binary_search_by(|(c, _)| (*c).cmp(class))
+        .ok()
+        .and_then(|i| all.get(i))
+        .is_some_and(|(_, names)| names.contains(&name))
 }
 
 /// Every class, sorted by name.

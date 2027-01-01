@@ -5,7 +5,7 @@
 use crate::Content;
 use eframe::egui;
 use orbe_gpu::Subject;
-use orbe_input::{Event, Input};
+use orbe_input::{Event, Input, MouseMode};
 use orbe_math::{Color, Vec2};
 use orbe_render::{build_draw_list_at, MAX_DIMENSION};
 use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit, Probes, When};
@@ -72,6 +72,7 @@ struct Running {
     last_error: Option<String>,
     /// How the scene was shown last.
     shown: Option<orbe_render::Shown>,
+    mouse: orbe_screen::Mouse,
 }
 
 /// The window of a running game, or why it does not run.
@@ -108,6 +109,7 @@ impl Player {
                 sounds: HashMap::new(),
                 last_error,
                 shown: None,
+                mouse: Default::default(),
             }
         });
         Player { state }
@@ -224,7 +226,16 @@ impl Running {
         self.game.set_letters(self.content.textures.letters());
         // Before the buttons, so that a click lands where it was made.
         let pointer = ctx.input(|i| i.pointer.latest_pos());
-        if let (Some(shown), Some(pos)) = (&self.shown, pointer) {
+        let captured = self.game.mouse_mode() == MouseMode::Captured;
+        #[cfg(target_arch = "wasm32")]
+        let by = crate::web::moved(captured, ctx.input(|i| i.pointer.any_pressed()));
+        #[cfg(not(target_arch = "wasm32"))]
+        let by = self.mouse.is_captured().then(|| self.mouse.moved(ctx));
+        if let Some(by) = by {
+            if by != Vec2::ZERO {
+                self.game.handle(Event::MouseMoved(by));
+            }
+        } else if let (Some(shown), Some(pos), false) = (&self.shown, pointer, captured) {
             let (pixel, world) = shown.under(Vec2::new(pos.x, pos.y));
             self.game.handle(Event::MousePosition(pixel));
             self.game.point_at(world);
@@ -310,6 +321,15 @@ impl Running {
         for asked in self.game.take_vibrations() {
             self.pads.vibrate(asked);
         }
+        let mode = self.game.mouse_mode();
+        // In a browser the player takes the pointer back with Escape, and then sees it.
+        #[cfg(target_arch = "wasm32")]
+        let mode = if captured && by.is_none() {
+            MouseMode::Visible
+        } else {
+            mode
+        };
+        self.mouse.show(ctx, mode, self.game.cursor(), true, true);
         for link in self.game.take_links() {
             ui.ctx().open_url(egui::OpenUrl::new_tab(link));
         }

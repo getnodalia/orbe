@@ -82,6 +82,7 @@ Air	Zrak
 Air drag	Otpor zraka
 Align	Poravnaj
 Align to Velocity	Poravnaj s brzinom
+Alignment	Poravnanje
 All	Sve
 All at once	Sve odjednom
 All of it blocks	Cijela zaustavlja
@@ -150,7 +151,10 @@ Bass	Bas
 Before every physics step	Prije svakog koraka fizike
 Begin	Početak
 Begin to End	Od početka do kraja
+Behaviour	Ponašanje
+Behind parent	Iza roditelja
 Behind walls	Iza zidova
+Below	Ispod
 Bend	Savij
 Bends towards	Savija se prema
 Bevel	Kosina
@@ -234,6 +238,7 @@ Centred and expand	Centrirano i prošireno
 Change a property of a node	Promijeni svojstvo čvora
 Change a setting of the custom material of a node	Mijenja postavku vlastitog materijala čvora
 Change the game's language	Promijeni jezik igre
+Change the shape of the pointer	Mijenja oblik pokazivača
 Changes (1/s)	Promjene (1/s)
 Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
@@ -249,6 +254,8 @@ Clamp to Edge	Stegni do ivice
 Click	Klik
 Clip + Draw	Isijecanje + crtanje
 Clip Only	Samo isijecanje
+Clip contents	Odsijeci sadržaj
+Clip the text	Odsijeci tekst
 Clockwise	U smjeru kazaljke na satu
 Clockwise and Counter Clockwise	U smjeru i suprotno od kazaljke
 Close	Zatvori
@@ -293,6 +300,7 @@ Cross	Krst
 Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
 Cubic	Kubno
+Cursor	Kursor
 Curve graph	Grafikon krive
 Curves	Krive
 Custom	Prilagođeno
@@ -364,6 +372,7 @@ Edgecentered	Centrirano na ivici
 Edges	Ivice
 Edit	Uredi
 Edit script	Uredi skriptu
+Editable	Može se uređivati
 Elastic	Elastično
 Ellipsis	Elipsa
 Ellipsis (6+ Characters)	Elipsa (6+ znakova)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Ekskluzivni cijeli ekran
 Expand	Proširi
 Expected {}	Očekivano: {}
 Expo	Eksponencijalno
+Exponential	Eksponencijalno
 Export	Izvezi
 Export for {}	Izvezi za {}
 Export game	Izvezi igru
@@ -434,6 +444,7 @@ Fixed	Fiksno
 Fixed Top Left	Fiksno gore lijevo
 Fixed edges	Nepomične ivice
 Flash	Bljesak
+Flat	Ravno
 Flies outwards	Leti prema van
 Flip horizontally	Okreni horizontalno
 Flip vertically	Okreni vertikalno
@@ -441,6 +452,7 @@ Floating	Plutajuće
 Floats	Brojevi s pomičnim zarezom
 Floor hold	Zadržavanje poda
 Floor {}	Sprat {}
+Focus	Fokus
 Following	Praćenje
 Following a path	Praćenje putanje
 Follows	Prati
@@ -483,6 +495,7 @@ Gap across	Vodoravni razmak
 Gap down	Okomiti razmak
 Gears	Brzine
 General	Opšte
+Give the keyboard to a control	Daje tastaturu kontroli
 Give the layer a texture or a colour in the inspector	Dodijelite sloju teksturu ili boju u inspektoru
 Give the signal and the function a name	Dajte signalu i funkciji naziv
 Gives every point handles to shape the curve with; a double click does it with one	Daje svakoj tački ručke za oblikovanje krive; dvoklik to radi za jednu
@@ -525,14 +538,17 @@ High pass	Visokopropusni
 HingeJoint	HingeJoint
 Hint	Savjet
 Hologram	Hologram
+Horizontal	Vodoravno
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
+Horizontal growth	Širenje vodoravno
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
 Hot air	Vreli zrak
 How big the screen of the game is	Koliki je ekran igre
 How far along a path the nearest place is	Koliko daleko duž putanje je najbliže mjesto
 How far from zero	Koliko je daleko od nule
 How far one is from the other	Koliko je jedno udaljeno od drugog
+How far the mouse has gone	Koliko se miš pomjerio
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
 How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
 How long a path is	Koliko je putanja duga
@@ -548,10 +564,13 @@ Hue turn	Zakret nijanse
 Humanoid	Humanoid
 I-Beam	I-greda
 Icon	Ikona
+Icon alignment	Strana ikone
+Icon fills	Ikona ispunjava
 Idle	Mirovanje
 Idle rpm	Obrtaji u leru
 Ignore	Zanemari
 Ignore Size	Zanemari veličinu
+Ignores it	Zanemaruje ga
 Ignores the light	Zanemaruje svjetlo
 Image	Slika
 Image offset	Pomak slike
@@ -559,6 +578,7 @@ Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz
+In its container	U svom kontejneru
 In layers	U slojevima
 In other windows	U drugim prozorima
 InOut	Ulaz i izlaz
@@ -605,6 +625,7 @@ Keeps its size	Zadržava veličinu
 Keeps shape	Čuva oblik
 Keeps step	Drži korak
 Kept between two; between 0 and 1 when they are not given	Ograničeno između dva; između 0 i 1 ako nisu dati
+Keyboard focus	Fokus tastature
 Keyboard shortcuts	Tastaturne prečice
 Kind	Vrsta
 Kinematic	Kinematičko
@@ -613,6 +634,7 @@ Last frame	Posljednji kadar
 Lava	Lava
 Layer	Sloj
 Layers	Slojevi
+Layout	Raspored
 Leave the network game	Napusti mrežnu igru
 Leaves a trail	Ostavlja trag
 Leaves in the wind	Lišće na vjetru
@@ -626,6 +648,7 @@ Left to Right	Lijevo prema desno
 Left-to-Right	Lijevo prema desno
 Length	Dužina
 Let a held game go on	Pusti zaustavljenu igru
+Lets it through	Propušta ga
 Letter size	Veličina slova
 Level	Ravno
 Lifetime	Trajanje
@@ -651,6 +674,7 @@ Listen to a signal of a node	Slušaj signal čvora
 Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
 Logarithmic	Logaritamsko
+Longest text	Najduži tekst
 Look	Pogled
 Look at what is picked	Pogledaj odabrano
 Looks	Gleda
@@ -675,6 +699,7 @@ Material	Materijal
 Maximize	Maksimiziraj
 Maximize First	Prvo maksimiziraj
 Maximized	Maksimizirano
+Maximum	Najviše
 Medium	Srednje
 Mesh	Mreža
 Message	Poruka
@@ -685,6 +710,8 @@ Middle	Sredina
 Middle tones	Srednji
 Minimize	Minimiziraj
 Minimized	Minimizirano
+Minimum	Najmanje
+Minimum size	Najmanja veličina
 Mirror	Ogledalo
 Mirror Clamp to Edge	Ogledalo pritisnuto do ivice
 Mirror the scene	Odraz scene
@@ -696,8 +723,10 @@ Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Više svojstava
 Most at once	Najviše odjednom
+Most lines	Najviše redova
 Motion Vectors	Vektori kretanja
 Motor	Motor
+Mouse	Miš
 Move	Pomjeri
 Move (V)	Pomjeri (V)
 Move a character, sliding along walls	Pomjeraj lik klizeći uz zidove
@@ -729,6 +758,7 @@ New action	Nova radnja
 New piece	Novi dio
 New scene based on this one	Nova scena zasnovana na ovoj
 New script	Nova skripta
+Next	Sljedeće
 Next Frame	Sljedeći kadar
 Night	Noć
 No animation	Bez animacije
@@ -756,6 +786,7 @@ OK button	Dugme U redu
 Occlusion Culling Buffer	Bafer za odbacivanje zaklonjenog
 Off	Isključeno
 Offset	Pomak
+Offsets	Pomaci
 OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
 On Hover	Pri lebdenju
@@ -791,6 +822,7 @@ Open the mixer	Otvori mikser
 Opened {}	Otvoreno: {}
 Orbe scene	Orbe scena
 Orbit (turns/s)	Orbita (okretaja/s)
+Order	Redoslijed
 Oriented	Orijentisano
 Orthogonal	Ortogonalno
 Orthogonal (Fast)	Ortogonalno (brzo)
@@ -801,11 +833,14 @@ Outer radius	Vanjski poluprečnik
 Outline	Obris
 Output	Izlaz
 Overdraw	Preuzorkovanje (overdraw)
+Overflow	Prelijevanje
 Overlay	Preklapanje
+Own tint	Vlastita nijansa
 PCF13 (Slow)	PCF13 (sporo)
 PCF5 (Average)	PCF5 (prosječno)
 PSSM 2 Splits (Average)	PSSM 2 podjele (prosječno)
 PSSM 4 Splits (Slow)	PSSM 4 podjele (sporo)
+Page	Stranica
 Paint (B)	Boja (B)
 Paint tiles	Oboji pločice
 Painting with the layer's colour	Boja sloja
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Prolaz (propagiraj nagore)
 Pass through	Prolaz kroz
 Passes by	Prolazi kroz
 Password	Lozinka
+Password character	Znak lozinke
+Past the maximum	Preko najvećeg
 Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
@@ -837,9 +874,11 @@ Pick with a box in 3D	Odabir okvirom u 3D
 Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
+Pivot	Osovina
 Pixels	Pikseli
 Place	Mjesto
 Placed at	Postavljeno na
+Placeholder	Tekst primjera
 Plane	Ravan
 Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
@@ -857,10 +896,13 @@ Polygon	Poligon
 Position	Pozicija
 Precision	Preciznost
 Preferences	Postavke
+Prefix	Prefiks
+Preset	Gotova postavka
 Pressed	Pritisnuto
 Pressed by sliding in	Pritiska se prevlačenjem
 Pressed texture	Tekstura kad je pritisnuto
 Pressure	Pritisak
+Previous	Prethodno
 Prism	Prizma
 Project	Projekat
 Project name	Naziv projekta
@@ -899,6 +941,8 @@ Redo	Ponovi
 ReflectionProbe Cluster	Klaster za ReflectionProbe
 Reflections	Odrazi
 Reinhard	Reinhard
+Relative layer	Relativni sloj
+Relative pivot	Relativna osovina
 Release	Otpuštanje
 Remembers	Pamti
 Remove	Ukloni
@@ -941,6 +985,7 @@ Roughness	Hrapavost
 Round	Zaobljeno
 Row	Red
 Rows	Redovi
+Runs	Radi
 SDFGI Cascades	SDFGI kaskade
 SDFGI Probes	SDFGI sonde
 SMAA (Average)	SMAA (prosječno)
@@ -983,6 +1028,9 @@ Segments	Segmenti
 Select a node beside the player to key it	Odaberi čvor pored igrača da mu dodaš ključ
 Select a node to write its script	Odaberi čvor za pisanje njegove skripte
 Select a node, put the playhead on a moment and press Add key	Odaberi čvor, postavi glavu reprodukcije na trenutak i pritisni Dodaj ključ
+Select on focus	Označi pri fokusu
+Selectable	Može se označiti
+Selected	Odabrano
 Self	Sebe
 Send a value to the others, or to one	Pošalji vrijednost ostalima ili jednom
 Several, over two values	Više njih, po dvije vrijednosti
@@ -997,12 +1045,14 @@ Shadows Only	Samo sjene
 Shake the gamepads, or one of them	Zatrese gamepadove ili jedan od njih
 Shape	Oblik
 Shape keys	Ključevi oblika
+Share of room	Udio prostora
 Sharp	Oštro
 Shift time	Vrijeme promjene
 Show	Prikaži
 Show Active Only	Prikaži samo aktivne
 Show Always	Uvijek prikaži
 Show Never	Nikad ne prikazuj
+Show, hide, capture or confine the pointer	Pokazuje, skriva, hvata ili ograničava pokazivač
 Shows more	Prikazuje više
 Shrinks	Skuplja se
 Signal	Signal
@@ -1014,6 +1064,7 @@ Size at the end	Veličina na kraju
 Size over life	Veličina tokom života
 Skid marks	Tragovi guma
 Skip parent	Preskoči roditelja
+Skipped lines	Preskočeni redovi
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
 Slow at both ends	Sporo na oba kraja
@@ -1029,6 +1080,7 @@ Soft edges	Meke ivice
 Softness	Mekoća
 Solid	Čvrsto
 Solids	Čvrsta tijela
+Sort by height	Poredaj po visini
 Sound	Zvuk
 Sound file	Zvučna datoteka
 Source code	Izvorni kod
@@ -1063,6 +1115,7 @@ Static	Statično
 Steepest	Najstrmije
 Steering	Upravljanje
 Steers	Skreće
+Step	Korak
 Step into	Uđi u funkciju
 Step out	Izađi iz funkcije
 Step over	Preskoči poziv
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Zaustavlja zvuk uz postepeno utišavanje
 Stop listening to it	Prestani slušati
 Stop only when	Stani samo kad
 Stopped at line {}	Zaustavljeno na redu {}
+Stops the mouse	Zaustavlja miša
 Straight	Pravo
 Straighten	Ispravi
 Stream	Tok
@@ -1084,6 +1138,7 @@ Sub Thread	Pod-nit
 Subdivide	Podijeli
 Subtract	Oduzmi
 Subtraction	Oduzimanje
+Suffix	Sufiks
 Surface	Površina
 Surround	Okruži
 Suspension	Ovjes
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Ugao koji ima ovaj kosinus
 The angle that has this sine	Ugao koji ima ovaj sinus
 The bus another one goes into	Sabirnica u koju ulazi druga
 The cell a place is in	Ćelija u kojoj je neko mjesto
+The control under the pointer	Kontrola pod pokazivačem
+The control with the keyboard	Kontrola s tastaturom
 The cosine	Kosinus
 The engine calls	Motor poziva
 The exponential	Eksponencijalna funkcija
@@ -1148,6 +1205,8 @@ The place that far along a path	Mjesto na toj udaljenosti duž putanje
 The player could not be downloaded: {}	Plejer se nije mogao preuzeti: {}
 The player is missing: {}	Nedostaje igrač: {}
 The player that arrived is damaged; try again	Plejer je stigao oštećen; pokušajte ponovo
+The pointer comes over this control	Pokazivač ulazi na ovu kontrolu
+The pointer leaves this control	Pokazivač napušta ovu kontrolu
 The project file keeps its name	Datoteka projekta zadržava naziv
 The project file stays where it is	Datoteka projekta ostaje gdje jeste
 The project has no files of this kind	Projekt nema datoteka ove vrste
@@ -1178,6 +1237,8 @@ There is no node to paste	Nema čvora za lijepljenje
 Thickness	Debljina
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
+This control loses the keyboard	Ova kontrola gubi tastaturu
+This control takes the keyboard	Ova kontrola dobija tastaturu
 This folder has more files than are shown	Ova fascikla ima više datoteka nego što je prikazano
 This folder has no project with a main scene	Ova mapa nema projekt s glavnom scenom
 This game has joined the host	Ova igra se pridružila domaćinu
@@ -1205,9 +1266,12 @@ Tint	Nijansa
 Title	Naslov
 Title when folded	Naslov kad je sklopljeno
 To	Do
+To the left	Lijevo
+To the right	Desno
 To the sides	Na strane
 Toggle	Prebaci
 Tone curve	Tonska krivulja
+Tooltip	Oblačić
 Top	Vrh
 Top Left	Gore lijevo
 Top Right	Gore desno
@@ -1227,6 +1291,7 @@ Trail	Trag
 Trail time (s)	Trajanje traga (s)
 Trails	Tragovi
 Transform	Transformacija
+Translate	Prevedi
 Translations	Prijevodi
 Transparency	Prozirnost
 Travel	Hod
@@ -1248,6 +1313,7 @@ Turns with the path	Okreće se s putanjom
 Twist	Uvijanje
 Two numbers	Dva broja
 Uncontrolled	Nekontrolisano
+Under the minimum	Ispod najmanjeg
 Under the pointer	Pod pokazivačem
 Undo	Poništi
 Unexpected character {}	Neočekivani znak {}
@@ -1261,6 +1327,7 @@ Until ready	Dok ne bude spremno
 Untitled	Bez naziva
 Untitled scene	Scena bez naziva
 Up to	Do
+Uppercase	Velika slova
 Upright	Uspravno
 Upwards	Uspravno
 Use Add node to start building your game.	Koristi „Dodaj čvor” da počneš graditi svoju igru.
@@ -1269,17 +1336,21 @@ VCenter Wide	Centrirano vertikalno široko
 Value	Vrijednost
 Vanishes	Nestaje
 Variables	Varijable
+Variation	Varijanta
 Vehicle	Vozilo
 Velocity	Brzina
 Version {}	Verzija {}
 Vertical	Vertikalno
 Vertical Resize	Vertikalno mijenjanje veličine
 Vertical Split	Vertikalna podjela
+Vertical growth	Širenje okomito
 Very fine	Vrlo fino
 View	Prikaz
 View Depth	Dubina prikaza
 Viewport	Prikaz
 Visible	Vidljivo
+Visible letters	Vidljiva slova
+Visible part	Vidljivi dio
 Volume	Glasnoća
 VoxelGI Albedo	VoxelGI albedo
 VoxelGI Emission	VoxelGI emisija
@@ -1323,6 +1394,7 @@ Whether there is a node there	Da li tu postoji čvor
 Which node	Koji čvor
 Which way the surface faces	Kuda gleda površina
 While playing, {}	Dok se reprodukuje, {}
+Whole numbers	Cijeli brojevi
 Width	Širina
 Width Controls Height	Širina određuje visinu
 Wind	Vjetar
@@ -1331,12 +1403,14 @@ Window controls	Kontrole prozora
 Windowed	Prozor
 Wireframe	Žičani model
 With the keyboard	S tastaturom
+Without effect yet	Još bez učinka
 Without sky	Bez neba
 Word	Riječ
 Word (Smart)	Riječ (pametno)
 Word Ellipsis	Elipsa za riječi
 Word Ellipsis (6+ Characters)	Elipsa za riječi (6+ znakova)
 Word Ellipsis (Always)	Elipsa za riječi (uvijek)
+Word wrap	Prelom reda
 Words	Riječi
 World (Global)	Svijet (globalno)
 Wrap	Prelamanje

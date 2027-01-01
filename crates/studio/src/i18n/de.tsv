@@ -82,6 +82,7 @@ Air	Luft
 Air drag	Luftwiderstand
 Align	Ausrichten
 Align to Velocity	An Geschwindigkeit ausrichten
+Alignment	Ausrichtung
 All	Alle
 All at once	Alle auf einmal
 All of it blocks	Blockiert ganz
@@ -150,7 +151,10 @@ Bass	Bässe
 Before every physics step	Vor jedem Physikschritt
 Begin	Anfang
 Begin to End	Von Anfang bis Ende
+Behaviour	Verhalten
+Behind parent	Hinter Elternteil
 Behind walls	Hinter Wänden
+Below	Darunter
 Bend	Biegen
 Bends towards	Beugt sich zu
 Bevel	Fase
@@ -234,6 +238,7 @@ Centred and expand	Zentriert und erweitern
 Change a property of a node	Eigenschaft eines Knotens ändern
 Change a setting of the custom material of a node	Eine Einstellung des eigenen Materials eines Knotens ändern
 Change the game's language	Die Sprache des Spiels ändern
+Change the shape of the pointer	Ändert die Form des Zeigers
 Changes (1/s)	Wechsel (1/s)
 Character	Zeichen
 Characters After Shaping	Zeichen nach Formung
@@ -249,6 +254,8 @@ Clamp to Edge	Auf Kante begrenzen
 Click	Klick
 Clip + Draw	Ausschneiden + Zeichnen
 Clip Only	Nur ausschneiden
+Clip contents	Inhalt beschneiden
+Clip the text	Text abschneiden
 Clockwise	Im Uhrzeigersinn
 Clockwise and Counter Clockwise	Im und gegen den Uhrzeigersinn
 Close	Schließen
@@ -293,6 +300,7 @@ Cross	Kreuz
 Cross-fade (s)	Überblenden (s)
 Cube	Würfel
 Cubic	Kubisch
+Cursor	Zeiger
 Curve graph	Kurvendiagramm
 Curves	Kurven
 Custom	Benutzerdefiniert
@@ -364,6 +372,7 @@ Edgecentered	Kantenzentriert
 Edges	Kanten
 Edit	Bearbeiten
 Edit script	Skript bearbeiten
+Editable	Bearbeitbar
 Elastic	Elastisch
 Ellipsis	Auslassung
 Ellipsis (6+ Characters)	Auslassung (6+ Zeichen)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Exklusiver Vollbildmodus
 Expand	Erweitern
 Expected {}	Erwartet: {}
 Expo	Exponentiell
+Exponential	Exponentiell
 Export	Exportieren
 Export for {}	Für {} exportieren
 Export game	Spiel exportieren
@@ -434,6 +444,7 @@ Fixed	Fest
 Fixed Top Left	Fest oben links
 Fixed edges	Feste Ränder
 Flash	Aufblitzen
+Flat	Flach
 Flies outwards	Fliegt nach außen
 Flip horizontally	Horizontal spiegeln
 Flip vertically	Vertikal spiegeln
@@ -441,6 +452,7 @@ Floating	Schwebend
 Floats	Gleitkommazahlen
 Floor hold	Am Boden halten
 Floor {}	Etage {}
+Focus	Fokus
 Following	Folgen
 Following a path	Einem Pfad folgen
 Follows	Folgt
@@ -483,6 +495,7 @@ Gap across	Abstand waagerecht
 Gap down	Abstand senkrecht
 Gears	Gänge
 General	Allgemein
+Give the keyboard to a control	Gibt einem Steuerelement die Tastatur
 Give the layer a texture or a colour in the inspector	Gib der Ebene im Inspektor eine Textur oder Farbe
 Give the signal and the function a name	Gib dem Signal und der Funktion einen Namen
 Gives every point handles to shape the curve with; a double click does it with one	Gibt jedem Punkt Griffe, um die Kurve zu formen; ein Doppelklick macht es bei einem
@@ -525,14 +538,17 @@ High pass	Hochpass
 HingeJoint	HingeJoint
 Hint	Hinweis
 Hologram	Hologramm
+Horizontal	Waagerecht
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
+Horizontal growth	Wächst in die Breite
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
 Hot air	Heiße Luft
 How big the screen of the game is	Wie groß der Bildschirm des Spiels ist
 How far along a path the nearest place is	Wie weit auf einem Pfad der nächste Ort liegt
 How far from zero	Der Abstand von null
 How far one is from the other	Der Abstand zwischen beiden
+How far the mouse has gone	Wie weit sich die Maus bewegt hat
 How far the nearest of some strewn points is, from 0 to 1	Der Abstand zum nächsten von verstreuten Punkten, von 0 bis 1
 How far the surface goes from its place	Wie weit die Oberfläche sich von ihrer Stelle entfernt
 How long a path is	Wie lang ein Pfad ist
@@ -548,10 +564,13 @@ Hue turn	Farbtondrehung
 Humanoid	Humanoid
 I-Beam	I-Balken
 Icon	Symbol
+Icon alignment	Symbolseite
+Icon fills	Symbol füllt aus
 Idle	Inaktiv
 Idle rpm	Leerlaufdrehzahl
 Ignore	Ignorieren
 Ignore Size	Größe ignorieren
+Ignores it	Ignoriert sie
 Ignores the light	Ignoriert das Licht
 Image	Bild
 Image offset	Bildversatz
@@ -559,6 +578,7 @@ Image tiling	Bildwiederholung
 Immediate	Sofort
 Imported {}	{} importiert
 In	Ein
+In its container	In seinem Container
 In layers	In Ebenen
 In other windows	In anderen Fenstern
 InOut	Ein und aus
@@ -605,6 +625,7 @@ Keeps its size	Behält seine Größe
 Keeps shape	Hält Form
 Keeps step	Hält Schritt
 Kept between two; between 0 and 1 when they are not given	Zwischen zwei Grenzen gehalten; ohne Angabe zwischen 0 und 1
+Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastenkürzel
 Kind	Art
 Kinematic	Kinematisch
@@ -613,6 +634,7 @@ Last frame	Letztes Bild
 Lava	Lava
 Layer	Ebene
 Layers	Ebenen
+Layout	Anordnung
 Leave the network game	Das Netzwerkspiel verlassen
 Leaves a trail	Hinterlässt eine Spur
 Leaves in the wind	Blätter im Wind
@@ -626,6 +648,7 @@ Left to Right	Von links nach rechts
 Left-to-Right	Von links nach rechts
 Length	Länge
 Let a held game go on	Angehaltenes Spiel weiterlaufen lassen
+Lets it through	Lässt sie durch
 Letter size	Schriftgröße
 Level	Waagerecht
 Lifetime	Lebensdauer
@@ -651,6 +674,7 @@ Listen to a signal of a node	Auf ein Signal eines Knotens hören
 Loading banner	Ladebanner
 Local Billboard	Lokales Billboard
 Logarithmic	Logarithmisch
+Longest text	Längster Text
 Look	Blick
 Look at what is picked	Auswahl ansehen
 Looks	Blickt
@@ -675,6 +699,7 @@ Material	Material
 Maximize	Maximieren
 Maximize First	Zuerst maximieren
 Maximized	Maximiert
+Maximum	Maximum
 Medium	Mittel
 Mesh	Netz
 Message	Meldung
@@ -685,6 +710,8 @@ Middle	Mitte
 Middle tones	Mitten
 Minimize	Minimieren
 Minimized	Minimiert
+Minimum	Minimum
+Minimum size	Mindestgröße
 Mirror	Spiegel
 Mirror Clamp to Edge	Spiegel, an Kante geklemmt
 Mirror the scene	Szene spiegeln
@@ -696,8 +723,10 @@ Mixer	Mischpult
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
 Most at once	Höchstens zugleich
+Most lines	Höchste Zeilenzahl
 Motion Vectors	Bewegungsvektoren
 Motor	Motor
+Mouse	Maus
 Move	Bewegen
 Move (V)	Bewegen (V)
 Move a character, sliding along walls	Eine Figur bewegen und dabei an Wänden entlanggleiten
@@ -729,6 +758,7 @@ New action	Neue Aktion
 New piece	Neues Teil
 New scene based on this one	Neue Szene auf Basis dieser
 New script	Neues Skript
+Next	Nächstes
 Next Frame	Nächstes Bild
 Night	Nacht
 No animation	Keine Animation
@@ -756,6 +786,7 @@ OK button	OK-Schaltfläche
 Occlusion Culling Buffer	Okklusions-Culling-Puffer
 Off	Aus
 Offset	Versatz
+Offsets	Versätze
 OmniLight3D Cluster	OmniLight3D-Cluster
 On	An
 On Hover	Beim Überfahren
@@ -791,6 +822,7 @@ Open the mixer	Mischpult öffnen
 Opened {}	{} geöffnet
 Orbe scene	Orbe-Szene
 Orbit (turns/s)	Umlauf (Umdrehungen/s)
+Order	Reihenfolge
 Oriented	Ausgerichtet
 Orthogonal	Orthogonal
 Orthogonal (Fast)	Orthogonal (schnell)
@@ -801,11 +833,14 @@ Outer radius	Äußerer Radius
 Outline	Umriss
 Output	Ausgabe
 Overdraw	Überzeichnung
+Overflow	Überlauf
 Overlay	Überlagerung
+Own tint	Eigene Tönung
 PCF13 (Slow)	PCF13 (langsam)
 PCF5 (Average)	PCF5 (mittel)
 PSSM 2 Splits (Average)	PSSM 2 Aufteilungen (mittel)
 PSSM 4 Splits (Slow)	PSSM 4 Aufteilungen (langsam)
+Page	Seite
 Paint (B)	Malen (B)
 Paint tiles	Kacheln malen
 Painting with the layer's colour	Mit der Farbe der Ebene malen
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Durchreichen (nach oben weitergeben)
 Pass through	Durchlassen
 Passes by	Durchdringt
 Password	Passwort
+Password character	Kennwortzeichen
+Past the maximum	Über das Maximum
 Paste inside	Innerhalb einfügen
 Path	Pfad
 Pausable	Pausierbar
@@ -837,9 +874,11 @@ Pick with a box in 3D	Mit einem Rahmen in 3D wählen
 Piece	Teil
 Pieces	Teile
 PinJoint	PinJoint
+Pivot	Drehpunkt
 Pixels	Pixel
 Place	Ort
 Placed at	Liegt bei
+Placeholder	Platzhalter
 Plane	Ebene
 Play	Abspielen
 Play a sound	Ton abspielen
@@ -857,10 +896,13 @@ Polygon	Polygon
 Position	Position
 Precision	Genauigkeit
 Preferences	Einstellungen
+Prefix	Präfix
+Preset	Vorgabe
 Pressed	Gedrückt
 Pressed by sliding in	Durch Hineingleiten drücken
 Pressed texture	Textur beim Drücken
 Pressure	Druck
+Previous	Voriges
 Prism	Prisma
 Project	Projekt
 Project name	Projektname
@@ -899,6 +941,8 @@ Redo	Wiederholen
 ReflectionProbe Cluster	ReflectionProbe-Cluster
 Reflections	Spiegelungen
 Reinhard	Reinhard
+Relative layer	Relative Ebene
+Relative pivot	Relativer Drehpunkt
 Release	Abklingen
 Remembers	Merkt sich
 Remove	Entfernen
@@ -941,6 +985,7 @@ Roughness	Rauheit
 Round	Rund
 Row	Zeile
 Rows	Zeilen
+Runs	Läuft
 SDFGI Cascades	SDFGI-Kaskaden
 SDFGI Probes	SDFGI-Sonden
 SMAA (Average)	SMAA (mittel)
@@ -983,6 +1028,9 @@ Segments	Segmente
 Select a node beside the player to key it	Wähle einen Knoten neben dem Player, um einen Schlüssel zu setzen
 Select a node to write its script	Wähle einen Knoten, um sein Skript zu schreiben
 Select a node, put the playhead on a moment and press Add key	Wähle einen Knoten, setze den Abspielkopf auf einen Zeitpunkt und drücke Schlüssel hinzufügen
+Select on focus	Beim Fokus markieren
+Selectable	Markierbar
+Selected	Gewählt
 Self	Selbst
 Send a value to the others, or to one	Einen Wert an die anderen oder an einen senden
 Several, over two values	Mehrere, nach zwei Werten
@@ -997,12 +1045,14 @@ Shadows Only	Nur Schatten
 Shake the gamepads, or one of them	Lässt die Gamepads oder eines davon vibrieren
 Shape	Form
 Shape keys	Formschlüssel
+Share of room	Anteil am Platz
 Sharp	Scharf
 Shift time	Schaltzeit
 Show	Anzeigen
 Show Active Only	Nur aktive anzeigen
 Show Always	Immer anzeigen
 Show Never	Nie anzeigen
+Show, hide, capture or confine the pointer	Zeigt, versteckt, fängt oder begrenzt den Zeiger
 Shows more	Zeigt mehr
 Shrinks	Schrumpft
 Signal	Signal
@@ -1014,6 +1064,7 @@ Size at the end	Größe am Ende
 Size over life	Größe über die Lebenszeit
 Skid marks	Bremsspuren
 Skip parent	Übergeordneten überspringen
+Skipped lines	Übersprungene Zeilen
 Sky Only	Nur Himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsam an beiden Enden
@@ -1029,6 +1080,7 @@ Soft edges	Weiche Ränder
 Softness	Weichheit
 Solid	Massiv
 Solids	Massive Körper
+Sort by height	Nach Höhe sortieren
 Sound	Ton
 Sound file	Audiodatei
 Source code	Quellcode
@@ -1063,6 +1115,7 @@ Static	Statisch
 Steepest	Steilste
 Steering	Lenkung
 Steers	Lenkt
+Step	Schritt
 Step into	In die Funktion hinein
 Step out	Aus der Funktion heraus
 Step over	Aufruf überspringen
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Stoppt einen Klang und blendet ihn aus
 Stop listening to it	Nicht mehr darauf hören
 Stop only when	Nur anhalten, wenn
 Stopped at line {}	Angehalten bei Zeile {}
+Stops the mouse	Hält die Maus auf
 Straight	Gerade
 Straighten	Begradigen
 Stream	Strom
@@ -1084,6 +1138,7 @@ Sub Thread	Unter-Thread
 Subdivide	Unterteilen
 Subtract	Subtrahieren
 Subtraction	Subtraktion
+Suffix	Suffix
 Surface	Oberfläche
 Surround	Umgeben
 Suspension	Federung
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Der Winkel mit diesem Kosinus
 The angle that has this sine	Der Winkel mit diesem Sinus
 The bus another one goes into	Der Bus, in den ein anderer geht
 The cell a place is in	Die Zelle, in der ein Ort liegt
+The control under the pointer	Das Steuerelement unter dem Zeiger
+The control with the keyboard	Das Steuerelement mit der Tastatur
 The cosine	Der Kosinus
 The engine calls	Die Engine ruft auf
 The exponential	Die Exponentialfunktion
@@ -1148,6 +1205,8 @@ The place that far along a path	Der Ort in dieser Entfernung auf einem Pfad
 The player could not be downloaded: {}	Der Player konnte nicht geladen werden: {}
 The player is missing: {}	Der Player fehlt: {}
 The player that arrived is damaged; try again	Der Player kam beschädigt an; bitte erneut versuchen
+The pointer comes over this control	Der Zeiger kommt auf dieses Steuerelement
+The pointer leaves this control	Der Zeiger verlässt dieses Steuerelement
 The project file keeps its name	Die Projektdatei behält ihren Namen
 The project file stays where it is	Die Projektdatei bleibt, wo sie ist
 The project has no files of this kind	Das Projekt hat keine Dateien dieser Art
@@ -1178,6 +1237,8 @@ There is no node to paste	Es ist kein Knoten zum Einfügen vorhanden
 Thickness	Dicke
 This button is pressed	Diese Schaltfläche ist gedrückt
 This button is switched	Diese Schaltfläche ist umgeschaltet
+This control loses the keyboard	Dieses Steuerelement verliert die Tastatur
+This control takes the keyboard	Dieses Steuerelement erhält die Tastatur
 This folder has more files than are shown	Dieser Ordner enthält mehr Dateien, als angezeigt werden
 This folder has no project with a main scene	Dieser Ordner enthält kein Projekt mit Hauptszene
 This game has joined the host	Dieses Spiel ist dem Host beigetreten
@@ -1205,9 +1266,12 @@ Tint	Farbton
 Title	Titel
 Title when folded	Titel eingeklappt
 To	Nach
+To the left	Nach links
+To the right	Nach rechts
 To the sides	Zu den Seiten
 Toggle	Umschalten
 Tone curve	Tonkurve
+Tooltip	Kurzinfo
 Top	Oben
 Top Left	Oben links
 Top Right	Oben rechts
@@ -1227,6 +1291,7 @@ Trail	Spur
 Trail time (s)	Spurdauer (s)
 Trails	Spuren
 Transform	Transformation
+Translate	Übersetzen
 Translations	Übersetzungen
 Transparency	Transparenz
 Travel	Federweg
@@ -1248,6 +1313,7 @@ Turns with the path	Dreht sich mit dem Pfad
 Twist	Verdrehen
 Two numbers	Zwei Zahlen
 Uncontrolled	Unkontrolliert
+Under the minimum	Unter das Minimum
 Under the pointer	Unter dem Zeiger
 Undo	Rückgängig
 Unexpected character {}	Unerwartetes Zeichen {}
@@ -1261,6 +1327,7 @@ Until ready	Bis bereit
 Untitled	Unbenannt
 Untitled scene	Unbenannte Szene
 Up to	Bis zu
+Uppercase	Großbuchstaben
 Upright	Aufrecht
 Upwards	Senkrecht
 Use Add node to start building your game.	Verwende Knoten hinzufügen, um dein Spiel zu bauen.
@@ -1269,17 +1336,21 @@ VCenter Wide	Vertikal mittig breit
 Value	Wert
 Vanishes	Verschwindet
 Variables	Variablen
+Variation	Variante
 Vehicle	Fahrzeug
 Velocity	Geschwindigkeit
 Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Vertikale Größenänderung
 Vertical Split	Vertikale Teilung
+Vertical growth	Wächst in die Höhe
 Very fine	Sehr fein
 View	Ansicht
 View Depth	Sichttiefe
 Viewport	Ansichtsfenster
 Visible	Sichtbar
+Visible letters	Sichtbare Zeichen
+Visible part	Sichtbarer Teil
 Volume	Lautstärke
 VoxelGI Albedo	VoxelGI-Albedo
 VoxelGI Emission	VoxelGI-Emission
@@ -1323,6 +1394,7 @@ Whether there is a node there	Ob dort ein Knoten ist
 Which node	Welcher Knoten
 Which way the surface faces	Wohin die Oberfläche zeigt
 While playing, {}	Während der Wiedergabe, {}
+Whole numbers	Ganze Zahlen
 Width	Breite
 Width Controls Height	Breite bestimmt Höhe
 Wind	Wind
@@ -1331,12 +1403,14 @@ Window controls	Fenstersteuerung
 Windowed	Fenster
 Wireframe	Drahtgitter
 With the keyboard	Mit der Tastatur
+Without effect yet	Noch ohne Wirkung
 Without sky	Ohne Himmel
 Word	Wort
 Word (Smart)	Wort (intelligent)
 Word Ellipsis	Wort-Auslassung
 Word Ellipsis (6+ Characters)	Wort-Auslassung (6+ Zeichen)
 Word Ellipsis (Always)	Wort-Auslassung (immer)
+Word wrap	Zeilenumbruch
 Words	Wörter
 World (Global)	Welt (global)
 Wrap	Umbruch

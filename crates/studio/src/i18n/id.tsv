@@ -82,6 +82,7 @@ Air	Udara
 Air drag	Hambatan udara
 Align	Rata
 Align to Velocity	Rata dengan kecepatan
+Alignment	Perataan
 All	Semua
 All at once	Sekaligus
 All of it blocks	Seluruhnya menghalangi
@@ -150,7 +151,10 @@ Bass	Bas
 Before every physics step	Sebelum setiap langkah fisika
 Begin	Mulai
 Begin to End	Awal ke akhir
+Behaviour	Perilaku
+Behind parent	Di belakang induk
 Behind walls	Di balik dinding
+Below	Di bawah
 Bend	Lengkungkan
 Bends towards	Menekuk ke
 Bevel	Pelengkung
@@ -234,6 +238,7 @@ Centred and expand	Di tengah dan perluas
 Change a property of a node	Ubah properti sebuah node
 Change a setting of the custom material of a node	Ubah setelan material khusus sebuah node
 Change the game's language	Ganti bahasa gim
+Change the shape of the pointer	Mengubah bentuk penunjuk
 Changes (1/s)	Perubahan (1/s)
 Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
@@ -249,6 +254,8 @@ Clamp to Edge	Jepit ke tepi
 Click	Klik
 Clip + Draw	Potong + Gambar
 Clip Only	Potong saja
+Clip contents	Potong isi
+Clip the text	Potong teks
 Clockwise	Searah jarum jam
 Clockwise and Counter Clockwise	Searah dan berlawanan jarum jam
 Close	Tutup
@@ -293,6 +300,7 @@ Cross	Silang
 Cross-fade (s)	Peralihan (d)
 Cube	Kubus
 Cubic	Kubik
+Cursor	Kursor
 Curve graph	Grafik kurva
 Curves	Kurva
 Custom	Kustom
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Tepi
 Edit	Edit
 Edit script	Edit skrip
+Editable	Dapat disunting
 Elastic	Elastis
 Ellipsis	Elipsis
 Ellipsis (6+ Characters)	Elipsis (6+ Karakter)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Layar penuh eksklusif
 Expand	Perluas
 Expected {}	Diharapkan {}
 Expo	Eksponensial
+Exponential	Eksponensial
 Export	Ekspor
 Export for {}	Ekspor untuk {}
 Export game	Ekspor game
@@ -434,6 +444,7 @@ Fixed	Tetap
 Fixed Top Left	Kiri atas tetap
 Fixed edges	Tepi tetap
 Flash	Kilat
+Flat	Datar
 Flies outwards	Terbang ke luar
 Flip horizontally	Balik horizontal
 Flip vertically	Balik vertikal
@@ -441,6 +452,7 @@ Floating	Mengambang
 Floats	Mengapung
 Floor hold	Tahan di lantai
 Floor {}	Lantai {}
+Focus	Fokus
 Following	Mengikuti
 Following a path	Mengikuti jalur
 Follows	Mengikuti
@@ -483,6 +495,7 @@ Gap across	Jarak mendatar
 Gap down	Jarak tegak
 Gears	Gigi
 General	Umum
+Give the keyboard to a control	Memberi papan ketik ke kontrol
 Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau warna di inspektor
 Give the signal and the function a name	Beri nama sinyal dan fungsi
 Gives every point handles to shape the curve with; a double click does it with one	Memberi setiap titik gagang untuk membentuk kurva; klik dua kali untuk satu titik saja
@@ -525,14 +538,17 @@ High pass	Lolos tinggi
 HingeJoint	HingeJoint
 Hint	Petunjuk
 Hologram	Hologram
+Horizontal	Mendatar
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
+Horizontal growth	Tumbuh mendatar
 Host a game that others can join	Buat game yang bisa diikuti orang lain
 Hot air	Udara panas
 How big the screen of the game is	Seberapa besar layar permainan
 How far along a path the nearest place is	Seberapa jauh di sepanjang jalur tempat terdekat berada
 How far from zero	Seberapa jauh dari nol
 How far one is from the other	Seberapa jauh satu dari yang lain
+How far the mouse has gone	Seberapa jauh tetikus bergerak
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
 How long a path is	Panjang sebuah jalur
@@ -548,10 +564,13 @@ Hue turn	Putaran rona
 Humanoid	Humanoid
 I-Beam	Kursor teks
 Icon	Ikon
+Icon alignment	Sisi ikon
+Icon fills	Ikon memenuhi
 Idle	Diam
 Idle rpm	Putaran diam
 Ignore	Abaikan
 Ignore Size	Abaikan ukuran
+Ignores it	Mengabaikannya
 Ignores the light	Mengabaikan cahaya
 Image	Gambar
 Image offset	Geser gambar
@@ -559,6 +578,7 @@ Image tiling	Pengulangan gambar
 Immediate	Langsung
 Imported {}	{} diimpor
 In	Masuk
+In its container	Di wadahnya
 In layers	Di lapisan
 In other windows	Di jendela lain
 InOut	Masuk-Keluar
@@ -605,6 +625,7 @@ Keeps its size	Tetap ukurannya
 Keeps shape	Jaga bentuk
 Keeps step	Jaga langkah
 Kept between two; between 0 and 1 when they are not given	Dijaga di antara dua batas; antara 0 dan 1 bila tidak diberikan
+Keyboard focus	Fokus papan ketik
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
 Kinematic	Kinematik
@@ -613,6 +634,7 @@ Last frame	Bingkai terakhir
 Lava	Lava
 Layer	Lapisan
 Layers	Lapisan
+Layout	Tata letak
 Leave the network game	Keluar dari game jaringan
 Leaves a trail	Meninggalkan jejak
 Leaves in the wind	Daun tertiup angin
@@ -626,6 +648,7 @@ Left to Right	Kiri ke kanan
 Left-to-Right	Kiri ke kanan
 Length	Panjang
 Let a held game go on	Lanjutkan permainan yang tertahan
+Lets it through	Meneruskannya
 Letter size	Ukuran huruf
 Level	Datar
 Lifetime	Masa hidup
@@ -651,6 +674,7 @@ Listen to a signal of a node	Dengarkan sinyal sebuah node
 Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
 Logarithmic	Logaritmik
+Longest text	Teks terpanjang
 Look	Pandangan
 Look at what is picked	Lihat yang dipilih
 Looks	Melihat
@@ -675,6 +699,7 @@ Material	Bahan
 Maximize	Maksimalkan
 Maximize First	Maksimalkan dulu
 Maximized	Dimaksimalkan
+Maximum	Maksimum
 Medium	Sedang
 Mesh	Mesh
 Message	Pesan
@@ -685,6 +710,8 @@ Middle	Tengah
 Middle tones	Nada tengah
 Minimize	Minimalkan
 Minimized	Diminimalkan
+Minimum	Minimum
+Minimum size	Ukuran minimum
 Mirror	Cermin
 Mirror Clamp to Edge	Cermin Jepit ke tepi
 Mirror the scene	Pantulkan adegan
@@ -696,8 +723,10 @@ Mixer	Mixer
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
 Most at once	Maks. bersamaan
+Most lines	Baris terbanyak
 Motion Vectors	Vektor gerak
 Motor	Motor
+Mouse	Tetikus
 Move	Pindahkan
 Move (V)	Pindahkan (V)
 Move a character, sliding along walls	Gerakkan karakter, meluncur di sepanjang dinding
@@ -729,6 +758,7 @@ New action	Aksi baru
 New piece	Keping baru
 New scene based on this one	Adegan baru berdasarkan ini
 New script	Skrip baru
+Next	Berikutnya
 Next Frame	Bingkai berikutnya
 Night	Malam
 No animation	Tanpa animasi
@@ -756,6 +786,7 @@ OK button	Tombol OK
 Occlusion Culling Buffer	Buffer occlusion culling
 Off	Mati
 Offset	Offset
+Offsets	Jarak geser
 OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
 On Hover	Saat disorot
@@ -791,6 +822,7 @@ Open the mixer	Buka mixer
 Opened {}	{} dibuka
 Orbe scene	Adegan Orbe
 Orbit (turns/s)	Orbit (putaran/d)
+Order	Urutan
 Oriented	Berorientasi
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (Cepat)
@@ -801,11 +833,14 @@ Outer radius	Radius luar
 Outline	Garis luar
 Output	Keluaran
 Overdraw	Overdraw
+Overflow	Luapan
 Overlay	Tumpang tindih
+Own tint	Rona sendiri
 PCF13 (Slow)	PCF13 (Lambat)
 PCF5 (Average)	PCF5 (Rata-rata)
 PSSM 2 Splits (Average)	PSSM 2 Pembagian (Rata-rata)
 PSSM 4 Splits (Slow)	PSSM 4 Pembagian (Lambat)
+Page	Halaman
 Paint (B)	Cat (B)
 Paint tiles	Cat tile
 Painting with the layer's colour	Mengecat dengan warna lapisan
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Lewatkan (Sebarkan ke atas)
 Pass through	Tembus
 Passes by	Menembus
 Password	Kata sandi
+Password character	Karakter sandi
+Past the maximum	Melewati maksimum
 Paste inside	Tempel di dalam
 Path	Jalur
 Pausable	Dapat dijeda
@@ -837,9 +874,11 @@ Pick with a box in 3D	Pilih dengan kotak di 3D
 Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
+Pivot	Poros
 Pixels	Piksel
 Place	Tempat
 Placed at	Letaknya
+Placeholder	Teks contoh
 Plane	Bidang
 Play	Putar
 Play a sound	Putar suara
@@ -857,10 +896,13 @@ Polygon	Poligon
 Position	Posisi
 Precision	Presisi
 Preferences	Preferensi
+Prefix	Awalan
+Preset	Prasetel
 Pressed	Ditekan
 Pressed by sliding in	Ditekan dengan menggeser masuk
 Pressed texture	Tekstur saat ditekan
 Pressure	Tekanan
+Previous	Sebelumnya
 Prism	Prisma
 Project	Proyek
 Project name	Nama proyek
@@ -899,6 +941,8 @@ Redo	Ulangi
 ReflectionProbe Cluster	Kluster ReflectionProbe
 Reflections	Pantulan
 Reinhard	Reinhard
+Relative layer	Lapisan relatif
+Relative pivot	Poros relatif
 Release	Pelepasan
 Remembers	Mengingat
 Remove	Hapus
@@ -941,6 +985,7 @@ Roughness	Kekasaran
 Round	Bulat
 Row	Baris
 Rows	Baris
+Runs	Berjalan
 SDFGI Cascades	Kaskade SDFGI
 SDFGI Probes	Probe SDFGI
 SMAA (Average)	SMAA (Rata-rata)
@@ -983,6 +1028,9 @@ Segments	Segmen
 Select a node beside the player to key it	Pilih node di samping pemutar untuk memberinya kunci
 Select a node to write its script	Pilih node untuk menulis skripnya
 Select a node, put the playhead on a moment and press Add key	Pilih node, letakkan playhead pada suatu momen, lalu tekan Tambah kunci
+Select on focus	Pilih saat fokus
+Selectable	Dapat dipilih
+Selected	Terpilih
 Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Several, over two values	Beberapa, menurut dua nilai
@@ -997,12 +1045,14 @@ Shadows Only	Bayangan saja
 Shake the gamepads, or one of them	Menggetarkan gamepad, atau salah satunya
 Shape	Bentuk
 Shape keys	Kunci bentuk
+Share of room	Bagian ruang
 Sharp	Tajam
 Shift time	Waktu pindah
 Show	Tampilkan
 Show Active Only	Tampilkan yang aktif saja
 Show Always	Selalu tampilkan
 Show Never	Jangan pernah tampilkan
+Show, hide, capture or confine the pointer	Menampilkan, menyembunyikan, menangkap, atau mengurung penunjuk
 Shows more	Menampilkan lebih banyak
 Shrinks	Menyusut
 Signal	Sinyal
@@ -1014,6 +1064,7 @@ Size at the end	Ukuran di akhir
 Size over life	Ukuran selama hidup
 Skid marks	Bekas selip
 Skip parent	Lewati induk
+Skipped lines	Baris dilewati
 Sky Only	Langit saja
 SliderJoint	SliderJoint
 Slow at both ends	Lambat di kedua ujung
@@ -1029,6 +1080,7 @@ Soft edges	Tepi lembut
 Softness	Kelembutan
 Solid	Padat
 Solids	Benda padat
+Sort by height	Urutkan menurut tinggi
 Sound	Suara
 Sound file	Berkas suara
 Source code	Kode sumber
@@ -1063,6 +1115,7 @@ Static	Statis
 Steepest	Paling curam
 Steering	Kemudi
 Steers	Membelok
+Step	Langkah
 Step into	Masuk ke fungsi
 Step out	Keluar dari fungsi
 Step over	Lewati pemanggilan
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Menghentikan suara dengan perlahan
 Stop listening to it	Berhenti mendengarkannya
 Stop only when	Berhenti hanya jika
 Stopped at line {}	Berhenti di baris {}
+Stops the mouse	Menghentikan tetikus
 Straight	Lurus
 Straighten	Luruskan
 Stream	Aliran
@@ -1084,6 +1138,7 @@ Sub Thread	Sub thread
 Subdivide	Bagi
 Subtract	Kurangi
 Subtraction	Pengurangan
+Suffix	Akhiran
 Surface	Permukaan
 Surround	Surround
 Suspension	Suspensi
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Sudut dengan kosinus ini
 The angle that has this sine	Sudut dengan sinus ini
 The bus another one goes into	Bus yang dimasuki bus lain
 The cell a place is in	Sel tempat suatu titik berada
+The control under the pointer	Kontrol di bawah penunjuk
+The control with the keyboard	Kontrol yang memegang papan ketik
 The cosine	Kosinus
 The engine calls	Mesin memanggil
 The exponential	Eksponensial
@@ -1148,6 +1205,8 @@ The place that far along a path	Tempat sejauh itu di sepanjang jalur
 The player could not be downloaded: {}	Pemutar tidak dapat diunduh: {}
 The player is missing: {}	Pemutar hilang: {}
 The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi
+The pointer comes over this control	Penunjuk masuk ke kontrol ini
+The pointer leaves this control	Penunjuk meninggalkan kontrol ini
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
 The project has no files of this kind	Proyek tidak punya berkas jenis ini
@@ -1178,6 +1237,8 @@ There is no node to paste	Tidak ada node untuk ditempel
 Thickness	Ketebalan
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
+This control loses the keyboard	Kontrol ini kehilangan papan ketik
+This control takes the keyboard	Kontrol ini mendapat papan ketik
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
 This folder has no project with a main scene	Folder ini tidak berisi proyek dengan adegan utama
 This game has joined the host	Game ini telah bergabung dengan tuan rumah
@@ -1205,9 +1266,12 @@ Tint	Rona
 Title	Judul
 Title when folded	Judul saat dilipat
 To	Ke
+To the left	Ke kiri
+To the right	Ke kanan
 To the sides	Ke samping
 Toggle	Alihkan
 Tone curve	Kurva nada
+Tooltip	Keterangan alat
 Top	Atas
 Top Left	Kiri atas
 Top Right	Kanan atas
@@ -1227,6 +1291,7 @@ Trail	Jejak
 Trail time (s)	Waktu jejak (d)
 Trails	Jejak
 Transform	Transformasi
+Translate	Terjemahkan
 Translations	Terjemahan
 Transparency	Transparansi
 Travel	Jarak gerak
@@ -1248,6 +1313,7 @@ Turns with the path	Berputar mengikuti jalur
 Twist	Puntir
 Two numbers	Dua angka
 Uncontrolled	Tidak terkendali
+Under the minimum	Di bawah minimum
 Under the pointer	Di bawah penunjuk
 Undo	Urungkan
 Unexpected character {}	Karakter tak terduga {}
@@ -1261,6 +1327,7 @@ Until ready	Sampai siap
 Untitled	Tanpa judul
 Untitled scene	Adegan tanpa judul
 Up to	Hingga
+Uppercase	Huruf besar
 Upright	Tegak
 Upwards	Tegak
 Use Add node to start building your game.	Gunakan Tambah node untuk mulai membangun game Anda.
@@ -1269,17 +1336,21 @@ VCenter Wide	Tengah vertikal lebar
 Value	Nilai
 Vanishes	Menghilang
 Variables	Variabel
+Variation	Varian
 Vehicle	Kendaraan
 Velocity	Kecepatan
 Version {}	Versi {}
 Vertical	Vertikal
 Vertical Resize	Ubah ukuran vertikal
 Vertical Split	Pisah vertikal
+Vertical growth	Tumbuh tegak
 Very fine	Sangat halus
 View	Tampilan
 View Depth	Kedalaman tampilan
 Viewport	Viewport
 Visible	Terlihat
+Visible letters	Huruf terlihat
+Visible part	Bagian terlihat
 Volume	Volume
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisi VoxelGI
@@ -1323,6 +1394,7 @@ Whether there is a node there	Apakah ada node di sana
 Which node	Node yang mana
 Which way the surface faces	Arah hadap permukaan
 While playing, {}	Saat memutar, {}
+Whole numbers	Bilangan bulat
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi
 Wind	Angin
@@ -1331,12 +1403,14 @@ Window controls	Kontrol jendela
 Windowed	Dalam jendela
 Wireframe	Kerangka kawat
 With the keyboard	Dengan papan ketik
+Without effect yet	Belum berpengaruh
 Without sky	Tanpa langit
 Word	Kata
 Word (Smart)	Kata (Pintar)
 Word Ellipsis	Elipsis kata
 Word Ellipsis (6+ Characters)	Elipsis kata (6+ Karakter)
 Word Ellipsis (Always)	Elipsis kata (Selalu)
+Word wrap	Bungkus kata
 Words	Kata
 World (Global)	Dunia (Global)
 Wrap	Bungkus

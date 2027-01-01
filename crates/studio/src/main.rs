@@ -39,6 +39,7 @@ mod live;
 mod looks;
 mod menu;
 mod models;
+mod named;
 mod physical;
 mod picker;
 mod pickers;

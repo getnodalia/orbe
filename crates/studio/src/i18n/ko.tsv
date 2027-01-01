@@ -82,6 +82,7 @@ Air	공기
 Air drag	공기 저항
 Align	정렬
 Align to Velocity	속도에 맞춤
+Alignment	정렬
 All	전체
 All at once	한꺼번에
 All of it blocks	전체가 막음
@@ -150,7 +151,10 @@ Bass	저음
 Before every physics step	모든 물리 단계 전
 Begin	시작
 Begin to End	시작에서 끝으로
+Behaviour	동작
+Behind parent	부모 뒤
 Behind walls	벽 뒤
+Below	아래
 Bend	구부리기
 Bends towards	굽히는 방향
 Bevel	베벨
@@ -234,6 +238,7 @@ Centred and expand	가운데 정렬 후 확장
 Change a property of a node	노드의 속성 변경
 Change a setting of the custom material of a node	노드의 사용자 재질 설정 바꾸기
 Change the game's language	게임 언어 바꾸기
+Change the shape of the pointer	포인터 모양 바꾸기
 Changes (1/s)	변화 (1/s)
 Character	문자
 Characters After Shaping	형성 후 문자
@@ -249,6 +254,8 @@ Clamp to Edge	가장자리에 고정
 Click	클릭
 Clip + Draw	자르기 + 그리기
 Clip Only	자르기만
+Clip contents	내용 자르기
+Clip the text	텍스트 자르기
 Clockwise	시계 방향
 Clockwise and Counter Clockwise	시계 방향 및 반시계 방향
 Close	닫기
@@ -293,6 +300,7 @@ Cross	십자
 Cross-fade (s)	크로스페이드(초)
 Cube	큐브
 Cubic	3차
+Cursor	커서
 Curve graph	곡선 그래프
 Curves	곡선
 Custom	사용자 지정
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	가장자리
 Edit	편집
 Edit script	스크립트 편집
+Editable	편집 가능
 Elastic	탄성
 Ellipsis	생략 부호
 Ellipsis (6+ Characters)	생략 부호 (6자 이상)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	배타적 전체 화면
 Expand	확장
 Expected {}	{} 예상됨
 Expo	지수
+Exponential	지수
 Export	내보내기
 Export for {}	{}용으로 내보내기
 Export game	게임 내보내기
@@ -434,6 +444,7 @@ Fixed	고정
 Fixed Top Left	왼쪽 위 고정
 Fixed edges	고정 가장자리
 Flash	번쩍임
+Flat	평면
 Flies outwards	바깥으로 날아감
 Flip horizontally	가로로 뒤집기
 Flip vertically	세로로 뒤집기
@@ -441,6 +452,7 @@ Floating	떠 있음
 Floats	떠다님
 Floor hold	바닥에서 유지
 Floor {}	{}층
+Focus	포커스
 Following	따라가는 중
 Following a path	경로를 따라가기
 Follows	따라갈 대상
@@ -483,6 +495,7 @@ Gap across	가로 간격
 Gap down	세로 간격
 Gears	기어
 General	일반
+Give the keyboard to a control	컨트롤에 키보드 넘기기
 Give the layer a texture or a colour in the inspector	인스펙터에서 레이어에 텍스처나 색을 지정하세요
 Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
 Gives every point handles to shape the curve with; a double click does it with one	모든 점에 곡선을 다듬는 핸들을 붙입니다. 두 번 클릭하면 한 점에만 붙습니다
@@ -525,14 +538,17 @@ High pass	하이 패스
 HingeJoint	HingeJoint
 Hint	힌트
 Hologram	홀로그램
+Horizontal	가로
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
+Horizontal growth	가로 늘어남
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
 Hot air	뜨거운 공기
 How big the screen of the game is	게임 화면의 크기
 How far along a path the nearest place is	가장 가까운 위치까지 경로를 따라간 거리
 How far from zero	0에서 떨어진 거리
 How far one is from the other	둘 사이의 거리
+How far the mouse has gone	마우스가 움직인 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
 How long a path is	경로의 길이
@@ -548,10 +564,13 @@ Hue turn	색조 회전
 Humanoid	휴머노이드
 I-Beam	I-빔
 Icon	아이콘
+Icon alignment	아이콘 위치
+Icon fills	아이콘 채우기
 Idle	대기
 Idle rpm	공회전 수
 Ignore	무시
 Ignore Size	크기 무시
+Ignores it	무시함
 Ignores the light	빛 무시
 Image	이미지
 Image offset	이미지 오프셋
@@ -559,6 +578,7 @@ Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴
+In its container	컨테이너 안에서
 In layers	속한 레이어
 In other windows	다른 창에서는
 InOut	들어옴-나감
@@ -605,6 +625,7 @@ Keeps its size	크기를 유지함
 Keeps shape	모양 유지
 Keeps step	걸음 맞추기
 Kept between two; between 0 and 1 when they are not given	두 값 사이로 제한, 지정하지 않으면 0~1
+Keyboard focus	키보드 포커스
 Keyboard shortcuts	키보드 단축키
 Kind	종류
 Kinematic	키네마틱
@@ -613,6 +634,7 @@ Last frame	마지막 프레임
 Lava	용암
 Layer	레이어
 Layers	레이어
+Layout	레이아웃
 Leave the network game	네트워크 게임 나가기
 Leaves a trail	궤적 남기기
 Leaves in the wind	바람에 날리는 잎
@@ -626,6 +648,7 @@ Left to Right	왼쪽에서 오른쪽
 Left-to-Right	왼쪽에서 오른쪽
 Length	길이
 Let a held game go on	멈춘 게임 계속하기
+Lets it through	통과시킴
 Letter size	글자 크기
 Level	수평
 Lifetime	수명
@@ -651,6 +674,7 @@ Listen to a signal of a node	노드의 시그널 듣기
 Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
 Logarithmic	로그
+Longest text	최대 글자 수
 Look	시선
 Look at what is picked	선택한 것 보기
 Looks	보기
@@ -675,6 +699,7 @@ Material	재질
 Maximize	최대화
 Maximize First	먼저 최대화
 Maximized	최대화됨
+Maximum	최댓값
 Medium	중간
 Mesh	메시
 Message	메시지
@@ -685,6 +710,8 @@ Middle	가운데
 Middle tones	중음
 Minimize	최소화
 Minimized	최소화됨
+Minimum	최솟값
+Minimum size	최소 크기
 Mirror	거울
 Mirror Clamp to Edge	거울 가장자리 고정
 Mirror the scene	장면 비추기
@@ -696,8 +723,10 @@ Mixer	믹서
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
 Most at once	동시 최대
+Most lines	최대 줄 수
 Motion Vectors	모션 벡터
 Motor	모터
+Mouse	마우스
 Move	이동
 Move (V)	이동 (V)
 Move a character, sliding along walls	캐릭터를 벽을 따라 미끄러지며 이동
@@ -729,6 +758,7 @@ New action	새 동작
 New piece	새 조각
 New scene based on this one	이것을 기반으로 한 새 씬
 New script	새 스크립트
+Next	다음
 Next Frame	다음 프레임
 Night	밤
 No animation	애니메이션 없음
@@ -756,6 +786,7 @@ OK button	확인 버튼
 Occlusion Culling Buffer	오클루전 컬링 버퍼
 Off	끔
 Offset	오프셋
+Offsets	오프셋
 OmniLight3D Cluster	OmniLight3D 클러스터
 On	켬
 On Hover	마우스 올렸을 때
@@ -791,6 +822,7 @@ Open the mixer	믹서 열기
 Opened {}	{} 열림
 Orbe scene	Orbe 씬
 Orbit (turns/s)	궤도 (회전/초)
+Order	순서
 Oriented	방향 지정
 Orthogonal	직교
 Orthogonal (Fast)	직교 (빠름)
@@ -801,11 +833,14 @@ Outer radius	바깥 반지름
 Outline	윤곽선
 Output	출력
 Overdraw	오버드로
+Overflow	넘침
 Overlay	오버레이
+Own tint	자체 색조
 PCF13 (Slow)	PCF13 (느림)
 PCF5 (Average)	PCF5 (보통)
 PSSM 2 Splits (Average)	PSSM 2분할 (보통)
 PSSM 4 Splits (Slow)	PSSM 4분할 (느림)
+Page	페이지
 Paint (B)	페인트 (B)
 Paint tiles	타일 칠하기
 Painting with the layer's colour	레이어 색상으로 칠하기
@@ -820,6 +855,8 @@ Pass (Propagate Up)	통과 (위로 전파)
 Pass through	통과
 Passes by	통과
 Password	비밀번호
+Password character	비밀번호 문자
+Past the maximum	최댓값 초과
 Paste inside	안에 붙여넣기
 Path	경로
 Pausable	일시 정지 가능
@@ -837,9 +874,11 @@ Pick with a box in 3D	3D에서 상자로 선택
 Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
+Pivot	기준점
 Pixels	픽셀
 Place	위치
 Placed at	위치
+Placeholder	안내 텍스트
 Plane	평면
 Play	재생
 Play a sound	소리 재생
@@ -857,10 +896,13 @@ Polygon	다각형
 Position	위치
 Precision	정밀도
 Preferences	환경설정
+Prefix	접두사
+Preset	프리셋
 Pressed	눌림
 Pressed by sliding in	밀어 들어오면 눌림
 Pressed texture	눌렸을 때 텍스처
 Pressure	압력
+Previous	이전
 Prism	각기둥
 Project	프로젝트
 Project name	프로젝트 이름
@@ -899,6 +941,8 @@ Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
 Reflections	반사
 Reinhard	Reinhard
+Relative layer	상대 레이어
+Relative pivot	상대 기준점
 Release	릴리스
 Remembers	기억함
 Remove	제거
@@ -941,6 +985,7 @@ Roughness	거칠기
 Round	둥글게
 Row	행
 Rows	행
+Runs	실행 조건
 SDFGI Cascades	SDFGI 캐스케이드
 SDFGI Probes	SDFGI 프로브
 SMAA (Average)	SMAA (보통)
@@ -983,6 +1028,9 @@ Segments	세그먼트
 Select a node beside the player to key it	재생기 옆의 노드를 선택해 키를 지정하세요
 Select a node to write its script	스크립트를 작성할 노드를 선택하세요
 Select a node, put the playhead on a moment and press Add key	노드를 선택하고, 재생 헤드를 특정 시점에 두고 키 추가를 누르세요
+Select on focus	포커스 시 선택
+Selectable	선택 가능
+Selected	선택됨
 Self	자기 자신
 Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
 Several, over two values	두 값에 따라 여러 개
@@ -997,12 +1045,14 @@ Shadows Only	그림자만
 Shake the gamepads, or one of them	게임패드 전부 또는 하나를 진동시킵니다
 Shape	형태
 Shape keys	셰이프 키
+Share of room	공간 비율
 Sharp	날카롭게
 Shift time	변속 시간
 Show	표시
 Show Active Only	활성 항목만 표시
 Show Always	항상 표시
 Show Never	표시 안 함
+Show, hide, capture or confine the pointer	포인터 표시, 숨김, 잡기 또는 가두기
 Shows more	더 많이 보여 줌
 Shrinks	수축
 Signal	시그널
@@ -1014,6 +1064,7 @@ Size at the end	끝에서 크기
 Size over life	수명 동안의 크기
 Skid marks	스키드 마크
 Skip parent	부모 건너뛰기
+Skipped lines	건너뛴 줄
 Sky Only	하늘만
 SliderJoint	SliderJoint
 Slow at both ends	양 끝에서 느리게
@@ -1029,6 +1080,7 @@ Soft edges	부드러운 가장자리
 Softness	부드러움
 Solid	솔리드
 Solids	솔리드
+Sort by height	높이순 정렬
 Sound	소리
 Sound file	사운드 파일
 Source code	소스 코드
@@ -1063,6 +1115,7 @@ Static	정적
 Steepest	가장 가파름
 Steering	조향
 Steers	조향 바퀴
+Step	단계
 Step into	함수로 들어가기
 Step out	함수에서 나가기
 Step over	호출 건너뛰기
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	소리를 서서히 끄기
 Stop listening to it	듣기 중지
 Stop only when	다음일 때만 멈춤
 Stopped at line {}	{}번째 줄에서 멈춤
+Stops the mouse	마우스를 막음
 Straight	직선
 Straighten	펴기
 Stream	스트림
@@ -1084,6 +1138,7 @@ Sub Thread	하위 스레드
 Subdivide	세분화
 Subtract	빼기
 Subtraction	빼기
+Suffix	접미사
 Surface	표면
 Surround	서라운드
 Suspension	서스펜션
@@ -1111,6 +1166,8 @@ The angle that has this cosine	이 코사인을 가진 각도
 The angle that has this sine	이 사인을 가진 각도
 The bus another one goes into	다른 버스가 들어가는 버스
 The cell a place is in	어떤 위치가 속한 칸
+The control under the pointer	포인터 아래의 컨트롤
+The control with the keyboard	키보드를 가진 컨트롤
 The cosine	코사인
 The engine calls	엔진이 호출함
 The exponential	지수 함수
@@ -1148,6 +1205,8 @@ The place that far along a path	경로를 그만큼 따라간 위치
 The player could not be downloaded: {}	플레이어를 내려받지 못했습니다: {}
 The player is missing: {}	재생기가 없습니다: {}
 The player that arrived is damaged; try again	플레이어가 손상된 채 도착했습니다. 다시 시도하세요
+The pointer comes over this control	포인터가 이 컨트롤에 들어옴
+The pointer leaves this control	포인터가 이 컨트롤을 떠남
 The project file keeps its name	프로젝트 파일은 이름을 유지함
 The project file stays where it is	프로젝트 파일은 제자리에 남음
 The project has no files of this kind	프로젝트에 이 종류의 파일이 없습니다
@@ -1178,6 +1237,8 @@ There is no node to paste	붙여넣을 노드가 없습니다
 Thickness	두께
 This button is pressed	이 버튼이 눌림
 This button is switched	이 버튼이 전환됨
+This control loses the keyboard	이 컨트롤이 키보드를 잃음
+This control takes the keyboard	이 컨트롤이 키보드를 받음
 This folder has more files than are shown	이 폴더에는 표시된 것보다 파일이 많습니다
 This folder has no project with a main scene	이 폴더에는 메인 장면이 있는 프로젝트가 없습니다
 This game has joined the host	이 게임이 호스트에 참가함
@@ -1205,9 +1266,12 @@ Tint	틴트
 Title	제목
 Title when folded	접었을 때 제목
 To	대상
+To the left	왼쪽으로
+To the right	오른쪽으로
 To the sides	좌우로
 Toggle	전환
 Tone curve	톤 커브
+Tooltip	도움말 풍선
 Top	위
 Top Left	왼쪽 위
 Top Right	오른쪽 위
@@ -1227,6 +1291,7 @@ Trail	궤적
 Trail time (s)	궤적 시간 (초)
 Trails	궤적
 Transform	변형
+Translate	번역
 Translations	번역
 Transparency	투명도
 Travel	이동 거리
@@ -1248,6 +1313,7 @@ Turns with the path	경로를 따라 회전
 Twist	비틀기
 Two numbers	숫자 두 개
 Uncontrolled	제어되지 않음
+Under the minimum	최솟값 미만
 Under the pointer	포인터 아래
 Undo	실행 취소
 Unexpected character {}	예기치 않은 문자 {}
@@ -1261,6 +1327,7 @@ Until ready	준비될 때까지
 Untitled	제목 없음
 Untitled scene	제목 없는 씬
 Up to	최대 거리
+Uppercase	대문자
 Upright	똑바로
 Upwards	세로
 Use Add node to start building your game.	'노드 추가'를 사용해 게임 만들기를 시작하세요.
@@ -1269,17 +1336,21 @@ VCenter Wide	세로 가운데 넓게
 Value	값
 Vanishes	사라짐
 Variables	변수
+Variation	변형
 Vehicle	차량
 Velocity	속도
 Version {}	버전 {}
 Vertical	세로
 Vertical Resize	세로 크기 조절
 Vertical Split	세로 분할
+Vertical growth	세로 늘어남
 Very fine	매우 세밀
 View	보기
 View Depth	뷰 깊이
 Viewport	뷰포트
 Visible	보임
+Visible letters	보이는 글자
+Visible part	보이는 부분
 Volume	볼륨
 VoxelGI Albedo	VoxelGI 알베도
 VoxelGI Emission	VoxelGI 방출
@@ -1323,6 +1394,7 @@ Whether there is a node there	그곳에 노드가 있는지 여부
 Which node	어느 노드
 Which way the surface faces	표면이 향하는 방향
 While playing, {}	재생 중, {}
+Whole numbers	정수만
 Width	너비
 Width Controls Height	너비가 높이를 제어
 Wind	바람
@@ -1331,12 +1403,14 @@ Window controls	창 컨트롤
 Windowed	창 모드
 Wireframe	와이어프레임
 With the keyboard	키보드 사용 중
+Without effect yet	아직 효과 없음
 Without sky	하늘 제외
 Word	단어
 Word (Smart)	단어 (스마트)
 Word Ellipsis	단어 생략 부호
 Word Ellipsis (6+ Characters)	단어 생략 부호 (6자 이상)
 Word Ellipsis (Always)	단어 생략 부호 (항상)
+Word wrap	줄 바꿈
 Words	단어
 World (Global)	월드 (전역)
 Wrap	줄 바꿈

@@ -82,6 +82,7 @@ Air	Luft
 Air drag	Luftmotstånd
 Align	Justera
 Align to Velocity	Justera efter hastighet
+Alignment	Justering
 All	Alla
 All at once	Alla på en gång
 All of it blocks	Hela rutan blockerar
@@ -150,7 +151,10 @@ Bass	Bas
 Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
+Behaviour	Beteende
+Behind parent	Bakom förälder
 Behind walls	Bakom väggar
+Below	Nedanför
 Bend	Böj
 Bends towards	Böjs mot
 Bevel	Fas
@@ -234,6 +238,7 @@ Centred and expand	Centrerad och expandera
 Change a property of a node	Ändra en egenskap hos en nod
 Change a setting of the custom material of a node	Ändra en inställning i en nods eget material
 Change the game's language	Byt spelets språk
+Change the shape of the pointer	Ändrar pekarens form
 Changes (1/s)	Ändringar (1/s)
 Character	Karaktär
 Characters After Shaping	Tecken efter formning
@@ -249,6 +254,8 @@ Clamp to Edge	Fäst vid kant
 Click	Klick
 Clip + Draw	Klipp + rita
 Clip Only	Endast klipp
+Clip contents	Beskär innehåll
+Clip the text	Klipp texten
 Clockwise	Medsols
 Clockwise and Counter Clockwise	Medsols och motsols
 Close	Stäng
@@ -293,6 +300,7 @@ Cross	Kors
 Cross-fade (s)	Övertoning (s)
 Cube	Kub
 Cubic	Kubisk
+Cursor	Pekare
 Curve graph	Kurvdiagram
 Curves	Kurvor
 Custom	Anpassad
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Kanter
 Edit	Redigera
 Edit script	Redigera skript
+Editable	Redigerbar
 Elastic	Elastisk
 Ellipsis	Ellips
 Ellipsis (6+ Characters)	Ellips (från 6 tecken)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Exklusiv helskärm
 Expand	Expandera
 Expected {}	Förväntade {}
 Expo	Exponentiell
+Exponential	Exponentiell
 Export	Exportera
 Export for {}	Exportera för {}
 Export game	Exportera spel
@@ -434,6 +444,7 @@ Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
 Fixed edges	Fasta kanter
 Flash	Blixt
+Flat	Platt
 Flies outwards	Flyger utåt
 Flip horizontally	Vänd horisontellt
 Flip vertically	Vänd vertikalt
@@ -441,6 +452,7 @@ Floating	Flytande
 Floats	Flyter
 Floor hold	Håll kvar på marken
 Floor {}	Våning {}
+Focus	Fokus
 Following	Följer
 Following a path	Följer en väg
 Follows	Följer
@@ -483,6 +495,7 @@ Gap across	Vågrätt avstånd
 Gap down	Lodrätt avstånd
 Gears	Växlar
 General	Allmänt
+Give the keyboard to a control	Ger tangentbordet till en kontroll
 Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
 Give the signal and the function a name	Ge signalen och funktionen ett namn
 Gives every point handles to shape the curve with; a double click does it with one	Ger varje punkt handtag för att forma kurvan; ett dubbelklick gör det för en
@@ -525,14 +538,17 @@ High pass	Högpass
 HingeJoint	HingeJoint
 Hint	Ledtext
 Hologram	Hologram
+Horizontal	Vågrätt
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
+Horizontal growth	Växer på bredden
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
 Hot air	Het luft
 How big the screen of the game is	Hur stor spelets skärm är
 How far along a path the nearest place is	Hur långt längs en bana den närmaste platsen är
 How far from zero	Hur långt från noll
 How far one is from the other	Hur långt den ena är från den andra
+How far the mouse has gone	Hur långt musen har rört sig
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
 How far the surface goes from its place	Hur långt ytan går från sin plats
 How long a path is	Hur lång en bana är
@@ -548,10 +564,13 @@ Hue turn	Nyansvridning
 Humanoid	Humanoid
 I-Beam	Textmarkör
 Icon	Ikon
+Icon alignment	Ikonens sida
+Icon fills	Ikonen fyller
 Idle	Vilande
 Idle rpm	Tomgångsvarv
 Ignore	Ignorera
 Ignore Size	Ignorera storlek
+Ignores it	Struntar i den
 Ignores the light	Ignorerar ljuset
 Image	Bild
 Image offset	Förskjutning av bild
@@ -559,6 +578,7 @@ Image tiling	Upprepning av bild
 Immediate	Omedelbar
 Imported {}	Importerade {}
 In	In
+In its container	I sin behållare
 In layers	I lagren
 In other windows	I andra fönster
 InOut	InOut
@@ -605,6 +625,7 @@ Keeps its size	Behåller sin storlek
 Keeps shape	Håller formen
 Keeps step	Håller takten
 Kept between two; between 0 and 1 when they are not given	Hålls mellan två; mellan 0 och 1 när de inte anges
+Keyboard focus	Tangentbordsfokus
 Keyboard shortcuts	Kortkommandon
 Kind	Typ
 Kinematic	Kinematisk
@@ -613,6 +634,7 @@ Last frame	Sista bildrutan
 Lava	Lava
 Layer	Lager
 Layers	Lager
+Layout	Layout
 Leave the network game	Lämna nätverksspelet
 Leaves a trail	Lämnar ett spår
 Leaves in the wind	Löv i vinden
@@ -626,6 +648,7 @@ Left to Right	Vänster till höger
 Left-to-Right	Vänster-till-höger
 Length	Längd
 Let a held game go on	Låt ett stoppat spel fortsätta
+Lets it through	Släpper igenom den
 Letter size	Bokstavsstorlek
 Level	Vågrät
 Lifetime	Livslängd
@@ -651,6 +674,7 @@ Listen to a signal of a node	Lyssna på en signal från en nod
 Loading banner	Laddningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Longest text	Längsta text
 Look	Blick
 Look at what is picked	Titta på det valda
 Looks	Ser
@@ -675,6 +699,7 @@ Material	Material
 Maximize	Maximera
 Maximize First	Maximera först
 Maximized	Maximerad
+Maximum	Högst
 Medium	Medel
 Mesh	Mesh
 Message	Meddelande
@@ -685,6 +710,8 @@ Middle	Mitten
 Middle tones	Mellanregister
 Minimize	Minimera
 Minimized	Minimerad
+Minimum	Minst
+Minimum size	Minsta storlek
 Mirror	Spegel
 Mirror Clamp to Edge	Spegel med kant-klämning
 Mirror the scene	Spegla scenen
@@ -696,8 +723,10 @@ Mixer	Mixer
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
 Most at once	Högst samtidigt
+Most lines	Flest rader
 Motion Vectors	Rörelsevektorer
 Motor	Motor
+Mouse	Mus
 Move	Flytta
 Move (V)	Flytta (V)
 Move a character, sliding along walls	Flytta en karaktär och glid längs väggar
@@ -729,6 +758,7 @@ New action	Ny åtgärd
 New piece	Ny bit
 New scene based on this one	Ny scen baserad på den här
 New script	Nytt skript
+Next	Nästa
 Next Frame	Nästa bildruta
 Night	Natt
 No animation	Ingen animation
@@ -756,6 +786,7 @@ OK button	OK-knapp
 Occlusion Culling Buffer	Ocklusionsbuffer
 Off	Av
 Offset	Förskjutning
+Offsets	Förskjutningar
 OmniLight3D Cluster	OmniLight3D-kluster
 On	På
 On Hover	Vid hovring
@@ -791,6 +822,7 @@ Open the mixer	Öppna mixern
 Opened {}	Öppnade {}
 Orbe scene	Orbe-scen
 Orbit (turns/s)	Omlopp (varv/s)
+Order	Ordning
 Oriented	Orienterad
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (snabb)
@@ -801,11 +833,14 @@ Outer radius	Yttre radie
 Outline	Kontur
 Output	Utdata
 Overdraw	Överritning
+Overflow	Överflöd
 Overlay	Överlägg
+Own tint	Egen nyans
 PCF13 (Slow)	PCF13 (långsam)
 PCF5 (Average)	PCF5 (medel)
 PSSM 2 Splits (Average)	PSSM 2 delningar (medel)
 PSSM 4 Splits (Slow)	PSSM 4 delningar (långsam)
+Page	Sida
 Paint (B)	Måla (B)
 Paint tiles	Måla kakel
 Painting with the layer's colour	Målar med lagrets färg
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Passera (förmedla uppåt)
 Pass through	Passera igenom
 Passes by	Går igenom
 Password	Lösenord
+Password character	Lösenordstecken
+Past the maximum	Över högsta
 Paste inside	Klistra in i
 Path	Sökväg
 Pausable	Kan pausas
@@ -837,9 +874,11 @@ Pick with a box in 3D	Välj med en ram i 3D
 Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
+Pivot	Vridpunkt
 Pixels	Pixlar
 Place	Plats
 Placed at	Placerad vid
+Placeholder	Platshållare
 Plane	Plan
 Play	Spela
 Play a sound	Spela upp ett ljud
@@ -857,10 +896,13 @@ Polygon	Polygon
 Position	Position
 Precision	Precision
 Preferences	Inställningar
+Prefix	Prefix
+Preset	Förval
 Pressed	Nedtryckt
 Pressed by sliding in	Trycks när fingret glider in
 Pressed texture	Nedtryckt textur
 Pressure	Tryck
+Previous	Föregående
 Prism	Prisma
 Project	Projekt
 Project name	Projektnamn
@@ -899,6 +941,8 @@ Redo	Gör om
 ReflectionProbe Cluster	ReflectionProbe-kluster
 Reflections	Reflektioner
 Reinhard	Reinhard
+Relative layer	Relativt lager
+Relative pivot	Relativ vridpunkt
 Release	Utklingning
 Remembers	Minns
 Remove	Ta bort
@@ -941,6 +985,7 @@ Roughness	Råhet
 Round	Rund
 Row	Rad
 Rows	Rader
+Runs	Körs
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-sonder
 SMAA (Average)	SMAA (medel)
@@ -983,6 +1028,9 @@ Segments	Segment
 Select a node beside the player to key it	Välj en nod bredvid spelaren för att sätta en nyckel
 Select a node to write its script	Välj en nod för att skriva dess skript
 Select a node, put the playhead on a moment and press Add key	Välj en nod, placera uppspelningshuvudet på ett ögonblick och tryck på Lägg till nyckel
+Select on focus	Markera vid fokus
+Selectable	Markerbar
+Selected	Vald
 Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
 Several, over two values	Flera, efter två värden
@@ -997,12 +1045,14 @@ Shadows Only	Endast skuggor
 Shake the gamepads, or one of them	Får handkontrollerna, eller en av dem, att vibrera
 Shape	Form
 Shape keys	Formnycklar
+Share of room	Andel av utrymmet
 Sharp	Skarp
 Shift time	Växlingstid
 Show	Visa
 Show Active Only	Visa endast aktiva
 Show Always	Visa alltid
 Show Never	Visa aldrig
+Show, hide, capture or confine the pointer	Visar, döljer, fångar eller stänger in pekaren
 Shows more	Visar mer
 Shrinks	Krymper
 Signal	Signal
@@ -1014,6 +1064,7 @@ Size at the end	Storlek i slutet
 Size over life	Storlek under livstiden
 Skid marks	Bromsspår
 Skip parent	Hoppa över förälder
+Skipped lines	Överhoppade rader
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
 Slow at both ends	Långsam i båda ändar
@@ -1029,6 +1080,7 @@ Soft edges	Mjuka kanter
 Softness	Mjukhet
 Solid	Fast
 Solids	Fasta ämnen
+Sort by height	Sortera efter höjd
 Sound	Ljud
 Sound file	Ljudfil
 Source code	Källkod
@@ -1063,6 +1115,7 @@ Static	Statisk
 Steepest	Brantast
 Steering	Styrning
 Steers	Svänger
+Step	Steg
 Step into	Gå in i funktionen
 Step out	Gå ut ur funktionen
 Step over	Hoppa över anropet
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Stoppa ett ljud som tonar ut
 Stop listening to it	Sluta lyssna på den
 Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
+Stops the mouse	Stoppar musen
 Straight	Rak
 Straighten	Räta ut
 Stream	Ström
@@ -1084,6 +1138,7 @@ Sub Thread	Underordnad tråd
 Subdivide	Dela upp
 Subtract	Subtrahera
 Subtraction	Subtraktion
+Suffix	Suffix
 Surface	Yta
 Surround	Omgivning
 Suspension	Fjädring
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Vinkeln med denna cosinus
 The angle that has this sine	Vinkeln med denna sinus
 The bus another one goes into	Bussen som en annan går in i
 The cell a place is in	Cellen som en plats är i
+The control under the pointer	Kontrollen under pekaren
+The control with the keyboard	Kontrollen med tangentbordet
 The cosine	Cosinus
 The engine calls	Motorn anropar
 The exponential	Exponentialfunktionen
@@ -1148,6 +1205,8 @@ The place that far along a path	Platsen så långt längs en bana
 The player could not be downloaded: {}	Spelaren kunde inte hämtas: {}
 The player is missing: {}	Spelaren saknas: {}
 The player that arrived is damaged; try again	Spelaren kom fram skadad; försök igen
+The pointer comes over this control	Pekaren kommer in över kontrollen
+The pointer leaves this control	Pekaren lämnar kontrollen
 The project file keeps its name	Projektfilen behåller sitt namn
 The project file stays where it is	Projektfilen ligger kvar där den är
 The project has no files of this kind	Projektet har inga filer av det här slaget
@@ -1178,6 +1237,8 @@ There is no node to paste	Det finns ingen nod att klistra in
 Thickness	Tjocklek
 This button is pressed	Den här knappen är nedtryckt
 This button is switched	Den här knappen är påslagen
+This control loses the keyboard	Kontrollen förlorar tangentbordet
+This control takes the keyboard	Kontrollen får tangentbordet
 This folder has more files than are shown	Den här mappen har fler filer än som visas
 This folder has no project with a main scene	Den här mappen har inget projekt med en huvudscen
 This game has joined the host	Det här spelet har anslutit till värden
@@ -1205,9 +1266,12 @@ Tint	Nyans
 Title	Titel
 Title when folded	Rubrik när den är hopfälld
 To	Till
+To the left	Åt vänster
+To the right	Åt höger
 To the sides	Åt sidorna
 Toggle	Växla
 Tone curve	Tonkurva
+Tooltip	Verktygstips
 Top	Topp
 Top Left	Övre vänster
 Top Right	Övre höger
@@ -1227,6 +1291,7 @@ Trail	Spår
 Trail time (s)	Spårets tid (s)
 Trails	Spår
 Transform	Transformera
+Translate	Översätt
 Translations	Översättningar
 Transparency	Genomskinlighet
 Travel	Slaglängd
@@ -1248,6 +1313,7 @@ Turns with the path	Vänder med vägen
 Twist	Vrid
 Two numbers	Två tal
 Uncontrolled	Okontrollerad
+Under the minimum	Under minsta
 Under the pointer	Under pekaren
 Undo	Ångra
 Unexpected character {}	Oväntat tecken {}
@@ -1261,6 +1327,7 @@ Until ready	Tills klar
 Untitled	Namnlös
 Untitled scene	Namnlös scen
 Up to	Upp till
+Uppercase	Versaler
 Upright	Upprätt
 Upwards	Lodrätt
 Use Add node to start building your game.	Använd Lägg till nod för att börja bygga ditt spel.
@@ -1269,17 +1336,21 @@ VCenter Wide	Mitten vertikalt, bred
 Value	Värde
 Vanishes	Försvinner
 Variables	Variabler
+Variation	Variant
 Vehicle	Fordon
 Velocity	Hastighet
 Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Storleksändra vertikalt
 Vertical Split	Vertikal delning
+Vertical growth	Växer på höjden
 Very fine	Mycket fin
 View	Visa
 View Depth	Visningsdjup
 Viewport	Visningsfönster
 Visible	Synlig
+Visible letters	Synliga bokstäver
+Visible part	Synlig del
 Volume	Volym
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
@@ -1323,6 +1394,7 @@ Whether there is a node there	Om det finns en nod där
 Which node	Vilken nod
 Which way the surface faces	Åt vilket håll ytan vetter
 While playing, {}	Under uppspelning, {}
+Whole numbers	Heltal
 Width	Bredd
 Width Controls Height	Bredd styr höjd
 Wind	Vind
@@ -1331,12 +1403,14 @@ Window controls	Fönsterkontroller
 Windowed	Fönsterläge
 Wireframe	Tråd
 With the keyboard	Med tangentbordet
+Without effect yet	Ännu utan verkan
 Without sky	Utan himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ellips efter ord
 Word Ellipsis (6+ Characters)	Ellips efter ord (från 6 tecken)
 Word Ellipsis (Always)	Ellips efter ord (alltid)
+Word wrap	Radbrytning
 Words	Ord
 World (Global)	Världen (global)
 Wrap	Radbrytning

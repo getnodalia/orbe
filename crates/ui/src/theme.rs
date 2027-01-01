@@ -59,6 +59,10 @@ fn names<'a>(tree: &'a SceneTree, h: Handle<Node>, part: Option<&'a str>) -> Vec
     }
     let kind = tree.node(h).map_or("", Node::kind);
     names.extend(orbe_classes::chain(kind).into_iter().map(|c| c.name));
+    // A number is typed in a text field, and looks like one until a theme says otherwise.
+    if let Some(i) = names.iter().position(|n| *n == "SpinBox") {
+        names.insert(i + 1, "LineEdit");
+    }
     names
 }
 
@@ -128,6 +132,18 @@ pub fn font_size(tree: &SceneTree, h: Handle<Node>) -> f32 {
         })
         .unwrap_or(16.0)
         .min(1000.0)
+}
+
+/// The height a theme gives to the letters of a `part` of `h`.
+pub(crate) fn part_font_size(tree: &SceneTree, h: Handle<Node>, part: &str) -> Option<f32> {
+    let size = |v: Option<&Variant>| num(v).filter(|f| *f > 0.0).map(|f| f.min(1000.0));
+    find(tree, h, Some(part), ["font_sizes", "font_size"], |v| {
+        size(Some(v))
+    })
+    .or_else(|| {
+        let mut themes = themes(tree, h).into_iter();
+        themes.find_map(|t| size(t.get("default_font_size")))
+    })
 }
 
 /// The font file a control's text is drawn with: its override, its `font`, or its themes'. `None`

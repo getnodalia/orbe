@@ -12,6 +12,39 @@ fn scene(script: &str) -> SceneTree {
 }
 
 #[test]
+fn the_lowest_priority_goes_first() {
+    let mut t = scene("fn _process(dt) { print(\"root\") }");
+    let root = t.root();
+    for (name, priority) in [("A", 5), ("B", 0), ("C", -1)] {
+        let h = t.add_child(root, name, "Node").unwrap();
+        let script = format!("fn _process(dt) {{ print(\"{name}\") }}");
+        t.set_property(h, "script", Variant::Str(script)).unwrap();
+        t.set_property(h, "process_priority", Variant::Int(priority))
+            .unwrap();
+    }
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.016);
+    let said = |game: &Game| {
+        game.log()
+            .iter()
+            .rev()
+            .take(4)
+            .rev()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(said(&game), ["C", "root", "B", "A"]);
+    for name in ["A", "C"] {
+        let h = game.tree().find(game.tree().root(), name).unwrap();
+        let _ = game
+            .tree_mut()
+            .set_property(h, "process_priority", Variant::Int(0));
+    }
+    game.update(0.016);
+    assert_eq!(said(&game), ["root", "A", "B", "C"]);
+}
+
+#[test]
 fn ready_runs_once_then_process_every_update() {
     let t = scene(
         "let n = 0\nfn _ready() { print(\"ready\") }\n\

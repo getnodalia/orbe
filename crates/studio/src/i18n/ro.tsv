@@ -82,6 +82,7 @@ Air	Aer
 Air drag	Frecarea aerului
 Align	Aliniere
 Align to Velocity	Aliniere la viteză
+Alignment	Aliniere
 All	Toate
 All at once	Toate deodată
 All of it blocks	Blochează toată
@@ -150,7 +151,10 @@ Bass	Joase
 Before every physics step	Înainte de fiecare pas de fizică
 Begin	Început
 Begin to End	De la început la sfârșit
+Behaviour	Comportament
+Behind parent	În spatele părintelui
 Behind walls	După pereți
+Below	Dedesubt
 Bend	Curbează
 Bends towards	Se îndoaie spre
 Bevel	Teșitură
@@ -234,6 +238,7 @@ Centred and expand	Centrat și extins
 Change a property of a node	Schimbă o proprietate a unui nod
 Change a setting of the custom material of a node	Schimbă o setare a materialului propriu al unui nod
 Change the game's language	Schimbă limba jocului
+Change the shape of the pointer	Schimbă forma indicatorului
 Changes (1/s)	Schimbări (1/s)
 Character	Caracter
 Characters After Shaping	Caractere după formatare
@@ -249,6 +254,8 @@ Clamp to Edge	Fixare la margine
 Click	Clic
 Clip + Draw	Decupare + desenare
 Clip Only	Doar decupare
+Clip contents	Decupează conținutul
+Clip the text	Taie textul
 Clockwise	În sensul acelor de ceas
 Clockwise and Counter Clockwise	În sensul acelor și invers
 Close	Închide
@@ -293,6 +300,7 @@ Cross	Cruce
 Cross-fade (s)	Tranziție lină (s)
 Cube	Cub
 Cubic	Cubic
+Cursor	Cursor
 Curve graph	Graficul curbei
 Curves	Curbe
 Custom	Personalizat
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Margini
 Edit	Editează
 Edit script	Editează scriptul
+Editable	Editabil
 Elastic	Elastic
 Ellipsis	Puncte de suspensie
 Ellipsis (6+ Characters)	Puncte de suspensie (de la 6 caractere)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Ecran complet exclusiv
 Expand	Extinde
 Expected {}	Se aștepta {}
 Expo	Exponențială
+Exponential	Exponențial
 Export	Exportă
 Export for {}	Exportă pentru {}
 Export game	Exportă jocul
@@ -434,6 +444,7 @@ Fixed	Fix
 Fixed Top Left	Fix sus stânga
 Fixed edges	Margini fixe
 Flash	Sclipire
+Flat	Plat
 Flies outwards	Zboară spre exterior
 Flip horizontally	Oglindește orizontal
 Flip vertically	Oglindește vertical
@@ -441,6 +452,7 @@ Floating	Flotant
 Floats	Plutește
 Floor hold	Menținere la sol
 Floor {}	Etajul {}
+Focus	Focalizare
 Following	Urmează
 Following a path	Urmează o cale
 Follows	Urmează
@@ -483,6 +495,7 @@ Gap across	Spațiu orizontal
 Gap down	Spațiu vertical
 Gears	Trepte
 General	General
+Give the keyboard to a control	Dă tastatura unui control
 Give the layer a texture or a colour in the inspector	Dă stratului o textură sau o culoare în inspector
 Give the signal and the function a name	Dă un nume semnalului și funcției
 Gives every point handles to shape the curve with; a double click does it with one	Dă fiecărui punct mânere pentru a modela curba; dublu clic o face pentru unul singur
@@ -525,14 +538,17 @@ High pass	Trece-sus
 HingeJoint	HingeJoint
 Hint	Indiciu
 Hologram	Hologramă
+Horizontal	Orizontal
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
+Horizontal growth	Crește pe lățime
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
 Hot air	Aer fierbinte
 How big the screen of the game is	Cât de mare este ecranul jocului
 How far along a path the nearest place is	La ce distanță pe un traseu este cel mai apropiat loc
 How far from zero	Cât de departe e de zero
 How far one is from the other	Cât de departe e unul de celălalt
+How far the mouse has gone	Cât s-a mișcat mouse-ul
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
 How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
 How long a path is	Cât de lung este un traseu
@@ -548,10 +564,13 @@ Hue turn	Rotirea nuanței
 Humanoid	Umanoid
 I-Beam	Cursor de text
 Icon	Pictogramă
+Icon alignment	Partea pictogramei
+Icon fills	Pictograma umple
 Idle	Inactiv
 Idle rpm	Turație la ralanti
 Ignore	Ignoră
 Ignore Size	Ignoră dimensiunea
+Ignores it	Îl ignoră
 Ignores the light	Ignoră lumina
 Image	Imagine
 Image offset	Decalaj imagine
@@ -559,6 +578,7 @@ Image tiling	Repetare imagine
 Immediate	Imediat
 Imported {}	Importat: {}
 In	În
+In its container	În containerul său
 In layers	În straturile
 In other windows	În alte ferestre
 InOut	InOut
@@ -605,6 +625,7 @@ Keeps its size	Își păstrează mărimea
 Keeps shape	Păstrează forma
 Keeps step	Ține pasul
 Kept between two; between 0 and 1 when they are not given	Ținut între două limite; între 0 și 1 când nu sunt date
+Keyboard focus	Focalizarea tastaturii
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
 Kinematic	Cinematic
@@ -613,6 +634,7 @@ Last frame	Ultimul cadru
 Lava	Lavă
 Layer	Strat
 Layers	Straturi
+Layout	Aranjare
 Leave the network game	Părăsește jocul în rețea
 Leaves a trail	Lasă o dâră
 Leaves in the wind	Frunze în vânt
@@ -626,6 +648,7 @@ Left to Right	De la stânga la dreapta
 Left-to-Right	Stânga-dreapta
 Length	Lungime
 Let a held game go on	Lasă jocul oprit să continue
+Lets it through	Îl lasă să treacă
 Letter size	Mărimea literelor
 Level	Orizontal
 Lifetime	Durată de viață
@@ -651,6 +674,7 @@ Listen to a signal of a node	Ascultă un semnal al unui nod
 Loading banner	Banner de încărcare
 Local Billboard	Billboard local
 Logarithmic	Logaritmic
+Longest text	Cel mai lung text
 Look	Privire
 Look at what is picked	Privește ce este ales
 Looks	Privește
@@ -675,6 +699,7 @@ Material	Material
 Maximize	Maximizează
 Maximize First	Maximizează primul
 Maximized	Maximizat
+Maximum	Maxim
 Medium	Mediu
 Mesh	Mesh
 Message	Mesaj
@@ -685,6 +710,8 @@ Middle	Mijloc
 Middle tones	Medii
 Minimize	Minimizează
 Minimized	Minimizat
+Minimum	Minim
+Minimum size	Dimensiune minimă
 Mirror	Oglindă
 Mirror Clamp to Edge	Oglindă cu fixare la margine
 Mirror the scene	Reflectă scena
@@ -696,8 +723,10 @@ Mixer	Mixer
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
 Most at once	Cel mult odată
+Most lines	Cele mai multe rânduri
 Motion Vectors	Vectori de mișcare
 Motor	Motor
+Mouse	Mouse
 Move	Mută
 Move (V)	Mută (V)
 Move a character, sliding along walls	Mută un personaj, alunecând pe lângă pereți
@@ -729,6 +758,7 @@ New action	Acțiune nouă
 New piece	Piesă nouă
 New scene based on this one	Scenă nouă pe baza acesteia
 New script	Script nou
+Next	Următorul
 Next Frame	Cadrul următor
 Night	Noapte
 No animation	Fără animație
@@ -756,6 +786,7 @@ OK button	Buton OK
 Occlusion Culling Buffer	Buffer de culling de ocluzie
 Off	Oprit
 Offset	Decalaj
+Offsets	Decalaje
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
 On Hover	La trecerea cursorului
@@ -791,6 +822,7 @@ Open the mixer	Deschide mixerul
 Opened {}	Deschis: {}
 Orbe scene	Scenă Orbe
 Orbit (turns/s)	Orbită (rotații/s)
+Order	Ordine
 Oriented	Orientat
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rapid)
@@ -801,11 +833,14 @@ Outer radius	Rază exterioară
 Outline	Contur
 Output	Ieșire
 Overdraw	Desenare multiplă
+Overflow	Depășire
 Overlay	Suprapunere
+Own tint	Nuanță proprie
 PCF13 (Slow)	PCF13 (lent)
 PCF5 (Average)	PCF5 (mediu)
 PSSM 2 Splits (Average)	PSSM 2 diviziuni (mediu)
 PSSM 4 Splits (Slow)	PSSM 4 diviziuni (lent)
+Page	Pagină
 Paint (B)	Pictează (B)
 Paint tiles	Pictează dale
 Painting with the layer's colour	Pictează cu culoarea stratului
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Trece (propagă în sus)
 Pass through	Trece prin
 Passes by	Trece prin
 Password	Parolă
+Password character	Caracter de parolă
+Past the maximum	Peste maxim
 Paste inside	Lipește în interior
 Path	Cale
 Pausable	Poate fi pus pe pauză
@@ -837,9 +874,11 @@ Pick with a box in 3D	Alege cu un cadru în 3D
 Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
+Pivot	Pivot
 Pixels	Pixeli
 Place	Loc
 Placed at	Așezat la
+Placeholder	Text de exemplu
 Plane	Plan
 Play	Redă
 Play a sound	Redă un sunet
@@ -857,10 +896,13 @@ Polygon	Poligon
 Position	Poziție
 Precision	Precizie
 Preferences	Preferințe
+Prefix	Prefix
+Preset	Presetare
 Pressed	Apăsat
 Pressed by sliding in	Apăsat prin glisare
 Pressed texture	Textură apăsată
 Pressure	Presiune
+Previous	Anteriorul
 Prism	Prismă
 Project	Proiect
 Project name	Nume de proiect
@@ -899,6 +941,8 @@ Redo	Refă
 ReflectionProbe Cluster	Cluster ReflectionProbe
 Reflections	Reflexii
 Reinhard	Reinhard
+Relative layer	Strat relativ
+Relative pivot	Pivot relativ
 Release	Eliberare
 Remembers	Ține minte
 Remove	Elimină
@@ -941,6 +985,7 @@ Roughness	Rugozitate
 Round	Rotund
 Row	Rând
 Rows	Rânduri
+Runs	Rulează
 SDFGI Cascades	Cascade SDFGI
 SDFGI Probes	Sonde SDFGI
 SMAA (Average)	SMAA (mediu)
@@ -983,6 +1028,9 @@ Segments	Segmente
 Select a node beside the player to key it	Selectează un nod lângă player pentru a-i pune o cheie
 Select a node to write its script	Selectează un nod pentru a-i scrie scriptul
 Select a node, put the playhead on a moment and press Add key	Selectează un nod, pune capul de redare pe un moment și apasă Adaugă cheie
+Select on focus	Selectare la focalizare
+Selectable	Selectabil
+Selected	Ales
 Self	Propriul
 Send a value to the others, or to one	Trimite o valoare celorlalți sau unuia
 Several, over two values	Mai multe, după două valori
@@ -997,12 +1045,14 @@ Shadows Only	Doar umbre
 Shake the gamepads, or one of them	Face gamepadurile, sau unul dintre ele, să vibreze
 Shape	Formă
 Shape keys	Chei de formă
+Share of room	Parte din spațiu
 Sharp	Ascuțit
 Shift time	Timp de schimbare
 Show	Arată
 Show Active Only	Arată doar cele active
 Show Always	Arată întotdeauna
 Show Never	Nu arăta niciodată
+Show, hide, capture or confine the pointer	Arată, ascunde, captează sau limitează indicatorul
 Shows more	Arată mai mult
 Shrinks	Se strânge
 Signal	Semnal
@@ -1014,6 +1064,7 @@ Size at the end	Dimensiune la sfârșit
 Size over life	Dimensiune pe durata vieții
 Skid marks	Urme de frânare
 Skip parent	Sari peste părinte
+Skipped lines	Rânduri sărite
 Sky Only	Doar cer
 SliderJoint	SliderJoint
 Slow at both ends	Lent la ambele capete
@@ -1029,6 +1080,7 @@ Soft edges	Margini moi
 Softness	Moliciune
 Solid	Solid
 Solids	Solide
+Sort by height	Sortare după înălțime
 Sound	Sunet
 Sound file	Fișier audio
 Source code	Cod sursă
@@ -1063,6 +1115,7 @@ Static	Static
 Steepest	Cel mai abrupt
 Steering	Direcție
 Steers	Virează
+Step	Pas
 Step into	Intră în funcție
 Step out	Ieși din funcție
 Step over	Treci peste apel
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Oprește un sunet treptat
 Stop listening to it	Nu mai asculta
 Stop only when	Oprește doar când
 Stopped at line {}	Oprit la linia {}
+Stops the mouse	Oprește mouse-ul
 Straight	Drept
 Straighten	Îndreaptă
 Stream	Flux
@@ -1084,6 +1138,7 @@ Sub Thread	Fir secundar
 Subdivide	Subdivizează
 Subtract	Scade
 Subtraction	Scădere
+Suffix	Sufix
 Surface	Suprafață
 Surround	Înconjurător
 Suspension	Suspensie
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Unghiul care are acest cosinus
 The angle that has this sine	Unghiul care are acest sinus
 The bus another one goes into	Magistrala în care intră alta
 The cell a place is in	Celula în care se află un loc
+The control under the pointer	Controlul de sub indicator
+The control with the keyboard	Controlul cu tastatura
 The cosine	Cosinusul
 The engine calls	Motorul apelează
 The exponential	Exponențiala
@@ -1148,6 +1205,8 @@ The place that far along a path	Locul aflat la acea distanță pe un traseu
 The player could not be downloaded: {}	Playerul nu a putut fi descărcat: {}
 The player is missing: {}	Lipsește playerul: {}
 The player that arrived is damaged; try again	Playerul a ajuns deteriorat; încearcă din nou
+The pointer comes over this control	Indicatorul intră pe acest control
+The pointer leaves this control	Indicatorul părăsește acest control
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
 The project has no files of this kind	Proiectul nu are fișiere de acest fel
@@ -1178,6 +1237,8 @@ There is no node to paste	Nu există niciun nod de lipit
 Thickness	Grosime
 This button is pressed	Acest buton este apăsat
 This button is switched	Acest buton este comutat
+This control loses the keyboard	Acest control pierde tastatura
+This control takes the keyboard	Acest control primește tastatura
 This folder has more files than are shown	Acest folder are mai multe fișiere decât cele afișate
 This folder has no project with a main scene	Acest dosar nu are un proiect cu scenă principală
 This game has joined the host	Acest joc s-a alăturat gazdei
@@ -1205,9 +1266,12 @@ Tint	Nuanță
 Title	Titlu
 Title when folded	Titlu când e pliat
 To	Până la
+To the left	La stânga
+To the right	La dreapta
 To the sides	În lateral
 Toggle	Comută
 Tone curve	Curbă tonală
+Tooltip	Indicație plutitoare
 Top	Sus
 Top Left	Sus stânga
 Top Right	Sus dreapta
@@ -1227,6 +1291,7 @@ Trail	Dâră
 Trail time (s)	Durata dârei (s)
 Trails	Urme
 Transform	Transformare
+Translate	Tradu
 Translations	Traduceri
 Transparency	Transparență
 Travel	Cursă
@@ -1248,6 +1313,7 @@ Turns with the path	Se întoarce odată cu calea
 Twist	Răsucire
 Two numbers	Două numere
 Uncontrolled	Necontrolat
+Under the minimum	Sub minim
 Under the pointer	Sub indicator
 Undo	Anulează
 Unexpected character {}	Caracter neașteptat {}
@@ -1261,6 +1327,7 @@ Until ready	Până este gata
 Untitled	Fără titlu
 Untitled scene	Scenă fără titlu
 Up to	Până la
+Uppercase	Majuscule
 Upright	Drept
 Upwards	Pe verticală
 Use Add node to start building your game.	Folosește Adaugă nod ca să începi să construiești jocul.
@@ -1269,17 +1336,21 @@ VCenter Wide	Centrat vertical, lat
 Value	Valoare
 Vanishes	Dispare
 Variables	Variabile
+Variation	Variantă
 Vehicle	Vehicul
 Velocity	Viteză
 Version {}	Versiunea {}
 Vertical	Vertical
 Vertical Resize	Redimensionare verticală
 Vertical Split	Divizare verticală
+Vertical growth	Crește pe înălțime
 Very fine	Foarte fin
 View	Vizualizare
 View Depth	Adâncime de vizualizare
 Viewport	Viewport
 Visible	Vizibil
+Visible letters	Litere vizibile
+Visible part	Parte vizibilă
 Volume	Volum
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisie VoxelGI
@@ -1323,6 +1394,7 @@ Whether there is a node there	Dacă există un nod acolo
 Which node	Care nod
 Which way the surface faces	Încotro este îndreptată suprafața
 While playing, {}	În timpul redării, {}
+Whole numbers	Numere întregi
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea
 Wind	Vânt
@@ -1331,12 +1403,14 @@ Window controls	Comenzi ale ferestrei
 Windowed	În fereastră
 Wireframe	Structură de sârmă
 With the keyboard	Cu tastatura
+Without effect yet	Încă fără efect
 Without sky	Fără cer
 Word	Cuvânt
 Word (Smart)	Cuvânt (inteligent)
 Word Ellipsis	Puncte de suspensie după cuvânt
 Word Ellipsis (6+ Characters)	Puncte de suspensie după cuvânt (de la 6 caractere)
 Word Ellipsis (Always)	Puncte de suspensie după cuvânt (întotdeauna)
+Word wrap	Încadrarea rândurilor
 Words	Cuvinte
 World (Global)	Lume (globală)
 Wrap	Înfășurare

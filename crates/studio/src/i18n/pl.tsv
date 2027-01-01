@@ -82,6 +82,7 @@ Air	Powietrze
 Air drag	Opór powietrza
 Align	Wyrównaj
 Align to Velocity	Wyrównaj do prędkości
+Alignment	Wyrównanie
 All	Wszystkie
 All at once	Wszystkie naraz
 All of it blocks	Blokuje w całości
@@ -150,7 +151,10 @@ Bass	Niskie
 Before every physics step	Przed każdym krokiem fizyki
 Begin	Początek
 Begin to End	Od początku do końca
+Behaviour	Zachowanie
+Behind parent	Za rodzicem
 Behind walls	Za ścianami
+Below	Poniżej
 Bend	Zegnij
 Bends towards	Zgina się ku
 Bevel	Fazowanie
@@ -234,6 +238,7 @@ Centred and expand	Wyśrodkowany i rozwinięty
 Change a property of a node	Zmień właściwość węzła
 Change a setting of the custom material of a node	Zmienia ustawienie własnego materiału węzła
 Change the game's language	Zmień język gry
+Change the shape of the pointer	Zmienia kształt wskaźnika
 Changes (1/s)	Zmiany (1/s)
 Character	Znak
 Characters After Shaping	Znaki po kształtowaniu
@@ -249,6 +254,8 @@ Clamp to Edge	Przytnij do krawędzi
 Click	Kliknięcie
 Clip + Draw	Przytnij + rysuj
 Clip Only	Tylko przytnij
+Clip contents	Przytnij zawartość
+Clip the text	Utnij tekst
 Clockwise	Zgodnie z ruchem wskazówek zegara
 Clockwise and Counter Clockwise	Zgodnie i przeciwnie do ruchu wskazówek zegara
 Close	Zamknij
@@ -293,6 +300,7 @@ Cross	Krzyż
 Cross-fade (s)	Przenikanie (s)
 Cube	Sześcian
 Cubic	Sześcienny
+Cursor	Kursor
 Curve graph	Wykres krzywej
 Curves	Krzywe
 Custom	Niestandardowy
@@ -364,6 +372,7 @@ Edgecentered	Edgecentered
 Edges	Krawędzie
 Edit	Edytuj
 Edit script	Edytuj skrypt
+Editable	Edytowalne
 Elastic	Sprężysty
 Ellipsis	Wielokropek
 Ellipsis (6+ Characters)	Wielokropek (6+ znaków)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Wyłączny tryb pełnoekranowy
 Expand	Rozwiń
 Expected {}	Oczekiwano {}
 Expo	Wykładniczy
+Exponential	Wykładniczo
 Export	Eksportuj
 Export for {}	Eksportuj dla {}
 Export game	Eksportuj grę
@@ -434,6 +444,7 @@ Fixed	Stałe
 Fixed Top Left	Stałe lewy górny
 Fixed edges	Stałe krawędzie
 Flash	Błysk
+Flat	Płaski
 Flies outwards	Leci na zewnątrz
 Flip horizontally	Odbij poziomo
 Flip vertically	Odbij pionowo
@@ -441,6 +452,7 @@ Floating	Pływający
 Floats	Unosi się
 Floor hold	Trzymaj na podłodze
 Floor {}	Piętro {}
+Focus	Fokus
 Following	Podąża
 Following a path	Podąża za ścieżką
 Follows	Podąża za
@@ -483,6 +495,7 @@ Gap across	Odstęp poziomy
 Gap down	Odstęp pionowy
 Gears	Biegi
 General	Ogólne
+Give the keyboard to a control	Oddaje klawiaturę kontrolce
 Give the layer a texture or a colour in the inspector	Nadaj warstwie teksturę lub kolor w inspektorze
 Give the signal and the function a name	Nadaj sygnałowi i funkcji nazwę
 Gives every point handles to shape the curve with; a double click does it with one	Daje każdemu punktowi uchwyty do kształtowania krzywej; podwójne kliknięcie robi to z jednym
@@ -525,14 +538,17 @@ High pass	Górnoprzepustowy
 HingeJoint	HingeJoint
 Hint	Podpowiedź
 Hologram	Hologram
+Horizontal	Poziomo
 Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
+Horizontal growth	Rozrost w poziomie
 Host a game that others can join	Załóż grę, do której inni mogą dołączyć
 Hot air	Gorące powietrze
 How big the screen of the game is	Jak duży jest ekran gry
 How far along a path the nearest place is	Jak daleko na ścieżce jest najbliższe miejsce
 How far from zero	Jak daleko od zera
 How far one is from the other	Jak daleko jedno jest od drugiego
+How far the mouse has gone	Jak daleko przesunęła się mysz
 How far the nearest of some strewn points is, from 0 to 1	Odległość do najbliższego z rozrzuconych punktów, od 0 do 1
 How far the surface goes from its place	Jak daleko powierzchnia odchodzi od swojego miejsca
 How long a path is	Jak długa jest ścieżka
@@ -548,10 +564,13 @@ Hue turn	Obrót barwy
 Humanoid	Humanoidalny
 I-Beam	Kursor tekstowy
 Icon	Ikona
+Icon alignment	Strona ikony
+Icon fills	Ikona wypełnia
 Idle	Bezczynny
 Idle rpm	Obroty jałowe
 Ignore	Ignoruj
 Ignore Size	Ignoruj rozmiar
+Ignores it	Ignoruje ją
 Ignores the light	Ignoruje światło
 Image	Obraz
 Image offset	Przesunięcie obrazu
@@ -559,6 +578,7 @@ Image tiling	Powtarzanie obrazu
 Immediate	Natychmiastowy
 Imported {}	Zaimportowano {}
 In	Wejście
+In its container	W swoim kontenerze
 In layers	Na warstwach
 In other windows	W innych oknach
 InOut	Wejście-wyjście
@@ -605,6 +625,7 @@ Keeps its size	Zachowuje rozmiar
 Keeps shape	Trzyma kształt
 Keeps step	Trzyma krok
 Kept between two; between 0 and 1 when they are not given	Utrzymane między dwiema granicami; między 0 a 1, gdy ich nie podano
+Keyboard focus	Fokus klawiatury
 Keyboard shortcuts	Skróty klawiaturowe
 Kind	Rodzaj
 Kinematic	Kinematyczny
@@ -613,6 +634,7 @@ Last frame	Ostatnia klatka
 Lava	Lawa
 Layer	Warstwa
 Layers	Warstwy
+Layout	Układ
 Leave the network game	Opuść grę sieciową
 Leaves a trail	Zostawia smugę
 Leaves in the wind	Liście na wietrze
@@ -626,6 +648,7 @@ Left to Right	Od lewej do prawej
 Left-to-Right	Od lewej do prawej
 Length	Długość
 Let a held game go on	Wznów zatrzymaną grę
+Lets it through	Przepuszcza ją
 Letter size	Rozmiar liter
 Level	Poziomo
 Lifetime	Czas życia
@@ -651,6 +674,7 @@ Listen to a signal of a node	Nasłuchuj sygnału węzła
 Loading banner	Baner ładowania
 Local Billboard	Lokalny billboard
 Logarithmic	Logarytmiczny
+Longest text	Najdłuższy tekst
 Look	Spojrzenie
 Look at what is picked	Spójrz na wybrane
 Looks	Patrzy
@@ -675,6 +699,7 @@ Material	Materiał
 Maximize	Maksymalizuj
 Maximize First	Najpierw maksymalizuj
 Maximized	Zmaksymalizowany
+Maximum	Maksimum
 Medium	Średni
 Mesh	Siatka
 Message	Komunikat
@@ -685,6 +710,8 @@ Middle	Środek
 Middle tones	Średnie
 Minimize	Minimalizuj
 Minimized	Zminimalizowany
+Minimum	Minimum
+Minimum size	Najmniejszy rozmiar
 Mirror	Lustro
 Mirror Clamp to Edge	Lustro, przycinanie do krawędzi
 Mirror the scene	Odbijaj scenę
@@ -696,8 +723,10 @@ Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
 Most at once	Najwyżej naraz
+Most lines	Najwięcej wierszy
 Motion Vectors	Wektory ruchu
 Motor	Silnik
+Mouse	Mysz
 Move	Przesuń
 Move (V)	Przesuń (V)
 Move a character, sliding along walls	Przesuń postać, ślizgając się wzdłuż ścian
@@ -729,6 +758,7 @@ New action	Nowa akcja
 New piece	Nowy element
 New scene based on this one	Nowa scena oparta na tej
 New script	Nowy skrypt
+Next	Następny
 Next Frame	Następna klatka
 Night	Noc
 No animation	Bez animacji
@@ -756,6 +786,7 @@ OK button	Przycisk OK
 Occlusion Culling Buffer	Bufor occlusion culling
 Off	Wyłączony
 Offset	Przesunięcie
+Offsets	Odsunięcia
 OmniLight3D Cluster	Klaster OmniLight3D
 On	Włączony
 On Hover	Po najechaniu
@@ -791,6 +822,7 @@ Open the mixer	Otwórz mikser
 Opened {}	Otwarto {}
 Orbe scene	Scena Orbe
 Orbit (turns/s)	Orbita (obroty/s)
+Order	Kolejność
 Oriented	Zorientowany
 Orthogonal	Ortogonalny
 Orthogonal (Fast)	Ortogonalny (szybki)
@@ -801,11 +833,14 @@ Outer radius	Promień zewnętrzny
 Outline	Kontur
 Output	Wyjście
 Overdraw	Nadmierne rysowanie
+Overflow	Przepełnienie
 Overlay	Nakładka
+Own tint	Własny odcień
 PCF13 (Slow)	PCF13 (wolny)
 PCF5 (Average)	PCF5 (średni)
 PSSM 2 Splits (Average)	PSSM 2 podziały (średni)
 PSSM 4 Splits (Slow)	PSSM 4 podziały (wolny)
+Page	Strona
 Paint (B)	Malowanie (B)
 Paint tiles	Maluj kafelki
 Painting with the layer's colour	Malowanie kolorem warstwy
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Przejście (propaguj w górę)
 Pass through	Przenikaj
 Passes by	Przenika
 Password	Hasło
+Password character	Znak hasła
+Past the maximum	Ponad maksimum
 Paste inside	Wklej do środka
 Path	Ścieżka
 Pausable	Można wstrzymać
@@ -837,9 +874,11 @@ Pick with a box in 3D	Wybór ramką w 3D
 Piece	Element
 Pieces	Części
 PinJoint	PinJoint
+Pivot	Oś obrotu
 Pixels	Piksele
 Place	Miejsce
 Placed at	Położenie
+Placeholder	Tekst zastępczy
 Plane	Płaszczyzna
 Play	Odtwórz
 Play a sound	Odtwórz dźwięk
@@ -857,10 +896,13 @@ Polygon	Wielokąt
 Position	Pozycja
 Precision	Dokładność
 Preferences	Ustawienia
+Prefix	Przedrostek
+Preset	Gotowe ustawienie
 Pressed	Wciśnięty
 Pressed by sliding in	Naciskany przez przesunięcie
 Pressed texture	Tekstura po naciśnięciu
 Pressure	Ciśnienie
+Previous	Poprzedni
 Prism	Graniastosłup
 Project	Projekt
 Project name	Nazwa projektu
@@ -899,6 +941,8 @@ Redo	Ponów
 ReflectionProbe Cluster	Klaster ReflectionProbe
 Reflections	Odbicia
 Reinhard	Reinhard
+Relative layer	Warstwa względna
+Relative pivot	Oś względna
 Release	Opadanie
 Remembers	Pamięta
 Remove	Usuń
@@ -941,6 +985,7 @@ Roughness	Szorstkość
 Round	Zaokrąglony
 Row	Wiersz
 Rows	Wiersze
+Runs	Działa
 SDFGI Cascades	Kaskady SDFGI
 SDFGI Probes	Sondy SDFGI
 SMAA (Average)	SMAA (średni)
@@ -983,6 +1028,9 @@ Segments	Segmenty
 Select a node beside the player to key it	Zaznacz węzeł obok odtwarzacza, aby dodać mu klucz
 Select a node to write its script	Zaznacz węzeł, aby napisać jego skrypt
 Select a node, put the playhead on a moment and press Add key	Zaznacz węzeł, ustaw głowicę odtwarzania w danym momencie i naciśnij Dodaj klucz
+Select on focus	Zaznacz przy fokusie
+Selectable	Można zaznaczyć
+Selected	Wybrany
 Self	Samego siebie
 Send a value to the others, or to one	Wyślij wartość do pozostałych lub do jednego
 Several, over two values	Kilka, według dwóch wartości
@@ -997,12 +1045,14 @@ Shadows Only	Tylko cienie
 Shake the gamepads, or one of them	Wprawia w wibracje pady lub jeden z nich
 Shape	Kształt
 Shape keys	Klucze kształtu
+Share of room	Część miejsca
 Sharp	Ostry
 Shift time	Czas zmiany
 Show	Pokaż
 Show Active Only	Pokazuj tylko aktywne
 Show Always	Zawsze pokazuj
 Show Never	Nigdy nie pokazuj
+Show, hide, capture or confine the pointer	Pokazuje, ukrywa, przechwytuje lub zamyka wskaźnik
 Shows more	Pokazuje więcej
 Shrinks	Kurczy się
 Signal	Sygnał
@@ -1014,6 +1064,7 @@ Size at the end	Rozmiar na końcu
 Size over life	Rozmiar w trakcie życia
 Skid marks	Ślady opon
 Skip parent	Pomiń rodzica
+Skipped lines	Pominięte wiersze
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint
 Slow at both ends	Wolno na obu końcach
@@ -1029,6 +1080,7 @@ Soft edges	Miękkie brzegi
 Softness	Miękkość
 Solid	Bryła
 Solids	Bryły
+Sort by height	Sortuj według wysokości
 Sound	Dźwięk
 Sound file	Plik dźwiękowy
 Source code	Kod źródłowy
@@ -1063,6 +1115,7 @@ Static	Statyczny
 Steepest	Najbardziej stromy
 Steering	Kierowanie
 Steers	Skręca
+Step	Krok
 Step into	Wejdź do funkcji
 Step out	Wyjdź z funkcji
 Step over	Przeskocz wywołanie
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Zatrzymuje dźwięk, stopniowo ciszej
 Stop listening to it	Przestań nasłuchiwać
 Stop only when	Zatrzymaj tylko, gdy
 Stopped at line {}	Zatrzymano w wierszu {}
+Stops the mouse	Zatrzymuje mysz
 Straight	Prosty
 Straighten	Wyprostuj
 Stream	Strumień
@@ -1084,6 +1138,7 @@ Sub Thread	Wątek podrzędny
 Subdivide	Podziel
 Subtract	Odejmij
 Subtraction	Odejmowanie
+Suffix	Przyrostek
 Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
 Suspension	Zawieszenie
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Kąt o tym cosinusie
 The angle that has this sine	Kąt o tym sinusie
 The bus another one goes into	Szyna, do której trafia inna
 The cell a place is in	Komórka, w której jest miejsce
+The control under the pointer	Kontrolka pod wskaźnikiem
+The control with the keyboard	Kontrolka z klawiaturą
 The cosine	Cosinus
 The engine calls	Silnik wywołuje
 The exponential	Funkcja wykładnicza
@@ -1148,6 +1205,8 @@ The place that far along a path	Miejsce w tej odległości na ścieżce
 The player could not be downloaded: {}	Nie udało się pobrać odtwarzacza: {}
 The player is missing: {}	Brak odtwarzacza: {}
 The player that arrived is damaged; try again	Odtwarzacz dotarł uszkodzony; spróbuj ponownie
+The pointer comes over this control	Wskaźnik wchodzi na tę kontrolkę
+The pointer leaves this control	Wskaźnik opuszcza tę kontrolkę
 The project file keeps its name	Plik projektu zachowuje nazwę
 The project file stays where it is	Plik projektu pozostaje tam, gdzie jest
 The project has no files of this kind	Projekt nie ma plików tego rodzaju
@@ -1178,6 +1237,8 @@ There is no node to paste	Brak węzła do wklejenia
 Thickness	Grubość
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
+This control loses the keyboard	Ta kontrolka traci klawiaturę
+This control takes the keyboard	Ta kontrolka dostaje klawiaturę
 This folder has more files than are shown	Ten folder ma więcej plików, niż jest pokazanych
 This folder has no project with a main scene	Ten folder nie zawiera projektu ze sceną główną
 This game has joined the host	Ta gra dołączyła do gospodarza
@@ -1205,9 +1266,12 @@ Tint	Odcień
 Title	Tytuł
 Title when folded	Tytuł po zwinięciu
 To	Do
+To the left	W lewo
+To the right	W prawo
 To the sides	Na boki
 Toggle	Przełącz
 Tone curve	Krzywa tonalna
+Tooltip	Dymek
 Top	Góra
 Top Left	Lewy górny
 Top Right	Prawy górny
@@ -1227,6 +1291,7 @@ Trail	Smuga
 Trail time (s)	Czas smugi (s)
 Trails	Ślady
 Transform	Transformacja
+Translate	Tłumacz
 Translations	Tłumaczenia
 Transparency	Przezroczystość
 Travel	Skok
@@ -1248,6 +1313,7 @@ Turns with the path	Obraca się wraz ze ścieżką
 Twist	Skręt
 Two numbers	Dwie liczby
 Uncontrolled	Niekontrolowany
+Under the minimum	Poniżej minimum
 Under the pointer	Pod wskaźnikiem
 Undo	Cofnij
 Unexpected character {}	Nieoczekiwany znak {}
@@ -1261,6 +1327,7 @@ Until ready	Do gotowości
 Untitled	Bez tytułu
 Untitled scene	Scena bez tytułu
 Up to	Do
+Uppercase	Wielkie litery
 Upright	Pionowy
 Upwards	Pionowo
 Use Add node to start building your game.	Użyj opcji Dodaj węzeł, aby zacząć budowanie gry.
@@ -1269,17 +1336,21 @@ VCenter Wide	Środek szeroki pionowo
 Value	Wartość
 Vanishes	Znika
 Variables	Zmienne
+Variation	Wariant
 Vehicle	Pojazd
 Velocity	Prędkość
 Version {}	Wersja {}
 Vertical	Pionowy
 Vertical Resize	Zmiana rozmiaru w pionie
 Vertical Split	Podział pionowy
+Vertical growth	Rozrost w pionie
 Very fine	Bardzo drobne
 View	Widok
 View Depth	Głębia widoku
 Viewport	Viewport
 Visible	Widoczny
+Visible letters	Widoczne litery
+Visible part	Widoczna część
 Volume	Głośność
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisja VoxelGI
@@ -1323,6 +1394,7 @@ Whether there is a node there	Czy tam jest węzeł
 Which node	Który węzeł
 Which way the surface faces	W którą stronę zwrócona jest powierzchnia
 While playing, {}	Podczas odtwarzania, {}
+Whole numbers	Liczby całkowite
 Width	Szerokość
 Width Controls Height	Szerokość steruje wysokością
 Wind	Wiatr
@@ -1331,12 +1403,14 @@ Window controls	Przyciski okna
 Windowed	W oknie
 Wireframe	Siatka krawędzi
 With the keyboard	Z klawiaturą
+Without effect yet	Jeszcze bez efektu
 Without sky	Bez nieba
 Word	Słowo
 Word (Smart)	Słowo (inteligentne)
 Word Ellipsis	Wielokropek słów
 Word Ellipsis (6+ Characters)	Wielokropek słów (6+ znaków)
 Word Ellipsis (Always)	Wielokropek słów (zawsze)
+Word wrap	Zawijanie
 Words	Słowa
 World (Global)	Świat (globalnie)
 Wrap	Zawijaj

@@ -455,12 +455,20 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     {
         out.push(Section {
             title: "Theme",
-            specs: vec![spec(
-                "theme",
-                "Theme",
-                Field::File(Sort::Theme),
-                Variant::Str(String::new()),
-            )],
+            specs: vec![
+                spec(
+                    "theme",
+                    "Theme",
+                    Field::File(Sort::Theme),
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "theme_type_variation",
+                    "Variation",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+            ],
         });
     }
     if space {
@@ -1617,6 +1625,53 @@ fn light_2d_section(kind: &str) -> Section {
     }
 }
 
+/// Every section of a node of `kind` in the order it shows them, and whether it starts open. What
+/// the kind is for comes first in a control: its words before its theme.
+fn arranged(kind: &str, root: bool) -> Vec<(Section, bool)> {
+    let control = orbe_classes::is_a(kind, "Control");
+    let classes: Vec<&str> = orbe_classes::chain(kind).iter().map(|c| c.name).collect();
+    let mut all: Vec<(Section, bool)> = Vec::new();
+    for section in sections(kind, root) {
+        let open = !(control && wears(&section));
+        all.push((section, open));
+    }
+    // The rest of its class is for later when it has sections made for it.
+    let mut own = !all.iter().any(|(section, _)| {
+        let shared = ["Transform", "Appearance"].contains(&section.title);
+        !shared && !wears(section)
+    });
+    for section in generic_sections(kind, root) {
+        // One heading for what is said in two places.
+        if let Some((same, _)) = all.iter_mut().find(|(s, _)| s.title == section.title) {
+            same.specs.extend(section.specs);
+            continue;
+        }
+        // The nearest class is what the node is.
+        let nearest = classes.contains(&section.title) && std::mem::take(&mut own);
+        let open = nearest || (control && ["Layout", "Range"].contains(&section.title));
+        all.push((section, open));
+    }
+    if control {
+        all.sort_by_key(|(section, open)| match section.title {
+            "Transform" | "Layout" => 1,
+            "Appearance" => 2,
+            title if *open || classes.contains(&title) => 0,
+            _ if section.title == crate::named::IDLE => 4,
+            _ if wears(section) => 3,
+            _ => 2,
+        });
+    }
+    all
+}
+
+/// Whether a section says what something wears: its theme or its paint.
+fn wears(section: &Section) -> bool {
+    let what = |s: &Spec| s.key == PAINT || s.key == "theme";
+    section.specs.iter().any(what)
+}
+
+/// The sections of the properties the class table has and [`sections`] does not: a named one for
+/// what every node of the screen has, one for each class, and last what nothing reads yet.
 fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
     use orbe_classes::PropKind;
     let taken: Vec<&str> = sections(kind, root)
@@ -1629,13 +1684,21 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
         seen.extend(["light_color", "light_energy"]);
     }
     let mut out = Vec::new();
+    let mut common: Vec<(usize, &'static str, Spec)> = Vec::new();
+    let mut idle = Vec::new();
     for class in orbe_classes::chain(kind) {
         let mut specs = Vec::new();
         for p in class.props.iter().chain(orbe_classes::extras(class.name)) {
             if seen.contains(&p.name) {
                 continue;
             }
+            let choices = crate::named::choices(p.name);
             let (field, default) = match p.kind {
+                PropKind::Int if choices.is_some() => (
+                    Field::Enum(choices.map_or("", |c| c.0)),
+                    choices.map(|c| Variant::Int(c.1)),
+                ),
+                PropKind::Float if p.name == "rotation" => (Field::Angle, p.default_value()),
                 PropKind::Bool => (Field::Bool, p.default_value()),
                 PropKind::Int if !p.options.is_empty() => {
                     (Field::Enum(p.options), p.default_value())
@@ -1670,7 +1733,14 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
             };
             let Some(default) = default else { continue };
             seen.push(p.name);
-            specs.push(spec(p.name, p.name, field, default));
+            let made = spec(p.name, crate::named::label(p.name), field, default);
+            if orbe_classes::is_idle(class.name, p.name) {
+                idle.push(made);
+            } else if let Some((title, place)) = crate::named::section(class.name, p.name) {
+                common.push((place, title, made));
+            } else {
+                specs.push(made);
+            }
         }
         if !specs.is_empty() {
             out.push(Section {
@@ -1678,6 +1748,22 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                 specs,
             });
         }
+    }
+    common.sort_by_key(|(place, _, _)| *place);
+    for (_, title, spec) in common {
+        match out.last_mut() {
+            Some(Section { title: last, specs }) if *last == title => specs.push(spec),
+            _ => out.push(Section {
+                title,
+                specs: vec![spec],
+            }),
+        }
+    }
+    if !idle.is_empty() {
+        out.push(Section {
+            title: crate::named::IDLE,
+            specs: idle,
+        });
     }
     out
 }
@@ -1910,13 +1996,16 @@ pub fn show(
     let salt = ui.make_persistent_id(format!("{h:?}"));
     let root = h == tree.root();
     let others = Others::of(tree, &names.others);
-    let hand_made = sections(kind, root).into_iter().map(|s| (s, true));
-    let from_table = generic_sections(kind, root).into_iter().map(|s| (s, false));
-    for (section, start_open) in hand_made.chain(from_table) {
+    for (section, start_open) in arranged(kind, root) {
         let specs: Vec<&Spec> = section
             .specs
             .iter()
             .filter(|s| relevant(kind, s.key, tree, h))
+            // Only what the scene brings of what does nothing.
+            .filter(|s| {
+                section.title != crate::named::IDLE
+                    || s.keys().any(|key| tree.property(h, key).is_some())
+            })
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
@@ -1975,6 +2064,16 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
         }
+        // A container says where what it holds goes, and anything else leaves it to its anchors.
+        (_, "size_flags_horizontal" | "size_flags_vertical" | "size_flags_stretch_ratio") => {
+            orbe_ui::is_held(tree, h)
+        }
+        (
+            _,
+            "anchors_preset" | "anchor_left" | "anchor_top" | "anchor_right" | "anchor_bottom"
+            | "offset_left" | "offset_top" | "offset_right" | "offset_bottom" | "grow_horizontal"
+            | "grow_vertical",
+        ) => !orbe_ui::is_held(tree, h),
         ("ReflectionProbe", "ambient_color" | "ambient_color_energy") => {
             matches!(tree.property(h, "ambient_mode"), Some(Variant::Int(2)))
         }
@@ -3588,12 +3687,35 @@ mod tests {
 
     #[test]
     fn a_button_shows_what_its_ancestors_declare_after_what_it_adds() {
+        let first = arranged("Button", false);
+        let first: Vec<(&str, bool)> = first.iter().map(|(s, open)| (s.title, *open)).collect();
+        assert_eq!(
+            first.get(..3),
+            Some(&[("Button", true), ("BaseButton", false), ("Layout", true)][..])
+        );
+        assert!(first.contains(&("Theme", false)));
         let titles: Vec<&str> = generic_sections("Button", false)
             .iter()
             .map(|s| s.title)
             .collect();
         assert_eq!(titles.first(), Some(&"Button"));
-        assert!(titles.contains(&"Control") && titles.contains(&"BaseButton"));
+        assert_eq!(
+            titles.get(1..),
+            Some(
+                &[
+                    "BaseButton",
+                    "Layout",
+                    "Anchors",
+                    "Offsets",
+                    "In its container",
+                    "Mouse",
+                    "Keyboard focus",
+                    "Appearance",
+                    "Behaviour",
+                    crate::named::IDLE,
+                ][..]
+            )
+        );
         let keys = known("Button", false);
         assert!(keys.contains(&"text") && keys.contains(&"custom_minimum_size"));
     }

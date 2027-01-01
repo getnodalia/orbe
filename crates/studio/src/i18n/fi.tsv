@@ -82,6 +82,7 @@ Air	Ilma
 Air drag	Ilmanvastus
 Align	Tasaa
 Align to Velocity	Tasaa nopeuden mukaan
+Alignment	Tasaus
 All	Kaikki
 All at once	Kaikki kerralla
 All of it blocks	Koko laatta estää
@@ -150,7 +151,10 @@ Bass	Basso
 Before every physics step	Ennen jokaista fysiikka-askelta
 Begin	Alku
 Begin to End	Alusta loppuun
+Behaviour	Toiminta
+Behind parent	Isännän takana
 Behind walls	Seinien takana
+Below	Alla
 Bend	Taivuta
 Bends towards	Taipuu kohti
 Bevel	Viiste
@@ -234,6 +238,7 @@ Centred and expand	Keskitetty ja laajenna
 Change a property of a node	Muuta solmun ominaisuutta
 Change a setting of the custom material of a node	Muuta solmun oman materiaalin asetusta
 Change the game's language	Vaihda pelin kieli
+Change the shape of the pointer	Vaihtaa osoittimen muodon
 Changes (1/s)	Muutokset (1/s)
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
@@ -249,6 +254,8 @@ Clamp to Edge	Rajoita reunaan
 Click	Napsautus
 Clip + Draw	Leikkaa + piirrä
 Clip Only	Vain leikkaus
+Clip contents	Rajaa sisältö
+Clip the text	Leikkaa teksti
 Clockwise	Myötäpäivään
 Clockwise and Counter Clockwise	Myötä- ja vastapäivään
 Close	Sulje
@@ -293,6 +300,7 @@ Cross	Risti
 Cross-fade (s)	Ristihäivytys (s)
 Cube	Kuutio
 Cubic	Kuutiollinen
+Cursor	Osoitin
 Curve graph	Käyrän kaavio
 Curves	Käyrät
 Custom	Mukautettu
@@ -364,6 +372,7 @@ Edgecentered	Reunakeskitetty
 Edges	Reunat
 Edit	Muokkaa
 Edit script	Muokkaa skriptiä
+Editable	Muokattava
 Elastic	Joustava
 Ellipsis	Ellipsi
 Ellipsis (6+ Characters)	Ellipsi (6+ merkkiä)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	Yksinoikeudella kokoruutu
 Expand	Laajenna
 Expected {}	Odotettiin: {}
 Expo	Eksponentiaalinen
+Exponential	Eksponentiaalinen
 Export	Vie
 Export for {}	Vie: {}
 Export game	Vie peli
@@ -434,6 +444,7 @@ Fixed	Kiinteä
 Fixed Top Left	Kiinteä vasemmalle ylös
 Fixed edges	Kiinteät reunat
 Flash	Välähdys
+Flat	Litteä
 Flies outwards	Lentää ulospäin
 Flip horizontally	Käännä vaakasuunnassa
 Flip vertically	Käännä pystysuunnassa
@@ -441,6 +452,7 @@ Floating	Kelluva
 Floats	Liukuluvut
 Floor hold	Pitäminen maassa
 Floor {}	Kerros {}
+Focus	Kohdistus
 Following	Seuraaminen
 Following a path	Polun seuraaminen
 Follows	Seuraa
@@ -483,6 +495,7 @@ Gap across	Väli vaakaan
 Gap down	Väli pystyyn
 Gears	Vaihteet
 General	Yleiset
+Give the keyboard to a control	Antaa näppäimistön ohjaimelle
 Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai väri tarkastajassa
 Give the signal and the function a name	Anna signaalille ja funktiolle nimi
 Gives every point handles to shape the curve with; a double click does it with one	Antaa joka pisteelle kahvat käyrän muotoiluun; kaksoisnapsautus tekee sen yhdelle
@@ -525,14 +538,17 @@ High pass	Ylipäästö
 HingeJoint	HingeJoint
 Hint	Vihje
 Hologram	Hologrammi
+Horizontal	Vaaka
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
+Horizontal growth	Kasvaa leveyttä
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
 Hot air	Kuuma ilma
 How big the screen of the game is	Kuinka suuri pelin näyttö on
 How far along a path the nearest place is	Kuinka pitkällä polulla lähin paikka on
 How far from zero	Etäisyys nollasta
 How far one is from the other	Kuinka kaukana toinen on toisesta
+How far the mouse has gone	Kuinka paljon hiiri on liikkunut
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
 How long a path is	Kuinka pitkä polku on
@@ -548,10 +564,13 @@ Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
 Icon	Kuvake
+Icon alignment	Kuvakkeen puoli
+Icon fills	Kuvake täyttää
 Idle	Lepotila
 Idle rpm	Tyhjäkäynti
 Ignore	Ohita
 Ignore Size	Ohita koko
+Ignores it	Ohittaa sen
 Ignores the light	Ohittaa valon
 Image	Kuva
 Image offset	Kuvan siirtymä
@@ -559,6 +578,7 @@ Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään
+In its container	Säiliössään
 In layers	Tasoilla
 In other windows	Muissa ikkunoissa
 InOut	Sisään ja ulos
@@ -605,6 +625,7 @@ Keeps its size	Pitää kokonsa
 Keeps shape	Pitää muodon
 Keeps step	Pitää tahdin
 Kept between two; between 0 and 1 when they are not given	Pidetään kahden välissä; 0:n ja 1:n välissä, jos niitä ei anneta
+Keyboard focus	Näppäimistön kohdistus
 Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
@@ -613,6 +634,7 @@ Last frame	Viimeinen kehys
 Lava	Laava
 Layer	Taso
 Layers	Tasot
+Layout	Asettelu
 Leave the network game	Poistu verkkopelistä
 Leaves a trail	Jättää vanan
 Leaves in the wind	Lehdet tuulessa
@@ -626,6 +648,7 @@ Left to Right	Vasemmalta oikealle
 Left-to-Right	Vasemmalta oikealle
 Length	Pituus
 Let a held game go on	Päästä pysäytetty peli jatkamaan
+Lets it through	Päästää läpi
 Letter size	Kirjainkoko
 Level	Vaaka
 Lifetime	Elinikä
@@ -651,6 +674,7 @@ Listen to a signal of a node	Kuuntele solmun signaalia
 Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
 Logarithmic	Logaritminen
+Longest text	Pisin teksti
 Look	Katse
 Look at what is picked	Katso valittua
 Looks	Katsoo
@@ -675,6 +699,7 @@ Material	Materiaali
 Maximize	Suurenna
 Maximize First	Suurenna ensin
 Maximized	Suurennettu
+Maximum	Enintään
 Medium	Keskikokoinen
 Mesh	Verkko
 Message	Viesti
@@ -685,6 +710,8 @@ Middle	Keski
 Middle tones	Keskiäänet
 Minimize	Pienennä
 Minimized	Pienennetty
+Minimum	Vähintään
+Minimum size	Pienin koko
 Mirror	Peili
 Mirror Clamp to Edge	Peili reunaan rajattuna
 Mirror the scene	Heijasta kohtaus
@@ -696,8 +723,10 @@ Mixer	Mikseri
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
 Most at once	Enintään kerralla
+Most lines	Rivejä enintään
 Motion Vectors	Liikevektorit
 Motor	Moottori
+Mouse	Hiiri
 Move	Siirrä
 Move (V)	Siirrä (V)
 Move a character, sliding along walls	Siirrä hahmoa liukuen seinien suuntaisesti
@@ -729,6 +758,7 @@ New action	Uusi toiminto
 New piece	Uusi pala
 New scene based on this one	Uusi kohtaus tämän pohjalta
 New script	Uusi skripti
+Next	Seuraava
 Next Frame	Seuraava kehys
 Night	Yö
 No animation	Ei animaatiota
@@ -756,6 +786,7 @@ OK button	OK-painike
 Occlusion Culling Buffer	Peittymisen karsintapuskuri
 Off	Pois
 Offset	Siirtymä
+Offsets	Siirtymät
 OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
@@ -791,6 +822,7 @@ Open the mixer	Avaa mikseri
 Opened {}	Avattu: {}
 Orbe scene	Orbe-kohtaus
 Orbit (turns/s)	Kiertorata (kierrosta/s)
+Order	Järjestys
 Oriented	Suunnattu
 Orthogonal	Ortogonaalinen
 Orthogonal (Fast)	Ortogonaalinen (nopea)
@@ -801,11 +833,14 @@ Outer radius	Ulkosäde
 Outline	Ääriviiva
 Output	Tulos
 Overdraw	Ylipiirto
+Overflow	Ylivuoto
 Overlay	Peitto
+Own tint	Oma sävy
 PCF13 (Slow)	PCF13 (hidas)
 PCF5 (Average)	PCF5 (keskitaso)
 PSSM 2 Splits (Average)	PSSM 2 jakoa (keskitaso)
 PSSM 4 Splits (Slow)	PSSM 4 jakoa (hidas)
+Page	Sivu
 Paint (B)	Maalaa (B)
 Paint tiles	Maalaa laattoja
 Painting with the layer's colour	Maalaus tason värillä
@@ -820,6 +855,8 @@ Pass (Propagate Up)	Läpäisy (levitä ylös)
 Pass through	Läpäisevä
 Passes by	Läpäisee
 Password	Salasana
+Password character	Salasanamerkki
+Past the maximum	Yli enimmäisarvon
 Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
@@ -837,9 +874,11 @@ Pick with a box in 3D	Valitse kehyksellä 3D:ssä
 Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
+Pivot	Kääntöpiste
 Pixels	Pikselit
 Place	Paikka
 Placed at	Sijainti
+Placeholder	Paikkateksti
 Plane	Taso
 Play	Toista
 Play a sound	Toista ääni
@@ -857,10 +896,13 @@ Polygon	Monikulmio
 Position	Sijainti
 Precision	Tarkkuus
 Preferences	Asetukset
+Prefix	Etuliite
+Preset	Esiasetus
 Pressed	Painettu
 Pressed by sliding in	Painuu liu'uttamalla
 Pressed texture	Painetun kuva
 Pressure	Paine
+Previous	Edellinen
 Prism	Prisma
 Project	Projekti
 Project name	Projektin nimi
@@ -899,6 +941,8 @@ Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
 Reflections	Heijastukset
 Reinhard	Reinhard
+Relative layer	Suhteellinen taso
+Relative pivot	Suhteellinen piste
 Release	Palautuminen
 Remembers	Muistaa
 Remove	Poista
@@ -941,6 +985,7 @@ Roughness	Karheus
 Round	Pyöristetty
 Row	Rivi
 Rows	Rivit
+Runs	Toimii
 SDFGI Cascades	SDFGI-kaskadit
 SDFGI Probes	SDFGI-koettimet
 SMAA (Average)	SMAA (keskitaso)
@@ -983,6 +1028,9 @@ Segments	Janat
 Select a node beside the player to key it	Valitse solmu soittimen vierestä ja lisää avain
 Select a node to write its script	Valitse solmu kirjoittaaksesi sen skriptin
 Select a node, put the playhead on a moment and press Add key	Valitse solmu, aseta toistopää hetkeen ja paina Lisää avain
+Select on focus	Valitse kohdistaessa
+Selectable	Valittavissa
+Selected	Valittu
 Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Several, over two values	Useita kahden arvon mukaan
@@ -997,12 +1045,14 @@ Shadows Only	Vain varjot
 Shake the gamepads, or one of them	Värisyttää ohjaimia tai yhtä niistä
 Shape	Muoto
 Shape keys	Muotoavaimet
+Share of room	Osuus tilasta
 Sharp	Terävä
 Shift time	Vaihtoaika
 Show	Näytä
 Show Active Only	Näytä vain aktiiviset
 Show Always	Näytä aina
 Show Never	Älä näytä koskaan
+Show, hide, capture or confine the pointer	Näyttää, piilottaa, kaappaa tai rajaa osoittimen
 Shows more	Näyttää enemmän
 Shrinks	Kutistuu
 Signal	Signaali
@@ -1014,6 +1064,7 @@ Size at the end	Koko lopussa
 Size over life	Koko eliniän aikana
 Skid marks	Jarrutusjäljet
 Skip parent	Ohita vanhempi
+Skipped lines	Ohitetut rivit
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
 Slow at both ends	Hidas molemmissa päissä
@@ -1029,6 +1080,7 @@ Soft edges	Pehmeät reunat
 Softness	Pehmeys
 Solid	Kiinteä
 Solids	Kiinteät kappaleet
+Sort by height	Järjestä korkeudella
 Sound	Ääni
 Sound file	Äänitiedosto
 Source code	Lähdekoodi
@@ -1063,6 +1115,7 @@ Static	Staattinen
 Steepest	Jyrkin
 Steering	Ohjaus
 Steers	Kääntyy
+Step	Askel
 Step into	Astu funktioon
 Step out	Poistu funktiosta
 Step over	Ohita kutsu
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	Lopettaa äänen häivyttäen ulos
 Stop listening to it	Lopeta sen kuuntelu
 Stop only when	Pysähdy vain kun
 Stopped at line {}	Pysähtyi riville {}
+Stops the mouse	Pysäyttää hiiren
 Straight	Suora
 Straighten	Suorista
 Stream	Virta
@@ -1084,6 +1138,7 @@ Sub Thread	Alisäie
 Subdivide	Jaa
 Subtract	Vähennä
 Subtraction	Vähennyslasku
+Suffix	Loppuliite
 Surface	Pinta
 Surround	Ympäröi
 Suspension	Jousitus
@@ -1111,6 +1166,8 @@ The angle that has this cosine	Kulma, jolla on tämä kosini
 The angle that has this sine	Kulma, jolla on tämä sini
 The bus another one goes into	Väylä, johon toinen menee
 The cell a place is in	Ruutu, jossa paikka on
+The control under the pointer	Osoittimen alla oleva ohjain
+The control with the keyboard	Ohjain, jolla on näppäimistö
 The cosine	Kosini
 The engine calls	Moottori kutsuu
 The exponential	Eksponenttifunktio
@@ -1148,6 +1205,8 @@ The place that far along a path	Paikka tuon matkan päässä polulla
 The player could not be downloaded: {}	Soitinta ei voitu ladata: {}
 The player is missing: {}	Soitin puuttuu: {}
 The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen
+The pointer comes over this control	Osoitin tulee tämän ohjaimen päälle
+The pointer leaves this control	Osoitin poistuu tältä ohjaimelta
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
 The project has no files of this kind	Projektissa ei ole tämänlaisia tiedostoja
@@ -1178,6 +1237,8 @@ There is no node to paste	Ei solmua liitettäväksi
 Thickness	Paksuus
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
+This control loses the keyboard	Tämä ohjain menettää näppäimistön
+This control takes the keyboard	Tämä ohjain saa näppäimistön
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
 This folder has no project with a main scene	Tässä kansiossa ei ole projektia, jossa on pääkohtaus
 This game has joined the host	Tämä peli on liittynyt isäntään
@@ -1205,9 +1266,12 @@ Tint	Sävytys
 Title	Otsikko
 Title when folded	Otsikko taitettuna
 To	Kohteeseen
+To the left	Vasemmalle
+To the right	Oikealle
 To the sides	Sivuille
 Toggle	Vaihda
 Tone curve	Sävykäyrä
+Tooltip	Työkaluvihje
 Top	Ylhäällä
 Top Left	Vasen ylhäällä
 Top Right	Oikea ylhäällä
@@ -1227,6 +1291,7 @@ Trail	Vana
 Trail time (s)	Vanan kesto (s)
 Trails	Jäljet
 Transform	Muunnos
+Translate	Käännä
 Translations	Käännökset
 Transparency	Läpinäkyvyys
 Travel	Liikevara
@@ -1248,6 +1313,7 @@ Turns with the path	Kääntyy polun mukana
 Twist	Kierto
 Two numbers	Kaksi lukua
 Uncontrolled	Hallitsematon
+Under the minimum	Alle vähimmäisarvon
 Under the pointer	Osoittimen alla
 Undo	Kumoa
 Unexpected character {}	Odottamaton merkki {}
@@ -1261,6 +1327,7 @@ Until ready	Kunnes valmis
 Untitled	Nimetön
 Untitled scene	Nimetön kohtaus
 Up to	Enintään
+Uppercase	Isot kirjaimet
 Upright	Pystysuora
 Upwards	Pystysuunta
 Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla Lisää solmu.
@@ -1269,17 +1336,21 @@ VCenter Wide	Keskitetty pystysuunnassa leveä
 Value	Arvo
 Vanishes	Katoaa
 Variables	Muuttujat
+Variation	Muunnelma
 Vehicle	Ajoneuvo
 Velocity	Nopeus
 Version {}	Versio {}
 Vertical	Pysty
 Vertical Resize	Pystysuuntainen koon muutos
 Vertical Split	Pystysuuntainen jako
+Vertical growth	Kasvaa korkeutta
 Very fine	Erittäin hieno
 View	Näytä
 View Depth	Näkymän syvyys
 Viewport	Näkymä
 Visible	Näkyvissä
+Visible letters	Näkyvät kirjaimet
+Visible part	Näkyvä osa
 Volume	Äänenvoimakkuus
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emissio
@@ -1323,6 +1394,7 @@ Whether there is a node there	Onko siellä solmu
 Which node	Mikä solmu
 Which way the surface faces	Mihin pinta osoittaa
 While playing, {}	Toiston aikana, {}
+Whole numbers	Kokonaisluvut
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden
 Wind	Tuuli
@@ -1331,12 +1403,14 @@ Window controls	Ikkunan ohjaimet
 Windowed	Ikkunassa
 Wireframe	Lankamalli
 With the keyboard	Näppäimistöllä
+Without effect yet	Ei vielä vaikutusta
 Without sky	Ilman taivasta
 Word	Sana
 Word (Smart)	Sana (älykäs)
 Word Ellipsis	Sanan katkaisu ellipsillä
 Word Ellipsis (6+ Characters)	Sanan katkaisu ellipsillä (6+ merkkiä)
 Word Ellipsis (Always)	Sanan katkaisu ellipsillä (aina)
+Word wrap	Rivitys
 Words	Sanat
 World (Global)	Maailma (globaali)
 Wrap	Rivitys

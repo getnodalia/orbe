@@ -140,6 +140,12 @@ pub(crate) const CLASSES: &[Class] = &[
             ink("caret_color", "Caret", WHITE),
         ],
     ),
+    class(
+        "TooltipPanel",
+        false,
+        &[face("panel", "Background", "#1e222d")],
+    ),
+    class("TooltipLabel", false, &[ink("font_color", "Text", WHITE)]),
     class("TextEdit", true, WRITING),
     class("CodeEdit", true, CODE),
     class(
@@ -479,6 +485,17 @@ pub(crate) fn sample(class: &str) -> Option<SceneTree> {
         "Panel" | "PanelContainer" | "PopupPanel" => {
             s.put(class, [40.0, 28.0, 260.0, 180.0], &[("visible", yes())]);
         }
+        "TooltipPanel" | "TooltipLabel" => {
+            s.put(
+                "Button",
+                [60.0, 60.0, 220.0, 36.0],
+                &[
+                    text("Play"),
+                    ("tooltip_text", Variant::Str(say("Hint"))),
+                    (orbe_ui::TIP_AT, at(170.0, 108.0)),
+                ],
+            );
+        }
         "PopupMenu" => {
             let says = |t: &str| Variant::Str(say(t));
             s.put(
@@ -804,7 +821,13 @@ impl Palette {
         let bright = |face: &str| Variant::Dict(edged(face, self.accent));
         let plain = |face: &str, round: i64| Variant::Dict(box_of(face, round));
 
-        set(&["Control/colors/font_color"], ink(self.ink));
+        set(
+            &[
+                "Control/colors/font_color",
+                "TooltipLabel/colors/font_color",
+            ],
+            ink(self.ink),
+        );
         set(&["RichTextLabel/colors/default_color"], ink(self.ink));
         set(
             &[
@@ -820,6 +843,7 @@ impl Palette {
                 "PopupPanel/styles/panel",
                 "PopupMenu/styles/panel",
                 "AcceptDialog/styles/panel",
+                "TooltipPanel/styles/panel",
             ],
             Variant::Dict(raised(edged(self.back, self.edge))),
         );

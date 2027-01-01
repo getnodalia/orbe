@@ -41,27 +41,38 @@
 //! pointer that can still go that way. Clicking a control focuses it, and clicking elsewhere takes focus from a
 //! field. A control that is hidden, disabled or removed loses focus.
 //!
-//! What happened is reported to the control's own script: `_pressed()`, `_toggled(on)`,
+//! `mouse_filter` says whether a control keeps the mouse from what is behind it (0), or lets it through
+//! (2); a `Panel` and a `PanelContainer` keep it unless told otherwise. A control with a `tooltip_text`
+//! shows it when the pointer rests on it. The arrows go to the nearest control on their side, or to the
+//! one that `focus_neighbor_left`, `_top`, `_right` or `_bottom` names; `Tab` goes to `focus_next` and
+//! back to `focus_previous`. The cross, the left stick and the two first buttons of a pad do as the
+//! arrows, `Enter` and `Escape`; they take a first control only in a game that does not use the cross.
+//!
+//! What happened is reported to the control's own script: `_mouse_entered()`, `_mouse_exited()`,
+//! `_focus_entered()`, `_focus_exited()`, `_pressed()`, `_toggled(on)`,
 //! `_value_changed(value)`, `_text_changed(text)`, `_item_collapsed(row)` (folded or unfolded), `_text_submitted(text)` (`Enter`),
 //! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_folding_changed(folded)`, `_item_selected(row)`, `_meta_clicked(meta)` (a `[url]` of a `RichTextLabel`) and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
-//! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
-//! not considered. A text's caret, selection and history are in `fields` and `writing`.
+//! turned, sized and moved with its ancestors, so it answers where it is drawn. A text's caret, selection and history are in `fields` and `writing`.
 
 use crate::dropdown::{close, Open};
 use crate::fields::{self, Field, Measure};
 use crate::picker::Picking;
+use crate::reach::{self, Hint, Search, CURSORS};
 use crate::rows;
 use crate::writing::{History, Mods};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Input, InputState};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
+use std::collections::HashSet;
 
 /// The mouse button that clicks.
 pub(crate) const CLICK: Input = Input::MouseButton(0);
 /// How far one notch of a mouse wheel scrolls.
 const NOTCH: f32 = 40.0;
+/// Where the pointer is to a control that has no size on the screen.
+pub(crate) const FAR: Vec2 = Vec2::new(-1.0e9, -1.0e9);
 /// Seconds between the clicks of a double click, and how far apart they may be.
 const AGAIN: (f64, f32) = (0.4, 4.0);
 /// Seconds a key is held before it repeats, and between repeats.
@@ -123,7 +134,9 @@ pub(crate) struct Frame<'a> {
     /// The widths of the letters as they are drawn.
     pub measure: Measure<'a>,
     /// The nodes that do not move on, and so do not answer.
-    pub still: &'a std::collections::HashSet<Handle<Node>>,
+    pub still: &'a HashSet<Handle<Node>>,
+    /// Whether the cross of a pad is free to take a first control: the game does not use it.
+    pub cross: bool,
 }
 
 /// Clicks in a row at one place.
@@ -160,6 +173,51 @@ pub(crate) struct Controls {
     link: Option<String>,
     /// What can be undone in the text written last.
     history: History,
+    /// The control that was last told it has the keyboard.
+    told_focus: Option<Handle<Node>>,
+    /// The controls the pointer is over.
+    over: HashSet<Handle<Node>>,
+    /// The control that answers the pointer.
+    top: Option<Handle<Node>>,
+    /// Where the left stick of a pad is pushed, as an arrow.
+    stick: Option<&'static str>,
+    hint: Hint,
+    /// Which of [`CURSORS`] the pointer looks like.
+    cursor: usize,
+}
+
+/// What a pad does as a key does: its cross and its two first buttons.
+const PAD_KEYS: [(&str, u8); 6] = [
+    ("ArrowUp", 11),
+    ("ArrowDown", 12),
+    ("ArrowLeft", 13),
+    ("ArrowRight", 14),
+    ("Enter", 0),
+    ("Escape", 1),
+];
+
+/// The arrow a stick at `(x, y)` stands for.
+fn pushed(x: f32, y: f32) -> Option<&'static str> {
+    match (x.abs() > y.abs(), x.abs().max(y.abs()) > 0.6) {
+        (_, false) => None,
+        (true, _) if x < 0.0 => Some("ArrowLeft"),
+        (true, _) => Some("ArrowRight"),
+        (false, _) if y < 0.0 => Some("ArrowUp"),
+        (false, _) => Some("ArrowDown"),
+    }
+}
+
+/// Whether the key, or the part of a pad that does as it does, is held or just went down.
+fn down(input: &InputState, name: &str, now: bool) -> bool {
+    let pad = PAD_KEYS.iter().find(|(k, _)| *k == name);
+    let is = |i: Input| {
+        if now {
+            input.went_down(i)
+        } else {
+            input.held(i)
+        }
+    };
+    is(key(name)) || pad.is_some_and(|(_, b)| is(Input::PadButton(*b)))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -185,6 +243,8 @@ enum Kind {
     Picker,
     /// A text with links.
     Rich,
+    /// It only keeps the mouse from what is behind it.
+    Wall,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -208,7 +268,8 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         // Its titles press like buttons.
         "MenuBar" => Some(Kind::Button),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
-        _ => orbe_classes::is_a(kind, "BaseButton").then_some(Kind::Button),
+        _ if orbe_classes::is_a(kind, "BaseButton") => Some(Kind::Button),
+        _ => reach::is_wall(tree, h).then_some(Kind::Wall),
     }
 }
 
@@ -224,7 +285,8 @@ fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
             | Kind::Bar { .. }
             | Kind::Dialog
             | Kind::Fold
-            | Kind::Rich,
+            | Kind::Rich
+            | Kind::Wall,
         ) => true,
         Some(Kind::Split) => {
             !flag(tree, h, "collapsed")
@@ -319,11 +381,7 @@ fn pressed_outside(tree: &SceneTree, h: Handle<Node>, frame: &Frame) -> bool {
         return false;
     }
     let layout = orbe_ui::layout(tree);
-    let Some(size) = layout.get(h).map(|p| p.size) else {
-        return false;
-    };
-    let p = frame.at(tree, h) - origin(tree, &layout, h);
-    p.x < 0.0 || p.y < 0.0 || p.x >= size.x || p.y >= size.y
+    layout.get(h).is_some() && !frame.over(tree, &layout, h)
 }
 
 /// Closes the dialog `h` and says how it was answered.
@@ -336,15 +394,23 @@ fn answer(tree: &mut SceneTree, h: Handle<Node>, accepted: bool, out: &mut Vec<S
     });
 }
 
+/// The dialog that shows, if one does: it takes every answer until it is closed.
+fn dialog(tree: &SceneTree, frame: &Frame) -> Option<Handle<Node>> {
+    let all = tree.subtree(tree.root());
+    all.into_iter().rev().find(|h| {
+        kind_of(tree, *h) == Some(Kind::Dialog) && !frame.still.contains(h) && !hidden(tree, *h)
+    })
+}
+
 fn key(name: &str) -> Input {
     Input::Key(orbe_input::key_code(name).unwrap_or(u32::MAX))
 }
 
-fn focusable(tree: &SceneTree, h: Handle<Node>) -> bool {
+pub(crate) fn focusable(tree: &SceneTree, h: Handle<Node>) -> bool {
     enabled(tree, h)
         && !matches!(
             kind_of(tree, h),
-            Some(Kind::Scroll | Kind::Split | Kind::Dialog | Kind::Rich)
+            Some(Kind::Scroll | Kind::Split | Kind::Dialog | Kind::Rich | Kind::Wall)
         )
         && !hidden(tree, h)
         && !matches!(tree.property(h, "focus_mode"), Some(Variant::Int(0)))
@@ -376,20 +442,32 @@ pub(crate) fn hidden(tree: &SceneTree, h: Handle<Node>) -> bool {
     false
 }
 
-/// Whether every scrolled view around `h` shows the scene's point `at`.
-fn in_view(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>, at: Vec2) -> bool {
+/// Whether everything around `h` that cuts what it holds shows the place the pointer is at.
+pub(crate) fn in_view(
+    tree: &SceneTree,
+    layout: &orbe_ui::Layout,
+    h: Handle<Node>,
+    frame: &Frame,
+) -> bool {
     let mut next = tree.node(h).and_then(Node::parent);
     let mut guard = 0;
     while let Some(n) = next {
         if kind_of(tree, n) == Some(Kind::Scroll) {
-            let o = origin(tree, layout, n);
             let shown = orbe_ui::scroll(tree, layout, n, &fields::built_in).is_none_or(|s| {
-                let p = Vec2::new(at.x - o.x, at.y - o.y);
-                p.x >= 0.0 && p.y >= 0.0 && p.x < s.view.x && p.y < s.view.y
+                let p = frame.local(tree, layout, n);
+                p.is_some_and(|p| p.x >= 0.0 && p.y >= 0.0 && p.x < s.view.x && p.y < s.view.y)
             });
             if !shown {
                 return false;
             }
+        }
+        if flag(tree, n, "clip_contents") && layout.get(n).is_some() && !frame.over(tree, layout, n)
+        {
+            return false;
+        }
+        // What is over a canvas layer does not cut it.
+        if orbe_ui::is_canvas_layer(kind_name(tree, n)) {
+            return true;
         }
         guard += 1;
         if guard > 1024 {
@@ -438,11 +516,16 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>) {
         if kind_of(tree, n) == Some(Kind::Scroll) && flag(tree, n, "follow_focus") {
             // Each move changes where the rest is.
             let layout = orbe_ui::layout(tree);
-            let (inner, outer) = (origin(tree, &layout, h), origin(tree, &layout, n));
             let size = layout.get(h).map(|p| p.size).unwrap_or(Vec2::ZERO);
+            let Some(back) = orbe_ui::world_transform(tree, &layout, n).inverse() else {
+                return;
+            };
+            let inner = back.then(orbe_ui::world_transform(tree, &layout, h));
+            let (start, end) = (inner.apply(Vec2::ZERO), inner.apply(size));
+            let least = Vec2::new(start.x.min(end.x), start.y.min(end.y));
+            let size = Vec2::new((end.x - start.x).abs(), (end.y - start.y).abs());
             if let Some(s) = orbe_ui::scroll(tree, &layout, n, &fields::built_in) {
-                let y = inner.y - outer.y + s.offset.y;
-                let x = inner.x - outer.x + s.offset.x;
+                let (x, y) = (least.x + s.offset.x, least.y + s.offset.y);
                 set_offset(tree, n, true, into_view(s.offset.y, s.view.y, y, size.y));
                 set_offset(tree, n, false, into_view(s.offset.x, s.view.x, x, size.x));
             }
@@ -466,59 +549,65 @@ pub(crate) fn bar_at(s: &orbe_ui::Scroll, p: Vec2) -> Option<bool> {
     }
 }
 
-/// What shows of the scene, from a control's `corner`.
-pub(crate) fn room(frame: &Frame, corner: Vec2) -> Option<(Vec2, Vec2)> {
-    let from = |p: Vec2| Vec2::new(p.x - corner.x, p.y - corner.y);
-    frame.seen.map(|(least, most)| (from(least), from(most)))
-}
-
 impl Frame<'_> {
-    /// The pointer as the control `h` has it.
+    /// The pointer where `h` is drawn: on the screen for what a canvas layer holds, or in the scene.
     pub(crate) fn at(&self, tree: &SceneTree, h: Handle<Node>) -> Vec2 {
-        let Some(layer) = orbe_ui::canvas_layer(tree, h) else {
-            return self.pointer;
-        };
-        // Back through the layer's turn and size; its offset stays, as controls are placed.
-        let place = orbe_ui::layer_transform(tree, layer);
-        place.inverse().map_or(self.screen, |back| {
-            let p = back.apply(self.screen);
-            Vec2::new(p.x + place.origin.x, p.y + place.origin.y)
-        })
+        match orbe_ui::canvas_layer(tree, h) {
+            Some(_) => self.screen,
+            None => self.pointer,
+        }
     }
-}
 
-/// Where `h` is in the scene's space: its own place, shifted by every ancestor's.
-fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
-    let mut at = Some(h);
-    let mut sum = Vec2::ZERO;
-    let mut guard = 0;
-    while let Some(n) = at {
-        let here = match layout.get(n) {
-            Some(p) => p.position,
-            None => match tree.property(n, "position") {
-                Some(Variant::Vec2(v)) if v.is_finite() => *v,
-                _ => Vec2::ZERO,
-            },
-        };
-        sum = Vec2::new(sum.x + here.x, sum.y + here.y);
-        guard += 1;
-        if guard > 1024 {
-            break;
-        }
-        if tree
-            .node(n)
-            .is_some_and(|node| orbe_ui::is_canvas_layer(node.kind()))
-        {
-            if let Some(Variant::Vec2(v)) = tree.property(n, "offset") {
-                if v.is_finite() {
-                    sum = Vec2::new(sum.x - here.x + v.x, sum.y - here.y + v.y);
-                }
-            }
-            break;
-        }
-        at = tree.node(n).and_then(Node::parent);
+    /// The pointer in the space of `h`. `None` when it has no size there.
+    pub(crate) fn local(
+        &self,
+        tree: &SceneTree,
+        layout: &orbe_ui::Layout,
+        h: Handle<Node>,
+    ) -> Option<Vec2> {
+        let back = orbe_ui::world_transform(tree, layout, h).inverse()?;
+        Some(back.apply(self.at(tree, h))).filter(|p| p.is_finite())
     }
-    sum
+
+    /// Whether the pointer is over the box of `h`.
+    pub(crate) fn over(&self, tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> bool {
+        let size = layout.get(h).map(|p| p.size);
+        size.zip(self.local(tree, layout, h))
+            .is_some_and(|(size, p)| p.x >= 0.0 && p.y >= 0.0 && p.x < size.x && p.y < size.y)
+    }
+
+    /// The least and greatest corners of what shows, where the pointer of `h` is.
+    pub(crate) fn shows(&self, tree: &SceneTree, h: Handle<Node>) -> Option<(Vec2, Vec2)> {
+        match orbe_ui::canvas_layer(tree, h) {
+            Some(_) => Some((Vec2::ZERO, tree.screen())).filter(|(_, s)| s.x > 0.0 && s.y > 0.0),
+            None => self.seen,
+        }
+    }
+
+    /// The least and greatest corners of what shows, in the space of `h`.
+    pub(crate) fn room(
+        &self,
+        tree: &SceneTree,
+        layout: &orbe_ui::Layout,
+        h: Handle<Node>,
+    ) -> Option<(Vec2, Vec2)> {
+        let (least, most) = self.shows(tree, h)?;
+        let back = orbe_ui::world_transform(tree, layout, h).inverse()?;
+        let corners = [
+            least,
+            most,
+            Vec2::new(least.x, most.y),
+            Vec2::new(most.x, least.y),
+        ];
+        let mut corners = corners.into_iter().map(|p| back.apply(p));
+        let first = corners.next()?;
+        Some(corners.fold((first, first), |(least, most), p| {
+            (
+                Vec2::new(least.x.min(p.x), least.y.min(p.y)),
+                Vec2::new(most.x.max(p.x), most.y.max(p.y)),
+            )
+        }))
+    }
 }
 
 /// The control as one that holds text, if it is, in a control of `size`.
@@ -582,29 +671,139 @@ impl Controls {
         count
     }
 
-    /// Handles this frame's mouse and keyboard and returns what the controls report.
+    /// What the pointer looks like, as the web names it.
+    pub(crate) fn cursor(&self) -> &'static str {
+        CURSORS.get(self.cursor).copied().unwrap_or("default")
+    }
+
+    /// The control with the keyboard, and the one that answers the pointer.
+    pub(crate) fn told(&self) -> (Option<Handle<Node>>, Option<Handle<Node>>) {
+        (self.focus, self.top)
+    }
+
+    /// Gives the keyboard to `h`, or to none.
+    pub(crate) fn give_focus(&mut self, tree: &mut SceneTree, h: Option<Handle<Node>>) -> bool {
+        let h = match h {
+            Some(h) if !focusable(tree, h) => return false,
+            h => h,
+        };
+        if let Some(old) = self.focus.filter(|old| h != Some(*old)) {
+            fields::unpick(tree, old);
+            let _ = tree.set_property(old, "focused", Variant::Bool(false));
+        }
+        self.focus = h;
+        if let Some(h) = h {
+            let _ = tree.set_property(h, "focused", Variant::Bool(true));
+            follow(tree, h);
+        }
+        true
+    }
+
+    /// Handles this frame's mouse and keyboard and returns what the controls report. `focus` is
+    /// what has had the keyboard since the last frame.
     pub(crate) fn step(&mut self, tree: &mut SceneTree, frame: &Frame) -> Vec<Signal> {
+        let before = std::mem::take(&mut self.over);
+        let focus = self.told_focus;
+        self.top = None;
+        let mut out = self.act(tree, frame);
+        let said = |node, name| Signal {
+            node,
+            name,
+            arg: None,
+        };
+        // In the order of the tree, so that a game goes the same way every time.
+        if before != self.over {
+            for h in tree.subtree(tree.root()) {
+                match (before.contains(&h), self.over.contains(&h)) {
+                    (false, true) => out.push(said(h, "_mouse_entered")),
+                    (true, false) => out.push(said(h, "_mouse_exited")),
+                    _ => {}
+                }
+            }
+        }
+        if focus != self.focus {
+            out.extend(focus.map(|h| said(h, "_focus_exited")));
+            out.extend(self.focus.map(|h| said(h, "_focus_entered")));
+            self.told_focus = self.focus;
+        }
+        self.dress(tree, frame);
+        out
+    }
+
+    /// Shows the hint of what is under the pointer and gives the pointer its shape.
+    fn dress(&mut self, tree: &mut SceneTree, frame: &Frame) {
+        if self.open.is_some() || self.picking.is_some() {
+            self.cursor = 0;
+            self.hint.drop(tree);
+            return;
+        }
+        let layout = orbe_ui::layout(tree);
+        let search = Search {
+            layout: &layout,
+            frame,
+            top: self.top,
+            within: dialog(tree, frame),
+        };
+        let shape = |h: Handle<Node>| match tree.property(h, "mouse_default_cursor_shape") {
+            Some(Variant::Int(i)) => usize::try_from(*i).ok().filter(|i| *i > 0),
+            _ => None,
+        };
+        // What is held keeps its shape wherever it is dragged to.
+        let on = self.pressing.or(self.top);
+        let own = on.and_then(|h| match kind_of(tree, h)? {
+            Kind::Field | Kind::Area if enabled(tree, h) => Some(1),
+            Kind::Number => {
+                let size = layout.get(h)?.size;
+                let p = frame.local(tree, &layout, h)?;
+                (p.x < size.x - orbe_ui::ARROWS).then_some(1)
+            }
+            Kind::Rich => Some(2),
+            Kind::Button if kind_name(tree, h) == "LinkButton" => Some(2),
+            Kind::Split => Some(if layout.split(h)?.vertical { 14 } else { 15 }),
+            _ => None,
+        });
+        let asked = match self.pressing {
+            Some(h) => shape(h),
+            None => search.find(tree, &|h| shape(h).is_some()).and_then(shape),
+        };
+        self.cursor = asked.or(own).unwrap_or(0);
+        let hinted = search.find(
+            tree,
+            &|h| matches!(tree.property(h, "tooltip_text"), Some(Variant::Str(s)) if !s.is_empty()),
+        );
+        if frame.input.held(CLICK) || frame.input.went_down(CLICK) {
+            self.hint.drop(tree);
+        } else {
+            self.hint.rest(tree, frame, hinted);
+        }
+    }
+
+    fn act(&mut self, tree: &mut SceneTree, frame: &Frame) -> Vec<Signal> {
         let mut controls: Vec<Handle<Node>> = tree
             .subtree(tree.root())
             .into_iter()
             .filter(|h| kind_of(tree, *h).is_some() && !frame.still.contains(h))
             .collect();
-        // A dialog that shows takes every answer until it is closed.
-        let dialog = controls
-            .iter()
-            .rev()
-            .copied()
-            .find(|h| kind_of(tree, *h) == Some(Kind::Dialog) && !hidden(tree, *h));
+        let dialog = dialog(tree, frame);
         if let Some(d) = dialog {
             let inside = tree.subtree(d);
             controls.retain(|h| inside.contains(h));
         }
         if controls.is_empty() {
-            *self = Controls::default();
+            *self = Controls {
+                told_focus: self.told_focus,
+                hint: std::mem::take(&mut self.hint),
+                ..Controls::default()
+            };
             return Vec::new();
         }
         let mut out = Vec::new();
-        let keys = self.keys(frame);
+        let pad = frame.cross
+            || self.focus.is_some()
+            || self.open.is_some()
+            || self.picking.is_some()
+            || dialog.is_some();
+        let keys = self.keys(frame, pad);
         // Escape closes the dialog and Enter accepts it, unless something in it takes them.
         if let Some(d) = dialog.filter(|_| self.open.is_none() && self.picking.is_none()) {
             if tree.node(d).is_some_and(|n| orbe_ui::is_popup(n.kind())) {
@@ -655,7 +854,13 @@ impl Controls {
                 field.pick_all(tree);
             }
         }
-        for h in &controls {
+        for h in controls
+            .iter()
+            .filter(|h| !reach::is_wall(tree, **h))
+            .copied()
+            .collect::<Vec<_>>()
+        {
+            let h = &h;
             let on = self.focus == Some(*h);
             let _ = tree.set_property(*h, "focused", Variant::Bool(on));
         }
@@ -688,8 +893,7 @@ impl Controls {
                 let _ = tree.set_property(*c, "hovered", Variant::Bool(false));
             }
         }
-        let corner = origin(tree, &layout, h);
-        if open.mouse(tree, frame, corner, size, out) && open.keys(tree, keys, size, out) {
+        if open.mouse(tree, frame, size, out) && open.keys(tree, keys, size, out) {
             self.open = Some(open);
         }
         true
@@ -723,9 +927,7 @@ impl Controls {
                 let _ = tree.set_property(*c, "hovered", Variant::Bool(false));
             }
         }
-        let corner = origin(tree, &layout, h);
-        let pointer = frame.at(tree, h);
-        let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
+        let local = frame.local(tree, &layout, h).unwrap_or(FAR);
         if picking.update(tree, frame, local, size, keys, out) {
             self.picking = Some(picking);
         }
@@ -747,19 +949,16 @@ impl Controls {
         if tree.node(h).map(Node::kind) == Some("ColorPickerButton") {
             let layout = orbe_ui::layout(tree);
             let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
-            let room = room(frame, origin(tree, &layout, h))
-                .filter(|_| orbe_ui::canvas_layer(tree, h).is_none());
+            let room = frame.room(tree, &layout, h);
             self.picking = Some(Picking::new(tree, h, size, room));
         }
         if orbe_ui::is_dropdown(tree, h) {
             let layout = orbe_ui::layout(tree);
             let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
-            let room = room(frame, origin(tree, &layout, h))
-                .filter(|_| orbe_ui::canvas_layer(tree, h).is_none());
+            let room = frame.room(tree, &layout, h);
             let pointer = frame.at(tree, h);
             self.open = if bar {
-                let corner = origin(tree, &layout, h);
-                let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
+                let local = frame.local(tree, &layout, h).unwrap_or(FAR);
                 // From the keyboard, the pointer may be far: then the first menu.
                 let over = local.y >= 0.0 && local.y < size.y;
                 let local = if over { local } else { Vec2::new(-1.0, 0.0) };
@@ -815,9 +1014,7 @@ impl Controls {
         // The pointer in the control's own space, and the control's size.
         let local = |tree: &SceneTree, h: Handle<Node>| -> Option<(Vec2, Vec2)> {
             let size = layout.get(h)?.size;
-            let o = origin(tree, &layout, h);
-            let pointer = frame.at(tree, h);
-            Some((Vec2::new(pointer.x - o.x, pointer.y - o.y), size))
+            Some((frame.local(tree, &layout, h)?, size))
         };
         // How far into a split's grip the pointer is.
         let in_grip = |tree: &SceneTree, h: Handle<Node>| -> Option<(bool, f32)> {
@@ -828,10 +1025,9 @@ impl Controls {
         };
         let over = |tree: &SceneTree, h: Handle<Node>| -> bool {
             !hidden(tree, h)
-                && in_view(tree, &layout, h, frame.at(tree, h))
-                && local(tree, h).is_some_and(|(p, size)| {
-                    p.x >= 0.0 && p.y >= 0.0 && p.x < size.x && p.y < size.y
-                })
+                && !reach::lets_through(tree, h)
+                && frame.over(tree, &layout, h)
+                && in_view(tree, &layout, h, frame)
         };
         // The link under the pointer in a text with links.
         let link = |tree: &SceneTree, h: Handle<Node>| -> Option<String> {
@@ -840,9 +1036,12 @@ impl Controls {
         };
         let mut topmost = None;
         let mut views = Vec::new();
-        for h in controls {
+        let mut under: Vec<Handle<Node>> = Vec::new();
+        // As they are painted: what is over the others comes last.
+        let mut painted = controls.to_vec();
+        painted.sort_by_cached_key(|h| reach::height(tree, *h));
+        for h in &painted {
             let hovered = over(tree, *h);
-            let _ = tree.set_property(*h, "hovered", Variant::Bool(hovered));
             let mut hit = hovered && enabled(tree, *h);
             if kind_of(tree, *h) == Some(Kind::Dialog) {
                 let button = local(tree, *h)
@@ -862,6 +1061,18 @@ impl Controls {
                 // Only its links answer.
                 hit = hit && link(tree, *h).is_some();
             }
+            // One that is off answers nothing and still covers what is behind it.
+            let off = hovered && !hit && kind_of(tree, *h) == Some(Kind::Button);
+            if hit || off {
+                under.retain(|u| reach::holds(tree, *u, *h));
+                views.retain(|v| reach::holds(tree, *v, *h));
+            }
+            if hovered {
+                under.push(*h);
+            }
+            if off {
+                topmost = None;
+            }
             if hit {
                 topmost = Some(*h);
                 if matches!(
@@ -872,6 +1083,14 @@ impl Controls {
                 }
             }
         }
+        self.top = topmost;
+        let topmost = topmost.filter(|h| kind_of(tree, *h) != Some(Kind::Wall));
+        for h in controls {
+            if kind_of(tree, *h) != Some(Kind::Wall) {
+                let _ = tree.set_property(*h, "hovered", Variant::Bool(under.contains(h)));
+            }
+        }
+        self.over = under.into_iter().collect();
         if frame.input.went_down(CLICK) {
             self.pressing = topmost;
             self.bar = None;
@@ -1111,21 +1330,29 @@ impl Controls {
         }
     }
 
-    /// The keys that act this frame: those that went down, and the held one when it repeats.
-    fn keys(&mut self, frame: &Frame) -> Vec<&'static str> {
+    /// The keys that act this frame: those that went down, and the held one when it repeats. With
+    /// `pad`, what a pad does counts as theirs.
+    fn keys(&mut self, frame: &Frame, pad: bool) -> Vec<&'static str> {
+        let pushed = pushed(frame.input.axis_at(0), frame.input.axis_at(1));
+        let turned = pushed.filter(|_| pad && self.stick != pushed);
+        self.stick = pushed;
+        let went = |k: &str| {
+            if pad {
+                down(frame.input, k, true) || turned == Some(k)
+            } else {
+                frame.input.went_down(key(k))
+            }
+        };
         let once = ["Tab", "Enter", "Space", "Escape", "Home", "End", "A"];
         let mut acting: Vec<&'static str> = once
             .into_iter()
             .chain(REPEATING)
-            .filter(|k| frame.input.went_down(key(k)))
+            .filter(|k| went(k))
             .collect();
-        if let Some(k) = REPEATING
-            .into_iter()
-            .find(|k| frame.input.went_down(key(k)))
-        {
+        if let Some(k) = REPEATING.into_iter().find(|k| went(k)) {
             self.repeat = Some((k, REPEAT.0));
         } else if let Some((k, left)) = self.repeat {
-            if !frame.input.held(key(k)) {
+            if !(down(frame.input, k, false) || pushed == Some(k)) {
                 self.repeat = None;
             } else if left <= frame.dt {
                 self.repeat = Some((k, REPEAT.1));
@@ -1273,6 +1500,21 @@ impl Controls {
                 continue;
             }
             let at = target.and_then(|f| order.iter().position(|h| *h == f));
+            let from = at.and_then(|i| order.get(i).copied());
+            if let Some(from) = from.filter(|_| k != "Tab") {
+                target = reach::beside(tree, &order, from, k).or(target);
+                continue;
+            }
+            let forward = forward && !(k == "Tab" && m.shift);
+            let key = if forward {
+                "focus_next"
+            } else {
+                "focus_previous"
+            };
+            if let Some(to) = from.and_then(|h| reach::named(tree, &order, h, key)) {
+                target = Some(to);
+                continue;
+            }
             let i = match (at, forward) {
                 (None, true) => 0,
                 (None, false) => n - 1,

@@ -9,7 +9,7 @@
 //! A `MenuBar` shows one of its `PopupMenu`s under its title; `ArrowLeft`, `ArrowRight` and the
 //! pointer moving over another title change which.
 
-use crate::controls::{bar_at, into_view, room, Frame, Signal, CLICK};
+use crate::controls::{bar_at, into_view, Frame, Signal, CLICK, FAR};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
@@ -276,28 +276,26 @@ impl Open {
         }
     }
 
-    /// The mouse over the rows; `corner` is the control's place in the scene. Whether it stays open.
+    /// The mouse over the rows. Whether it stays open.
     pub(crate) fn mouse(
         &mut self,
         tree: &mut SceneTree,
         frame: &Frame,
-        corner: Vec2,
         size: Vec2,
         out: &mut Vec<Signal>,
     ) -> bool {
-        self.room =
-            room(frame, corner).filter(|_| orbe_ui::canvas_layer(tree, self.node).is_none());
+        let layout = orbe_ui::layout(tree);
+        self.room = frame.room(tree, &layout, self.node);
+        let local = frame.local(tree, &layout, self.node).unwrap_or(FAR);
         let pointer = frame.at(tree, self.node);
         let shown = menus(tree, self.node, size);
         if shown.is_empty() {
             return false;
         }
         let height = row_height(tree, self.node);
-        let from =
-            |m: &Menu| Vec2::new(pointer.x - corner.x - m.at.x, pointer.y - corner.y - m.at.y);
+        let from = |m: &Menu| Vec2::new(local.x - m.at.x, local.y - m.at.y);
         // The last one is over the others.
         // A title of a bar under the pointer.
-        let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
         let title = bar_titles(tree, self.node)
             .into_iter()
             .find(|t| {

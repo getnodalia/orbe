@@ -3194,6 +3194,7 @@ dependencies = [
  "nodalia-arco",
  "orbe-core",
  "orbe-gpu",
+ "orbe-input",
  "orbe-math",
  "orbe-paint",
  "orbe-render",

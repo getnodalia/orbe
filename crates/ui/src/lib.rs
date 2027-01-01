@@ -22,6 +22,7 @@ mod picker;
 mod rich;
 mod text;
 mod theme;
+mod tip;
 mod views;
 
 /// The kind of a node whose descendants are drawn over the screen: the camera neither moves nor
@@ -39,6 +40,47 @@ pub fn layer_transform(tree: &SceneTree, layer: Handle<Node>) -> Transform2D {
     let scale = vec2(tree, layer, "scale").unwrap_or(Vec2::ONE);
     let rotation = num(tree.property(layer, "rotation")).unwrap_or(0.0);
     Transform2D::from_rotation_scale_origin(rotation, scale, offset)
+}
+
+/// A node's own transform: a control's place comes from `layout` when a container gave it, and it is
+/// turned and sized about its `pivot_offset`, further along by `pivot_offset_ratio` of its size.
+pub fn local_transform(tree: &SceneTree, layout: Option<&Layout>, h: Handle<Node>) -> Transform2D {
+    if tree.node(h).is_some_and(|n| is_canvas_layer(n.kind())) {
+        return layer_transform(tree, h);
+    }
+    let placed = layout.and_then(|l| l.get(h));
+    let position = placed
+        .map(|p| p.position)
+        .or_else(|| vec2(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
+    let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
+    let rotation = num(tree.property(h, "rotation")).unwrap_or(0.0);
+    let mut own = Transform2D::from_rotation_scale_origin(rotation, scale, position);
+    if let Some(size) = placed.map(|p| p.size) {
+        let fixed = vec2(tree, h, "pivot_offset").unwrap_or(Vec2::ZERO);
+        let ratio = vec2(tree, h, "pivot_offset_ratio").unwrap_or(Vec2::ZERO);
+        let pivot = Vec2::new(fixed.x + ratio.x * size.x, fixed.y + ratio.y * size.y);
+        if pivot != Vec2::ZERO {
+            own.origin = position + pivot - own.apply_vector(pivot);
+        }
+    }
+    own
+}
+
+/// From the space of `h` to the scene's, or to the screen's for what a canvas layer holds.
+pub fn world_transform(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Transform2D {
+    let mut world = Transform2D::IDENTITY;
+    let mut at = Some(h);
+    let mut guard = 0;
+    while let Some(n) = at.filter(|_| guard < 4096) {
+        world = local_transform(tree, Some(layout), n).then(world);
+        let Some(node) = tree.node(n).filter(|n| !is_canvas_layer(n.kind())) else {
+            break;
+        };
+        at = node.parent();
+        guard += 1;
+    }
+    world
 }
 
 /// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
@@ -76,6 +118,7 @@ pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{link_at, shown_characters, Line, Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, padding, theme_color, theme_style, Shadow, Style};
+pub use tip::{tip, tip_size, Tip, TIP_AT};
 pub use views::{
     current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
     picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
@@ -194,6 +237,17 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
     tree.node(h)
         .is_some_and(|n| orbe_classes::is_a(n.kind(), "Label"))
         && Wrap::from_value(tree.property(h, "autowrap_mode")) != Wrap::Off
+}
+
+/// Whether a container says where the control `h` goes, so its own place and anchors do not.
+pub fn is_held(tree: &SceneTree, h: Handle<Node>) -> bool {
+    let parent = tree.node(h).and_then(Node::parent);
+    is_control(tree, h)
+        && parent.and_then(|p| tree.node(p)).is_some_and(|n| {
+            orbe_classes::is_a(n.kind(), "Container")
+                && !matches!(n.kind(), "Container" | "SubViewportContainer")
+                || n.kind() == "PopupPanel"
+        })
 }
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
@@ -956,6 +1010,31 @@ mod tests {
     fn at(l: &Layout, h: Handle<Node>) -> (f32, f32, f32, f32) {
         let p = l.get(h).unwrap();
         (p.position.x, p.position.y, p.size.x, p.size.y)
+    }
+
+    #[test]
+    fn a_control_turns_and_grows_about_its_pivot() {
+        let (mut t, r) = scene("Control", (40.0, 20.0));
+        t.set_property(r, "position", vec(100.0, 50.0)).unwrap();
+        t.set_property(r, "scale", vec(2.0, 2.0)).unwrap();
+        let corner = |t: &SceneTree| local_transform(t, Some(&layout(t)), r).origin;
+        assert_eq!(corner(&t), Vec2::new(100.0, 50.0));
+        t.set_property(r, "pivot_offset", vec(10.0, 0.0)).unwrap();
+        assert_eq!(corner(&t), Vec2::new(90.0, 50.0));
+        // Half its size further along.
+        t.set_property(r, "pivot_offset_ratio", vec(0.5, 0.5))
+            .unwrap();
+        assert_eq!(corner(&t), Vec2::new(70.0, 40.0));
+    }
+
+    #[test]
+    fn a_container_holds_its_controls_and_nothing_else_does() {
+        let (mut t, r) = scene("VBoxContainer", (100.0, 100.0));
+        let inside = t.add_child(r, "Panel", "Panel").unwrap();
+        let deeper = t.add_child(inside, "Text", "Label").unwrap();
+        let sprite = t.add_child(r, "Sprite", "Sprite2D").unwrap();
+        assert!(is_held(&t, inside));
+        assert!(!is_held(&t, r) && !is_held(&t, deeper) && !is_held(&t, sprite));
     }
 
     #[test]

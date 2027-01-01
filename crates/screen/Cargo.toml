@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-gpu = { path = "../gpu" }
+orbe-input = { path = "../input" }
 orbe-math = { path = "../math" }
 orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }

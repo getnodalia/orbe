@@ -2,11 +2,12 @@
 //! What a `SubViewport` shows in the `SubViewportContainer` that holds it: its own part of the
 //! scene, seen by its own `Camera2D`, such as a map in a corner or a second view.
 
-use crate::draw::{camera, local_transform_in, vec2};
+use crate::draw::{camera, vec2};
 use orbe_core::Handle;
 use orbe_core::Variant;
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
+use orbe_ui::local_transform;
 use orbe_ui::Layout;
 
 /// What shows behind a viewport that is not transparent: a mid grey, given in linear light.
@@ -41,7 +42,7 @@ fn eye(tree: &SceneTree, layout: &Layout, viewport: Handle<Node>) -> Option<(Han
         for &child in node.children().iter().rev() {
             // A viewport inside has cameras of its own.
             if tree.node(child).is_some_and(|c| c.kind() != "SubViewport") {
-                let local = local_transform_in(tree, Some(layout), child);
+                let local = local_transform(tree, Some(layout), child);
                 stack.push((child, world.then(local)));
             }
         }

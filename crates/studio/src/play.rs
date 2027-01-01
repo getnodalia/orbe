@@ -158,6 +158,11 @@ impl Play {
         self.game.handle(event);
     }
 
+    /// What the game wants of the pointer, and its shape.
+    pub fn pointer(&self) -> (orbe_input::MouseMode, &'static str) {
+        (self.game.mouse_mode(), self.game.cursor())
+    }
+
     /// Feeds the mouse position, in pixels of the picture.
     pub fn mouse_at(&mut self, position: Vec2) {
         self.game.handle(Event::MousePosition(position));

@@ -82,6 +82,7 @@ Air	الهواء
 Air drag	مقاومة الهواء
 Align	محاذاة
 Align to Velocity	محاذاة مع السرعة
+Alignment	المحاذاة
 All	الكل
 All at once	دفعة واحدة
 All of it blocks	تصدّ كلها
@@ -150,7 +151,10 @@ Bass	الجهير
 Before every physics step	قبل كل خطوة فيزيائية
 Begin	البداية
 Begin to End	من البداية إلى النهاية
+Behaviour	السلوك
+Behind parent	خلف الأصل
 Behind walls	خلف الجدران
+Below	أسفل
 Bend	ثني
 Bends towards	ينثني نحو
 Bevel	شطب
@@ -234,6 +238,7 @@ Centred and expand	في المنتصف والتوسيع
 Change a property of a node	تغيير خاصية عقدة
 Change a setting of the custom material of a node	تغيير إعداد في المادة المخصصة لعقدة
 Change the game's language	تغيير لغة اللعبة
+Change the shape of the pointer	تغيير شكل المؤشر
 Changes (1/s)	تغيّرات (1/ث)
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
@@ -249,6 +254,8 @@ Clamp to Edge	تثبيت عند الحافة
 Click	نقرة
 Clip + Draw	قص + رسم
 Clip Only	قص فقط
+Clip contents	قص المحتوى
+Clip the text	قص النص
 Clockwise	باتجاه عقارب الساعة
 Clockwise and Counter Clockwise	باتجاه عقارب الساعة وعكسه
 Close	إغلاق
@@ -293,6 +300,7 @@ Cross	صليب
 Cross-fade (s)	مزج متدرج (ث)
 Cube	مكعب
 Cubic	تكعيبي
+Cursor	المؤشر
 Curve graph	رسم المنحنى
 Curves	المنحنيات
 Custom	مخصص
@@ -364,6 +372,7 @@ Edgecentered	مركز الحافة
 Edges	الحواف
 Edit	تحرير
 Edit script	تحرير السكربت
+Editable	قابل للتحرير
 Elastic	مرن
 Ellipsis	قطع بالنقاط
 Ellipsis (6+ Characters)	قطع بالنقاط (6 أحرف فأكثر)
@@ -392,6 +401,7 @@ Exclusive Fullscreen	ملء الشاشة الحصري
 Expand	توسيع
 Expected {}	متوقع {}
 Expo	أسّي
+Exponential	أسّي
 Export	تصدير
 Export for {}	تصدير إلى {}
 Export game	تصدير اللعبة
@@ -434,6 +444,7 @@ Fixed	ثابت
 Fixed Top Left	ثابت أعلى اليسار
 Fixed edges	حواف ثابتة
 Flash	وميض
+Flat	مسطّح
 Flies outwards	يطير إلى الخارج
 Flip horizontally	قلب أفقي
 Flip vertically	قلب عمودي
@@ -441,6 +452,7 @@ Floating	عائم
 Floats	أعداد عشرية
 Floor hold	تثبيت على الأرض
 Floor {}	الطابق {}
+Focus	التركيز
 Following	متابعة
 Following a path	متابعة مسار
 Follows	يتبع
@@ -483,6 +495,7 @@ Gap across	المسافة الأفقية
 Gap down	المسافة الرأسية
 Gears	التروس
 General	عام
+Give the keyboard to a control	إعطاء لوحة المفاتيح لعنصر تحكم
 Give the layer a texture or a colour in the inspector	أعطِ الطبقة نسيجًا أو لونًا في المفتش
 Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
 Gives every point handles to shape the curve with; a double click does it with one	يعطي كل نقطة مقابض لتشكيل المنحنى؛ والنقر المزدوج يفعل ذلك لنقطة واحدة
@@ -525,14 +538,17 @@ High pass	تمرير مرتفع
 HingeJoint	HingeJoint
 Hint	تلميح
 Hologram	هولوغرام
+Horizontal	أفقي
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
+Horizontal growth	النمو الأفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
 Hot air	هواء ساخن
 How big the screen of the game is	حجم شاشة اللعبة
 How far along a path the nearest place is	المسافة على المسار إلى أقرب موضع
 How far from zero	البعد عن الصفر
 How far one is from the other	بعد أحدهما عن الآخر
+How far the mouse has gone	المسافة التي تحركها الفأرة
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
 How long a path is	طول المسار
@@ -548,10 +564,13 @@ Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
 Icon	الأيقونة
+Icon alignment	محاذاة الأيقونة
+Icon fills	الأيقونة تملأ
 Idle	خامل
 Idle rpm	دورات الخمول
 Ignore	تجاهل
 Ignore Size	تجاهل الحجم
+Ignores it	يتجاهلها
 Ignores the light	يتجاهل الضوء
 Image	صورة
 Image offset	إزاحة الصورة
@@ -559,6 +578,7 @@ Image tiling	تكرار الصورة
 Immediate	فوري
 Imported {}	استُورد {}
 In	دخول
+In its container	في حاويته
 In layers	في الطبقات
 In other windows	في النوافذ الأخرى
 InOut	دخول وخروج
@@ -605,6 +625,7 @@ Keeps its size	تحفظ حجمها
 Keeps shape	يحفظ شكله
 Keeps step	يحافظ على الخطوة
 Kept between two; between 0 and 1 when they are not given	محصور بين حدين؛ بين 0 و1 إن لم يُذكرا
+Keyboard focus	تركيز لوحة المفاتيح
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
 Kinematic	حركي
@@ -613,6 +634,7 @@ Last frame	الإطار الأخير
 Lava	حمم
 Layer	الطبقة
 Layers	الطبقات
+Layout	التخطيط
 Leave the network game	غادر اللعبة عبر الشبكة
 Leaves a trail	تترك أثرًا
 Leaves in the wind	أوراق في الريح
@@ -626,6 +648,7 @@ Left to Right	من اليسار إلى اليمين
 Left-to-Right	من اليسار إلى اليمين
 Length	الطول
 Let a held game go on	دع اللعبة الموقوفة تتابع
+Lets it through	يمررها
 Letter size	حجم الخط
 Level	مستوٍ
 Lifetime	مدة الحياة
@@ -651,6 +674,7 @@ Listen to a signal of a node	الاستماع إلى إشارة من عقدة
 Loading banner	لافتة التحميل
 Local Billboard	لوحة إعلانية محلية
 Logarithmic	لوغاريتمي
+Longest text	أطول نص
 Look	النظرة
 Look at what is picked	النظر إلى المحدد
 Looks	ينظر
@@ -675,6 +699,7 @@ Material	المادة
 Maximize	تكبير
 Maximize First	تكبير أولًا
 Maximized	مكبّر
+Maximum	الأقصى
 Medium	متوسط
 Mesh	الشبكة
 Message	الرسالة
@@ -685,6 +710,8 @@ Middle	الوسط
 Middle tones	المتوسطة
 Minimize	تصغير
 Minimized	مصغّر
+Minimum	الأدنى
+Minimum size	أدنى حجم
 Mirror	مرآة
 Mirror Clamp to Edge	تثبيت المرآة عند الحافة
 Mirror the scene	عكس المشهد
@@ -696,8 +723,10 @@ Mixer	المازج
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
 Most at once	الأقصى معًا
+Most lines	أكثر الأسطر
 Motion Vectors	متجهات الحركة
 Motor	المحرك
+Mouse	الفأرة
 Move	تحريك
 Move (V)	تحريك (V)
 Move a character, sliding along walls	تحريك شخصية مع الانزلاق على الجدران
@@ -729,6 +758,7 @@ New action	إجراء جديد
 New piece	قطعة جديدة
 New scene based on this one	مشهد جديد بناءً على هذا
 New script	سكربت جديد
+Next	التالي
 Next Frame	الإطار التالي
 Night	ليل
 No animation	بلا حركة
@@ -756,6 +786,7 @@ OK button	زر موافق
 Occlusion Culling Buffer	مخزن الحجب المؤقت
 Off	إيقاف
 Offset	الإزاحة
+Offsets	الإزاحات
 OmniLight3D Cluster	عنقود OmniLight3D
 On	تشغيل
 On Hover	عند التمرير
@@ -791,6 +822,7 @@ Open the mixer	فتح المازج
 Opened {}	فُتح {}
 Orbe scene	مشهد Orbe
 Orbit (turns/s)	المدار (دورة/ث)
+Order	الترتيب
 Oriented	موجّه
 Orthogonal	متعامد
 Orthogonal (Fast)	متعامد (سريع)
@@ -801,11 +833,14 @@ Outer radius	نصف القطر الخارجي
 Outline	حدّ خارجي
 Output	المخرجات
 Overdraw	إعادة الرسم
+Overflow	عند الفيض
 Overlay	تراكب
+Own tint	لونه الخاص
 PCF13 (Slow)	PCF13 (بطيء)
 PCF5 (Average)	PCF5 (متوسط)
 PSSM 2 Splits (Average)	PSSM بتقسيمين (متوسط)
 PSSM 4 Splits (Slow)	PSSM بأربعة تقسيمات (بطيء)
+Page	الصفحة
 Paint (B)	رسم (B)
 Paint tiles	رسم البلاطات
 Painting with the layer's colour	الرسم بلون الطبقة
@@ -820,6 +855,8 @@ Pass (Propagate Up)	تمرير (نشر للأعلى)
 Pass through	عبور
 Passes by	يتجاوز
 Password	كلمة المرور
+Password character	محرف كلمة المرور
+Past the maximum	تجاوز الأقصى
 Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
@@ -837,9 +874,11 @@ Pick with a box in 3D	التحديد بإطار في العرض ثلاثي ال�
 Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
+Pivot	المحور
 Pixels	بكسلات
 Place	الموضع
 Placed at	موضعه
+Placeholder	نص إرشادي
 Plane	مستوى
 Play	تشغيل
 Play a sound	تشغيل صوت
@@ -857,10 +896,13 @@ Polygon	مضلع
 Position	الموضع
 Precision	الدقة
 Preferences	التفضيلات
+Prefix	بادئة
+Preset	إعداد جاهز
 Pressed	مضغوط
 Pressed by sliding in	يُضغط بالانزلاق فوقه
 Pressed texture	صورة الضغط
 Pressure	الضغط
+Previous	السابق
 Prism	منشور
 Project	المشروع
 Project name	اسم المشروع
@@ -899,6 +941,8 @@ Redo	إعادة
 ReflectionProbe Cluster	عنقود ReflectionProbe
 Reflections	الانعكاسات
 Reinhard	Reinhard
+Relative layer	طبقة نسبية
+Relative pivot	محور نسبي
 Release	التحرير
 Remembers	تتذكّر
 Remove	إزالة
@@ -941,6 +985,7 @@ Roughness	الخشونة
 Round	مستدير
 Row	الصف
 Rows	الصفوف
+Runs	يعمل
 SDFGI Cascades	تتالي SDFGI
 SDFGI Probes	مجسّات SDFGI
 SMAA (Average)	SMAA (متوسط)
@@ -983,6 +1028,9 @@ Segments	المقاطع
 Select a node beside the player to key it	حدّد عقدة بجانب المشغّل لإنشاء مفتاح لها
 Select a node to write its script	حدّد عقدة لكتابة سكربتها
 Select a node, put the playhead on a moment and press Add key	حدّد عقدة، وضع رأس التشغيل عند لحظة، واضغط إضافة مفتاح
+Select on focus	تحديد عند التركيز
+Selectable	قابل للتحديد
+Selected	المحدد
 Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Several, over two values	عدة، حسب قيمتين
@@ -997,12 +1045,14 @@ Shadows Only	الظلال فقط
 Shake the gamepads, or one of them	يهزّ أذرع التحكم أو واحدة منها
 Shape	الشكل
 Shape keys	مفاتيح الشكل
+Share of room	حصة المساحة
 Sharp	حاد
 Shift time	زمن التبديل
 Show	عرض
 Show Active Only	عرض النشط فقط
 Show Always	عرض دائمًا
 Show Never	عدم العرض أبدًا
+Show, hide, capture or confine the pointer	إظهار المؤشر أو إخفاؤه أو التقاطه أو حصره
 Shows more	تُظهر المزيد
 Shrinks	ينكمش
 Signal	إشارة
@@ -1014,6 +1064,7 @@ Size at the end	الحجم في النهاية
 Size over life	الحجم خلال العمر
 Skid marks	آثار الانزلاق
 Skip parent	تخطي الأصل
+Skipped lines	أسطر متجاوزة
 Sky Only	السماء فقط
 SliderJoint	SliderJoint
 Slow at both ends	بطيء في الطرفين
@@ -1029,6 +1080,7 @@ Soft edges	حواف ناعمة
 Softness	النعومة
 Solid	صلب
 Solids	الأجسام الصلبة
+Sort by height	الترتيب بالارتفاع
 Sound	الصوت
 Sound file	ملف صوتي
 Source code	الشيفرة المصدرية
@@ -1063,6 +1115,7 @@ Static	ثابت
 Steepest	الأشد انحدارًا
 Steering	التوجيه
 Steers	توجّه
+Step	الخطوة
 Step into	ادخل الدالة
 Step out	اخرج من الدالة
 Step over	تخطَّ الاستدعاء
@@ -1075,6 +1128,7 @@ Stop a sound, fading out	إيقاف صوت مع خفوت تدريجي
 Stop listening to it	إيقاف الاستماع إليها
 Stop only when	توقَّف فقط عندما
 Stopped at line {}	توقف عند السطر {}
+Stops the mouse	يوقف الفأرة
 Straight	مستقيم
 Straighten	تقويم
 Stream	تيار
@@ -1084,6 +1138,7 @@ Sub Thread	خيط فرعي
 Subdivide	تقسيم فرعي
 Subtract	طرح
 Subtraction	الطرح
+Suffix	لاحقة
 Surface	السطح
 Surround	محيط
 Suspension	نظام التعليق
@@ -1111,6 +1166,8 @@ The angle that has this cosine	الزاوية التي لها جيب التما�
 The angle that has this sine	الزاوية التي لها هذا الجيب
 The bus another one goes into	الناقل الذي يصب فيه ناقل آخر
 The cell a place is in	الخلية التي يقع فيها موضع
+The control under the pointer	عنصر التحكم تحت المؤشر
+The control with the keyboard	عنصر التحكم الذي معه لوحة المفاتيح
 The cosine	جيب التمام
 The engine calls	يستدعي المحرك
 The exponential	الدالة الأسية
@@ -1148,6 +1205,8 @@ The place that far along a path	الموضع على هذه المسافة من �
 The player could not be downloaded: {}	تعذّر تنزيل المشغّل: {}
 The player is missing: {}	المشغّل مفقود: {}
 The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى
+The pointer comes over this control	المؤشر يدخل عنصر التحكم هذا
+The pointer leaves this control	المؤشر يغادر عنصر التحكم هذا
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
 The project has no files of this kind	لا توجد في المشروع ملفات من هذا النوع
@@ -1178,6 +1237,8 @@ There is no node to paste	لا توجد عقدة للصق
 Thickness	السُمك
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
+This control loses the keyboard	عنصر التحكم هذا يفقد لوحة المفاتيح
+This control takes the keyboard	عنصر التحكم هذا يأخذ لوحة المفاتيح
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
 This folder has no project with a main scene	لا يحتوي هذا المجلد على مشروع له مشهد رئيسي
 This game has joined the host	انضمت هذه اللعبة إلى المضيف
@@ -1205,9 +1266,12 @@ Tint	تلوين
 Title	العنوان
 Title when folded	العنوان عند الطي
 To	إلى
+To the left	إلى اليسار
+To the right	إلى اليمين
 To the sides	إلى الجانبين
 Toggle	تبديل
 Tone curve	منحنى الدرجات
+Tooltip	تلميح منبثق
 Top	أعلى
 Top Left	أعلى اليسار
 Top Right	أعلى اليمين
@@ -1227,6 +1291,7 @@ Trail	الأثر
 Trail time (s)	مدة الأثر (ث)
 Trails	الآثار
 Transform	التحويل
+Translate	ترجمة
 Translations	الترجمات
 Transparency	الشفافية
 Travel	المدى
@@ -1248,6 +1313,7 @@ Turns with the path	يدور مع المسار
 Twist	التواء
 Two numbers	عددان
 Uncontrolled	غير مُتحكَّم به
+Under the minimum	النزول عن الأدنى
 Under the pointer	تحت المؤشر
 Undo	تراجع
 Unexpected character {}	حرف غير متوقع {}
@@ -1261,6 +1327,7 @@ Until ready	حتى الجاهزية
 Untitled	بلا عنوان
 Untitled scene	مشهد بلا عنوان
 Up to	حتى
+Uppercase	أحرف كبيرة
 Upright	منتصب
 Upwards	عموديًا
 Use Add node to start building your game.	استخدم «إضافة عقدة» لبدء بناء لعبتك.
@@ -1269,17 +1336,21 @@ VCenter Wide	منتصف عمودي عريض
 Value	القيمة
 Vanishes	تختفي
 Variables	المتغيرات
+Variation	شكل بديل
 Vehicle	المركبة
 Velocity	السرعة الموجّهة
 Version {}	الإصدار {}
 Vertical	عمودي
 Vertical Resize	تغيير الحجم عموديًا
 Vertical Split	تقسيم عمودي
+Vertical growth	النمو الرأسي
 Very fine	دقيق جدًا
 View	عرض
 View Depth	عمق العرض
 Viewport	منفذ العرض
 Visible	مرئي
+Visible letters	الأحرف الظاهرة
+Visible part	الجزء الظاهر
 Volume	مستوى الصوت
 VoxelGI Albedo	VoxelGI الألبيدو
 VoxelGI Emission	انبعاث VoxelGI
@@ -1323,6 +1394,7 @@ Whether there is a node there	ما إذا كانت توجد عقدة هناك
 Which node	أي عقدة
 Which way the surface faces	الاتجاه الذي يواجهه السطح
 While playing, {}	أثناء التشغيل، {}
+Whole numbers	أعداد صحيحة
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع
 Wind	الرياح
@@ -1331,12 +1403,14 @@ Window controls	عناصر تحكم النافذة
 Windowed	نافذة
 Wireframe	الإطار السلكي
 With the keyboard	مع لوحة المفاتيح
+Without effect yet	بلا تأثير بعد
 Without sky	دون السماء
 Word	كلمة
 Word (Smart)	كلمة (ذكي)
 Word Ellipsis	قطع الكلمات بالنقاط
 Word Ellipsis (6+ Characters)	قطع الكلمات بالنقاط (6 أحرف فأكثر)
 Word Ellipsis (Always)	قطع الكلمات بالنقاط (دائمًا)
+Word wrap	التفاف الأسطر
 Words	الكلمات
 World (Global)	العالم (عام)
 Wrap	التفاف
