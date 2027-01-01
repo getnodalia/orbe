@@ -189,7 +189,8 @@ fn shade(
             let seen = lighting
                 .maps
                 .visible(&lighting.rig, light, position, n, way, distance);
-            out = out + mul(dull + shine, light.radiance * (part * seen));
+            let seen = 1.0 - light.darkness * (1.0 - seen);
+            out = out + mul(dull + shine * light.shine, light.radiance * (part * seen));
             continue;
         }
         let Some((l, part, distance)) = light.reach(position) else {
@@ -213,11 +214,12 @@ fn shade(
         let seen = lighting
             .maps
             .visible(&lighting.rig, light, position, n, l, distance);
+        let seen = 1.0 - light.darkness * (1.0 - seen);
         let mut radiance = light.radiance * (part * seen * n_dot_l);
         if let Some(thrown) = lighting.rig.thrown(light, -l) {
             radiance = mul(radiance, thrown);
         }
-        out = out + mul(diffuse + specular, radiance);
+        out = out + mul(diffuse + specular * light.shine, radiance);
     }
     let e = material.emission;
     out = out + Vec3::new(e.r, e.g, e.b);
@@ -1418,6 +1420,8 @@ mod tests {
                 } else {
                     12.0
                 },
+                shine: 1.0,
+                darkness: 1.0,
                 shadows,
                 blur: 1.0,
                 layers: crate::ALL_LAYERS,
@@ -1682,6 +1686,43 @@ mod tests {
     fn left_and_right(scene: &Scene3d) -> [[u8; 4]; 2] {
         let image = render3d(scene, 60, 60, Color::new(0.0, 0.0, 0.0, 1.0)).unwrap();
         [(20, 30), (40, 30)].map(|(x, y)| image.pixel(x, y).unwrap())
+    }
+
+    #[test]
+    fn a_light_can_take_light_away_and_leave_a_faint_shadow() {
+        let sun = LightKind::Directional {
+            direction: -Vec3::Y,
+        };
+        let lit = |f: &dyn Fn(&mut Scene3d)| {
+            let mut s = shaded_floor(sun, true);
+            f(&mut s);
+            let image = render3d(&s, 60, 60, Color::new(0.0, 0.0, 0.0, 1.0)).unwrap();
+            // Under the plate's near side, and well away from it.
+            [Vec3::new(0.0, 0.0, 0.4), Vec3::new(2.0, 0.0, 1.0)]
+                .map(|at| brightness(&image, &s, at))
+        };
+        let [dark, open] = lit(&|_| ());
+        let [faint, same] = lit(&|s| s.lights[0].darkness = 0.5);
+        assert_eq!(same, open);
+        assert!(
+            faint > dark + 20 && faint + 20 < open,
+            "{dark} {faint} {open}"
+        );
+        let [_, less] = lit(&|s| {
+            let taker = Light {
+                energy: -1.0,
+                shadows: false,
+                ..s.lights[0].clone()
+            };
+            s.lights.push(taker);
+        });
+        assert!(less > 0 && less + 20 < open, "{less} {open}");
+        // Alone it leaves black, never anything odd.
+        assert_eq!(lit(&|s| s.lights[0].energy = -1.0), [0, 0]);
+        // A light without highlights is never brighter than one with many.
+        let [_, dull] = lit(&|s| s.lights[0].shine = 0.0);
+        let [_, bright] = lit(&|s| s.lights[0].shine = 16.0);
+        assert!(dull <= open && open < bright, "{dull} {open} {bright}");
     }
 
     #[test]

@@ -75,6 +75,7 @@ Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
 Add wheels	Kerekek hozzáadása
 Added {}	Hozzáadva: {}
+Adds	Hozzáad
 Adds bars	Sávokat ad hozzá
 Adds how it moves	Hozzáadja a mozgását
 Adds its pose	Hozzáadja a testtartását
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilineáris (leggyorsabb)
 Bilinear (Left and Right)	Bilineáris (bal és jobb)
 Bilinear (Top and Bottom)	Bilineáris (felül és alul)
 Billboard	Billboard
+Blending	Keverés
 Block	Blokk
 Blue	Kék
 Body A	A test
@@ -483,6 +485,7 @@ Fractional	Törtrész
 Frame	Képkocka
 Frames	Képkockák
 Frames per second	Képkocka másodpercenként
+Free of its parent	Független a szülőtől
 Frequency	Frekvencia
 Friction	Súrlódás
 From	Innen
@@ -556,6 +559,7 @@ Hidden and Collapsed	Rejtett és összecsukott
 Hide	Elrejtés
 High	Magas
 High pass	Felüláteresztő
+Highlights	Csillanás
 HingeJoint	HingeJoint
 Hint	Súgószöveg
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Margó
 Margin far	Távoli ráhagyás
 Margin near	Közeli ráhagyás
 Marked text	Kijelölt szöveg
+Masks its children	Gyermekek maszkja
 Mass	Tömeg
 Material	Anyag
 Maximize	Maximalizálás
@@ -794,6 +799,7 @@ Next	Következő
 Next Frame	Következő képkocka
 Night	Éjszaka
 No animation	Nincs animáció
+No end	Nincs vége
 No errors	Nincs hiba
 No node matches	Nincs egyező csomópont
 No variables here	Itt nincsenek változók
@@ -1083,6 +1089,7 @@ Shadow Atlas	Árnyék-atlasz
 Shadow colour	Árnyékszín
 Shadow moved	Árnyék eltolása
 Shadow softness	Árnyék lágysága
+Shadow strength	Árnyék ereje
 Shadow up to	Árnyék eddig
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
@@ -1202,8 +1209,10 @@ Tab to write it	Tab a beírásához
 Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
 Take it off the map	Levétel a térképről
+Takes away	Elvesz
 Takes its colour	Átveszi a színét
 Takes light	Fényt kap
+Takes light away	Fényt vesz el
 Takes the handles of every point away	Eltávolítja minden pont fogantyúit
 Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
@@ -1376,6 +1385,7 @@ Unexpected character {}	Váratlan karakter: {}
 Unfolds	Kisimul
 Ungroup	Csoport felbontása
 Union	Unió
+Unique name	Egyedi név
 Unobstructed	Akadálytalan
 Unsaved changes	Mentetlen módosítások
 Unshaded	Árnyékolatlan
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI puffer
 Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
+Warmth (K)	Színhő (K)
 Watched	Figyelt
 Water	Víz
 Way out	Kijárat

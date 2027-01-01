@@ -75,6 +75,7 @@ Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Add wheels	Přidat kola
 Added {}	Přidáno: {}
+Adds	Přidává
 Adds bars	Přidá pruhy
 Adds how it moves	Přidá svůj pohyb
 Adds its pose	Přidá svou pózu
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilineární (nejrychlejší)
 Bilinear (Left and Right)	Bilineární (vlevo a vpravo)
 Bilinear (Top and Bottom)	Bilineární (nahoře a dole)
 Billboard	Billboard
+Blending	Prolínání
 Block	Blok
 Blue	Modrá
 Body A	Těleso A
@@ -483,6 +485,7 @@ Fractional	Zlomkové
 Frame	Snímek
 Frames	Snímky
 Frames per second	Snímků za sekundu
+Free of its parent	Nezávislý na rodiči
 Frequency	Frekvence
 Friction	Tření
 From	Od
@@ -556,6 +559,7 @@ Hidden and Collapsed	Skryté a sbalené
 Hide	Skrýt
 High	Vysoká
 High pass	Horní propust
+Highlights	Odlesky
 HingeJoint	HingeJoint
 Hint	Nápověda
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Okraj
 Margin far	Okraj daleko
 Margin near	Okraj blízko
 Marked text	Označený text
+Masks its children	Maska potomků
 Mass	Hmotnost
 Material	Materiál
 Maximize	Maximalizovat
@@ -794,6 +799,7 @@ Next	Další
 Next Frame	Další snímek
 Night	Noc
 No animation	Bez animace
+No end	Bez konce
 No errors	Žádné chyby
 No node matches	Žádný uzel neodpovídá
 No variables here	Zde nejsou žádné proměnné
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas stínů
 Shadow colour	Barva stínu
 Shadow moved	Posun stínu
 Shadow softness	Měkkost stínu
+Shadow strength	Síla stínu
 Shadow up to	Stín do
 Shadows	Stíny
 Shadows Only	Pouze stíny
@@ -1202,8 +1209,10 @@ Tab to write it	Tab pro zápis
 Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
 Take it off the map	Odebrat z mapy
+Takes away	Ubírá
 Takes its colour	Převezme barvu
 Takes light	Přijímá světlo
+Takes light away	Ubírá světlo
 Takes the handles of every point away	Odebere táhla všech bodů
 Takes their place	Nahradí je
 Tell whoever is connected	Informovat všechny připojené
@@ -1376,6 +1385,7 @@ Unexpected character {}	Neočekávaný znak {}
 Unfolds	Rozkládá se
 Ungroup	Zrušit skupinu
 Union	Sjednocení
+Unique name	Jedinečný název
 Unobstructed	Nezastíněné
 Unsaved changes	Neuložené změny
 Unshaded	Bez stínování
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Vyrovnávací paměť VoxelGI/SDFGI
 Wait	Čekat
 Wait time	Doba čekání
 Walks	Chodí
+Warmth (K)	Teplota (K)
 Watched	Sledované
 Water	Voda
 Way out	Východ

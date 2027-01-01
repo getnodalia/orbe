@@ -6,7 +6,7 @@ use crate::csg_scene;
 use crate::decal::Decal;
 use crate::environment::{self, Environment};
 use crate::land::Land;
-use crate::light::{FarLight, Light, LightKind};
+use crate::light::{warmth, FarLight, Light, LightKind};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
@@ -487,10 +487,22 @@ fn light_of(
         }
         _ => 1.0,
     };
+    let mut color = color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+    if let Some(kelvin) = float(tree, h, "light_temperature") {
+        let [r, g, b] = warmth(kelvin);
+        color = Color::new(color.r * r, color.g * g, color.b * b, color.a);
+    }
+    let sign = if is_on(tree, h, "light_negative") {
+        -1.0
+    } else {
+        1.0
+    };
     Some(Light {
         kind,
-        color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-        energy: or("energy", 1.0).max(0.0) / over,
+        color,
+        energy: sign * or("energy", 1.0).max(0.0) / over,
+        shine: or("light_specular", 1.0),
+        darkness: or("shadow_opacity", 1.0),
         shadows: matches!(
             tree.property(h, "shadow_enabled"),
             Some(Variant::Bool(true))
@@ -1172,6 +1184,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             continue;
         }
         let local = bone_place(tree, h, models, &land).unwrap_or_else(|| local_transform(tree, h));
+        let parent = if tree.is_top_level(h) {
+            Mat4::IDENTITY
+        } else {
+            parent
+        };
         let world = parent * local;
         if !finite(&world) {
             continue;
@@ -1448,6 +1465,25 @@ mod tests {
             }
         );
         assert_eq!(s.lights[0].energy, 2.0);
+    }
+
+    #[test]
+    fn a_light_reads_its_warmth_highlights_shadow_strength_and_sign() {
+        let (mut t, root) = tree();
+        let h = t.add_child(root, "Lamp", "OmniLight3D").unwrap();
+        for (key, value) in [
+            ("light_temperature", Variant::Float(2000.0)),
+            ("light_negative", Variant::Bool(true)),
+            ("light_specular", Variant::Float(2.0)),
+            ("shadow_opacity", Variant::Float(0.25)),
+            ("energy", Variant::Float(3.0)),
+        ] {
+            t.set_property(h, key, value).unwrap();
+        }
+        let s = build_scene3d(&t);
+        let lamp = &s.lights[0];
+        assert_eq!((lamp.shine, lamp.darkness, lamp.energy), (2.0, 0.25, -3.0));
+        assert!(lamp.color.b < 0.1 && lamp.color.r > 0.9, "{:?}", lamp.color);
     }
 
     #[test]

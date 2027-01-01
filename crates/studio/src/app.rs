@@ -2502,11 +2502,12 @@ impl Studio {
                     }
                     self.name_for = None;
                 }
-                ui.label(
-                    RichText::new(node.kind())
-                        .size(12.0)
-                        .color(color(p.text_tertiary)),
-                );
+                let unique = node.properties().get(orbe_scene::UNIQUE_KEY);
+                let kind = match unique {
+                    Some(Variant::Bool(true)) => format!("{} · %{}", node.kind(), node.name()),
+                    _ => node.kind().to_string(),
+                };
+                ui.label(RichText::new(kind).size(12.0).color(color(p.text_tertiary)));
             });
         });
         if self.editor.selected_count() > 1 {

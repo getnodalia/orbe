@@ -75,6 +75,7 @@ Add property	Adaugă proprietate
 Add to group	Adaugă în grup
 Add wheels	Adaugă roți
 Added {}	Adăugat: {}
+Adds	Adaugă
 Adds bars	Adaugă benzi
 Adds how it moves	Își adaugă mișcarea
 Adds its pose	Își adaugă poziția
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Biliniar (cel mai rapid)
 Bilinear (Left and Right)	Biliniar (stânga și dreapta)
 Bilinear (Top and Bottom)	Biliniar (sus și jos)
 Billboard	Billboard
+Blending	Amestecare
 Block	Bloc
 Blue	Albastru
 Body A	Corpul A
@@ -483,6 +485,7 @@ Fractional	Fracționar
 Frame	Cadru
 Frames	Cadre
 Frames per second	Cadre pe secundă
+Free of its parent	Liber de părinte
 Frequency	Frecvență
 Friction	Frecare
 From	De la
@@ -556,6 +559,7 @@ Hidden and Collapsed	Ascuns și restrâns
 Hide	Ascunde
 High	Ridicat
 High pass	Trece-sus
+Highlights	Luciri
 HingeJoint	HingeJoint
 Hint	Indiciu
 Hologram	Hologramă
@@ -724,6 +728,7 @@ Margin	Margine
 Margin far	Margine departe
 Margin near	Margine aproape
 Marked text	Text marcat
+Masks its children	Mască pentru copii
 Mass	Masă
 Material	Material
 Maximize	Maximizează
@@ -794,6 +799,7 @@ Next	Următorul
 Next Frame	Cadrul următor
 Night	Noapte
 No animation	Fără animație
+No end	Fără sfârșit
 No errors	Nicio eroare
 No node matches	Niciun nod nu corespunde
 No variables here	Nu există variabile aici
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas de umbre
 Shadow colour	Culoarea umbrei
 Shadow moved	Umbră deplasată
 Shadow softness	Finețea umbrei
+Shadow strength	Tăria umbrei
 Shadow up to	Umbră până la
 Shadows	Umbre
 Shadows Only	Doar umbre
@@ -1202,8 +1209,10 @@ Tab to write it	Apasă Tab pentru a scrie
 Take a node out of the game	Scoate un nod din joc
 Take a property to a value over time	Duce o proprietate la o valoare în timp
 Take it off the map	Scoate de pe hartă
+Takes away	Scade
 Takes its colour	Îi ia culoarea
 Takes light	Primește lumină
+Takes light away	Ia din lumină
 Takes the handles of every point away	Scoate mânerele tuturor punctelor
 Takes their place	Le înlocuiește
 Tell whoever is connected	Spune celui conectat
@@ -1376,6 +1385,7 @@ Unexpected character {}	Caracter neașteptat {}
 Unfolds	Se desface
 Ungroup	Anulează gruparea
 Union	Reuniune
+Unique name	Nume unic
 Unobstructed	Neobstrucționat
 Unsaved changes	Modificări nesalvate
 Unshaded	Fără umbrire
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Buffer VoxelGI/SDFGI
 Wait	Așteaptă
 Wait time	Timp de așteptare
 Walks	Merge
+Warmth (K)	Căldură (K)
 Watched	Urmărite
 Water	Apă
 Way out	Ieșire

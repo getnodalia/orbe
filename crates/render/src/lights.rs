@@ -33,7 +33,7 @@ pub struct Light {
     pub to_local: Transform2D,
     /// Half the width and height of what it lights, in its own pixels.
     pub half: Vec2,
-    /// Colour times energy, in linear light.
+    /// Colour times energy, in linear light; below zero for a light that takes light away.
     pub color: [f32; 3],
     /// The picture that shapes it; without one it fades evenly from the middle.
     pub texture: Option<Arc<Texture>>,
@@ -70,9 +70,14 @@ fn shine(tree: &SceneTree, h: Handle<Node>) -> Option<[f32; 3]> {
         _ => Color::new(1.0, 1.0, 1.0, 1.0),
     };
     let energy = number(tree, h, "energy", 1.0).clamp(0.0, 16.0);
+    let sign = if matches!(tree.property(h, "blend_mode"), Some(Variant::Int(1))) {
+        -1.0
+    } else {
+        1.0
+    };
     let part = |v: f32| {
         if v.is_finite() {
-            v.max(0.0) * energy * c.a.clamp(0.0, 1.0)
+            sign * v.max(0.0) * energy * c.a.clamp(0.0, 1.0)
         } else {
             0.0
         }
@@ -198,7 +203,7 @@ impl Lighting {
                         *s += a;
                     }
                 }
-                map.push(sum);
+                map.push(sum.map(|s| s.max(0.0)));
             }
         }
         map

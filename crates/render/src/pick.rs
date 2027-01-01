@@ -86,13 +86,13 @@ pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
 
 fn parent_world_in(tree: &SceneTree, layout: &orbe_ui::Layout, node: Handle<Node>) -> Transform2D {
     let mut chain = Vec::new();
-    let mut current = tree.node(node).and_then(Node::parent);
+    let mut current = tree.measured_from(node);
     while let Some(h) = current {
         if chain.len() >= MAX_DEPTH {
             break;
         }
         chain.push(h);
-        current = tree.node(h).and_then(Node::parent);
+        current = tree.measured_from(h);
     }
     chain
         .into_iter()

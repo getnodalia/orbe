@@ -217,8 +217,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "CanvasItem",
         &[
-            "top_level",
-            "clip_children",
             "oversampling_with_scale",
             "light_mask",
             "visibility_layer",
@@ -592,7 +590,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "Light2D",
         &[
-            "blend_mode",
             "range_item_cull_mask",
             "shadow_filter",
             "shadow_filter_smooth",
@@ -604,21 +601,17 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
         &[
             "light_intensity_lumens",
             "light_intensity_lux",
-            "light_temperature",
             "light_color",
             "light_energy",
             "light_indirect_energy",
             "light_volumetric_fog_energy",
             "light_size",
             "light_angular_distance",
-            "light_negative",
-            "light_specular",
             "light_bake_mode",
             "shadow_bias",
             "shadow_normal_bias",
             "shadow_reverse_cull_face",
             "shadow_transmittance_bias",
-            "shadow_opacity",
         ],
     ),
     (
@@ -803,7 +796,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
     (
         "Node",
         &[
-            "unique_name_in_owner",
             "process_physics_priority",
             "process_thread_group",
             "process_thread_group_order",
@@ -819,7 +811,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "basis",
             "rotation_edit_mode",
             "rotation_order",
-            "top_level",
             "visibility_parent",
         ],
     ),
@@ -962,10 +953,7 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "search_bar_fuzzy_search_max_misses",
         ],
     ),
-    (
-        "ProgressBar",
-        &["indeterminate", "editor_preview_indeterminate"],
-    ),
+    ("ProgressBar", &["editor_preview_indeterminate"]),
     (
         "RayCast3D",
         &[

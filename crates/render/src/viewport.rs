@@ -47,7 +47,12 @@ fn eye(
             // A viewport inside has cameras of its own.
             if tree.node(child).is_some_and(|c| c.kind() != "SubViewport") {
                 let local = local_transform(tree, Some(layout), child);
-                stack.push((child, world.then(local)));
+                let from = if tree.is_top_level(child) {
+                    Transform2D::IDENTITY
+                } else {
+                    world
+                };
+                stack.push((child, from.then(local)));
             }
         }
     }

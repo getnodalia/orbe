@@ -75,6 +75,7 @@ Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
 Add wheels	Lägg till hjul
 Added {}	Lade till {}
+Adds	Lägger till
 Adds bars	Lägger till band
 Adds how it moves	Lägger till sin rörelse
 Adds its pose	Lägger till sin pose
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilinjär (snabbast)
 Bilinear (Left and Right)	Bilinjär (vänster och höger)
 Bilinear (Top and Bottom)	Bilinjär (upp och ner)
 Billboard	Billboard
+Blending	Blandning
 Block	Block
 Blue	Blå
 Body A	Kropp A
@@ -483,6 +485,7 @@ Fractional	Bråkdel
 Frame	Bildruta
 Frames	Bildrutor
 Frames per second	Bildrutor per sekund
+Free of its parent	Fri från föräldern
 Frequency	Frekvens
 Friction	Friktion
 From	Från
@@ -556,6 +559,7 @@ Hidden and Collapsed	Dold och ihopfälld
 Hide	Dölj
 High	Hög
 High pass	Högpass
+Highlights	Högdagrar
 HingeJoint	HingeJoint
 Hint	Ledtext
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Marginal
 Margin far	Marginal långt
 Margin near	Marginal nära
 Marked text	Markerad text
+Masks its children	Mask för barnen
 Mass	Massa
 Material	Material
 Maximize	Maximera
@@ -794,6 +799,7 @@ Next	Nästa
 Next Frame	Nästa bildruta
 Night	Natt
 No animation	Ingen animation
+No end	Utan slut
 No errors	Inga fel
 No node matches	Ingen nod matchar
 No variables here	Inga variabler här
@@ -1083,6 +1089,7 @@ Shadow Atlas	Skuggatlas
 Shadow colour	Skuggfärg
 Shadow moved	Förskjuten skugga
 Shadow softness	Skuggans mjukhet
+Shadow strength	Skuggstyrka
 Shadow up to	Skugga till
 Shadows	Skuggor
 Shadows Only	Endast skuggor
@@ -1202,8 +1209,10 @@ Tab to write it	Tabb för att skriva den
 Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
 Take it off the map	Ta bort från kartan
+Takes away	Drar ifrån
 Takes its colour	Tar dess färg
 Takes light	Tar emot ljus
+Takes light away	Tar bort ljus
 Takes the handles of every point away	Tar bort handtagen på alla punkter
 Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
@@ -1376,6 +1385,7 @@ Unexpected character {}	Oväntat tecken {}
 Unfolds	Vecklar ut sig
 Ungroup	Dela upp grupp
 Union	Union
+Unique name	Unikt namn
 Unobstructed	Ohindrad
 Unsaved changes	Osparade ändringar
 Unshaded	Oskuggad
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vänta
 Wait time	Väntetid
 Walks	Går
+Warmth (K)	Värme (K)
 Watched	Bevakade
 Water	Vatten
 Way out	Utväg

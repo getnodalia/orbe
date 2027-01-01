@@ -224,6 +224,12 @@ fn light_section(kind: &str) -> Section {
             between(0.0, 1.0e3, 0.02),
             Variant::Float(1.0),
         ),
+        spec(
+            "light_temperature",
+            "Warmth (K)",
+            between(1000.0, 15000.0, 20.0),
+            Variant::Float(6500.0),
+        ),
     ];
     let number = |key, label, low, high, speed, value| {
         spec(key, label, between(low, high, speed), Variant::Float(value))
@@ -265,11 +271,26 @@ fn light_section(kind: &str) -> Section {
             Variant::Str(String::new()),
         ));
     }
+    specs.push(number("light_specular", "Highlights", 0.0, 16.0, 0.01, 1.0));
+    specs.push(spec(
+        "light_negative",
+        "Takes light away",
+        Field::Bool,
+        Variant::Bool(false),
+    ));
     specs.push(spec(
         "shadow_enabled",
         "Shadows",
         Field::Bool,
         Variant::Bool(false),
+    ));
+    specs.push(number(
+        "shadow_opacity",
+        "Shadow strength",
+        0.0,
+        1.0,
+        0.01,
+        1.0,
     ));
     specs.push(number("shadow_blur", "Shadow softness", 0.0, 4.0, 1.0, 1.0));
     specs.push(layer_set("light_cull_mask", "Lights layers", u32::MAX));
@@ -1974,6 +1995,12 @@ fn light_2d_section(kind: &str) -> Section {
             between(0.0, 16.0, 0.02),
             Variant::Float(1.0),
         ),
+        spec(
+            "blend_mode",
+            "Blending",
+            Field::IntChoice(&[("0", "Adds"), ("1", "Takes away")]),
+            Variant::Int(0),
+        ),
         spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
     ];
     if kind == "PointLight2D" {
@@ -2451,6 +2478,14 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
                 Some(Variant::Bool(true))
             )
         }
+        // What a shadow is like, of a light that casts one.
+        (
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D",
+            "shadow_opacity" | "shadow_blur" | "shadow_caster_mask",
+        ) => matches!(
+            tree.property(h, "shadow_enabled"),
+            Some(Variant::Bool(true))
+        ),
         // The states of a model say what it plays.
         (
             "MeshInstance3D",

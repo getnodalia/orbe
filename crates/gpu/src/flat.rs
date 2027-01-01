@@ -38,7 +38,7 @@ struct VertexOut {
 
 fn light_at(pixel: vec2<f32>) -> vec3<f32> {
     let last = vec2<i32>(textureDimensions(light_map)) - vec2<i32>(1, 1);
-    return textureLoad(light_map, min(vec2<i32>(pixel), last), 0).rgb;
+    return max(textureLoad(light_map, min(vec2<i32>(pixel), last), 0).rgb, vec3<f32>(0.0));
 }
 
 @vertex
@@ -78,7 +78,7 @@ struct VertexOut {
 
 fn light_at(pixel: vec2<f32>) -> vec3<f32> {
     let last = vec2<i32>(textureDimensions(light_map)) - vec2<i32>(1, 1);
-    return textureLoad(light_map, min(vec2<i32>(pixel), last), 0).rgb;
+    return max(textureLoad(light_map, min(vec2<i32>(pixel), last), 0).rgb, vec3<f32>(0.0));
 }
 
 @vertex

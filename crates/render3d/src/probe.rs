@@ -741,7 +741,7 @@ fn content_of(scene: &Scene3d) -> u64 {
             }
         }
         sum.floats([light.color.r, light.color.g, light.color.b]);
-        sum.floats([light.energy, light.blur]);
+        sum.floats([light.energy, light.blur, light.shine, light.darkness]);
         light.shadows.hash(&mut sum.0);
         (light.layers, light.casters).hash(&mut sum.0);
         if let Some(thrown) = &light.projector {

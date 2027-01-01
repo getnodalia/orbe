@@ -122,11 +122,15 @@ pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
 /// scene's.
 pub fn parent_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
     let mut world = Mat4::IDENTITY;
-    let mut at = tree.node(h).and_then(Node::parent);
+    let over = |h| {
+        let free = tree.is_top_level(h);
+        tree.node(h).and_then(Node::parent).filter(|_| !free)
+    };
+    let mut at = over(h);
     for _ in 0..MAX_DEPTH {
         let Some(n) = at else { break };
         world = local_transform(tree, n) * world;
-        at = tree.node(n).and_then(Node::parent);
+        at = over(n);
     }
     world
 }
@@ -570,6 +574,32 @@ pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_free_of_its_parent_is_placed_in_the_scene() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let a = t.add_child(root, "A", "Node3D").unwrap();
+        let b = t.add_child(a, "B", "Node3D").unwrap();
+        let c = t.add_child(b, "C", "Node3D").unwrap();
+        for h in [a, b, c] {
+            t.set_property(h, "position", Variant::Vec3(Vec3::X))
+                .unwrap();
+        }
+        assert_eq!(world_transform(&t, c).transform_point(Vec3::ZERO).x, 3.0);
+        t.set_property(b, "top_level", Variant::Bool(true)).unwrap();
+        assert_eq!(world_transform(&t, b).transform_point(Vec3::ZERO).x, 1.0);
+        assert_eq!(world_transform(&t, c).transform_point(Vec3::ZERO).x, 2.0);
+        let pose = Pose {
+            position: Vec3::new(5.0, 0.0, 0.0),
+            rotation: Quat::IDENTITY,
+        };
+        put(&mut t, b, pose);
+        assert_eq!(
+            t.property(b, "position"),
+            Some(&Variant::Vec3(pose.position))
+        );
+    }
     use orbe_physics3d::Volume;
 
     fn v(x: f32, y: f32, z: f32) -> Vec3 {

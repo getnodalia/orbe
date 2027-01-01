@@ -75,6 +75,7 @@ Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
 Add wheels	הוספת גלגלים
 Added {}	נוסף: {}
+Adds	מוסיף
 Adds bars	מוסיף פסים
 Adds how it moves	מוסיפה את תנועתה
 Adds its pose	מוסיפה את תנוחתה
@@ -166,6 +167,7 @@ Bilinear (Fastest)	בילינארי (הכי מהיר)
 Bilinear (Left and Right)	בילינארי (שמאל וימין)
 Bilinear (Top and Bottom)	בילינארי (למעלה ולמטה)
 Billboard	שלט פרסומת
+Blending	מיזוג
 Block	בלוק
 Blue	כחול
 Body A	גוף A
@@ -483,6 +485,7 @@ Fractional	שברי
 Frame	פריים
 Frames	פריימים
 Frames per second	פריימים לשנייה
+Free of its parent	חופשי מההורה
 Frequency	תדר
 Friction	חיכוך
 From	מ
@@ -556,6 +559,7 @@ Hidden and Collapsed	מוסתר וכווץ
 Hide	הסתרה
 High	גבוה
 High pass	מעביר גבוהים
+Highlights	הבהקים
 HingeJoint	HingeJoint
 Hint	רמז
 Hologram	הולוגרמה
@@ -724,6 +728,7 @@ Margin	שוליים
 Margin far	שוליים רחוקים
 Margin near	שוליים קרובים
 Marked text	טקסט מסומן
+Masks its children	מסכה לילדים
 Mass	מסה
 Material	חומר
 Maximize	הגדלה למקסימום
@@ -794,6 +799,7 @@ Next	הבא
 Next Frame	הפריים הבא
 Night	לילה
 No animation	ללא הנפשה
+No end	ללא סוף
 No errors	אין שגיאות
 No node matches	אין צומת תואם
 No variables here	אין כאן משתנים
@@ -1083,6 +1089,7 @@ Shadow Atlas	אטלס צללים
 Shadow colour	צבע הצל
 Shadow moved	היסט הצל
 Shadow softness	רכות הצל
+Shadow strength	עוצמת צל
 Shadow up to	צל עד
 Shadows	צללים
 Shadows Only	צללים בלבד
@@ -1202,8 +1209,10 @@ Tab to write it	Tab לכתיבה
 Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
 Take it off the map	הסרה מהמפה
+Takes away	גורע
 Takes its colour	לוקח את צבעו
 Takes light	מקבל אור
+Takes light away	גורע אור
 Takes the handles of every point away	מסיר את הידיות של כל הנקודות
 Takes their place	מחליפה אותן
 Tell whoever is connected	ליידע את כל המחוברים
@@ -1376,6 +1385,7 @@ Unexpected character {}	תו לא צפוי {}
 Unfolds	נפרש
 Ungroup	פירוק הקבוצה
 Union	איחוד
+Unique name	שם ייחודי
 Unobstructed	לא חסום
 Unsaved changes	שינויים שלא נשמרו
 Unshaded	ללא הצללה
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	מאגר VoxelGI/SDFGI
 Wait	המתנה
 Wait time	זמן המתנה
 Walks	הולך
+Warmth (K)	חמימות (K)
 Watched	במעקב
 Water	מים
 Way out	מוצא

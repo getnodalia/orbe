@@ -189,10 +189,10 @@ struct Light {
     // and x of its half to its top, whose y is in `fade.y` and z in `texel.w`.
     axis: vec4<f32>,
     // Fade with distance, fade to the rim, first shadow view (negative for none), how many
-    // views it has.
+    // views it has with 16 times the thousandths of its shine that are seen.
     fade: vec4<f32>,
-    // The width of a shadow texel for each unit of distance, the blur of its edge and the
-    // picture it throws (negative for none).
+    // The width of a shadow texel for each unit of distance, the blur of its edge with 16 times
+    // the thousandths of light it keeps away, and the picture it throws (negative for none).
     texel: vec4<f32>,
 };
 // A box whose surfaces show what is seen from its middle.
@@ -483,6 +483,15 @@ fn moved(look: Look, k: i32, wide: f32) -> vec3<f32> {
     let along = look.off.w / dot(look.normal, way);
     return way * select(1.0, along, along > 0.0 && along < 4.0 && look.off.w < 0.0);
 }
+fn blur_of(i: u32) -> f32 { return f32(u32(frame.lights[i].texel.y) & 15u); }
+fn views_of(i: u32) -> i32 { return i32(u32(frame.lights[i].fade.w) & 15u); }
+fn shine_of(i: u32) -> f32 { return f32(u32(frame.lights[i].fade.w) >> 4u) * 0.001; }
+
+// What a shadow leaves of a light that is `seen` this much.
+fn left_of(i: u32, seen: f32) -> f32 {
+    return 1.0 - f32(u32(frame.lights[i].texel.y) >> 4u) * 0.001 * (1.0 - seen);
+}
+
 // How much of a rectangle is seen past what is in its way.
 fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
     if (frame.lights[i].fade.z < 0.0) { return 1.0; }
@@ -491,7 +500,7 @@ fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
     let wide_texel = frame.lights[i].texel.x;
     let texel = wide_texel * distance;
     let off = normal * (texel * 1.5) + to_it / max(distance, 1e-6) * texel - to_it;
-    let least = texel * frame.lights[i].texel.y;
+    let least = texel * blur_of(i);
     let right = frame.lights[i].axis.xyz;
     let up = upward(i);
     let range = 1.0 / frame.lights[i].radiance.w;
@@ -531,13 +540,13 @@ fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
 fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, distance: f32) -> f32 {
     let first = frame.lights[i].fade.z;
     if (first < 0.0) { return 1.0; }
-    let blur = frame.lights[i].texel.y;
+    let blur = blur_of(i);
     let dims = vec2<i32>(textureDimensions(shadow_maps));
     let size = f32(dims.x);
     let width = frame.lights[i].texel.x * distance;
     var p = position + normal * (width * (blur + 0.5)) + towards * width;
     var side = 0;
-    let views = i32(frame.lights[i].fade.w);
+    let views = views_of(i);
     if (kind_of(i) == 0u) {
         // The first of a sun's views that holds the point with room for the smoothing.
         let room = 1.0 - 2.0 * (blur + 2.0) / size;
@@ -1215,7 +1224,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
             let dull = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color * area_irradiance(i, v.world, n);
             // Nothing to shade where none of it arrives.
             if (!(max(dull.r + dull.g + dull.b, shine.r + shine.g + shine.b) > 0.0)) { continue; }
-            out = out + (dull + shine) * frame.lights[i].radiance.rgb * (part * visible_area(i, v.world, n));
+            out = out + (dull + shine * shine_of(i)) * frame.lights[i].radiance.rgb * (part * left_of(i, visible_area(i, v.world, n)));
             continue;
         }
         var l = frame.lights[i].vector.xyz;
@@ -1250,11 +1259,11 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
         let f = f0 + (vec3<f32>(1.0) - f0) * fresnel;
         let specular = f * (d * g / max(4.0 * n_dot_l * n_dot_v, 1e-4));
         let diffuse = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color;
-        let seen = visible(i, v.world, n, l, distance);
+        let seen = left_of(i, visible(i, v.world, n, l, distance));
         var radiance = frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
         let slide = i32(frame.lights[i].texel.z);
         if (slide >= 0) { radiance = radiance * thrown(slide, -l); }
-        out = out + (diffuse + specular) * radiance;
+        out = out + (diffuse + specular * shine_of(i)) * radiance;
     }
     if (bare) { return vec4<f32>(clamp(out + light, vec3<f32>(0.0), vec3<f32>(100.0)), 1.0); }
     out = tonemap(max((out + light) * frame.count.y, vec3<f32>(0.0)));
@@ -2033,9 +2042,9 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         l.attenuation,
         rim,
         view,
-        views,
+        views + 16.0 * (l.shine * 1000.0).round(),
         l.texel,
-        l.blur as f32,
+        l.blur as f32 + 16.0 * (l.darkness * 1000.0).round(),
         l.projector.map_or(-1.0, |p| p as f32),
         up.z,
     ]

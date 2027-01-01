@@ -75,6 +75,7 @@ Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
 Add wheels	Lisää pyörät
 Added {}	Lisätty: {}
+Adds	Lisää
 Adds bars	Lisää palkit
 Adds how it moves	Lisää liikkeensä
 Adds its pose	Lisää asentonsa
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilineaarinen (nopein)
 Bilinear (Left and Right)	Bilineaarinen (vasen ja oikea)
 Bilinear (Top and Bottom)	Bilineaarinen (ylä ja ala)
 Billboard	Billboard
+Blending	Sekoitus
 Block	Lohko
 Blue	Sininen
 Body A	Kappale A
@@ -483,6 +485,7 @@ Fractional	Murtoluku
 Frame	Kehys
 Frames	Kehykset
 Frames per second	Kehystä sekunnissa
+Free of its parent	Irti vanhemmasta
 Frequency	Taajuus
 Friction	Kitka
 From	Lähtöpiste
@@ -556,6 +559,7 @@ Hidden and Collapsed	Piilotettu ja tiivistetty
 Hide	Piilota
 High	Korkea
 High pass	Ylipäästö
+Highlights	Kiillot
 HingeJoint	HingeJoint
 Hint	Vihje
 Hologram	Hologrammi
@@ -724,6 +728,7 @@ Margin	Marginaali
 Margin far	Raja kaukana
 Margin near	Raja lähellä
 Marked text	Merkitty teksti
+Masks its children	Lasten maski
 Mass	Massa
 Material	Materiaali
 Maximize	Suurenna
@@ -794,6 +799,7 @@ Next	Seuraava
 Next Frame	Seuraava kehys
 Night	Yö
 No animation	Ei animaatiota
+No end	Ei loppua
 No errors	Ei virheitä
 No node matches	Yhtään solmua ei vastaa
 No variables here	Ei muuttujia täällä
@@ -1083,6 +1089,7 @@ Shadow Atlas	Varjoatlas
 Shadow colour	Varjon väri
 Shadow moved	Varjon siirto
 Shadow softness	Varjon pehmeys
+Shadow strength	Varjon voima
 Shadow up to	Varjo asti
 Shadows	Varjot
 Shadows Only	Vain varjot
@@ -1202,8 +1209,10 @@ Tab to write it	Tab kirjoittaaksesi sen
 Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
 Take it off the map	Poista kartalta
+Takes away	Vähentää
 Takes its colour	Ottaa sen värin
 Takes light	Ottaa valoa
+Takes light away	Vie valoa
 Takes the handles of every point away	Poistaa kaikkien pisteiden kahvat
 Takes their place	Korvaa ne
 Tell whoever is connected	Kerro kaikille yhdistetyille
@@ -1376,6 +1385,7 @@ Unexpected character {}	Odottamaton merkki {}
 Unfolds	Oikenee
 Ungroup	Pura ryhmä
 Union	Yhdiste
+Unique name	Yksilöllinen nimi
 Unobstructed	Esteetön
 Unsaved changes	Tallentamattomia muutoksia
 Unshaded	Varjostamaton
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-puskuri
 Wait	Odota
 Wait time	Odotusaika
 Walks	Kävelee
+Warmth (K)	Lämpö (K)
 Watched	Seuratut
 Water	Vesi
 Way out	Ulospääsy

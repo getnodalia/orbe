@@ -754,6 +754,8 @@ pub(crate) fn multiply(a: Color, b: Color) -> Color {
 struct Frame {
     node: Handle<Node>,
     world: Transform2D,
+    /// Where what is free of its parent is measured from.
+    base: Transform2D,
     z: i64,
     /// The height that `z_as_relative` off counts from.
     ground: i64,
@@ -836,6 +838,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
+        base: Transform2D::IDENTITY,
         z: 0,
         ground: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -863,6 +866,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     Some((screen, clip)) => Frame {
                         node: f.node,
                         world: screen,
+                        base: screen,
                         z: f.z.saturating_add(above),
                         ground: f.z.saturating_add(above),
                         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -873,6 +877,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     None => Frame {
                         node: f.node,
                         world: Transform2D::IDENTITY,
+                        base: Transform2D::IDENTITY,
                         z: above << 32,
                         ground: above << 32,
                         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -880,6 +885,13 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                         fixed: true,
                         view: None,
                     },
+                }
+            } else if tree.is_top_level(f.node) {
+                // Free of its parent: of its place, and of what cuts it.
+                Frame {
+                    world: f.base,
+                    clip: f.view.as_ref().map(|(_, clip)| clip.clone()),
+                    ..f
                 }
             } else {
                 f
@@ -1216,14 +1228,32 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
             if let Some(drawn) = list.items.get_mut(first..) {
                 coat::wear(tree, f.node, textures, world, drawn);
             }
+            let masks = match tree.property(f.node, "clip_children") {
+                Some(Variant::Int(i @ (1 | 2))) => Some(*i),
+                _ => None,
+            };
+            let mask = masks.map(|_| {
+                let drawn = list.items.get(first..).unwrap_or_default();
+                match crate::widgets::outline(tree, &layout, f.node) {
+                    Some(outline) => crate::mask::moved(vec![outline], world),
+                    None => crate::mask::of(drawn),
+                }
+            });
+            if masks == Some(1) {
+                list.items.truncate(first);
+                nodes.truncate(first);
+            }
             let mut clip = f.clip;
             if let Some(clip) = &clip {
                 let drawn = list.items.split_off(first);
                 nodes.truncate(first);
-                for item in drawn.into_iter().filter_map(|i| clip.apply(i)) {
+                for item in drawn.into_iter().flat_map(|i| clip.apply(i)) {
                     list.items.push(item);
                     nodes.push(f.node);
                 }
+            }
+            if let Some(mask) = mask {
+                clip = Some(Clip::of(mask, clip.as_ref()));
             }
             if node.kind() == "ScrollContainer" {
                 if let Some(s) = orbe_ui::scroll(tree, &layout, f.node, &|_, _, _| Vec::new()) {
@@ -1240,6 +1270,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
             }
             let mut view = f.view.clone();
             let mut inner = world;
+            let mut base = if layer { world } else { f.base };
             if node.kind() == "SubViewport" {
                 // Only a container shows what a viewport holds.
                 let Some(shown) = crate::viewport::shown(tree, &layout, f.node) else {
@@ -1256,12 +1287,13 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                         fixed: f.fixed,
                         coat: None,
                     };
-                    if let Some(back) = picture.apply(back) {
+                    for back in picture.apply(back) {
                         list.items.push(back);
                         nodes.push(f.node);
                     }
                 }
                 inner = screen.then(shown.camera);
+                base = inner;
                 clip = Some(picture.clone());
                 view = Some((screen, picture));
             }
@@ -1270,6 +1302,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                 stack.push(Frame {
                     node: child,
                     world: inner,
+                    base,
                     z,
                     ground: f.ground,
                     modulate: passed,
@@ -1385,6 +1418,81 @@ fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What is drawn at `(x, 1)` of a picture 60 wide.
+    fn reds(t: &SceneTree, store: &Textures, xs: &[usize]) -> Vec<u8> {
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let image = crate::render(&build_draw_list_with(t, store), 60, 3, black).unwrap();
+        xs.iter().map(|x| image.pixels()[(60 + x) * 4]).collect()
+    }
+
+    #[test]
+    fn a_node_free_of_its_parent_stays_put_and_uncut() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let holder = rect(&mut t, root, "Holder", 5.0);
+        t.set_property(holder, "position", Variant::Vec2(Vec2::new(20.0, 0.0)))
+            .unwrap();
+        t.set_property(holder, "clip_contents", Variant::Bool(true))
+            .unwrap();
+        let child = rect(&mut t, holder, "Child", 8.0);
+        let none = Textures::new();
+        assert_eq!(reds(&t, &none, &[2, 22, 26]), [0, 255, 0]);
+        t.set_property(child, "top_level", Variant::Bool(true))
+            .unwrap();
+        assert_eq!(reds(&t, &none, &[2, 7, 10, 22]), [255, 255, 0, 255]);
+        assert_eq!(crate::world_transform(&t, child).origin, Vec2::ZERO);
+    }
+
+    #[test]
+    fn a_node_masks_what_it_holds_with_its_own_shape() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let mask = t.add_child(root, "Mask", "Sprite2D").unwrap();
+        t.set_property(mask, "texture", Variant::Str("res://m.png".into()))
+            .unwrap();
+        t.set_property(mask, "centered", Variant::Bool(false))
+            .unwrap();
+        t.set_property(
+            mask,
+            "color",
+            Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        // Solid in columns 10 to 19 and 30 to 39.
+        let texels: Vec<u8> = (0..60 * 3)
+            .flat_map(|i| [255, 255, 255, if i % 60 / 10 % 2 == 1 { 255 } else { 0 }])
+            .collect();
+        let mut store = Textures::new();
+        store.insert("res://m.png", Texture::from_rgba8(60, 3, &texels).unwrap());
+        rect(&mut t, mask, "Child", 35.0);
+        let xs = [5, 15, 25, 32, 37];
+        assert_eq!(reds(&t, &store, &xs), [255, 255, 255, 255, 0]);
+        let parts = |t: &SceneTree| build_draw_list_with(t, &store).items.len();
+        for (mode, count) in [(1, 1), (2, 2)] {
+            t.set_property(mask, "clip_children", Variant::Int(mode))
+                .unwrap();
+            assert_eq!(reds(&t, &store, &xs), [0, 255, 0, 255, 0]);
+            assert_eq!(parts(&t), count);
+        }
+    }
+
+    #[test]
+    fn a_light_that_takes_away_darkens_what_others_light() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(300.0, 1.0)))
+            .unwrap();
+        let hole = t.add_child(root, "Hole", "PointLight2D").unwrap();
+        t.set_property(hole, "blend_mode", Variant::Int(1)).unwrap();
+        t.set_property(hole, "energy", Variant::Float(3.0)).unwrap();
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let image = crate::render(&build_draw_list(&t), 300, 1, black).unwrap();
+        let red = |x: usize| image.pixels()[x * 4];
+        assert_eq!((red(0), red(200)), (0, 255));
+        assert!(red(0) < red(100) && red(100) < 255, "{}", red(100));
+    }
 
     fn rect(tree: &mut SceneTree, parent: Handle<Node>, name: &str, size: f32) -> Handle<Node> {
         let h = tree.add_child(parent, name, "ColorRect").unwrap();

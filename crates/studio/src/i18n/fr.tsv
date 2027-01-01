@@ -75,6 +75,7 @@ Add property	Ajouter une propriété
 Add to group	Ajouter au groupe
 Add wheels	Ajouter des roues
 Added {}	{} ajouté
+Adds	Ajoute
 Adds bars	Ajoute des bandes
 Adds how it moves	Ajoute son mouvement
 Adds its pose	Ajoute sa pose
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilinéaire (le plus rapide)
 Bilinear (Left and Right)	Bilinéaire (gauche et droite)
 Bilinear (Top and Bottom)	Bilinéaire (haut et bas)
 Billboard	Panneau
+Blending	Mélange
 Block	Bloc
 Blue	Bleu
 Body A	Corps A
@@ -483,6 +485,7 @@ Fractional	Fractionnaire
 Frame	Image
 Frames	Images
 Frames per second	Images par seconde
+Free of its parent	Libre du parent
 Frequency	Fréquence
 Friction	Frottement
 From	De
@@ -556,6 +559,7 @@ Hidden and Collapsed	Masqué et réduit
 Hide	Masquer
 High	Élevée
 High pass	Passe-haut
+Highlights	Reflets
 HingeJoint	HingeJoint
 Hint	Indication
 Hologram	Hologramme
@@ -724,6 +728,7 @@ Margin	Marge
 Margin far	Marge loin
 Margin near	Marge proche
 Marked text	Texte sélectionné
+Masks its children	Masque des enfants
 Mass	Masse
 Material	Matériau
 Maximize	Maximiser
@@ -794,6 +799,7 @@ Next	Suivant
 Next Frame	Image suivante
 Night	Nuit
 No animation	Aucune animation
+No end	Sans fin
 No errors	Aucune erreur
 No node matches	Aucun nœud ne correspond
 No variables here	Aucune variable ici
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas d'ombres
 Shadow colour	Couleur d’ombre
 Shadow moved	Décalage d’ombre
 Shadow softness	Douceur de l’ombre
+Shadow strength	Force de l’ombre
 Shadow up to	Ombre jusqu’à
 Shadows	Ombres
 Shadows Only	Ombres seulement
@@ -1202,8 +1209,10 @@ Tab to write it	Tab pour l'écrire
 Take a node out of the game	Retirer un nœud du jeu
 Take a property to a value over time	Faire passer une propriété à une valeur au fil du temps
 Take it off the map	Retirer de la carte
+Takes away	Retire
 Takes its colour	Prend sa couleur
 Takes light	Reçoit la lumière
+Takes light away	Retire la lumière
 Takes the handles of every point away	Retire les poignées de tous les points
 Takes their place	Les remplace
 Tell whoever is connected	Prévenir tous les connectés
@@ -1376,6 +1385,7 @@ Unexpected character {}	Caractère inattendu {}
 Unfolds	Se déplie
 Ungroup	Dissocier
 Union	Union
+Unique name	Nom unique
 Unobstructed	Non obstrué
 Unsaved changes	Modifications non enregistrées
 Unshaded	Sans ombrage
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Tampon VoxelGI/SDFGI
 Wait	Attendre
 Wait time	Temps d'attente
 Walks	Marche
+Warmth (K)	Chaleur (K)
 Watched	Surveillées
 Water	Eau
 Way out	Sortie

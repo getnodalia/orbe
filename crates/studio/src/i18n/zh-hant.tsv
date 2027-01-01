@@ -75,6 +75,7 @@ Add property	新增屬性
 Add to group	加入群組
 Add wheels	新增車輪
 Added {}	已新增 {}
+Adds	增加
 Adds bars	加黑邊
 Adds how it moves	疊加其動作
 Adds its pose	疊加其姿勢
@@ -166,6 +167,7 @@ Bilinear (Fastest)	雙線性（最快）
 Bilinear (Left and Right)	雙線性（左右）
 Bilinear (Top and Bottom)	雙線性（上下）
 Billboard	看板
+Blending	混合
 Block	區塊
 Blue	藍色
 Body A	物體 A
@@ -483,6 +485,7 @@ Fractional	小數
 Frame	影格
 Frames	影格
 Frames per second	每秒影格數
+Free of its parent	獨立於父節點
 Frequency	頻率
 Friction	摩擦
 From	從
@@ -556,6 +559,7 @@ Hidden and Collapsed	隱藏並收合
 Hide	隱藏
 High	高
 High pass	高通
+Highlights	高光
 HingeJoint	HingeJoint
 Hint	提示文字
 Hologram	全像影像
@@ -724,6 +728,7 @@ Margin	邊界
 Margin far	遠處餘量
 Margin near	近處餘量
 Marked text	選取的文字
+Masks its children	子節點遮罩
 Mass	質量
 Material	材質
 Maximize	最大化
@@ -794,6 +799,7 @@ Next	下一個
 Next Frame	下一個影格
 Night	夜晚
 No animation	無動畫
+No end	無終點
 No errors	沒有錯誤
 No node matches	沒有符合的節點
 No variables here	這裡沒有變數
@@ -1083,6 +1089,7 @@ Shadow Atlas	陰影圖集
 Shadow colour	陰影顏色
 Shadow moved	陰影位移
 Shadow softness	陰影柔和度
+Shadow strength	陰影強度
 Shadow up to	陰影距離
 Shadows	陰影
 Shadows Only	僅陰影
@@ -1202,8 +1209,10 @@ Tab to write it	按下 Tab 開始輸入
 Take a node out of the game	將節點移出遊戲
 Take a property to a value over time	在一段時間內將屬性變為某個值
 Take it off the map	從圖中移除
+Takes away	減去
 Takes its colour	繼承顏色
 Takes light	受光照
+Takes light away	減去光線
 Takes the handles of every point away	移除所有點的控制柄
 Takes their place	取代它們
 Tell whoever is connected	告知已連接的對象
@@ -1376,6 +1385,7 @@ Unexpected character {}	非預期的字元 {}
 Unfolds	展平
 Ungroup	取消群組
 Union	聯集
+Unique name	唯一名稱
 Unobstructed	無遮擋
 Unsaved changes	未儲存的變更
 Unshaded	無陰影
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 緩衝區
 Wait	等待
 Wait time	等待時間
 Walks	行走
+Warmth (K)	色溫 (K)
 Watched	監看
 Water	水
 Way out	出口

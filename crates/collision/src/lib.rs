@@ -127,11 +127,11 @@ pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
 /// The transform from the node's own space to the scene's.
 pub fn world_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
     let mut world = local_transform(tree, h);
-    let mut at = tree.node(h).and_then(Node::parent);
+    let mut at = tree.measured_from(h);
     for _ in 0..MAX_DEPTH {
         let Some(n) = at else { break };
         world = local_transform(tree, n).then(world);
-        at = tree.node(n).and_then(Node::parent);
+        at = tree.measured_from(n);
     }
     world
 }
@@ -175,8 +175,7 @@ pub fn nearest_turn(angle: f32, near: f32) -> f32 {
 /// when the node's parent is squashed flat.
 pub fn put(tree: &mut SceneTree, h: Handle<Node>, pose: Pose) {
     let parent = tree
-        .node(h)
-        .and_then(Node::parent)
+        .measured_from(h)
         .map_or(Transform2D::IDENTITY, |p| world_transform(tree, p));
     let Some(back) = parent.inverse() else { return };
     let (s, c) = pose.angle.sin_cos();

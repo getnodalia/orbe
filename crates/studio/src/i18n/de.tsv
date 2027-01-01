@@ -75,6 +75,7 @@ Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Add wheels	Räder hinzufügen
 Added {}	{} hinzugefügt
+Adds	Addiert
 Adds bars	Fügt Balken hinzu
 Adds how it moves	Addiert ihre Bewegung
 Adds its pose	Addiert ihre Haltung
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilinear (am schnellsten)
 Bilinear (Left and Right)	Bilinear (links und rechts)
 Bilinear (Top and Bottom)	Bilinear (oben und unten)
 Billboard	Billboard
+Blending	Mischung
 Block	Block
 Blue	Blau
 Body A	Körper A
@@ -483,6 +485,7 @@ Fractional	Bruchzahl
 Frame	Bild
 Frames	Bilder
 Frames per second	Bilder pro Sekunde
+Free of its parent	Unabhängig vom Elternknoten
 Frequency	Frequenz
 Friction	Reibung
 From	Von
@@ -556,6 +559,7 @@ Hidden and Collapsed	Verborgen und eingeklappt
 Hide	Ausblenden
 High	Hoch
 High pass	Hochpass
+Highlights	Glanzlichter
 HingeJoint	HingeJoint
 Hint	Hinweis
 Hologram	Hologramm
@@ -724,6 +728,7 @@ Margin	Rand
 Margin far	Rand fern
 Margin near	Rand nah
 Marked text	Markierter Text
+Masks its children	Maske für Kinder
 Mass	Masse
 Material	Material
 Maximize	Maximieren
@@ -794,6 +799,7 @@ Next	Nächstes
 Next Frame	Nächstes Bild
 Night	Nacht
 No animation	Keine Animation
+No end	Ohne Ende
 No errors	Keine Fehler
 No node matches	Kein Knoten passt
 No variables here	Hier gibt es keine Variablen
@@ -1083,6 +1089,7 @@ Shadow Atlas	Schattenatlas
 Shadow colour	Schattenfarbe
 Shadow moved	Schattenversatz
 Shadow softness	Weichheit des Schattens
+Shadow strength	Schattenstärke
 Shadow up to	Schatten bis
 Shadows	Schatten
 Shadows Only	Nur Schatten
@@ -1202,8 +1209,10 @@ Tab to write it	Tab zum Schreiben
 Take a node out of the game	Einen Knoten aus dem Spiel entfernen
 Take a property to a value over time	Eine Eigenschaft über die Zeit auf einen Wert bringen
 Take it off the map	Von der Karte nehmen
+Takes away	Zieht ab
 Takes its colour	Übernimmt Farbe
 Takes light	Nimmt Licht an
+Takes light away	Nimmt Licht weg
 Takes the handles of every point away	Entfernt die Griffe aller Punkte
 Takes their place	Ersetzt sie
 Tell whoever is connected	Allen Verbundenen mitteilen
@@ -1376,6 +1385,7 @@ Unexpected character {}	Unerwartetes Zeichen {}
 Unfolds	Entfaltet sich
 Ungroup	Gruppe auflösen
 Union	Vereinigung
+Unique name	Eindeutiger Name
 Unobstructed	Unverdeckt
 Unsaved changes	Ungespeicherte Änderungen
 Unshaded	Unschattiert
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-Puffer
 Wait	Warten
 Wait time	Wartezeit
 Walks	Geht
+Warmth (K)	Farbtemp. (K)
 Watched	Beobachtet
 Water	Wasser
 Way out	Ausweg

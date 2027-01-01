@@ -722,3 +722,94 @@ fn lines_and_coloured_polygons_match_the_cpu_rasteriser() {
     assert!(far(4) <= 900, "{}", far(4));
     assert!(far(60) <= 160, "{}", far(60));
 }
+
+/// Things cut to the shape of a star, of a turned picture and of a box with round corners, some of
+/// them half see-through.
+fn masked() -> DrawList {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let star = (0..10).map(|i| {
+        let far = if i % 2 == 0 { 24.0 } else { 10.0 };
+        let (x, y) = (i as f32 * std::f32::consts::TAU / 10.0).sin_cos();
+        Variant::Vec2(Vec2::new(28.0 + x * far, 28.0 - y * far))
+    });
+    let at = |x, y| Variant::Vec2(Vec2::new(x, y));
+    let round = [
+        ("bg_color", Variant::Color(Color::new(0.1, 0.2, 0.4, 1.0))),
+        ("corner_radius", Variant::Float(14.0)),
+    ];
+    let round = round.into_iter().map(|(k, v)| (k.to_owned(), v));
+    for (kind, sets) in [
+        (
+            "Polygon2D",
+            vec![("polygon", Variant::Array(star.collect()))],
+        ),
+        (
+            "Sprite2D",
+            vec![
+                ("texture", Variant::from("res://disc.png")),
+                ("texture_filter", Variant::from("linear")),
+                ("position", at(90.0, 30.0)),
+                ("rotation", Variant::Float(0.4)),
+            ],
+        ),
+        (
+            "Panel",
+            vec![
+                ("position", at(20.0, 62.0)),
+                ("size", at(90.0, 34.0)),
+                (
+                    "theme_override_styles/panel",
+                    Variant::Dict(round.collect()),
+                ),
+            ],
+        ),
+    ] {
+        let mask = t.add_child(root, kind, kind).unwrap();
+        for (key, v) in sets {
+            t.set_property(mask, key, v).unwrap();
+        }
+        t.set_property(mask, "clip_children", Variant::Int(2))
+            .unwrap();
+        let held = t.add_child(mask, "Held", "ColorRect").unwrap();
+        for (key, v) in [
+            ("position", at(-20.0, 8.0)),
+            ("size", at(200.0, 14.0)),
+            ("rotation", Variant::Float(0.1)),
+            ("color", Variant::Color(Color::new(1.0, 0.3, 0.1, 0.5))),
+        ] {
+            t.set_property(held, key, v).unwrap();
+        }
+    }
+    let disc: Vec<u8> = (0..40 * 40)
+        .flat_map(|i| {
+            let (x, y) = ((i % 40) as f32 - 19.5, (i / 40) as f32 - 19.5);
+            let inside = (19.0 - x.hypot(y)).clamp(0.0, 1.0);
+            [90, 160, 90, (inside * 255.0) as u8]
+        })
+        .collect();
+    let mut textures = orbe_render::Textures::default();
+    assert!(textures.insert(
+        "res://disc.png",
+        Texture::from_rgba8(40, 40, &disc).unwrap()
+    ));
+    orbe_render::build_draw_list_with(&t, &textures)
+}
+
+#[test]
+fn masks_match_the_cpu_rasteriser_and_show_no_seams() {
+    let list = masked();
+    let clear = Color::new(0.1, 0.1, 0.1, 1.0);
+    let cpu = render(&list, 130, 100, clear).unwrap();
+    // Down the middle of the disc and of its bar there is one colour: no line where pieces meet.
+    let middle = cpu.pixel(90, 28).unwrap();
+    for x in 80..100 {
+        assert!(close(cpu.pixel(x, 28).unwrap(), middle, 1), "at {x}");
+    }
+    let Some(gpu) = gpu() else { return };
+    let card = gpu.render(&list, 130, 100, clear).unwrap();
+    let inner = max_interior_difference(&cpu, &card);
+    assert!(inner <= 3, "{inner}");
+    let (_, some) = apart(&cpu, &card, 4);
+    assert!(some < 0.06, "{some}");
+}

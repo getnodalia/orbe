@@ -75,6 +75,7 @@ Add property	თვისების დამატება
 Add to group	ჯგუფში დამატება
 Add wheels	თვლების დამატება
 Added {}	დამატებულია {}
+Adds	უმატებს
 Adds bars	ამატებს ზოლებს
 Adds how it moves	უმატებს თავის მოძრაობას
 Adds its pose	უმატებს თავის პოზას
@@ -166,6 +167,7 @@ Bilinear (Fastest)	ბილინეარული (ყველაზე ს�
 Bilinear (Left and Right)	ბილინეარული (მარცხნივ და მარჯვნივ)
 Bilinear (Top and Bottom)	ბილინეარული (ზევით და ქვევით)
 Billboard	ბილბორდი
+Blending	შერევა
 Block	ბლოკი
 Blue	ლურჯი
 Body A	სხეული A
@@ -483,6 +485,7 @@ Fractional	წილადი
 Frame	კადრი
 Frames	კადრები
 Frames per second	კადრი წამში
+Free of its parent	მშობლისგან თავისუფალი
 Frequency	სიხშირე
 Friction	ხახუნი
 From	დან
@@ -556,6 +559,7 @@ Hidden and Collapsed	დამალული და ჩაკეცილი
 Hide	დამალვა
 High	მაღალი
 High pass	მაღალი გამტარი
+Highlights	ბზინვარება
 HingeJoint	HingeJoint
 Hint	მინიშნება
 Hologram	ჰოლოგრამა
@@ -724,6 +728,7 @@ Margin	ველი
 Margin far	შორი ზღვარი
 Margin near	ახლო ზღვარი
 Marked text	მონიშნული ტექსტი
+Masks its children	შვილების ნიღაბი
 Mass	მასა
 Material	მასალა
 Maximize	მაქსიმიზაცია
@@ -794,6 +799,7 @@ Next	შემდეგი
 Next Frame	შემდეგი კადრი
 Night	ღამე
 No animation	ანიმაციის გარეშე
+No end	უსასრულო
 No errors	შეცდომები არ არის
 No node matches	კვანძი არ ემთხვევა
 No variables here	აქ ცვლადები არ არის
@@ -1083,6 +1089,7 @@ Shadow Atlas	ჩრდილების ატლასი
 Shadow colour	ჩრდილის ფერი
 Shadow moved	ჩრდილის წანაცვლება
 Shadow softness	ჩრდილის სირბილე
+Shadow strength	ჩრდილის ძალა
 Shadow up to	ჩრდილი აქამდე
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
@@ -1202,8 +1209,10 @@ Tab to write it	Tab დასაწერად
 Take a node out of the game	კვანძის თამაშიდან ამოღება
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
 Take it off the map	რუკიდან მოხსნა
+Takes away	აკლებს
 Takes its colour	იღებს მის ფერს
 Takes light	იღებს სინათლეს
+Takes light away	ართმევს სინათლეს
 Takes the handles of every point away	ხსნის ყველა წერტილის სახელურებს
 Takes their place	ცვლის მათ
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
@@ -1376,6 +1385,7 @@ Unexpected character {}	მოულოდნელი სიმბოლო {}
 Unfolds	იშლება
 Ungroup	დაჯგუფების მოხსნა
 Union	გაერთიანება
+Unique name	უნიკალური სახელი
 Unobstructed	დაუბრკოლებელი
 Unsaved changes	შეუნახავი ცვლილებები
 Unshaded	ჩრდილების გარეშე
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI ბუფერი
 Wait	ლოდინი
 Wait time	ლოდინის დრო
 Walks	დადის
+Warmth (K)	სითბო (K)
 Watched	დაკვირვებული
 Water	წყალი
 Way out	გასასვლელი

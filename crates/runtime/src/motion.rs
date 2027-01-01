@@ -549,6 +549,9 @@ fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed
     }
 }
 
+/// The seconds a bar with no end takes to go from one side to the other.
+const BUSY_TIME: f64 = 1.4;
+
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
 /// function to call.
 pub(crate) fn step(
@@ -580,6 +583,13 @@ pub(crate) fn step(
             }
             Some(SWING) => {
                 swing(tree, h, dt);
+                None
+            }
+            Some("ProgressBar") => {
+                if flag(tree, h, "indeterminate", false) {
+                    let at = number(tree, h, "busy_at", 0.0) + dt / BUSY_TIME;
+                    let _ = tree.set_property(h, "busy_at", Variant::Float(at.rem_euclid(1.0)));
+                }
                 None
             }
             Some(CAMERA) => {
@@ -1255,6 +1265,29 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bar_without_an_end_goes_round_and_others_stay() {
+        let mut t = SceneTree::new("Root", "Control").unwrap();
+        let root = t.root();
+        let busy = t.add_child(root, "Busy", "ProgressBar").unwrap();
+        let still = t.add_child(root, "Still", "ProgressBar").unwrap();
+        set(&mut t, busy, "indeterminate", Variant::Bool(true));
+        let mut game = crate::Game::new(t, orbe_input::InputMap::new());
+        let mut wrapped = false;
+        let mut last = 0.0;
+        for _ in 0..40 {
+            game.update(0.05);
+            let Some(Variant::Float(at)) = game.tree().property(busy, "busy_at") else {
+                panic!("it has not moved")
+            };
+            assert!((0.0..1.0).contains(at));
+            wrapped |= *at < last;
+            last = *at;
+        }
+        assert!(wrapped);
+        assert_eq!(game.tree().property(still, "busy_at"), None);
+    }
 
     fn set(t: &mut SceneTree, h: Handle<Node>, key: &str, v: Variant) {
         t.set_property(h, key, v).unwrap();

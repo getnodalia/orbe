@@ -75,10 +75,10 @@ pub fn world_transform(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Tr
     let mut guard = 0;
     while let Some(n) = at.filter(|_| guard < 4096) {
         world = local_transform(tree, Some(layout), n).then(world);
-        let Some(node) = tree.node(n).filter(|n| !is_canvas_layer(n.kind())) else {
+        if tree.node(n).is_none_or(|n| is_canvas_layer(n.kind())) {
             break;
-        };
-        at = node.parent();
+        }
+        at = tree.measured_from(n);
         guard += 1;
     }
     world
@@ -575,6 +575,7 @@ fn managed_children(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
                 .iter()
                 .copied()
                 .filter(|c| is_control(tree, *c) && is_shown(tree, *c))
+                .filter(|c| !tree.is_top_level(*c))
                 .collect()
         })
         .unwrap_or_default()

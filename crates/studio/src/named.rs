@@ -67,6 +67,7 @@ const SECTIONS: &[(&str, &[&str])] = &[
             "z_index",
             "z_as_relative",
             "show_behind_parent",
+            "clip_children",
             "y_sort_enabled",
             "texture_filter",
             "material",
@@ -74,7 +75,13 @@ const SECTIONS: &[(&str, &[&str])] = &[
     ),
     (
         "Behaviour",
-        &["process_mode", "process_priority", "auto_translate_mode"],
+        &[
+            "unique_name_in_owner",
+            "top_level",
+            "process_mode",
+            "process_priority",
+            "auto_translate_mode",
+        ],
     ),
 ];
 
@@ -92,6 +99,7 @@ const LABELS: &[(&str, &str)] = &[
     ("autowrap_mode", "Word wrap"),
     ("button_pressed", "Pressed"),
     ("clear_button_enabled", "Clear button"),
+    ("clip_children", "Masks its children"),
     ("clip_contents", "Clip contents"),
     ("clip_text", "Clip the text"),
     ("columns", "Columns"),
@@ -116,6 +124,7 @@ const LABELS: &[(&str, &str)] = &[
     ("horizontal_alignment", "Horizontal"),
     ("icon", "Icon"),
     ("icon_alignment", "Icon alignment"),
+    ("indeterminate", "No end"),
     ("lines_skipped", "Skipped lines"),
     ("material", "Material"),
     ("max_length", "Longest text"),
@@ -161,6 +170,8 @@ const LABELS: &[(&str, &str)] = &[
     ("texture_filter", "Filter"),
     ("toggle_mode", "Toggle"),
     ("tooltip_text", "Tooltip"),
+    ("top_level", "Free of its parent"),
+    ("unique_name_in_owner", "Unique name"),
     ("uppercase", "Uppercase"),
     ("value", "Value"),
     ("vertical", "Vertical"),

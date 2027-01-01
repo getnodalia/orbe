@@ -75,6 +75,7 @@ Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Add wheels	Wielen toevoegen
 Added {}	{} toegevoegd
+Adds	Voegt toe
 Adds bars	Voegt balken toe
 Adds how it moves	Voegt zijn beweging toe
 Adds its pose	Voegt zijn houding toe
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilineair (snelst)
 Bilinear (Left and Right)	Bilineair (links en rechts)
 Bilinear (Top and Bottom)	Bilineair (boven en onder)
 Billboard	Billboard
+Blending	Menging
 Block	Blok
 Blue	Blauw
 Body A	Lichaam A
@@ -483,6 +485,7 @@ Fractional	Breuk
 Frame	Frame
 Frames	Frames
 Frames per second	Frames per seconde
+Free of its parent	Los van de ouder
 Frequency	Frequentie
 Friction	Wrijving
 From	Van
@@ -556,6 +559,7 @@ Hidden and Collapsed	Verborgen en ingeklapt
 Hide	Verbergen
 High	Hoog
 High pass	Hoogdoorlaat
+Highlights	Glans
 HingeJoint	HingeJoint
 Hint	Hint
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Marge
 Margin far	Marge ver
 Margin near	Marge dichtbij
 Marked text	Gemarkeerde tekst
+Masks its children	Masker voor kinderen
 Mass	Massa
 Material	Materiaal
 Maximize	Maximaliseren
@@ -794,6 +799,7 @@ Next	Volgende
 Next Frame	Volgend frame
 Night	Nacht
 No animation	Geen animatie
+No end	Zonder einde
 No errors	Geen fouten
 No node matches	Geen node komt overeen
 No variables here	Hier zijn geen variabelen
@@ -1083,6 +1089,7 @@ Shadow Atlas	Schaduwatlas
 Shadow colour	Schaduwkleur
 Shadow moved	Verschoven schaduw
 Shadow softness	Zachtheid van de schaduw
+Shadow strength	Schaduwsterkte
 Shadow up to	Schaduw tot
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
@@ -1202,8 +1209,10 @@ Tab to write it	Tab om het te typen
 Take a node out of the game	Een node uit het spel halen
 Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
 Take it off the map	Van de kaart halen
+Takes away	Haalt weg
 Takes its colour	Neemt kleur over
 Takes light	Vangt licht
+Takes light away	Neemt licht weg
 Takes the handles of every point away	Haalt de handgrepen van alle punten weg
 Takes their place	Vervangt ze
 Tell whoever is connected	Laat iedereen die is verbonden het weten
@@ -1376,6 +1385,7 @@ Unexpected character {}	Onverwacht teken {}
 Unfolds	Vouwt open
 Ungroup	Groep opheffen
 Union	Vereniging
+Unique name	Unieke naam
 Unobstructed	Onbelemmerd
 Unsaved changes	Niet-opgeslagen wijzigingen
 Unshaded	Zonder schaduw
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Wachten
 Wait time	Wachttijd
 Walks	Loopt
+Warmth (K)	Warmte (K)
 Watched	Gevolgd
 Water	Water
 Way out	Uitweg

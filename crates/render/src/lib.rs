@@ -29,6 +29,7 @@ mod draw;
 mod faces;
 mod font;
 mod lights;
+mod mask;
 mod mesh;
 mod order;
 mod particles;

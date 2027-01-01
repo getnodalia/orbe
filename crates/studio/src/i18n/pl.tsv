@@ -75,6 +75,7 @@ Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
 Add wheels	Dodaj koła
 Added {}	Dodano {}
+Adds	Dodaje
 Adds bars	Dodaje pasy
 Adds how it moves	Dodaje swój ruch
 Adds its pose	Dodaje swoją pozę
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Dwuliniowe (najszybsze)
 Bilinear (Left and Right)	Dwuliniowe (lewo i prawo)
 Bilinear (Top and Bottom)	Dwuliniowe (góra i dół)
 Billboard	Billboard
+Blending	Mieszanie
 Block	Blok
 Blue	Niebieski
 Body A	Ciało A
@@ -483,6 +485,7 @@ Fractional	Ułamkowy
 Frame	Klatka
 Frames	Klatki
 Frames per second	Klatki na sekundę
+Free of its parent	Niezależny od rodzica
 Frequency	Częstotliwość
 Friction	Tarcie
 From	Od
@@ -556,6 +559,7 @@ Hidden and Collapsed	Ukryty i zwinięty
 Hide	Ukryj
 High	Wysoki
 High pass	Górnoprzepustowy
+Highlights	Odblaski
 HingeJoint	HingeJoint
 Hint	Podpowiedź
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Margines
 Margin far	Margines daleko
 Margin near	Margines blisko
 Marked text	Zaznaczony tekst
+Masks its children	Maska dzieci
 Mass	Masa
 Material	Materiał
 Maximize	Maksymalizuj
@@ -794,6 +799,7 @@ Next	Następny
 Next Frame	Następna klatka
 Night	Noc
 No animation	Bez animacji
+No end	Bez końca
 No errors	Brak błędów
 No node matches	Żaden węzeł nie pasuje
 No variables here	Brak zmiennych tutaj
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas cieni
 Shadow colour	Kolor cienia
 Shadow moved	Przesunięcie cienia
 Shadow softness	Miękkość cienia
+Shadow strength	Siła cienia
 Shadow up to	Cień do
 Shadows	Cienie
 Shadows Only	Tylko cienie
@@ -1202,8 +1209,10 @@ Tab to write it	Tab, aby to wpisać
 Take a node out of the game	Usuń węzeł z gry
 Take a property to a value over time	Zmieniaj właściwość do wartości w czasie
 Take it off the map	Usuń z mapy
+Takes away	Odejmuje
 Takes its colour	Przejmuje kolor
 Takes light	Przyjmuje światło
+Takes light away	Odbiera światło
 Takes the handles of every point away	Usuwa uchwyty wszystkich punktów
 Takes their place	Zastępuje je
 Tell whoever is connected	Powiadom wszystkich połączonych
@@ -1376,6 +1385,7 @@ Unexpected character {}	Nieoczekiwany znak {}
 Unfolds	Rozkłada się
 Ungroup	Rozgrupuj
 Union	Suma
+Unique name	Unikalna nazwa
 Unobstructed	Bez przeszkód
 Unsaved changes	Niezapisane zmiany
 Unshaded	Bez cieniowania
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Bufor VoxelGI/SDFGI
 Wait	Czekaj
 Wait time	Czas oczekiwania
 Walks	Chodzi
+Warmth (K)	Ciepło (K)
 Watched	Obserwowane
 Water	Woda
 Way out	Wyjście

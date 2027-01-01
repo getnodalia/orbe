@@ -214,6 +214,8 @@ mod tests {
             kind,
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             energy: 1.0,
+            shine: 1.0,
+            darkness: 1.0,
             shadows: false,
             blur: 1.0,
             layers: crate::ALL_LAYERS,

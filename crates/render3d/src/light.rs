@@ -79,8 +79,12 @@ pub struct Light {
     pub kind: LightKind,
     /// Linear colour.
     pub color: Color,
-    /// Brightness multiplier.
+    /// Brightness multiplier; one below zero takes light away.
     pub energy: f32,
+    /// How much of its shine smooth surfaces show: none at 0, 1 the usual.
+    pub shine: f32,
+    /// How much of its light its shadow keeps away, from 0 to 1.
+    pub darkness: f32,
     /// Whether things in its way leave a shadow.
     pub shadows: bool,
     /// How soft the edge of the shadow is: 0 is sharp, 1 the usual, up to [`MAX_SHADOW_BLUR`].
@@ -102,6 +106,8 @@ impl Light {
             kind: LightKind::Directional { direction },
             color,
             energy,
+            shine: 1.0,
+            darkness: 1.0,
             shadows: false,
             blur: 1.0,
             layers: ALL_LAYERS,
@@ -123,6 +129,9 @@ pub struct FarLight {
     pub shadow: f32,
 }
 
+/// The most a light's shine is raised.
+pub const MOST_SHINE: f32 = 16.0;
+
 /// A light ready to shade with: every number finite and in range.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RigLight {
@@ -134,8 +143,12 @@ pub struct RigLight {
     pub axis: Vec3,
     /// From a rectangle's middle to its top.
     pub upward: Vec3,
-    /// Colour times energy.
+    /// Colour times energy; below zero for a light that takes light away.
     pub radiance: Vec3,
+    /// How much of its shine is seen, up to [`MOST_SHINE`].
+    pub shine: f32,
+    /// How much of its light its shadow keeps away, from 0 to 1.
+    pub darkness: f32,
     /// One over the range; zero for a sun.
     pub inv_range: f32,
     /// Cosine of a spotlight's half angle.
@@ -206,6 +219,30 @@ impl Rig {
 
 fn finite(v: Vec3) -> bool {
     [v.x, v.y, v.z].iter().all(|x| x.is_finite())
+}
+
+/// The colour of something that glows at `kelvin` degrees, white at 6,500: of a candle at 2,000
+/// and of a clear sky at 10,000. From the formula for the black body of Krystek (1985).
+pub(crate) fn warmth(kelvin: f32) -> [f32; 3] {
+    let linear = |t: f32| {
+        let u = (0.860_117_76 + t * (1.541_182_6e-4 + t * 1.286_412e-7))
+            / (1.0 + t * (8.424_202e-4 + t * 7.081_451_6e-7));
+        let v = (0.317_398_73 + t * (4.228_063e-5 + t * 4.204_816_9e-8))
+            / (1.0 + t * (-2.897_418_2e-5 + t * 1.614_560_5e-7));
+        let d = 2.0 * u - 8.0 * v + 4.0;
+        let (x, y) = (3.0 * u / d, 2.0 * v / d);
+        let (x, z) = (x / y, (1.0 - x - y) / y);
+        [
+            3.240_454 * x - 1.537_138_5 - 0.498_531_4 * z,
+            -0.969_266 * x + 1.876_010_8 + 0.041_556 * z,
+            0.055_643_4 * x - 0.204_025_9 + 1.057_225_2 * z,
+        ]
+    };
+    let [r, g, b] = linear(within(kelvin, 1000.0, 15000.0));
+    let [wr, wg, wb] = linear(6500.0);
+    let tint = [r / wr, g / wg, b / wb].map(|c| c.max(0.0));
+    let most = tint.into_iter().fold(1e-3, f32::max);
+    tint.map(|c| c / most)
 }
 
 fn channel(v: f32) -> f32 {
@@ -298,7 +335,8 @@ fn sides() -> [Vec3; 6] {
 impl RigLight {
     fn new(light: &Light) -> Option<RigLight> {
         let c = light.color;
-        let energy = channel(light.energy);
+        let energy = channel(light.energy.abs());
+        let sign = if light.energy < 0.0 { -1.0 } else { 1.0 };
         let radiance = Vec3::new(c.r * energy, c.g * energy, c.b * energy);
         let mut out = RigLight {
             kind: 0,
@@ -309,7 +347,9 @@ impl RigLight {
                 channel(radiance.x),
                 channel(radiance.y),
                 channel(radiance.z),
-            ),
+            ) * sign,
+            shine: within(light.shine, 0.0, MOST_SHINE),
+            darkness: within(light.darkness, 0.0, 1.0),
             inv_range: 0.0,
             cos_angle: -1.0,
             attenuation: 0.0,
@@ -592,5 +632,23 @@ impl RigLight {
             part *= (1.0 - rim.powf(self.angle_attenuation)).max(0.0);
         }
         (part > 0.0 && part.is_finite()).then_some((towards, part, distance))
+    }
+}
+
+#[cfg(test)]
+mod warmth_tests {
+    use super::warmth;
+
+    #[test]
+    fn a_candle_is_orange_daylight_white_and_a_clear_sky_blue() {
+        let [r, g, b] = warmth(6500.0);
+        assert!(r > 0.999 && g > 0.999 && b > 0.999, "{r} {g} {b}");
+        let [r, g, b] = warmth(2000.0);
+        assert!(r == 1.0 && g < 0.6 && b < 0.1, "{r} {g} {b}");
+        let [r, g, b] = warmth(12000.0);
+        assert!(r < 0.7 && g < 0.9 && b == 1.0, "{r} {g} {b}");
+        for odd in [f32::NAN, f32::INFINITY, -1.0, 0.0, 1e30] {
+            assert!(warmth(odd).iter().all(|c| (0.0..=1.0).contains(c)), "{odd}");
+        }
     }
 }

@@ -75,6 +75,7 @@ Add property	속성 추가
 Add to group	그룹에 추가
 Add wheels	바퀴 추가
 Added {}	{} 추가됨
+Adds	더함
 Adds bars	띠를 넣음
 Adds how it moves	움직임 더하기
 Adds its pose	자세 더하기
@@ -166,6 +167,7 @@ Bilinear (Fastest)	바이리니어 (가장 빠름)
 Bilinear (Left and Right)	바이리니어 (좌우)
 Bilinear (Top and Bottom)	바이리니어 (상하)
 Billboard	빌보드
+Blending	혼합
 Block	블록
 Blue	파랑
 Body A	물체 A
@@ -483,6 +485,7 @@ Fractional	소수
 Frame	프레임
 Frames	프레임
 Frames per second	초당 프레임
+Free of its parent	부모와 독립
 Frequency	주파수
 Friction	마찰
 From	시작
@@ -556,6 +559,7 @@ Hidden and Collapsed	숨김 및 접힘
 Hide	숨기기
 High	높음
 High pass	하이 패스
+Highlights	하이라이트
 HingeJoint	HingeJoint
 Hint	힌트
 Hologram	홀로그램
@@ -724,6 +728,7 @@ Margin	여백
 Margin far	먼 여백
 Margin near	가까운 여백
 Marked text	선택한 텍스트
+Masks its children	자식 마스크
 Mass	질량
 Material	재질
 Maximize	최대화
@@ -794,6 +799,7 @@ Next	다음
 Next Frame	다음 프레임
 Night	밤
 No animation	애니메이션 없음
+No end	끝 없음
 No errors	오류 없음
 No node matches	일치하는 노드 없음
 No variables here	여기에는 변수가 없습니다
@@ -1083,6 +1089,7 @@ Shadow Atlas	그림자 아틀라스
 Shadow colour	그림자 색
 Shadow moved	그림자 이동
 Shadow softness	그림자 부드러움
+Shadow strength	그림자 세기
 Shadow up to	그림자 거리
 Shadows	그림자
 Shadows Only	그림자만
@@ -1202,8 +1209,10 @@ Tab to write it	Tab으로 입력
 Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
 Take it off the map	맵에서 빼기
+Takes away	뺌
 Takes its colour	색 이어받기
 Takes light	빛을 받음
+Takes light away	빛을 뺌
 Takes the handles of every point away	모든 점의 핸들을 없앱니다
 Takes their place	대체
 Tell whoever is connected	연결된 대상에게 알림
@@ -1376,6 +1385,7 @@ Unexpected character {}	예기치 않은 문자 {}
 Unfolds	펴짐
 Ungroup	그룹 해제
 Union	합집합
+Unique name	고유 이름
 Unobstructed	막힘 없음
 Unsaved changes	저장되지 않은 변경 사항
 Unshaded	음영 없음
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 버퍼
 Wait	대기
 Wait time	대기 시간
 Walks	걷기
+Warmth (K)	색온도 (K)
 Watched	지켜보는 값
 Water	물
 Way out	출구

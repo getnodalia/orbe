@@ -84,6 +84,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             },
             color: Color::new(1.0, 0.93, 0.82, 1.0),
             energy: 3.0,
+            shine: 1.0,
+            darkness: 1.0,
             shadows: true,
             blur: 1.0,
             layers: orbe_render3d::ALL_LAYERS,

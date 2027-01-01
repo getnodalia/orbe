@@ -75,6 +75,7 @@ Add property	プロパティを追加
 Add to group	グループに追加
 Add wheels	車輪を追加
 Added {}	{}を追加しました
+Adds	加える
 Adds bars	帯を付ける
 Adds how it moves	動きを足す
 Adds its pose	姿勢を足す
@@ -166,6 +167,7 @@ Bilinear (Fastest)	バイリニア（最速）
 Bilinear (Left and Right)	バイリニア（左右）
 Bilinear (Top and Bottom)	バイリニア（上下）
 Billboard	ビルボード
+Blending	合成
 Block	ブロック
 Blue	青
 Body A	物体A
@@ -483,6 +485,7 @@ Fractional	小数
 Frame	フレーム
 Frames	フレーム
 Frames per second	毎秒フレーム数
+Free of its parent	親から独立
 Frequency	周波数
 Friction	摩擦
 From	開始
@@ -556,6 +559,7 @@ Hidden and Collapsed	非表示と折りたたみ
 Hide	非表示
 High	高
 High pass	ハイパス
+Highlights	ハイライト
 HingeJoint	HingeJoint
 Hint	ヒント
 Hologram	ホログラム
@@ -724,6 +728,7 @@ Margin	余白
 Margin far	奥の余白
 Margin near	手前の余白
 Marked text	選択したテキスト
+Masks its children	子のマスク
 Mass	質量
 Material	マテリアル
 Maximize	最大化
@@ -794,6 +799,7 @@ Next	次
 Next Frame	次のフレーム
 Night	夜
 No animation	アニメーションなし
+No end	終わりなし
 No errors	エラーなし
 No node matches	一致するノードがありません
 No variables here	ここには変数がありません
@@ -1083,6 +1089,7 @@ Shadow Atlas	影アトラス
 Shadow colour	影の色
 Shadow moved	影のずれ
 Shadow softness	影の柔らかさ
+Shadow strength	影の濃さ
 Shadow up to	影の範囲
 Shadows	影
 Shadows Only	影のみ
@@ -1202,8 +1209,10 @@ Tab to write it	Tabキーで記述
 Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
 Take it off the map	マップから外す
+Takes away	減らす
 Takes its colour	色を引き継ぐ
 Takes light	光を受ける
+Takes light away	光を減らす
 Takes the handles of every point away	すべての点のハンドルを外します
 Takes their place	置き換える
 Tell whoever is connected	接続先に通知
@@ -1376,6 +1385,7 @@ Unexpected character {}	予期しない文字 {}
 Unfolds	折れ戻り
 Ungroup	グループ解除
 Union	和
+Unique name	固有の名前
 Unobstructed	遮るものなし
 Unsaved changes	未保存の変更
 Unshaded	シェーディングなし
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI バッファー
 Wait	待機
 Wait time	待ち時間
 Walks	歩行
+Warmth (K)	色温度 (K)
 Watched	監視中
 Water	水
 Way out	出口

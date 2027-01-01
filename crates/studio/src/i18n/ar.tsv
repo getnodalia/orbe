@@ -75,6 +75,7 @@ Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
 Add wheels	إضافة عجلات
 Added {}	أُضيف {}
+Adds	يضيف
 Adds bars	تضيف أشرطة
 Adds how it moves	تضيف حركتها
 Adds its pose	تضيف وضعيتها
@@ -166,6 +167,7 @@ Bilinear (Fastest)	ثنائي الخطي (الأسرع)
 Bilinear (Left and Right)	ثنائي الخطي (يساراً ويميناً)
 Bilinear (Top and Bottom)	ثنائي الخطي (أعلى وأسفل)
 Billboard	لوحة إعلانية
+Blending	المزج
 Block	كتلة
 Blue	أزرق
 Body A	الجسم A
@@ -483,6 +485,7 @@ Fractional	كسري
 Frame	إطار
 Frames	الإطارات
 Frames per second	إطارات في الثانية
+Free of its parent	مستقل عن الأصل
 Frequency	التردد
 Friction	الاحتكاك
 From	من
@@ -556,6 +559,7 @@ Hidden and Collapsed	مخفي ومطوي
 Hide	إخفاء
 High	عالٍ
 High pass	تمرير مرتفع
+Highlights	اللمعان
 HingeJoint	HingeJoint
 Hint	تلميح
 Hologram	هولوغرام
@@ -724,6 +728,7 @@ Margin	الهامش
 Margin far	هامش بعيد
 Margin near	هامش قريب
 Marked text	النص المحدد
+Masks its children	قناع للأبناء
 Mass	الكتلة
 Material	المادة
 Maximize	تكبير
@@ -794,6 +799,7 @@ Next	التالي
 Next Frame	الإطار التالي
 Night	ليل
 No animation	بلا حركة
+No end	بلا نهاية
 No errors	لا أخطاء
 No node matches	لا توجد عقدة مطابقة
 No variables here	لا توجد متغيرات هنا
@@ -1083,6 +1089,7 @@ Shadow Atlas	أطلس الظلال
 Shadow colour	لون الظل
 Shadow moved	إزاحة الظل
 Shadow softness	نعومة الظل
+Shadow strength	قوة الظل
 Shadow up to	الظل حتى
 Shadows	الظلال
 Shadows Only	الظلال فقط
@@ -1202,8 +1209,10 @@ Tab to write it	Tab للكتابة
 Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
 Take it off the map	إزالتها من الخريطة
+Takes away	يطرح
 Takes its colour	يأخذ لونها
 Takes light	يتلقى الضوء
+Takes light away	يزيل الضوء
 Takes the handles of every point away	يزيل مقابض كل النقاط
 Takes their place	تحلّ محلّها
 Tell whoever is connected	إخبار كل من هو متصل
@@ -1376,6 +1385,7 @@ Unexpected character {}	حرف غير متوقع {}
 Unfolds	ينبسط
 Ungroup	فكّ المجموعة
 Union	الاتحاد
+Unique name	اسم فريد
 Unobstructed	غير معترض
 Unsaved changes	تغييرات غير محفوظة
 Unshaded	بلا تظليل
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	مخزن VoxelGI/SDFGI
 Wait	انتظار
 Wait time	وقت الانتظار
 Walks	يمشي
+Warmth (K)	الدفء (K)
 Watched	تحت المراقبة
 Water	ماء
 Way out	المخرج

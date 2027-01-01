@@ -75,6 +75,7 @@ Add property	Добавить свойство
 Add to group	Добавить в группу
 Add wheels	Добавить колёса
 Added {}	Добавлено: {}
+Adds	Добавляет
 Adds bars	Добавляет полосы
 Adds how it moves	Добавляет своё движение
 Adds its pose	Добавляет свою позу
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Билинейная (самая быстрая)
 Bilinear (Left and Right)	Билинейная (слева и справа)
 Bilinear (Top and Bottom)	Билинейная (сверху и снизу)
 Billboard	Билборд
+Blending	Смешивание
 Block	Блок
 Blue	Синий
 Body A	Тело A
@@ -483,6 +485,7 @@ Fractional	Дробный
 Frame	Кадр
 Frames	Кадры
 Frames per second	Кадров в секунду
+Free of its parent	Независим от родителя
 Frequency	Частота
 Friction	Трение
 From	От
@@ -556,6 +559,7 @@ Hidden and Collapsed	Скрыто и свёрнуто
 Hide	Скрыть
 High	Высокий
 High pass	Верхние частоты
+Highlights	Блики
 HingeJoint	HingeJoint
 Hint	Подсказка
 Hologram	Голограмма
@@ -724,6 +728,7 @@ Margin	Отступ
 Margin far	Запас вдали
 Margin near	Запас вблизи
 Marked text	Выделенный текст
+Masks its children	Маска для детей
 Mass	Масса
 Material	Материал
 Maximize	Развернуть
@@ -794,6 +799,7 @@ Next	Следующий
 Next Frame	Следующий кадр
 Night	Ночь
 No animation	Без анимации
+No end	Без конца
 No errors	Ошибок нет
 No node matches	Ни один узел не подходит
 No variables here	Здесь нет переменных
@@ -1083,6 +1089,7 @@ Shadow Atlas	Атлас теней
 Shadow colour	Цвет тени
 Shadow moved	Сдвиг тени
 Shadow softness	Мягкость тени
+Shadow strength	Сила тени
 Shadow up to	Тень до
 Shadows	Тени
 Shadows Only	Только тени
@@ -1202,8 +1209,10 @@ Tab to write it	Нажмите Tab, чтобы написать
 Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
 Take it off the map	Убрать с карты
+Takes away	Отнимает
 Takes its colour	Берёт её цвет
 Takes light	Принимает свет
+Takes light away	Отнимает свет
 Takes the handles of every point away	Убирает рычаги всех точек
 Takes their place	Заменяет их
 Tell whoever is connected	Сообщить подключённому
@@ -1376,6 +1385,7 @@ Unexpected character {}	Неожиданный символ {}
 Unfolds	Распрямляется
 Ungroup	Разгруппировать
 Union	Объединение
+Unique name	Уникальное имя
 Unobstructed	Без препятствий
 Unsaved changes	Несохранённые изменения
 Unshaded	Без затенения
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
 Wait	Ждать
 Wait time	Время ожидания
 Walks	Идёт
+Warmth (K)	Теплота (K)
 Watched	Наблюдаемые
 Water	Вода
 Way out	Выход

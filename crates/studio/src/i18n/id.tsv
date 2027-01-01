@@ -75,6 +75,7 @@ Add property	Tambah properti
 Add to group	Tambah ke grup
 Add wheels	Tambahkan roda
 Added {}	{} ditambahkan
+Adds	Menambah
 Adds bars	Menambah bilah
 Adds how it moves	Menambahkan geraknya
 Adds its pose	Menambahkan posenya
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilinear (Tercepat)
 Bilinear (Left and Right)	Bilinear (Kiri dan Kanan)
 Bilinear (Top and Bottom)	Bilinear (Atas dan Bawah)
 Billboard	Papan iklan
+Blending	Pencampuran
 Block	Blok
 Blue	Biru
 Body A	Benda A
@@ -483,6 +485,7 @@ Fractional	Pecahan
 Frame	Bingkai
 Frames	Bingkai
 Frames per second	Bingkai per detik
+Free of its parent	Bebas dari induk
 Frequency	Frekuensi
 Friction	Gesekan
 From	Dari
@@ -556,6 +559,7 @@ Hidden and Collapsed	Tersembunyi dan diciutkan
 Hide	Sembunyikan
 High	Tinggi
 High pass	Lolos tinggi
+Highlights	Kilau
 HingeJoint	HingeJoint
 Hint	Petunjuk
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Margin
 Margin far	Margin jauh
 Margin near	Margin dekat
 Marked text	Teks ditandai
+Masks its children	Topeng anak
 Mass	Massa
 Material	Bahan
 Maximize	Maksimalkan
@@ -794,6 +799,7 @@ Next	Berikutnya
 Next Frame	Bingkai berikutnya
 Night	Malam
 No animation	Tanpa animasi
+No end	Tanpa akhir
 No errors	Tidak ada kesalahan
 No node matches	Tidak ada node yang cocok
 No variables here	Tidak ada variabel di sini
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas bayangan
 Shadow colour	Warna bayangan
 Shadow moved	Geser bayangan
 Shadow softness	Kelembutan bayangan
+Shadow strength	Kekuatan bayangan
 Shadow up to	Bayangan sampai
 Shadows	Bayangan
 Shadows Only	Bayangan saja
@@ -1202,8 +1209,10 @@ Tab to write it	Tab untuk menulisnya
 Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
 Take it off the map	Hapus dari peta
+Takes away	Mengurangi
 Takes its colour	Ambil warnanya
 Takes light	Menerima cahaya
+Takes light away	Menyerap cahaya
 Takes the handles of every point away	Menghapus gagang semua titik
 Takes their place	Menggantikannya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
@@ -1376,6 +1385,7 @@ Unexpected character {}	Karakter tak terduga {}
 Unfolds	Membuka lipatan
 Ungroup	Pisahkan grup
 Union	Gabungan
+Unique name	Nama unik
 Unobstructed	Tanpa halangan
 Unsaved changes	Perubahan belum disimpan
 Unshaded	Tanpa bayangan
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Buffer VoxelGI/SDFGI
 Wait	Tunggu
 Wait time	Waktu tunggu
 Walks	Berjalan
+Warmth (K)	Kehangatan (K)
 Watched	Dipantau
 Water	Air
 Way out	Jalan keluar

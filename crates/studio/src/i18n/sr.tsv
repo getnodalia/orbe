@@ -75,6 +75,7 @@ Add property	Додај својство
 Add to group	Додај у групу
 Add wheels	Додај точкове
 Added {}	Додато: {}
+Adds	Додаје
 Adds bars	Додаје траке
 Adds how it moves	Додаје свој покрет
 Adds its pose	Додаје своју позу
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Билинеарно (најбрже)
 Bilinear (Left and Right)	Билинеарно (лево и десно)
 Bilinear (Top and Bottom)	Билинеарно (горе и доле)
 Billboard	Билборд
+Blending	Мешање
 Block	Блок
 Blue	Плава
 Body A	Тело A
@@ -483,6 +485,7 @@ Fractional	Разломак
 Frame	Кадар
 Frames	Кадрови
 Frames per second	Кадрова у секунди
+Free of its parent	Слободан од родитеља
 Frequency	Фреквенција
 Friction	Трење
 From	Од
@@ -556,6 +559,7 @@ Hidden and Collapsed	Сакривено и скупљено
 Hide	Сакриј
 High	Високо
 High pass	Високопропусни
+Highlights	Одсјаји
 HingeJoint	HingeJoint
 Hint	Савет
 Hologram	Холограм
@@ -724,6 +728,7 @@ Margin	Маргина
 Margin far	Маргина далеко
 Margin near	Маргина близу
 Marked text	Означен текст
+Masks its children	Маска за децу
 Mass	Маса
 Material	Материјал
 Maximize	Увећај
@@ -794,6 +799,7 @@ Next	Следеће
 Next Frame	Следећи кадар
 Night	Ноћ
 No animation	Без анимације
+No end	Без краја
 No errors	Нема грешака
 No node matches	Ниједан чвор не одговара
 No variables here	Овде нема променљивих
@@ -1083,6 +1089,7 @@ Shadow Atlas	Атлас сенки
 Shadow colour	Боја сенке
 Shadow moved	Померена сенка
 Shadow softness	Мекоћа сенке
+Shadow strength	Јачина сенке
 Shadow up to	Сенка до
 Shadows	Сенке
 Shadows Only	Само сенке
@@ -1202,8 +1209,10 @@ Tab to write it	Притисните Tab за писање
 Take a node out of the game	Извади чвор из игре
 Take a property to a value over time	Доведи својство до вредности током времена
 Take it off the map	Уклони са мапе
+Takes away	Одузима
 Takes its colour	Узима њену боју
 Takes light	Прима светло
+Takes light away	Одузима светло
 Takes the handles of every point away	Уклања ручке свих тачака
 Takes their place	Замењује их
 Tell whoever is connected	Реци ономе ко је повезан
@@ -1376,6 +1385,7 @@ Unexpected character {}	Неочекиван знак {}
 Unfolds	Одмотава се
 Ungroup	Разгрупиши
 Union	Унија
+Unique name	Јединствено име
 Unobstructed	Неометано
 Unsaved changes	Несачуване измене
 Unshaded	Без сенчења
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI бафер
 Wait	Чекај
 Wait time	Време чекања
 Walks	Хода
+Warmth (K)	Топлина (K)
 Watched	Праћено
 Water	Вода
 Way out	Излаз

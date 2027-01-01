@@ -75,6 +75,7 @@ Add property	Özellik ekle
 Add to group	Gruba ekle
 Add wheels	Tekerlek ekle
 Added {}	Eklendi: {}
+Adds	Ekler
 Adds bars	Şerit ekler
 Adds how it moves	Hareketini ekler
 Adds its pose	Duruşunu ekler
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Çift doğrusal (En hızlı)
 Bilinear (Left and Right)	Çift doğrusal (Sol ve sağ)
 Bilinear (Top and Bottom)	Çift doğrusal (Üst ve alt)
 Billboard	Billboard
+Blending	Karışım
 Block	Blok
 Blue	Mavi
 Body A	Gövde A
@@ -483,6 +485,7 @@ Fractional	Kesirli
 Frame	Kare
 Frames	Kareler
 Frames per second	Saniyedeki kare sayısı
+Free of its parent	Üst düğümden bağımsız
 Frequency	Frekans
 Friction	Sürtünme
 From	Kimden
@@ -556,6 +559,7 @@ Hidden and Collapsed	Gizli ve daraltılmış
 Hide	Gizle
 High	Yüksek
 High pass	Yüksek geçiren
+Highlights	Parlamalar
 HingeJoint	HingeJoint
 Hint	İpucu
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Kenar boşluğu
 Margin far	Uzak pay
 Margin near	Yakın pay
 Marked text	İşaretli metin
+Masks its children	Alt düğüm maskesi
 Mass	Kütle
 Material	Malzeme
 Maximize	Büyüt
@@ -794,6 +799,7 @@ Next	Sonraki
 Next Frame	Sonraki kare
 Night	Gece
 No animation	Animasyon yok
+No end	Sonsuz
 No errors	Hata yok
 No node matches	Hiçbir düğüm eşleşmiyor
 No variables here	Burada değişken yok
@@ -1083,6 +1089,7 @@ Shadow Atlas	Gölge Atlası
 Shadow colour	Gölge rengi
 Shadow moved	Gölge kayması
 Shadow softness	Gölge yumuşaklığı
+Shadow strength	Gölge gücü
 Shadow up to	Gölge sınırı
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
@@ -1202,8 +1209,10 @@ Tab to write it	Yazmak için Tab
 Take a node out of the game	Bir düğümü oyundan çıkar
 Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
 Take it off the map	Haritadan çıkar
+Takes away	Çıkarır
 Takes its colour	Rengini alır
 Takes light	Işık alır
+Takes light away	Işığı azaltır
 Takes the handles of every point away	Tüm noktaların tutamaçlarını kaldırır
 Takes their place	Yerlerini alır
 Tell whoever is connected	Bağlı olana söyle
@@ -1376,6 +1385,7 @@ Unexpected character {}	Beklenmeyen karakter {}
 Unfolds	Açılır
 Ungroup	Grubu çöz
 Union	Birleşim
+Unique name	Benzersiz ad
 Unobstructed	Engelsiz
 Unsaved changes	Kaydedilmemiş değişiklikler
 Unshaded	Gölgesiz
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI Arabelleği
 Wait	Bekle
 Wait time	Bekleme süresi
 Walks	Yürür
+Warmth (K)	Sıcaklık (K)
 Watched	İzlenenler
 Water	Su
 Way out	Çıkış

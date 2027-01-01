@@ -480,6 +480,8 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
     );
     for kind in kinds {
         let light = Light {
+            shine: 1.0,
+            darkness: 1.0,
             kind,
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             energy: 6.0,
@@ -515,6 +517,23 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
                 "{kind:?} {layers}: {share} of the pixels differ"
             );
         }
+        // A faint shadow with strong highlights, and a light that takes light away from another.
+        let mut two = scene.clone();
+        two.lights[0].darkness = 0.4;
+        two.lights[0].shine = 3.5;
+        two.lights.push(Light {
+            energy: -1.5,
+            ..Light::directional(
+                Vec3::new(0.3, -1.0, -0.6),
+                Color::new(1.0, 0.5, 0.2, 1.0),
+                1.0,
+            )
+        });
+        let changed = render3d(&two, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&two, 160, 120, CLEAR).unwrap();
+        let share = differing(&changed, &drawn, 4);
+        assert!(share < 0.01, "{kind:?}: {share} of the pixels differ");
+        assert!(differing(&reference, &changed, 8) > 0.01, "{kind:?}");
         // And the shadow really is there.
         scene.lights = vec![Light {
             shadows: false,
@@ -547,6 +566,8 @@ fn thrown_pictures_match_the_processor() {
     let slides = [window(5, 3), window(9, 24), window(700, 40)];
     let turned = (Vec3::new(0.8, 0.0, 0.6), Vec3::new(-0.6, 0.0, 0.8));
     let light = |kind, slide: &Arc<Slide>, (right, up)| Light {
+        shine: 1.0,
+        darkness: 1.0,
         kind,
         color: Color::new(1.0, 1.0, 1.0, 1.0),
         energy: 6.0,
@@ -700,6 +721,8 @@ fn far_reaching_shadows_and_reflections_match_the_processor() {
         ground: Color::new(0.2, 0.15, 0.1, 1.0),
     });
     scene.lights = vec![Light {
+        shine: 1.0,
+        darkness: 1.0,
         kind: LightKind::Directional {
             direction: Vec3::new(-0.5, -1.0, -0.3),
         },

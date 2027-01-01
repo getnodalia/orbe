@@ -88,6 +88,23 @@ fn rounded(w: f32, h: f32, radii: [f32; 4]) -> Vec<Vec2> {
     points
 }
 
+/// The outline of the box of a control that is drawn as one, in its own space; `None` for what is
+/// drawn otherwise, such as a picture, a text or what is not a control.
+pub(crate) fn outline(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Option<Vec<Vec2>> {
+    let kind = tree.node(h)?.kind();
+    let name = match kind {
+        "Panel" | "PanelContainer" => "panel",
+        "Button" | "LineEdit" | "TextEdit" => "normal",
+        "ProgressBar" => "background",
+        "ColorRect" | "Label" | "RichTextLabel" | "TextureRect" | "NinePatchRect"
+        | "TextureButton" | "TextureProgressBar" => return None,
+        _ => "",
+    };
+    let size = layout.get(h)?.size;
+    let radii = orbe_ui::theme_style(tree, h, None, name).map_or([0.0; 4], |s| s.radii);
+    Some(rounded(size.x, size.y, radii))
+}
+
 /// What is between the outline `outer` and `inner`, inside it: round the outside, and back round
 /// the inside.
 fn ring(outer: &[Vec2], inner: &[Vec2]) -> Vec<Vec2> {
@@ -984,7 +1001,7 @@ impl<'a> Painter<'a> {
             Some(style) => self.styled(frame, &style),
             None => self.framed(frame, EDGE, FACE),
         }
-        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+        for item in rows.into_iter().flat_map(|i| clip.apply(i)) {
             self.list.items.push(item);
             self.nodes.push(h);
         }
@@ -1151,6 +1168,10 @@ impl<'a> Painter<'a> {
         let fraction = Range::read(self.tree, self.at.node).fraction();
         let back = orbe_ui::theme_style(self.tree, self.at.node, None, "background");
         self.boxed(back, [0.0, 0.0, size.x, size.y], FACE);
+        if self.on("indeterminate") {
+            self.busy(fill);
+            return;
+        }
         let (w, h) = (size.x * fraction, size.y * fraction);
         let done = match self.tree.property(self.at.node, "fill_mode") {
             Some(Variant::Int(1)) => [size.x - w, 0.0, w, size.y],
@@ -1163,6 +1184,34 @@ impl<'a> Painter<'a> {
             let text = format!("{}%", (fraction * 100.0).floor() as i64);
             self.centred(&text, self.ink("font_color", WHITE));
         }
+    }
+
+    /// A bar that cannot say how much is left: a piece that goes from one end to the other.
+    fn busy(&mut self, fill: Color) {
+        let size = self.at.size;
+        let mode = self.int("fill_mode", 0);
+        let part = match self.tree.property(self.at.node, "busy_at") {
+            Some(Variant::Float(f)) if f.is_finite() => (*f as f32).clamp(0.0, 1.0),
+            _ => 0.5,
+        };
+        let part = if matches!(mode, 1 | 3) {
+            1.0 - part
+        } else {
+            part
+        };
+        // It comes in from before the start and leaves past the end.
+        let long = 0.35;
+        let start = part * (1.0 + long) - long;
+        let (from, to) = (start.max(0.0), (start + long).min(1.0));
+        if to <= from {
+            return;
+        }
+        let piece = if matches!(mode, 2 | 3) {
+            [0.0, size.y * from, size.x, size.y * (to - from)]
+        } else {
+            [size.x * from, 0.0, size.x * (to - from), size.y]
+        };
+        self.boxed(self.style("fill"), piece, fill);
     }
 
     /// A `TextureProgressBar`: the under picture, as much of the progress one as the value
@@ -1382,7 +1431,7 @@ impl<'a> Painter<'a> {
         let rows = self.list.items.split_off(first_item);
         self.nodes.truncate(first_item);
         self.whole(name, size, face);
-        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+        for item in rows.into_iter().flat_map(|i| clip.apply(i)) {
             self.list.items.push(item);
             self.nodes.push(h);
         }
@@ -2347,6 +2396,32 @@ mod tests {
         let lit = |x| p.pixel(x, 6).unwrap()[0];
         assert!(lit(75) > lit(25) + 20, "the thumb is in the second half");
         assert!(lit(55).abs_diff(lit(95)) < 5);
+    }
+
+    #[test]
+    fn a_bar_without_an_end_moves_a_piece_and_says_no_number() {
+        let bar = |mode: i64, at: f64| {
+            let props = [
+                ("indeterminate", Variant::Bool(true)),
+                ("value", float(100.0)),
+                ("fill_mode", int(mode)),
+                ("busy_at", float(at)),
+            ];
+            picture("ProgressBar", 100, 40, &props)
+        };
+        for (mode, early, late) in [
+            (0, (10, 20), (90, 20)),
+            (1, (90, 20), (10, 20)),
+            (2, (50, 5), (50, 35)),
+            (3, (50, 35), (50, 5)),
+        ] {
+            for (at, on, off) in [(0.25, early, late), (0.8, late, early)] {
+                let p = bar(mode, at);
+                assert!(blue(p.pixel(on.0, on.1)), "mode {mode} at {at}");
+                assert!(!blue(p.pixel(off.0, off.1)), "mode {mode} at {at}");
+                assert_eq!(white(&p, 0..100), 0);
+            }
+        }
     }
 
     #[test]

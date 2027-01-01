@@ -75,6 +75,7 @@ Add property	Tilføj egenskab
 Add to group	Tilføj til gruppe
 Add wheels	Tilføj hjul
 Added {}	Tilføjet {}
+Adds	Lægger til
 Adds bars	Tilføjer bjælker
 Adds how it moves	Lægger sin bevægelse til
 Adds its pose	Lægger sin stilling til
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilineær (hurtigst)
 Bilinear (Left and Right)	Bilineær (venstre og højre)
 Bilinear (Top and Bottom)	Bilineær (top og bund)
 Billboard	Billboard
+Blending	Blanding
 Block	Blok
 Blue	Blå
 Body A	Legeme A
@@ -483,6 +485,7 @@ Fractional	Brøk
 Frame	Billedramme
 Frames	Billedrammer
 Frames per second	Billedrammer pr. sekund
+Free of its parent	Fri af sin forælder
 Frequency	Frekvens
 Friction	Friktion
 From	Fra
@@ -556,6 +559,7 @@ Hidden and Collapsed	Skjult og skjult i listen
 Hide	Skjul
 High	Høj
 High pass	Højpas
+Highlights	Højlys
 HingeJoint	HingeJoint
 Hint	Tip
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Margen
 Margin far	Margen fjern
 Margin near	Margen nær
 Marked text	Markeret tekst
+Masks its children	Maske for børn
 Mass	Masse
 Material	Materiale
 Maximize	Maksimér
@@ -794,6 +799,7 @@ Next	Næste
 Next Frame	Næste billedramme
 Night	Nat
 No animation	Ingen animation
+No end	Uden slut
 No errors	Ingen fejl
 No node matches	Ingen node passer
 No variables here	Ingen variabler her
@@ -1083,6 +1089,7 @@ Shadow Atlas	Skyggeatlas
 Shadow colour	Skyggefarve
 Shadow moved	Forskudt skygge
 Shadow softness	Skyggens blødhed
+Shadow strength	Skyggestyrke
 Shadow up to	Skygge indtil
 Shadows	Skygger
 Shadows Only	Kun skygger
@@ -1202,8 +1209,10 @@ Tab to write it	Tab for at skrive den
 Take a node out of the game	Tag en node ud af spillet
 Take a property to a value over time	Lad en egenskab gå til en værdi over tid
 Take it off the map	Fjern fra kortet
+Takes away	Trækker fra
 Takes its colour	Tager dens farve
 Takes light	Modtager lys
+Takes light away	Fjerner lys
 Takes the handles of every point away	Fjerner håndtagene på alle punkter
 Takes their place	Tager deres plads
 Tell whoever is connected	Fortæl alle, der er forbundet
@@ -1376,6 +1385,7 @@ Unexpected character {}	Uventet tegn {}
 Unfolds	Folder sig ud
 Ungroup	Opløs gruppe
 Union	Forening
+Unique name	Unikt navn
 Unobstructed	Uhindret
 Unsaved changes	Ikke-gemte ændringer
 Unshaded	Uskyggelagt
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vent
 Wait time	Ventetid
 Walks	Går
+Warmth (K)	Varme (K)
 Watched	Overvåget
 Water	Vand
 Way out	Udvej

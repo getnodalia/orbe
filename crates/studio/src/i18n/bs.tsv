@@ -75,6 +75,7 @@ Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
 Add wheels	Dodaj točkove
 Added {}	Dodano: {}
+Adds	Dodaje
 Adds bars	Dodaje trake
 Adds how it moves	Dodaje svoj pokret
 Adds its pose	Dodaje svoju pozu
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Bilinearno (najbrže)
 Bilinear (Left and Right)	Bilinearno (lijevo i desno)
 Bilinear (Top and Bottom)	Bilinearno (gore i dolje)
 Billboard	Billboard
+Blending	Miješanje
 Block	Blok
 Blue	Plava
 Body A	Tijelo A
@@ -483,6 +485,7 @@ Fractional	Razlomljeno
 Frame	Kadar
 Frames	Kadrovi
 Frames per second	Kadrova u sekundi
+Free of its parent	Slobodan od roditelja
 Frequency	Frekvencija
 Friction	Trenje
 From	Od
@@ -556,6 +559,7 @@ Hidden and Collapsed	Skriveno i sažeto
 Hide	Sakrij
 High	Visoko
 High pass	Visokopropusni
+Highlights	Odsjaji
 HingeJoint	HingeJoint
 Hint	Savjet
 Hologram	Hologram
@@ -724,6 +728,7 @@ Margin	Margina
 Margin far	Margina daleko
 Margin near	Margina blizu
 Marked text	Označeni tekst
+Masks its children	Maska za djecu
 Mass	Masa
 Material	Materijal
 Maximize	Maksimiziraj
@@ -794,6 +799,7 @@ Next	Sljedeće
 Next Frame	Sljedeći kadar
 Night	Noć
 No animation	Bez animacije
+No end	Bez kraja
 No errors	Nema grešaka
 No node matches	Nijedan čvor se ne podudara
 No variables here	Ovdje nema varijabli
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas sjena
 Shadow colour	Boja sjene
 Shadow moved	Pomaknuta sjena
 Shadow softness	Mekoća sjene
+Shadow strength	Jačina sjene
 Shadow up to	Sjena do
 Shadows	Sjene
 Shadows Only	Samo sjene
@@ -1202,8 +1209,10 @@ Tab to write it	Tab za pisanje
 Take a node out of the game	Izvadi čvor iz igre
 Take a property to a value over time	Postepeno promijeni svojstvo do vrijednosti
 Take it off the map	Ukloni s mape
+Takes away	Oduzima
 Takes its colour	Uzima njenu boju
 Takes light	Prima svjetlo
+Takes light away	Oduzima svjetlo
 Takes the handles of every point away	Uklanja ručke svih tačaka
 Takes their place	Zamjenjuje ih
 Tell whoever is connected	Obavijesti sve koji su povezani
@@ -1376,6 +1385,7 @@ Unexpected character {}	Neočekivani znak {}
 Unfolds	Odmotava se
 Ungroup	Razgrupiši
 Union	Unija
+Unique name	Jedinstveno ime
 Unobstructed	Nezaklonjeno
 Unsaved changes	Nesačuvane promjene
 Unshaded	Bez senčenja
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI bafer
 Wait	Čekaj
 Wait time	Vrijeme čekanja
 Walks	Hoda
+Warmth (K)	Toplina (K)
 Watched	Praćeno
 Water	Voda
 Way out	Izlaz

@@ -75,6 +75,7 @@ Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Add wheels	Thêm bánh xe
 Added {}	Đã thêm {}
+Adds	Cộng
 Adds bars	Thêm dải đen
 Adds how it moves	Cộng thêm chuyển động
 Adds its pose	Cộng thêm tư thế
@@ -166,6 +167,7 @@ Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
 Bilinear (Left and Right)	Song tuyến tính (Trái và phải)
 Bilinear (Top and Bottom)	Song tuyến tính (Trên và dưới)
 Billboard	Billboard
+Blending	Hòa trộn
 Block	Khối
 Blue	Xanh dương
 Body A	Vật thể A
@@ -483,6 +485,7 @@ Fractional	Phân số
 Frame	Khung hình
 Frames	Khung hình
 Frames per second	Khung hình mỗi giây
+Free of its parent	Độc lập với nút cha
 Frequency	Tần số
 Friction	Ma sát
 From	Từ
@@ -556,6 +559,7 @@ Hidden and Collapsed	Ẩn và thu gọn
 Hide	Ẩn
 High	Cao
 High pass	Thông cao
+Highlights	Điểm sáng
 HingeJoint	HingeJoint
 Hint	Gợi ý
 Hologram	Ảnh nổi ba chiều
@@ -724,6 +728,7 @@ Margin	Lề
 Margin far	Lề xa
 Margin near	Lề gần
 Marked text	Văn bản được chọn
+Masks its children	Mặt nạ cho nút con
 Mass	Khối lượng
 Material	Vật liệu
 Maximize	Phóng to
@@ -794,6 +799,7 @@ Next	Tiếp theo
 Next Frame	Khung hình tiếp theo
 Night	Đêm
 No animation	Không có hoạt ảnh
+No end	Không có hồi kết
 No errors	Không có lỗi
 No node matches	Không có nút nào khớp
 No variables here	Không có biến nào ở đây
@@ -1083,6 +1089,7 @@ Shadow Atlas	Atlas bóng
 Shadow colour	Màu bóng
 Shadow moved	Độ lệch bóng
 Shadow softness	Độ mềm của bóng
+Shadow strength	Độ đậm bóng
 Shadow up to	Bóng đến
 Shadows	Bóng
 Shadows Only	Chỉ bóng
@@ -1202,8 +1209,10 @@ Tab to write it	Nhấn Tab để viết
 Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
 Take it off the map	Bỏ khỏi bản đồ
+Takes away	Trừ
 Takes its colour	Lấy màu của nó
 Takes light	Nhận ánh sáng
+Takes light away	Lấy bớt ánh sáng
 Takes the handles of every point away	Bỏ tay nắm của mọi điểm
 Takes their place	Thay thế chúng
 Tell whoever is connected	Báo cho bên đang kết nối
@@ -1376,6 +1385,7 @@ Unexpected character {}	Ký tự không mong đợi {}
 Unfolds	Tự mở ra
 Ungroup	Bỏ nhóm
 Union	Hợp
+Unique name	Tên duy nhất
 Unobstructed	Không bị chắn
 Unsaved changes	Thay đổi chưa lưu
 Unshaded	Không đổ bóng
@@ -1416,6 +1426,7 @@ VoxelGI/SDFGI Buffer	Bộ đệm VoxelGI/SDFGI
 Wait	Chờ
 Wait time	Thời gian chờ
 Walks	Đi bộ
+Warmth (K)	Độ ấm (K)
 Watched	Đang theo dõi
 Water	Nước
 Way out	Lối thoát

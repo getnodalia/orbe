@@ -63,7 +63,7 @@ pub use far::{by_distance, left_from};
 pub use lens::Lens;
 pub use light::{
     rig, FarLight, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_BLUR, MAX_SHADOW_VIEWS,
-    SHADOW_SIZE,
+    MOST_SHINE, SHADOW_SIZE,
 };
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin, LENDERS};
