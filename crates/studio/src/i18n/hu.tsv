@@ -204,6 +204,7 @@ Brake	Fék
 Braking	Fékezés
 Braking over life	Fékezés az élettartam során
 Bringing the player: {} %	A lejátszó letöltése: {} %
+Bushes	Bokrok
 Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
@@ -450,6 +451,7 @@ Fine	Finom
 Finer	Finomabb
 Finest	Legfinomabb
 Firmness	Feszesség
+Firs	Fenyők
 First frame	Első képkocka
 Fit	Illesztés
 Fit Height	Illesztés magassághoz
@@ -472,6 +474,7 @@ Floating	Lebegő
 Floats	Lebegőpontos számok
 Floor hold	Földön tartás
 Floor {}	{}. szint
+Flowers	Virágok
 Focus	Fókusz
 Following	Követés
 Following a path	Útvonal követése
@@ -495,6 +498,8 @@ Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
 From 0 to 1 as x goes from one to the other, gently	0-ról 1-re lágyan, ahogy x egyikből a másikba megy
+From a picture…	Képből…
+From height	Magasságtól
 From inside	Belülről
 From one to the other	Egyikből a másikba
 From the bone	Ettől a csonttól
@@ -536,6 +541,7 @@ Goes to	Ide megy
 Goes to…	Átmegy ide…
 Gone in	Eltűnik ennyi alatt
 Gradient	Színátmenet
+Grass	Fű
 Gravity	Gravitáció
 Green	Zöld
 Grid	Rács
@@ -610,6 +616,7 @@ Image tiling	Kép ismétlése
 Immediate	Azonnali
 Imported {}	Importálva: {}
 In	Be
+In groups	Csoportokban
 In its container	A tárolójában
 In layers	Rétegeken
 In other windows	Más ablakokban
@@ -674,6 +681,7 @@ Layer 2	2. réteg
 Layer 3	3. réteg
 Layers	Rétegek
 Layout	Elrendezés
+Lean	Dőlés
 Leave the network game	Kilépés a hálózati játékból
 Leaves a trail	Csóvát hagy
 Leaves in the wind	Levelek a szélben
@@ -841,9 +849,11 @@ Offset	Eltolás
 Offsets	Eltolások
 OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
+On 100 m²	100 m²-en
 On Hover	Egérrávitelkor
 On contact	Érintkezéskor
 On its own	Önállóan
+On layers	Rétegeken
 On the floor	A földön
 On those below	Az alatta lévőkre
 On top	Ráadásként
@@ -874,6 +884,7 @@ Open Files	Fájlok megnyitása
 Open Folder	Mappa megnyitása
 Open the mixer	A keverő megnyitása
 Opened {}	Megnyitva: {}
+Orbe cannot read that picture	Az Orbe nem tudja beolvasni ezt a képet
 Orbe scene	Orbe-jelenet
 Orbit (turns/s)	Keringés (fordulat/s)
 Order	Sorrend
@@ -939,6 +950,8 @@ Place	Hely
 Placed at	Helye
 Placeholder	Helykitöltő
 Plane	Sík
+Plant	Növény
+Plants	Növények
 Play	Lejátszás
 Play a sound	Hang lejátszása
 Play on start	Lejátszás indításkor
@@ -1084,6 +1097,7 @@ Scroll Zooms	A görgetés nagyít
 Search	Keresés
 Search (Ctrl+F)	Keresés (Ctrl+F)
 Search nodes	Csomópontok keresése
+Second colour	Második szín
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds	Másodpercek
 Seconds since the game began	Másodpercek a játék indulása óta
@@ -1142,6 +1156,7 @@ Skip parent	Szülő kihagyása
 Skipped lines	Kihagyott sorok
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint
+Slope up to	Lejtő eddig
 Slow at both ends	Lassú mindkét végén
 Slowly	Lassan
 Smart	Okos
@@ -1202,6 +1217,7 @@ Steps	Lépések
 Stereo	Sztereó
 Stiffness	Merevség
 Stirred air	Felkavart levegő
+Stones	Kövek
 Stop	Leállítás
 Stop a sound, fading out	Hang leállítása elhalkítással
 Stop listening to it	Hallgatás leállítása
@@ -1384,6 +1400,7 @@ Transparency	Átlátszóság
 Travel	Rugóút
 Tread	Gumi szélessége
 Treble	Magas
+Trees	Fák
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
@@ -1419,6 +1436,7 @@ Untitled	Névtelen
 Untitled scene	Névtelen jelenet
 Up	Fel
 Up to	Eddig
+Up to height	Magasságig
 Uppercase	Nagybetűk
 Upright	Függőleges
 Upwards	Függőlegesen
@@ -1477,6 +1495,7 @@ When Visible	Ha látható
 When the node enters the game	Amikor a csomópont belép a játékba
 Where the node is	Hol van a csomópont
 Where the pointer is	Ahol a mutató van
+Where they grow	Hol nőnek
 Whether a character stands on the floor	Áll-e a karakter a földön
 Whether a sound is heard	Hallható-e egy hang
 Whether an action is held	Tartva van-e a művelet

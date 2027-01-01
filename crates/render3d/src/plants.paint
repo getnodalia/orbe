@@ -1,0 +1,43 @@
+orbe_paint 1
+
+# The plants a Scatter3D sows when it has no meshes of its own. Across the picture goes what a part
+# is (0 leaves, 1 bark, 2 petals, 3 the middle of a flower, 4 stone) and a number of each plant; up
+# it goes how high the part is, from the ground to the top.
+param leaf = color("#6f8a3a")
+param other = color("#d9a13f")
+param wind = 1
+param tall = 0.5
+# Blades take the light as the ground under them does.
+param soft = 1
+param left = 1
+
+let part = floor(uv.x)
+let own = fract(uv.x)
+let high = uv.y
+
+# Gusts run over the field, and each plant trembles by itself.
+let gust = noise(vec3(world.x * 0.07 - time * 0.55, time * 0.15, world.z * 0.07 - time * 0.2))
+let tremble = sin(time * (2 + own) + own * 40 + world.x * 0.6) * 0.22
+let blown = (gust * 1.5 - 0.35 + tremble * (0.4 + gust)) * high * high * wind * min(tall * 0.35, 0.3)
+move = vec3(blown, -abs(blown) * 0.35 - (1 - left) * tall * 1.2, blown * 0.4)
+
+let broad = noise(world * 0.05)
+let fine = noise(world * vec3(9, 7, 9) / (0.5 + tall * 0.25))
+let dry = leaf.xyz * vec3(1.45, 1.12, 0.62)
+let fresh = mix(leaf.xyz, dry, clamp(broad * 1.5 - 0.55 + own * 0.35))
+# Dark at the foot, where little light gets in.
+let blade = fresh * (0.38 + high * 0.85) * (0.82 + own * 0.36)
+let crown = fresh * (0.55 + high * 0.5) * (0.45 + fine * 1.05) * (0.86 + own * 0.28)
+let bark = other.xyz * (0.55 + noise(world * vec3(11, 1.6, 11)) * 0.8)
+let petal = mix(other.xyz, other.xyz * vec3(1.1, 0.8, 0.9), own) * (0.85 + own * 0.3)
+let stone = leaf.xyz * (0.6 + noise(world * 2.1) * 0.4 + noise(world * 9) * 0.35) * (0.85 + own * 0.3)
+
+let green = mix(crown, blade, soft)
+color = mix(mix(mix(mix(green, bark, step(1, part)), petal, step(2, part)), vec3(0.72, 0.42, 0.05), step(3, part)), stone, step(4, part))
+
+# A crown is not as smooth as its shape: its leaves look every way.
+let leafy = (1 - step(1, part)) * (1 - soft)
+let bent = normal + vec3(fine - 0.5, noise(world * 8 + 31) - 0.5, noise(world * 8 + 67) - 0.5) * 1.5 * leafy
+normal = mix(bent, vec3(0, 1, 0), soft)
+roughness = 0.9
+metallic = 0

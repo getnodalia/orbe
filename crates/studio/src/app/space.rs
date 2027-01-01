@@ -132,7 +132,9 @@ impl Studio {
         };
         // The arrows of the selection, as screen points: its place and the three tips.
         let painting = self.works_in_space();
-        let arrows = (!painting)
+        // What grows on a terrain has no place of its own.
+        let sowing = self.terrain_here().is_some_and(|h| self.plants_at_hand(h));
+        let arrows = (!painting && !sowing)
             .then(|| together::held(&self.editor))
             .and_then(|held| {
                 let copy = self.preview.tree();
@@ -489,6 +491,7 @@ impl Studio {
     fn tool_buttons(&self, ui: &mut Ui, look: &Look, view: egui::Rect, actions: &mut Vec<Action>) {
         let p = &look.palette;
         let side = 30.0;
+        let sowing = self.terrain_here().is_some_and(|h| self.plants_at_hand(h));
         for (i, mode) in Tool::ALL.into_iter().enumerate() {
             let rect = egui::Rect::from_min_size(
                 view.min + egui::vec2(10.0 + i as f32 * (side + 4.0), 10.0),
@@ -499,7 +502,7 @@ impl Studio {
                 ui.make_persistent_id(("tool3", i)),
                 egui::Sense::click(),
             );
-            let on = self.tool3 == mode && !self.works_in_space();
+            let on = self.tool3 == mode && !sowing && !self.works_in_space();
             let fill = if on {
                 color(p.accent_default)
             } else if response.hovered() {

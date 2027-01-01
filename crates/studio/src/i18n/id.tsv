@@ -204,6 +204,7 @@ Brake	Rem
 Braking	Pengereman
 Braking over life	Pengereman sepanjang umur
 Bringing the player: {} %	Mengambil pemutar: {} %
+Bushes	Semak
 Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
@@ -450,6 +451,7 @@ Fine	Halus
 Finer	Lebih halus
 Finest	Terhalus
 Firmness	Kekencangan
+Firs	Cemara
 First frame	Bingkai pertama
 Fit	Sesuaikan
 Fit Height	Sesuaikan tinggi
@@ -472,6 +474,7 @@ Floating	Mengambang
 Floats	Mengapung
 Floor hold	Tahan di lantai
 Floor {}	Lantai {}
+Flowers	Bunga
 Focus	Fokus
 Following	Mengikuti
 Following a path	Mengikuti jalur
@@ -495,6 +498,8 @@ Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
 From 0 to 1 as x goes from one to the other, gently	Dari 0 ke 1 dengan lembut saat x bergerak dari satu ke yang lain
+From a picture…	Dari gambar…
+From height	Dari tinggi
 From inside	Dari dalam
 From one to the other	Dari satu ke yang lain
 From the bone	Dari tulang
@@ -536,6 +541,7 @@ Goes to	Menuju
 Goes to…	Pindah ke…
 Gone in	Hilang dalam
 Gradient	Gradien
+Grass	Rumput
 Gravity	Gravitasi
 Green	Hijau
 Grid	Kisi
@@ -610,6 +616,7 @@ Image tiling	Pengulangan gambar
 Immediate	Langsung
 Imported {}	{} diimpor
 In	Masuk
+In groups	Berkelompok
 In its container	Di wadahnya
 In layers	Di lapisan
 In other windows	Di jendela lain
@@ -674,6 +681,7 @@ Layer 2	Lapisan 2
 Layer 3	Lapisan 3
 Layers	Lapisan
 Layout	Tata letak
+Lean	Kemiringan
 Leave the network game	Keluar dari game jaringan
 Leaves a trail	Meninggalkan jejak
 Leaves in the wind	Daun tertiup angin
@@ -841,9 +849,11 @@ Offset	Offset
 Offsets	Jarak geser
 OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
+On 100 m²	Per 100 m²
 On Hover	Saat disorot
 On contact	Saat bersentuhan
 On its own	Tersendiri
+On layers	Di lapisan
 On the floor	Di tanah
 On those below	Pada yang di bawah
 On top	Di atasnya
@@ -874,6 +884,7 @@ Open Files	Buka berkas
 Open Folder	Buka folder
 Open the mixer	Buka mixer
 Opened {}	{} dibuka
+Orbe cannot read that picture	Orbe tidak dapat membaca gambar itu
 Orbe scene	Adegan Orbe
 Orbit (turns/s)	Orbit (putaran/d)
 Order	Urutan
@@ -939,6 +950,8 @@ Place	Tempat
 Placed at	Letaknya
 Placeholder	Teks contoh
 Plane	Bidang
+Plant	Jenis tanaman
+Plants	Tanaman
 Play	Putar
 Play a sound	Putar suara
 Play on start	Putar saat mulai
@@ -1084,6 +1097,7 @@ Scroll Zooms	Gulir memperbesar
 Search	Cari
 Search (Ctrl+F)	Cari (Ctrl+F)
 Search nodes	Cari node
+Second colour	Warna kedua
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds	Detik
 Seconds since the game began	Detik sejak game dimulai
@@ -1142,6 +1156,7 @@ Skip parent	Lewati induk
 Skipped lines	Baris dilewati
 Sky Only	Langit saja
 SliderJoint	SliderJoint
+Slope up to	Lereng hingga
 Slow at both ends	Lambat di kedua ujung
 Slowly	Lambat
 Smart	Pintar
@@ -1202,6 +1217,7 @@ Steps	Langkah
 Stereo	Stereo
 Stiffness	Kekakuan
 Stirred air	Udara bergolak
+Stones	Batu
 Stop	Hentikan
 Stop a sound, fading out	Menghentikan suara dengan perlahan
 Stop listening to it	Berhenti mendengarkannya
@@ -1384,6 +1400,7 @@ Transparency	Transparansi
 Travel	Jarak gerak
 Tread	Lebar ban
 Treble	Treble
+Trees	Pohon
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata
@@ -1419,6 +1436,7 @@ Untitled	Tanpa judul
 Untitled scene	Adegan tanpa judul
 Up	Ke atas
 Up to	Hingga
+Up to height	Hingga tinggi
 Uppercase	Huruf besar
 Upright	Tegak
 Upwards	Tegak
@@ -1477,6 +1495,7 @@ When Visible	Saat terlihat
 When the node enters the game	Saat node masuk ke game
 Where the node is	Letak node
 Where the pointer is	Tempat penunjuk berada
+Where they grow	Tempat tumbuh
 Whether a character stands on the floor	Apakah karakter berdiri di lantai
 Whether a sound is heard	Apakah suara terdengar
 Whether an action is held	Apakah sebuah aksi ditahan

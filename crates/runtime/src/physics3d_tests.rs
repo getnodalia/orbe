@@ -890,6 +890,61 @@ fn a_terrain_without_collision_has_no_bodies() {
 }
 
 #[test]
+fn trunks_stop_what_runs_into_them_and_follow_their_ground() {
+    let mut t = world();
+    let ground = add(&mut t, "Ground", "Terrain3D", &[("side", num(40.0))]);
+    let trees = t.add_child(ground, "Trees", "Scatter3D").unwrap();
+    for (key, value) in [
+        ("plant", Variant::Int(3)),
+        ("density", num(2.0)),
+        ("clumps", num(0.0)),
+        ("use_collision", Variant::Bool(true)),
+        ("position", v(5.0, 5.0, 5.0)),
+    ] {
+        t.set_property(trees, key, value).unwrap();
+    }
+    let scatter = orbe_land::Scatter::of(&t, trees);
+    let land = orbe_land::of(&t, ground);
+    let plants = |land: &orbe_land::Land| scatter.sow(land, 40.0, (0, 0), 1.0);
+    let first = plants(&land)[0];
+    let root = t.root();
+    let (x, z) = (first.at.x, first.at.z);
+    let script = format!(
+        r#"
+let n = 0
+fn _process(dt) {{
+    n = n + 1
+    let hit = ray(vec3({x} - 2, 1, {z}), vec3({x} + 2, 1, {z}))
+    if hit == nil {{ print("nothing") }} else {{ print(hit["position"].x - {x}) }}
+    if n == 2 {{ shape_ground("Ground", vec3({x}, 0, {z}), 6, 3) }}
+}}
+"#
+    );
+    t.set_property(root, "script", text(&script)).unwrap();
+    let mut g = run(t);
+    go(&mut g, 6);
+    let met: f32 = g.log()[1].parse().unwrap();
+    let wide = 0.25 * first.size;
+    assert!((met + wide).abs() < 0.03 || met < -wide, "{met} {wide}");
+    // The ground that rose carries its trees up.
+    let stands = |g: &Game| {
+        let all = g.tree().subtree(trees);
+        let posts = all.into_iter().filter(|h| {
+            g.tree()
+                .node(*h)
+                .is_some_and(|n| n.kind() == "CollisionShape3D")
+        });
+        posts.count()
+    };
+    let now = orbe_land::of(g.tree(), ground);
+    let (many, _) = scatter.tiles(40.0);
+    let all = (0..many * many).map(|n| scatter.sow(&now, 40.0, (n % many, n / many), 1.0));
+    assert_eq!(stands(&g), all.map(|p| p.len()).sum::<usize>());
+    let body = g.tree().child_named(trees, "PlantBody0x0").unwrap();
+    assert_eq!(vec_of(&g, body, "position"), plants(&now)[0].at);
+}
+
+#[test]
 fn scripts_read_the_ground_and_change_it() {
     let mut t = world();
     add(

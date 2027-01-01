@@ -3,11 +3,12 @@
 
 use crate::environment::Tonemap;
 use crate::model::{Blend, Model3d, Models};
-use crate::scene::{alpha_of, is_on, string_of, Object};
+use crate::raster::{normal_matrix, out_of_sight};
+use crate::scene::{alpha_of, is_on, string_of, Object, Scene3d};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_paint::{Look, Output, Spot, BEHIND, OWN};
-use orbe_render::{paint_of, paint_settings, Backdrop, Coat, Filter, Texture};
+use orbe_render::{paint_of, paint_settings, share, Backdrop, Coat, Filter, Texture};
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
 
@@ -17,6 +18,9 @@ pub const COAT_STEP: f32 = 0.004;
 /// Whether anything in `tree` wears a paint that goes on by itself.
 pub fn flows(tree: &SceneTree, models: &Models) -> bool {
     tree.subtree(tree.root()).into_iter().any(|h| {
+        if crate::scatter::is_windy(tree, h) {
+            return true;
+        }
         paint_of(tree, h)
             .and_then(|file| models.get(file)?.coat.as_ref())
             .is_some_and(|coat| coat.paint.is_alive())
@@ -222,7 +226,7 @@ fn pushed(coat: &Coat, point: &Point, origin: Vec3, time: f32) -> Vec3 {
 
 /// Where the corners of a mesh end up in the world and which way they face there, when its paint
 /// moves them. `normals` is the inverse transpose of the object's transform.
-pub(crate) fn moved(object: &Object, normals: &Mat4, time: f32) -> Option<Vec<(Vec3, Vec3)>> {
+fn moved(object: &Object, normals: &Mat4, time: f32) -> Option<Vec<(Vec3, Vec3)>> {
     let coat = object.skin.coat.as_deref().filter(|c| c.moves())?;
     let mesh = &object.mesh;
     let slopes = mesh.uv_slopes();
@@ -250,14 +254,52 @@ pub(crate) fn moved(object: &Object, normals: &Mat4, time: f32) -> Option<Vec<(V
                     };
                     pushed(coat, &point, origin, time)
                 };
-                let (right, up) = sides_of(facing);
                 let here = at(Vec3::ZERO);
+                // The wind turns what it sways too little to tell.
+                if object.skin.passing {
+                    return (still + here, facing);
+                }
+                let (right, up) = sides_of(facing);
                 let a = right * COAT_STEP + at(right * COAT_STEP) - here;
                 let b = up * COAT_STEP + at(up * COAT_STEP) - here;
                 (still + here, b.cross(a).normalized().unwrap_or(facing))
             })
             .collect(),
     )
+}
+
+/// Where the paints of a scene take the corners of its meshes, found once for all that draws them.
+pub(crate) struct Moves {
+    all: Vec<Option<Vec<(Vec3, Vec3)>>>,
+}
+
+impl Moves {
+    /// The moves of each object `wanted` picks.
+    pub(crate) fn of(scene: &Scene3d, wanted: impl Fn(&Object) -> bool + Sync) -> Moves {
+        let mut all = vec![None; scene.objects.len()];
+        let jobs = (all.iter_mut().zip(&scene.objects))
+            .filter(|(_, o)| o.skin.coat.as_ref().is_some_and(|c| c.moves()) && wanted(o))
+            .collect();
+        share(
+            jobs,
+            |(to, object): (&mut Option<Vec<(Vec3, Vec3)>>, &Object)| {
+                *to = normal_matrix(&object.world).and_then(|n| moved(object, &n, scene.time));
+            },
+        );
+        Moves { all }
+    }
+
+    /// Where the corners of the object at `i` are and which way they face, when they are moved.
+    pub(crate) fn at(&self, i: usize) -> Option<&[(Vec3, Vec3)]> {
+        self.all.get(i)?.as_deref()
+    }
+}
+
+/// Whether nothing of `object` can show in what `view` sees.
+pub(crate) fn is_out_of(view: &Mat4, object: &Object) -> bool {
+    let coat = object.skin.coat.as_ref();
+    let anywhere = coat.is_some_and(|c| c.moves() && !c.reach.is_finite());
+    !anywhere && out_of_sight(view, &object.reached_corners())
 }
 
 /// Two ways across a surface that faces `n`. The card picks the same.

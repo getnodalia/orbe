@@ -204,6 +204,7 @@ Brake	Rem
 Braking	Afremming
 Braking over life	Afremming tijdens het leven
 Bringing the player: {} %	Speler ophalen: {} %
+Bushes	Struiken
 Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
@@ -450,6 +451,7 @@ Fine	Fijn
 Finer	Fijner
 Finest	Fijnst
 Firmness	Stevigheid
+Firs	Sparren
 First frame	Eerste frame
 Fit	Passend maken
 Fit Height	Hoogte passend maken
@@ -472,6 +474,7 @@ Floating	Zwevend
 Floats	Zweeft
 Floor hold	Op de grond houden
 Floor {}	Verdieping {}
+Flowers	Bloemen
 Focus	Focus
 Following	Volgend
 Following a path	Een pad volgen
@@ -495,6 +498,8 @@ Friction	Wrijving
 From	Van
 From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
 From 0 to 1 as x goes from one to the other, gently	Geleidelijk van 0 tot 1 terwijl x van de een naar de ander gaat
+From a picture…	Uit een afbeelding…
+From height	Vanaf hoogte
 From inside	Van binnenuit
 From one to the other	Van de een naar de ander
 From the bone	Vanaf bot
@@ -536,6 +541,7 @@ Goes to	Gaat naar
 Goes to…	Gaat naar…
 Gone in	Weg in
 Gradient	Kleurverloop
+Grass	Gras
 Gravity	Zwaartekracht
 Green	Groen
 Grid	Raster
@@ -610,6 +616,7 @@ Image tiling	Herhaling van afbeelding
 Immediate	Direct
 Imported {}	{} geïmporteerd
 In	In
+In groups	In groepen
 In its container	In zijn container
 In layers	In de lagen
 In other windows	In andere vensters
@@ -674,6 +681,7 @@ Layer 2	Laag 2
 Layer 3	Laag 3
 Layers	Lagen
 Layout	Indeling
+Lean	Overhelling
 Leave the network game	Het netwerkspel verlaten
 Leaves a trail	Laat een spoor na
 Leaves in the wind	Bladeren in de wind
@@ -841,9 +849,11 @@ Offset	Verschuiving
 Offsets	Verschuivingen
 OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
+On 100 m²	Per 100 m²
 On Hover	Bij aanwijzen
 On contact	Bij contact
 On its own	Afzonderlijk
+On layers	Op de lagen
 On the floor	Op de grond
 On those below	Op die eronder
 On top	Eroverheen
@@ -874,6 +884,7 @@ Open Files	Bestanden openen
 Open Folder	Map openen
 Open the mixer	Mengpaneel openen
 Opened {}	{} geopend
+Orbe cannot read that picture	Orbe kan die afbeelding niet lezen
 Orbe scene	Orbe-scène
 Orbit (turns/s)	Baan (omwentelingen/s)
 Order	Volgorde
@@ -939,6 +950,8 @@ Place	Plaats
 Placed at	Geplaatst op
 Placeholder	Voorbeeldtekst
 Plane	Vlak
+Plant	Plant
+Plants	Planten
 Play	Afspelen
 Play a sound	Een geluid afspelen
 Play on start	Afspelen bij start
@@ -1084,6 +1097,7 @@ Scroll Zooms	Scrollen zoomt
 Search	Zoeken
 Search (Ctrl+F)	Zoeken (Ctrl+F)
 Search nodes	Nodes zoeken
+Second colour	Tweede kleur
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds	Seconden
 Seconds since the game began	Seconden sinds het spel startte
@@ -1142,6 +1156,7 @@ Skip parent	Ouder overslaan
 Skipped lines	Overgeslagen regels
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
+Slope up to	Helling tot
 Slow at both ends	Traag aan beide uiteinden
 Slowly	Langzaam
 Smart	Slim
@@ -1202,6 +1217,7 @@ Steps	Stappen
 Stereo	Stereo
 Stiffness	Stijfheid
 Stirred air	Woelige lucht
+Stones	Stenen
 Stop	Stoppen
 Stop a sound, fading out	Stop een geluid dat wegsterft
 Stop listening to it	Stop met luisteren ernaar
@@ -1384,6 +1400,7 @@ Transparency	Transparantie
 Travel	Veerweg
 Tread	Bandbreedte
 Treble	Hoge tonen
+Trees	Bomen
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
@@ -1419,6 +1436,7 @@ Untitled	Naamloos
 Untitled scene	Naamloze scène
 Up	Omhoog
 Up to	Tot
+Up to height	Tot hoogte
 Uppercase	Hoofdletters
 Upright	Rechtop
 Upwards	Verticaal
@@ -1477,6 +1495,7 @@ When Visible	Wanneer zichtbaar
 When the node enters the game	Wanneer de node het spel binnenkomt
 Where the node is	Waar de node is
 Where the pointer is	Waar de aanwijzer is
+Where they grow	Waar ze groeien
 Whether a character stands on the floor	Of een personage op de vloer staat
 Whether a sound is heard	Of een geluid te horen is
 Whether an action is held	Of een actie wordt vastgehouden

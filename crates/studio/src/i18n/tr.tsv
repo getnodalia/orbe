@@ -204,6 +204,7 @@ Brake	Fren
 Braking	Frenleme
 Braking over life	Ömür boyunca frenleme
 Bringing the player: {} %	Oynatıcı getiriliyor: %{}
+Bushes	Çalılar
 Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
@@ -450,6 +451,7 @@ Fine	İnce
 Finer	Daha ince
 Finest	En ince
 Firmness	Sıkılık
+Firs	Köknarlar
 First frame	İlk kare
 Fit	Sığdır
 Fit Height	Yüksekliğe sığdır
@@ -472,6 +474,7 @@ Floating	Yüzen
 Floats	Yüzer
 Floor hold	Zeminde tut
 Floor {}	Kat {}
+Flowers	Çiçekler
 Focus	Odak
 Following	Takip ediyor
 Following a path	Bir yolu takip ediyor
@@ -495,6 +498,8 @@ Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
 From 0 to 1 as x goes from one to the other, gently	x birinden diğerine giderken 0’dan 1’e yumuşakça
+From a picture…	Bir resimden…
+From height	Şu yükseklikten
 From inside	İçeriden
 From one to the other	Birinden diğerine
 From the bone	Kemikten itibaren
@@ -536,6 +541,7 @@ Goes to	Gideceği yer
 Goes to…	Şuna geçer…
 Gone in	Kaybolma yolu
 Gradient	Gradyan
+Grass	Çimen
 Gravity	Yerçekimi
 Green	Yeşil
 Grid	Izgara
@@ -610,6 +616,7 @@ Image tiling	Görüntü yineleme
 Immediate	Hemen
 Imported {}	{} içe aktarıldı
 In	İçinde
+In groups	Gruplar hâlinde
 In its container	Kapsayıcısında
 In layers	Katmanlarda
 In other windows	Diğer pencerelerde
@@ -674,6 +681,7 @@ Layer 2	Katman 2
 Layer 3	Katman 3
 Layers	Katmanlar
 Layout	Yerleşim
+Lean	Eğilme
 Leave the network game	Ağ oyunundan ayrıl
 Leaves a trail	İz bırakır
 Leaves in the wind	Rüzgârda yapraklar
@@ -841,9 +849,11 @@ Offset	Ofset
 Offsets	Kaymalar
 OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
+On 100 m²	100 m²’de
 On Hover	Üzerine gelince
 On contact	Temas edince
 On its own	Kendi başına
+On layers	Katmanlarda
 On the floor	Yerde
 On those below	Alttakilerin üzerine
 On top	Üstünde
@@ -874,6 +884,7 @@ Open Files	Dosyaları aç
 Open Folder	Klasör aç
 Open the mixer	Mikseri aç
 Opened {}	{} açıldı
+Orbe cannot read that picture	Orbe bu resmi okuyamıyor
 Orbe scene	Orbe sahnesi
 Orbit (turns/s)	Yörünge (tur/sn)
 Order	Sıra
@@ -939,6 +950,8 @@ Place	Yer
 Placed at	Konumu
 Placeholder	Örnek metin
 Plane	Düzlem
+Plant	Bitki
+Plants	Bitkiler
 Play	Oynat
 Play a sound	Bir ses çal
 Play on start	Başlangıçta oynat
@@ -1084,6 +1097,7 @@ Scroll Zooms	Kaydırma ile yakınlaştır
 Search	Ara
 Search (Ctrl+F)	Ara (Ctrl+F)
 Search nodes	Düğümleri ara
+Second colour	İkinci renk
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds	Saniyeler
 Seconds since the game began	Oyun başladığından beri geçen saniye
@@ -1142,6 +1156,7 @@ Skip parent	Üstü atla
 Skipped lines	Atlanan satırlar
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
+Slope up to	En çok eğim
 Slow at both ends	İki uçta yavaş
 Slowly	Yavaş
 Smart	Akıllı
@@ -1202,6 +1217,7 @@ Steps	Adımlar
 Stereo	Stereo
 Stiffness	Sertlik
 Stirred air	Çalkantılı hava
+Stones	Taşlar
 Stop	Durdur
 Stop a sound, fading out	Sesi yavaşça kısarak durdurur
 Stop listening to it	Dinlemeyi bırak
@@ -1384,6 +1400,7 @@ Transparency	Saydamlık
 Travel	Hareket payı
 Tread	Lastik genişliği
 Treble	Tiz
+Trees	Ağaçlar
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
@@ -1419,6 +1436,7 @@ Untitled	Adsız
 Untitled scene	Adsız sahne
 Up	Yukarı
 Up to	En çok
+Up to height	Şu yüksekliğe
 Uppercase	Büyük harf
 Upright	Dik
 Upwards	Dikey
@@ -1477,6 +1495,7 @@ When Visible	Görünür olduğunda
 When the node enters the game	Düğüm oyuna girdiğinde
 Where the node is	Düğümün bulunduğu yer
 Where the pointer is	İmlecin olduğu yer
+Where they grow	Nerede büyürler
 Whether a character stands on the floor	Bir karakter zeminde duruyorsa
 Whether a sound is heard	Bir sesin duyulup duyulmadığı
 Whether an action is held	Bir eylem basılı tutuluyorsa

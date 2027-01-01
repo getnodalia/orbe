@@ -204,6 +204,7 @@ Brake	Freno
 Braking	Frenata
 Braking over life	Frenata durante la vita
 Bringing the player: {} %	Recupero del lettore: {} %
+Bushes	Cespugli
 Busy	Occupato
 Button Press	Pressione pulsante
 Button Release	Rilascio pulsante
@@ -450,6 +451,7 @@ Fine	Fine
 Finer	Più fine
 Finest	Il più fine
 Firmness	Fermezza
+Firs	Abeti
 First frame	Primo fotogramma
 Fit	Adatta
 Fit Height	Adatta altezza
@@ -472,6 +474,7 @@ Floating	Fluttuante
 Floats	Galleggia
 Floor hold	Mantieni a terra
 Floor {}	Piano {}
+Flowers	Fiori
 Focus	Focus
 Following	Seguendo
 Following a path	Segue un percorso
@@ -495,6 +498,8 @@ Friction	Attrito
 From	Da
 From -1 to 1 between two actions	Da -1 a 1 tra due azioni
 From 0 to 1 as x goes from one to the other, gently	Da 0 a 1 dolcemente mentre x va dall’uno all’altro
+From a picture…	Da un’immagine…
+From height	Da altezza
 From inside	Dall’interno
 From one to the other	Dall’uno all’altro
 From the bone	Dall’osso
@@ -536,6 +541,7 @@ Goes to	Va a
 Goes to…	Passa a…
 Gone in	Sparisce in
 Gradient	Sfumatura
+Grass	Erba
 Gravity	Gravità
 Green	Verde
 Grid	Griglia
@@ -610,6 +616,7 @@ Image tiling	Ripetizione immagine
 Immediate	Immediato
 Imported {}	{} importato
 In	Dentro
+In groups	A gruppi
 In its container	Nel suo contenitore
 In layers	Nei livelli
 In other windows	In altre finestre
@@ -674,6 +681,7 @@ Layer 2	Strato 2
 Layer 3	Strato 3
 Layers	Livelli
 Layout	Disposizione
+Lean	Inclinazione
 Leave the network game	Esci dalla partita in rete
 Leaves a trail	Lascia una scia
 Leaves in the wind	Foglie al vento
@@ -841,9 +849,11 @@ Offset	Scostamento
 Offsets	Scostamenti
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Attivo
+On 100 m²	Su 100 m²
 On Hover	Al passaggio del mouse
 On contact	Al contatto
 On its own	Per conto suo
+On layers	Sugli strati
 On the floor	A terra
 On those below	Sulle altre
 On top	Sopra
@@ -874,6 +884,7 @@ Open Files	Apri file
 Open Folder	Apri cartella
 Open the mixer	Apri il mixer
 Opened {}	{} aperto
+Orbe cannot read that picture	Orbe non riesce a leggere questa immagine
 Orbe scene	Scena Orbe
 Orbit (turns/s)	Orbita (giri/s)
 Order	Ordine
@@ -939,6 +950,8 @@ Place	Posto
 Placed at	Posto in
 Placeholder	Segnaposto
 Plane	Piano
+Plant	Pianta
+Plants	Piante
 Play	Riproduci
 Play a sound	Riproduci un suono
 Play on start	Riproduci all'avvio
@@ -1084,6 +1097,7 @@ Scroll Zooms	Scorrimento ingrandisce
 Search	Cerca
 Search (Ctrl+F)	Cerca (Ctrl+F)
 Search nodes	Cerca nodi
+Second colour	Secondo colore
 Secondary Diagonal Resize	Ridimensiona diagonale secondaria
 Seconds	Secondi
 Seconds since the game began	Secondi dall'avvio del gioco
@@ -1142,6 +1156,7 @@ Skip parent	Salta il genitore
 Skipped lines	Righe saltate
 Sky Only	Solo cielo
 SliderJoint	SliderJoint
+Slope up to	Pendenza fino a
 Slow at both ends	Lento ai due estremi
 Slowly	Lentamente
 Smart	Intelligente
@@ -1202,6 +1217,7 @@ Steps	Passi
 Stereo	Stereo
 Stiffness	Rigidità
 Stirred air	Aria agitata
+Stones	Pietre
 Stop	Ferma
 Stop a sound, fading out	Ferma un suono in dissolvenza
 Stop listening to it	Smetti di ascoltarlo
@@ -1384,6 +1400,7 @@ Transparency	Trasparenza
 Travel	Escursione
 Tread	Larghezza gomma
 Treble	Alti
+Trees	Alberi
 Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole
@@ -1419,6 +1436,7 @@ Untitled	Senza titolo
 Untitled scene	Scena senza titolo
 Up	In alto
 Up to	Fino a
+Up to height	Fino a altezza
 Uppercase	Maiuscole
 Upright	Verticale
 Upwards	In verticale
@@ -1477,6 +1495,7 @@ When Visible	Quando visibile
 When the node enters the game	Quando il nodo entra nel gioco
 Where the node is	Dove si trova il nodo
 Where the pointer is	Dove si trova il puntatore
+Where they grow	Dove crescono
 Whether a character stands on the floor	Se un personaggio sta in piedi sul pavimento
 Whether a sound is heard	Se un suono si sente
 Whether an action is held	Se un'azione è tenuta premuta

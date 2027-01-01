@@ -210,7 +210,7 @@ const WHITE: Color = Color {
 };
 
 /// A set of layers, one bit each.
-fn layer_set(key: &'static str, label: &'static str, usual: u32) -> Spec {
+pub(crate) fn layer_set(key: &'static str, label: &'static str, usual: u32) -> Spec {
     spec(key, label, Field::Layers, Variant::Int(i64::from(usual)))
 }
 
@@ -563,6 +563,7 @@ pub(crate) fn takes_paint(kind: &str) -> bool {
             | "CSGMesh3D"
             | "GridMap"
             | "Terrain3D"
+            | "Scatter3D"
             | "MeshInstance3D"
             | "SoftBody3D"
             | "Sprite3D"
@@ -1301,6 +1302,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             out.push(material_3d());
         }
         "Terrain3D" => out.extend(terrain_sections()),
+        orbe_land::SCATTER => out.extend(crate::plants::sections()),
         "MeshInstance3D" => {
             let mut mesh = mesh_3d();
             mesh.specs.push(spec(
@@ -2655,6 +2657,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (crate::reach::LIMB, _) => crate::reach::relevant(key, tree, h),
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
+        (orbe_land::SCATTER, _) => crate::plants::relevant(key, tree, h),
         // The ground is shaped in the view.
         ("Terrain3D", "land") => false,
         ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {
@@ -3259,7 +3262,7 @@ pub(crate) fn editor(
                 Variant::Int(i) => *i,
                 _ => 0,
             };
-            let flipped = layers(ui, look, bits, rect, id);
+            let flipped = layers(ui, look, bits, spec.key == "grounds", rect, id);
             let changed = flipped.is_some();
             (flipped.map(Variant::Int), changed)
         }
@@ -3977,13 +3980,19 @@ pub(crate) fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: 
 }
 
 /// The layer boxes: eight to a row, one row until the arrow at the end opens all 32.
-fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64> {
+/// The boxes of a set of layers; with `few`, only the four of a terrain.
+fn layers(ui: &mut Ui, look: &Look, bits: i64, few: bool, rect: Rect, id: Id) -> Option<i64> {
     let p = &look.palette;
     let open = ui.data(|d| d.get_temp(id)) == Some(true);
     let arrow_width = 18.0;
     let each = (rect.width() - arrow_width) / 8.0;
     let mut out = None;
-    for i in 0..if open { 32_u8 } else { 8 } {
+    let many = match (few, open) {
+        (true, _) => 4,
+        (_, true) => 32_u8,
+        _ => 8,
+    };
+    for i in 0..many {
         let on = bits & (1_i64 << i) != 0;
         let number = (i + 1).to_string();
         let left = rect.left() + each * f32::from(i % 8);
@@ -4014,6 +4023,9 @@ fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64
         if response.clicked() {
             out = Some(bits ^ (1_i64 << i));
         }
+    }
+    if few {
+        return out;
     }
     let arrow = Rect::from_min_size(
         pos2(rect.right() - arrow_width, rect.top() + 2.0),

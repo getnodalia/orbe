@@ -204,6 +204,7 @@ Brake	Kočnica
 Braking	Kočenje
 Braking over life	Kočenje tokom života
 Bringing the player: {} %	Preuzimanje plejera: {} %
+Bushes	Grmlje
 Busy	Zauzeto
 Button Press	Pritisak dugmeta
 Button Release	Otpuštanje dugmeta
@@ -450,6 +451,7 @@ Fine	Fino
 Finer	Finije
 Finest	Najfinije
 Firmness	Čvrstoća
+Firs	Jele
 First frame	Prvi kadar
 Fit	Uklopi
 Fit Height	Uklopi visinu
@@ -472,6 +474,7 @@ Floating	Plutajuće
 Floats	Brojevi s pomičnim zarezom
 Floor hold	Zadržavanje poda
 Floor {}	Sprat {}
+Flowers	Cvijeće
 Focus	Fokus
 Following	Praćenje
 Following a path	Praćenje putanje
@@ -495,6 +498,8 @@ Friction	Trenje
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 između dvije radnje
 From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 blago, dok x ide od jednog do drugog
+From a picture…	Iz slike…
+From height	Od visine
 From inside	Iznutra
 From one to the other	Od jednog do drugog
 From the bone	Od kosti
@@ -536,6 +541,7 @@ Goes to	Ide na
 Goes to…	Prelazi u…
 Gone in	Nestaje za
 Gradient	Gradijent
+Grass	Trava
 Gravity	Gravitacija
 Green	Zelena
 Grid	Mreža
@@ -610,6 +616,7 @@ Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz
+In groups	U grupama
 In its container	U svom kontejneru
 In layers	U slojevima
 In other windows	U drugim prozorima
@@ -674,6 +681,7 @@ Layer 2	Sloj 2
 Layer 3	Sloj 3
 Layers	Slojevi
 Layout	Raspored
+Lean	Nagnutost
 Leave the network game	Napusti mrežnu igru
 Leaves a trail	Ostavlja trag
 Leaves in the wind	Lišće na vjetru
@@ -841,9 +849,11 @@ Offset	Pomak
 Offsets	Pomaci
 OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
+On 100 m²	Na 100 m²
 On Hover	Pri lebdenju
 On contact	Pri dodiru
 On its own	Zasebno
+On layers	Na slojevima
 On the floor	Na tlu
 On those below	Na ostale
 On top	Preko
@@ -874,6 +884,7 @@ Open Files	Otvori datoteke
 Open Folder	Otvori fasciklu
 Open the mixer	Otvori mikser
 Opened {}	Otvoreno: {}
+Orbe cannot read that picture	Orbe ne može pročitati tu sliku
 Orbe scene	Orbe scena
 Orbit (turns/s)	Orbita (okretaja/s)
 Order	Redoslijed
@@ -939,6 +950,8 @@ Place	Mjesto
 Placed at	Postavljeno na
 Placeholder	Tekst primjera
 Plane	Ravan
+Plant	Biljka
+Plants	Biljke
 Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
 Play on start	Reprodukuj pri pokretanju
@@ -1084,6 +1097,7 @@ Scroll Zooms	Točkić zumira
 Search	Pretraga
 Search (Ctrl+F)	Pretraga (Ctrl+F)
 Search nodes	Pretraži čvorove
+Second colour	Druga boja
 Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
 Seconds	Sekunde
 Seconds since the game began	Sekundi od početka igre
@@ -1142,6 +1156,7 @@ Skip parent	Preskoči roditelja
 Skipped lines	Preskočeni redovi
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
+Slope up to	Nagib do
 Slow at both ends	Sporo na oba kraja
 Slowly	Sporo
 Smart	Pametno
@@ -1202,6 +1217,7 @@ Steps	Koraci
 Stereo	Stereo
 Stiffness	Krutost
 Stirred air	Uzburkan zrak
+Stones	Kamenje
 Stop	Zaustavi
 Stop a sound, fading out	Zaustavlja zvuk uz postepeno utišavanje
 Stop listening to it	Prestani slušati
@@ -1384,6 +1400,7 @@ Transparency	Prozirnost
 Travel	Hod
 Tread	Širina gume
 Treble	Visoki
+Trees	Drveće
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
@@ -1419,6 +1436,7 @@ Untitled	Bez naziva
 Untitled scene	Scena bez naziva
 Up	Gore
 Up to	Do
+Up to height	Do visine
 Uppercase	Velika slova
 Upright	Uspravno
 Upwards	Uspravno
@@ -1477,6 +1495,7 @@ When Visible	Kad je vidljivo
 When the node enters the game	Kad čvor uđe u igru
 Where the node is	Gdje je čvor
 Where the pointer is	Gdje je pokazivač
+Where they grow	Gdje rastu
 Whether a character stands on the floor	Da li lik stoji na podu
 Whether a sound is heard	Da li se zvuk čuje
 Whether an action is held	Da li je radnja držana

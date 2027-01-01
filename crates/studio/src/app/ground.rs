@@ -9,15 +9,17 @@ use super::{Action, Studio};
 use crate::glyph;
 use crate::i18n::tr;
 use crate::inspector::{drag, pick_one, FIELD_HEIGHT};
+use crate::picker::Browse;
 use egui::{pos2, vec2, Rect, Sense, TextureHandle, Ui};
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_collision::space::world_transform;
 use orbe_core::{Handle, Variant};
-use orbe_land::{Form, Land, Stroke, Tool, LAYERS};
+use orbe_land::{Form, Land, Plant, Stroke, Tool, LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render3d::{Camera3d, Ray, View, GROUNDS};
 use orbe_scene::Node;
+use std::path::Path;
 
 /// Most dabs between one picture and the next.
 const DABS: usize = 12;
@@ -30,6 +32,9 @@ const ROUND: usize = 64;
 
 /// The names of the layers; the last is what steep ground turns into.
 const LAYER_NAMES: [&str; LAYERS] = ["Layer 1", "Layer 2", "Layer 3", "Rock"];
+
+/// The landscape that comes from a file.
+const PICTURE: &str = "From a picture…";
 
 /// What the brush does to the ground.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,6 +94,8 @@ impl Brush {
 pub(crate) enum Act {
     /// Take a brush, or none to move the terrain.
     Take(Option<Brush>),
+    /// Show the plants instead of the brush.
+    Plants,
     /// Take a layer and the brush that lays it.
     Layer(usize),
     /// Make the brush this many times as large.
@@ -99,6 +106,8 @@ pub(crate) enum Act {
     Make,
     /// Let it rain on what there is.
     Rain,
+    /// Sow a plant over it, or pick what sows it when something does.
+    Sow(Plant),
 }
 
 /// A stroke under way, in the terrain's own space.
@@ -112,6 +121,8 @@ struct Held {
 /// The state of the shaping.
 pub(crate) struct Ground {
     pub(crate) brush: Option<Brush>,
+    /// The plants are at hand, when no brush is.
+    pub(crate) plants: bool,
     /// How far the brush reaches, in metres.
     pub(crate) radius: f64,
     /// From 0 to 100.
@@ -122,12 +133,15 @@ pub(crate) struct Ground {
     pub(crate) large: f64,
     pub(crate) seed: u32,
     held: Option<Held>,
+    /// What each plant looks like, once it was needed.
+    pictures: Option<Vec<TextureHandle>>,
 }
 
 impl Default for Ground {
     fn default() -> Ground {
         Ground {
             brush: Some(Brush::Raise),
+            plants: false,
             radius: 8.0,
             strength: 50.0,
             layer: 1,
@@ -136,6 +150,7 @@ impl Default for Ground {
             large: 1.0,
             seed: 1,
             held: None,
+            pictures: None,
         }
     }
 }
@@ -212,8 +227,11 @@ impl Studio {
             return None;
         }
         let node = self.editor.selection()?;
-        let kind = self.editor.tree().node(node)?.kind();
-        (kind == orbe_land::KIND).then_some(node)
+        let tree = self.editor.tree();
+        let kind = tree.node(node)?.kind();
+        // With what grows on it picked, the ground is still at hand.
+        let over = orbe_land::sown_on(tree, node);
+        over.or_else(|| (kind == orbe_land::KIND).then_some(node))
     }
 
     /// The terrain a drag would work, and with what.
@@ -226,6 +244,27 @@ impl Studio {
         self.painting_grid().is_some() || self.shaping().is_some()
     }
 
+    /// Gives the terrain the heights of the picture at `path`, as high as «Height» says.
+    pub(crate) fn read_heights(&mut self, path: &Path) {
+        let Some(h) = self.terrain_here() else { return };
+        // The largest that is read has 16 bits for each dot and as many dots as a picture may.
+        let known = std::fs::metadata(path).is_ok_and(|m| m.len() <= 512 * 1024 * 1024);
+        let file = known.then(|| std::fs::read(path).ok()).flatten();
+        let picture = file.and_then(|bytes| orbe_image::decode_heights(&bytes).ok());
+        let mut land = Land::clone(&orbe_land::of(self.editor.tree(), h));
+        let tall = self.ground.tall as f32;
+        let laid = picture.is_some_and(|p| land.lay(&p.values, p.width as usize, p.step, tall));
+        if !laid {
+            self.status = Some((tr("Orbe cannot read that picture"), true));
+            return;
+        }
+        let kept = orbe_land::kept(land);
+        self.status = match self.editor.set_property(h, orbe_land::LAND, kept) {
+            Ok(()) => None,
+            Err(e) => Some((e.to_string(), true)),
+        };
+    }
+
     /// Carries out what the shaping of a terrain asks for.
     pub(crate) fn shape_ground(&mut self, act: Act) -> Result<(), orbe_editor::EditError> {
         let Some(h) = self.terrain_here() else {
@@ -236,6 +275,13 @@ impl Studio {
         match act {
             Act::Take(brush) => {
                 self.ground.brush = brush;
+                self.ground.plants = false;
+                self.ground.held = None;
+                Ok(())
+            }
+            Act::Plants => {
+                self.ground.brush = None;
+                self.ground.plants = true;
                 self.ground.held = None;
                 Ok(())
             }
@@ -286,6 +332,14 @@ impl Studio {
                 land.wear(side, drops as usize, seed);
                 let kept = orbe_land::kept(land);
                 self.editor.set_property(h, orbe_land::LAND, kept)
+            }
+            Act::Sow(plant) => {
+                if let Some(there) = crate::plants::sower(tree, h, plant) {
+                    self.editor.select(Some(there));
+                    return Ok(());
+                }
+                let set = crate::plants::branch(plant)?;
+                self.editor.add_branches(h, &set)
             }
         }
     }
@@ -406,9 +460,9 @@ impl Studio {
         view: Rect,
         actions: &mut Vec<Action>,
     ) {
-        if self.terrain_here().is_none() {
+        let Some(h) = self.terrain_here() else {
             return;
-        }
+        };
         let mut x = view.min.x + 10.0 + 3.0 * (SIDE + 4.0) + 10.0;
         for brush in Brush::ALL {
             let rect = Rect::from_min_size(pos2(x, view.min.y + 10.0), vec2(SIDE, SIDE));
@@ -418,15 +472,31 @@ impl Studio {
                 actions.push(Action::Ground(Act::Take(Some(brush))));
             }
         }
+        let rect = Rect::from_min_size(pos2(x + 6.0, view.min.y + 10.0), vec2(SIDE, SIDE));
+        if tool_button(ui, look, rect, "sparkle", "Plants", self.plants_at_hand(h)) {
+            actions.push(Action::Ground(Act::Plants));
+        }
     }
 
-    /// The row under the view: the brush, the layers and what makes landscapes.
+    /// Whether the row under the view is that of the plants.
+    pub(super) fn plants_at_hand(&self, ground: Handle<Node>) -> bool {
+        let over = self.editor.selection() != Some(ground);
+        self.ground.brush.is_none() && (self.ground.plants || over)
+    }
+
+    /// The row under the view: the plants, or the brush, the layers and what makes landscapes.
     pub(super) fn ground_strip(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let Some(h) = self.terrain_here() else {
             return;
         };
         let layers = self.ground_layers(ui, h);
-        let side = f64::from(orbe_land::side(self.editor.tree(), h));
+        let tree = self.editor.tree();
+        let side = f64::from(orbe_land::side(tree, h));
+        let sown = Plant::ALL.map(|p| crate::plants::sower(tree, h, p).map(|_| p));
+        let sown: Vec<Plant> = sown.into_iter().flatten().collect();
+        let made = || crate::plants::pictures(ui.ctx());
+        let pictures = self.ground.pictures.get_or_insert_with(made).clone();
+        let plants = self.plants_at_hand(h);
         let g = &mut self.ground;
         let high = STRIP - 12.0;
         egui::ScrollArea::horizontal()
@@ -435,6 +505,16 @@ impl Studio {
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
+                    if plants {
+                        for (i, plant) in Plant::ALL.into_iter().enumerate() {
+                            let name = crate::plants::name(plant);
+                            let card = (name, Color::new(0.0, 0.0, 0.0, 0.0), pictures.get(i));
+                            if card_button(ui, look, card, sown.contains(&plant)) {
+                                actions.push(Action::Ground(Act::Sow(plant)));
+                            }
+                        }
+                        return;
+                    }
                     let block = panel(ui, look, 160.0, high);
                     let row = |i: usize| field(block, i, 0.0, 1.0);
                     let size = (&mut g.radius, 0.1, SIZES, " m");
@@ -444,19 +524,25 @@ impl Studio {
 
                     for (i, (tint, picture)) in layers.iter().enumerate() {
                         let on = g.brush == Some(Brush::Paint) && g.layer == i;
-                        if layer_card(ui, look, i, *tint, picture.as_ref(), on) {
+                        let name = LAYER_NAMES.get(i).copied().unwrap_or_default();
+                        if card_button(ui, look, (name, *tint, picture.as_ref()), on) {
                             actions.push(Action::Ground(Act::Layer(i)));
                         }
                     }
 
                     let block = panel(ui, look, 288.0, high);
-                    let rows = Form::ALL.map(|f| (form_name(f).to_string(), tr(form_name(f))));
+                    let forms = Form::ALL.map(form_name).into_iter().chain([PICTURE]);
+                    let rows: Vec<_> = forms.map(|n| (n.to_string(), tr(n))).collect();
                     let id = ui.make_persistent_id("ground-form");
                     let place = field(block, 0, 0.0, 0.5);
                     if let Some(chosen) = pick_one(ui, look, &rows, form_name(g.form), place, id) {
-                        let found = Form::ALL.into_iter().find(|f| form_name(*f) == chosen);
-                        g.form = found.unwrap_or(g.form);
-                        g.tall = (side * usual_height(g.form)).round().max(1.0);
+                        match Form::ALL.into_iter().find(|f| form_name(*f) == chosen) {
+                            Some(form) => {
+                                g.form = form;
+                                g.tall = (side * usual_height(form)).round().max(1.0);
+                            }
+                            None => actions.push(Action::Browse(Browse::Heights)),
+                        }
                     }
                     let place = field(block, 0, 0.5, 1.0);
                     let dice = Rect::from_min_size(
@@ -563,18 +649,17 @@ fn number(
     );
 }
 
-/// A layer in the row under the view; true when it is pressed.
-fn layer_card(
+/// A layer or a plant in the row under the view, by its name, its colour and its picture; true
+/// when it is pressed. A picture without a colour is shown as it is.
+fn card_button(
     ui: &mut Ui,
     look: &Look,
-    layer: usize,
-    tint: Color,
-    picture: Option<&TextureHandle>,
+    (name, tint, picture): (&str, Color, Option<&TextureHandle>),
     on: bool,
 ) -> bool {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(vec2(56.0, STRIP - 12.0), Sense::click());
-    let name = tr(LAYER_NAMES.get(layer).copied().unwrap_or_default());
+    let name = tr(name);
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &name));
     let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
     let fill = if on || response.hovered() {
@@ -586,7 +671,10 @@ fn layer_card(
     let at = Rect::from_min_size(rect.min + vec2(6.0, 6.0), vec2(44.0, 44.0));
     let [r, g, b, _] = crate::colors::on_screen(tint);
     let byte = |v: f32| (v * 255.0).round() as u8;
-    let shade = egui::Color32::from_rgb(byte(r), byte(g), byte(b));
+    let shade = match tint.a > 0.0 {
+        true => egui::Color32::from_rgb(byte(r), byte(g), byte(b)),
+        false => egui::Color32::WHITE,
+    };
     match picture {
         Some(picture) => egui::Image::new(picture)
             .tint(shade)

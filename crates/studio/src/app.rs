@@ -239,6 +239,8 @@ pub enum Action {
     AddModel(PathBuf),
     /// Put another scene inside this one.
     AddScene(PathBuf),
+    /// Give the terrain the heights of a picture.
+    Heights(PathBuf),
     /// Add a scene, model or picture of the Files panel under a node.
     DropFile(PathBuf, Handle<Node>),
     /// Put a file of the Files panel in the scene where it was let go on the view.
@@ -714,10 +716,14 @@ impl Studio {
                     actions.push(Action::AddScene(path));
                     return;
                 }
+                if kind == Browse::Heights {
+                    actions.push(Action::Heights(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
-                    Browse::Export(_) | Browse::Model | Browse::Instance => return,
+                    _ => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
@@ -1106,6 +1112,7 @@ impl Studio {
                 self.gizmo3 = None;
                 self.tiles.tool = tiles::TileTool::Move;
                 self.ground.brush = None;
+                self.ground.plants = false;
                 Ok(())
             }
             Action::ArrowTo(ray) => match self.gizmo3.as_mut() {
@@ -1415,6 +1422,10 @@ impl Studio {
                 }
                 return self.apply(Action::Save);
             }
+            Action::Heights(path) => {
+                self.read_heights(&path);
+                return;
+            }
             Action::Browse(kind) => {
                 if self.waiting.is_none() {
                     let near = Some(PathBuf::from(self.path_text.trim()))
@@ -1502,12 +1513,13 @@ impl Studio {
                     for (h, value) in all {
                         let also = match &value {
                             Variant::Str(shape) if key == "shape" => {
-                                grips::reshaped(tree, h, shape)
+                                grips::reshaped(tree, h, shape).into_iter().collect()
                             }
-                            _ => None,
+                            Variant::Int(n) if key == "plant" => crate::plants::turned(tree, h, *n),
+                            _ => Vec::new(),
                         };
                         values.push((h, key.as_str(), value));
-                        values.extend(also.map(|(k, v)| (h, k, v)));
+                        values.extend(also.into_iter().map(|(k, v)| (h, k, v)));
                     }
                     if key == "anchors_preset" && value_of(&values) != Some(-1) {
                         // Held to another edge, it starts there.

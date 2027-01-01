@@ -204,6 +204,7 @@ Brake	Frein
 Braking	Freinage
 Braking over life	Freinage au cours de la vie
 Bringing the player: {} %	Récupération du lecteur : {} %
+Bushes	Buissons
 Busy	Occupé
 Button Press	Appui sur un bouton
 Button Release	Relâchement d'un bouton
@@ -450,6 +451,7 @@ Fine	Fin
 Finer	Plus fin
 Finest	Le plus fin
 Firmness	Fermeté
+Firs	Sapins
 First frame	Première image
 Fit	Ajuster
 Fit Height	Ajuster à la hauteur
@@ -472,6 +474,7 @@ Floating	Flottant
 Floats	Flottants
 Floor hold	Maintien au sol
 Floor {}	Étage {}
+Flowers	Fleurs
 Focus	Focus
 Following	Suivi
 Following a path	Suivre un chemin
@@ -495,6 +498,8 @@ Friction	Frottement
 From	De
 From -1 to 1 between two actions	De -1 à 1 entre deux actions
 From 0 to 1 as x goes from one to the other, gently	De 0 à 1 en douceur quand x va de l’un à l’autre
+From a picture…	Depuis une image…
+From height	Dès la hauteur
 From inside	De l’intérieur
 From one to the other	De l’un à l’autre
 From the bone	À partir de l’os
@@ -536,6 +541,7 @@ Goes to	Va vers
 Goes to…	Passe à…
 Gone in	Disparaît en
 Gradient	Dégradé
+Grass	Herbe
 Gravity	Gravité
 Green	Vert
 Grid	Grille
@@ -610,6 +616,7 @@ Image tiling	Répétition de l'image
 Immediate	Immédiat
 Imported {}	{} importé
 In	Entrée
+In groups	En groupes
 In its container	Dans son conteneur
 In layers	Sur les calques
 In other windows	Dans d’autres fenêtres
@@ -674,6 +681,7 @@ Layer 2	Couche 2
 Layer 3	Couche 3
 Layers	Calques
 Layout	Disposition
+Lean	Inclinaison
 Leave the network game	Quitter la partie en réseau
 Leaves a trail	Laisse une traînée
 Leaves in the wind	Feuilles au vent
@@ -841,9 +849,11 @@ Offset	Décalage
 Offsets	Décalages
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Activé
+On 100 m²	Sur 100 m²
 On Hover	Au survol
 On contact	Au contact
 On its own	À part
+On layers	Sur les couches
 On the floor	Au sol
 On those below	Sur les autres
 On top	Par-dessus
@@ -874,6 +884,7 @@ Open Files	Ouvrir des fichiers
 Open Folder	Ouvrir un dossier
 Open the mixer	Ouvrir la console
 Opened {}	{} ouvert
+Orbe cannot read that picture	Orbe ne peut pas lire cette image
 Orbe scene	Scène Orbe
 Orbit (turns/s)	Orbite (tours/s)
 Order	Ordre
@@ -939,6 +950,8 @@ Place	Place
 Placed at	Placé en
 Placeholder	Texte d’exemple
 Plane	Plan
+Plant	Plante
+Plants	Plantes
 Play	Lecture
 Play a sound	Jouer un son
 Play on start	Lire au démarrage
@@ -1084,6 +1097,7 @@ Scroll Zooms	La molette zoome
 Search	Rechercher
 Search (Ctrl+F)	Rechercher (Ctrl+F)
 Search nodes	Rechercher des nœuds
+Second colour	Seconde couleur
 Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
 Seconds	Des secondes
 Seconds since the game began	Secondes depuis le lancement du jeu
@@ -1142,6 +1156,7 @@ Skip parent	Ignorer le parent
 Skipped lines	Lignes sautées
 Sky Only	Ciel seulement
 SliderJoint	SliderJoint
+Slope up to	Pente jusqu’à
 Slow at both ends	Lent aux deux extrémités
 Slowly	Lentement
 Smart	Intelligent
@@ -1202,6 +1217,7 @@ Steps	Pas
 Stereo	Stéréo
 Stiffness	Rigidité
 Stirred air	Air agité
+Stones	Pierres
 Stop	Arrêter
 Stop a sound, fading out	Arrête un son en fondu de sortie
 Stop listening to it	Arrêter de l'écouter
@@ -1384,6 +1400,7 @@ Transparency	Transparence
 Travel	Débattement
 Tread	Largeur du pneu
 Treble	Aigus
+Trees	Arbres
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots
@@ -1419,6 +1436,7 @@ Untitled	Sans titre
 Untitled scene	Scène sans titre
 Up	Vers le haut
 Up to	Jusqu’à
+Up to height	Jusqu’à haut.
 Uppercase	Majuscules
 Upright	Debout
 Upwards	Vertical
@@ -1477,6 +1495,7 @@ When Visible	Quand visible
 When the node enters the game	Quand le nœud entre dans le jeu
 Where the node is	Où est le nœud
 Where the pointer is	Là où se trouve le pointeur
+Where they grow	Où elles poussent
 Whether a character stands on the floor	Si un personnage se tient sur le sol
 Whether a sound is heard	Si un son s’entend
 Whether an action is held	Si une action est maintenue

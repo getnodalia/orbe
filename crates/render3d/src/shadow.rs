@@ -3,7 +3,7 @@
 //! through to a point.
 
 use crate::area::{spread, FIRST_TAPS, SEARCH_TAPS, SHADOW_TAPS, WIDEST_SHADOW};
-use crate::coat::{moved, Point, Sight, Under};
+use crate::coat::{is_out_of, Moves, Point, Sight, Under};
 use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
 use crate::model::Blend;
 use crate::raster::normal_matrix;
@@ -56,7 +56,7 @@ impl DepthMap {
     /// Draws what of the scene `view` sees and `wanted` picks, the back of one-sided surfaces only
     /// with `backs`.
     pub(crate) fn new(
-        scene: &Scene3d,
+        (scene, moves): (&Scene3d, &Moves),
         view: &Mat4,
         (width, height): (usize, usize),
         backs: bool,
@@ -67,8 +67,10 @@ impl DepthMap {
             height,
             depth: vec![1.0; width * height],
         };
-        for object in scene.objects.iter().filter(|o| wanted(o)) {
-            draw(object, (view, scene.time), backs, &mut map);
+        for (i, object) in scene.objects.iter().enumerate() {
+            if wanted(object) && !is_out_of(view, object) {
+                draw((object, moves.at(i)), (view, scene.time), backs, &mut map);
+            }
         }
         map
     }
@@ -197,17 +199,21 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, time: f32, backs: b
     }
 }
 
-fn draw(object: &Object, (view, time): (&Mat4, f32), backs: bool, map: &mut DepthMap) {
+fn draw(
+    (object, moved): (&Object, Option<&[(Vec3, Vec3)]>),
+    (view, time): (&Mat4, f32),
+    backs: bool,
+    map: &mut DepthMap,
+) {
     // An object too flat to be drawn casts nothing either.
     let Some(normals) = normal_matrix(&object.world) else {
         return;
     };
     let mesh = &object.mesh;
-    let moved = moved(object, &normals, time);
     let corner = |i: u32| -> Option<Clip> {
         let p = *mesh.positions().get(i as usize)?;
         let still = object.world.transform_point(p);
-        let own = moved.as_ref().and_then(|all| all.get(i as usize));
+        let own = moved.and_then(|all| all.get(i as usize));
         let n = *mesh.normals().get(i as usize)?;
         let (world, normal) = own
             .copied()
@@ -248,13 +254,13 @@ fn side_of(d: Vec3) -> usize {
 }
 
 impl Maps {
-    pub(crate) fn new(scene: &Scene3d, rig: &Rig) -> Maps {
+    pub(crate) fn new(scene: &Scene3d, moves: &Moves, rig: &Rig) -> Maps {
         let size = (SHADOW_SIZE as usize, SHADOW_SIZE as usize);
         let mut maps: Vec<Option<DepthMap>> = rig.views.iter().map(|_| None).collect();
         let views = rig.views.iter().zip(&rig.casters);
         let jobs = maps.iter_mut().zip(views).collect();
         orbe_render::share(jobs, |(map, (view, &casters))| {
-            *map = Some(DepthMap::new(scene, view, size, true, |o| {
+            *map = Some(DepthMap::new((scene, moves), view, size, true, |o| {
                 o.skin.blend != Blend::Add && o.showing.shades(casters)
             }));
         });

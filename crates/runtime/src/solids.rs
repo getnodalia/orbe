@@ -21,6 +21,9 @@ fn csg(tree: &SceneTree, h: Handle<Node>) -> bool {
 
 /// The name of the bodies made here; those after the first also have a number.
 const BODY: &str = "CSGSolid";
+/// The start of the names of the bodies of a scatter's plants, and most plants that have one.
+const POST: &str = "PlantBody";
+const POSTS: usize = 4_096;
 /// Cells along each side of the blocks a grid's bodies are cut into.
 const BLOCK: f32 = 16.0;
 
@@ -140,6 +143,78 @@ pub(crate) fn lay(tree: &mut SceneTree, h: Handle<Node>) {
     }
 }
 
+/// Gives the plants of the scatter `h` a post each to run into, when it says so, or puts those
+/// they have where they stand now. There is a body for each tile of them.
+pub(crate) fn plant(tree: &mut SceneTree, h: Handle<Node>) {
+    let Some(ground) = orbe_land::sown_on(tree, h) else {
+        return;
+    };
+    for old in posts(tree, h) {
+        let _ = tree.remove(old);
+    }
+    if tree.property(h, "use_collision") != Some(&Variant::Bool(true)) {
+        return;
+    }
+    // They stand where their ground does, whatever their node says of itself.
+    for key in ["position", "rotation", "scale"] {
+        let _ = tree.remove_property(h, key);
+    }
+    let float = |key: &str, usual: f32| match tree.property(h, key) {
+        Some(Variant::Float(f)) if f.is_finite() => (*f as f32).clamp(0.01, 100.0),
+        Some(Variant::Int(i)) => (*i as f32).clamp(0.01, 100.0),
+        _ => usual,
+    };
+    let (radius, tall) = (
+        float("collision_radius", 0.25),
+        float("collision_height", 3.0),
+    );
+    let scatter = orbe_land::Scatter::of(tree, h);
+    let (land, side) = (orbe_land::of(tree, ground), orbe_land::side(tree, ground));
+    let (many, _) = scatter.tiles(side);
+    let mut left = POSTS;
+    for tile in (0..many).flat_map(|j| (0..many).map(move |i| (i, j))) {
+        let mut plants = scatter.sow(&land, side, tile, 1.0);
+        plants.truncate(left);
+        left -= plants.len();
+        let Some(middle) = plants.first().map(|p| p.at) else {
+            continue;
+        };
+        let name = format!("{POST}{}x{}", tile.0, tile.1);
+        let place = [("position", Variant::Vec3(middle))];
+        let Some(body) = still(tree, h, &name, place) else {
+            return;
+        };
+        for (n, plant) in plants.iter().enumerate() {
+            let Ok(post) = tree.add_child(body, &format!("Post{n}"), "CollisionShape3D") else {
+                return;
+            };
+            let high = tall * plant.size;
+            let at = plant.at - middle + Vec3::Y * (high * 0.5);
+            for (key, value) in [
+                ("shape", Variant::Str("cylinder".into())),
+                ("radius", Variant::Float(f64::from(radius * plant.size))),
+                ("height", Variant::Float(f64::from(high))),
+                ("position", Variant::Vec3(at)),
+            ] {
+                let _ = tree.set_property(post, key, value);
+            }
+        }
+        if left == 0 {
+            return;
+        }
+    }
+}
+
+/// The bodies [`plant`] gave `h`.
+fn posts(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
+    let children = tree.node(h).map(Node::children).unwrap_or_default();
+    let is = |c: &Handle<Node>| {
+        tree.node(*c)
+            .is_some_and(|n| n.kind() == "StaticBody3D" && n.name().starts_with(POST))
+    };
+    children.iter().copied().filter(is).collect()
+}
+
 fn body(tree: &mut SceneTree, h: Handle<Node>, name: &str, triangles: Vec<[Vec3; 3]>) {
     let faces = triangles.into_iter().flatten().map(Variant::Vec3).collect();
     let shape = [
@@ -155,17 +230,16 @@ fn still<const N: usize>(
     h: Handle<Node>,
     name: &str,
     shape: [(&str, Variant); N],
-) {
+) -> Option<Handle<Node>> {
     let layers: Vec<(&str, Variant)> = ["collision_layer", "collision_mask"]
         .into_iter()
         .filter_map(|key| Some((key, tree.property(h, key)?.clone())))
         .collect();
-    let Ok(body) = tree.add_child(h, name, "StaticBody3D") else {
-        return;
-    };
+    let body = tree.add_child(h, name, "StaticBody3D").ok()?;
     for (key, value) in shape.into_iter().chain(layers) {
         let _ = tree.set_property(body, key, value);
     }
+    Some(body)
 }
 
 #[cfg(test)]

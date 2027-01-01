@@ -204,6 +204,7 @@ Brake	בלם
 Braking	בלימה
 Braking over life	בלימה לאורך החיים
 Bringing the player: {} %	הנגן בדרך: {} %
+Bushes	שיחים
 Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
@@ -450,6 +451,7 @@ Fine	עדין
 Finer	עדין יותר
 Finest	העדין ביותר
 Firmness	קשיחות
+Firs	אשוחים
 First frame	פריים ראשון
 Fit	התאמה
 Fit Height	התאמה לגובה
@@ -472,6 +474,7 @@ Floating	צף
 Floats	מספרים עשרוניים
 Floor hold	החזקה על הקרקע
 Floor {}	קומה {}
+Flowers	פרחים
 Focus	מיקוד
 Following	עוקב
 Following a path	עוקב אחרי נתיב
@@ -495,6 +498,8 @@ Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
 From 0 to 1 as x goes from one to the other, gently	מ-0 עד 1 בעדינות כש-x עובר מהאחד לשני
+From a picture…	מתמונה…
+From height	מגובה
 From inside	מבפנים
 From one to the other	מהאחד לשני
 From the bone	מהעצם
@@ -536,6 +541,7 @@ Goes to	הולך אל
 Goes to…	עובר אל…
 Gone in	נעלם תוך
 Gradient	מעבר צבע
+Grass	דשא
 Gravity	כוח משיכה
 Green	ירוק
 Grid	רשת
@@ -610,6 +616,7 @@ Image tiling	ריצוף התמונה
 Immediate	מיידי
 Imported {}	יובא: {}
 In	פנימה
+In groups	בקבוצות
 In its container	במכל שלו
 In layers	בשכבות
 In other windows	בחלונות אחרים
@@ -674,6 +681,7 @@ Layer 2	שכבה 2
 Layer 3	שכבה 3
 Layers	שכבות
 Layout	פריסה
+Lean	הטיה
 Leave the network game	עזיבת המשחק ברשת
 Leaves a trail	משאיר שובל
 Leaves in the wind	עלים ברוח
@@ -841,9 +849,11 @@ Offset	היסט
 Offsets	היסטים
 OmniLight3D Cluster	אשכול OmniLight3D
 On	מופעל
+On 100 m²	ב־100 מ״ר
 On Hover	במעבר עכבר
 On contact	במגע
 On its own	בנפרד
+On layers	על השכבות
 On the floor	על הקרקע
 On those below	על אלה שמתחת
 On top	מעל
@@ -874,6 +884,7 @@ Open Files	פתיחת קבצים
 Open Folder	פתיחת תיקייה
 Open the mixer	פתיחת המיקסר
 Opened {}	נפתח: {}
+Orbe cannot read that picture	Orbe לא יכול לקרוא את התמונה הזו
 Orbe scene	סצנת Orbe
 Orbit (turns/s)	מסלול (סיבובים/שנ׳)
 Order	סדר
@@ -939,6 +950,8 @@ Place	מקום
 Placed at	ממוקם ב
 Placeholder	טקסט לדוגמה
 Plane	מישור
+Plant	צמח
+Plants	צמחים
 Play	ניגון
 Play a sound	ניגון צליל
 Play on start	ניגון בהתחלה
@@ -1084,6 +1097,7 @@ Scroll Zooms	גלילה מגדילה
 Search	חיפוש
 Search (Ctrl+F)	חיפוש (Ctrl+F)
 Search nodes	חיפוש צמתים
+Second colour	צבע שני
 Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
 Seconds	שניות
 Seconds since the game began	שניות מאז תחילת המשחק
@@ -1142,6 +1156,7 @@ Skip parent	דילוג על ההורה
 Skipped lines	שורות שדולגו
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
+Slope up to	שיפוע עד
 Slow at both ends	איטי בשני הקצוות
 Slowly	לאט
 Smart	חכם
@@ -1202,6 +1217,7 @@ Steps	צעדים
 Stereo	סטריאו
 Stiffness	קשיחות
 Stirred air	אוויר סוער
+Stones	אבנים
 Stop	עצירה
 Stop a sound, fading out	עוצר צליל בדעיכה הדרגתית
 Stop listening to it	הפסק להאזין לו
@@ -1384,6 +1400,7 @@ Transparency	שקיפות
 Travel	מהלך
 Tread	רוחב הצמיג
 Treble	טרבל
+Trees	עצים
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
@@ -1419,6 +1436,7 @@ Untitled	ללא שם
 Untitled scene	סצנה ללא שם
 Up	למעלה
 Up to	עד
+Up to height	עד גובה
 Uppercase	אותיות גדולות
 Upright	זקוף
 Upwards	אנכית
@@ -1477,6 +1495,7 @@ When Visible	כשגלוי
 When the node enters the game	כשהצומת נכנס למשחק
 Where the node is	היכן הצומת
 Where the pointer is	היכן שנמצא הסמן
+Where they grow	היכן הם גדלים
 Whether a character stands on the floor	אם דמות עומדת על הקרקע
 Whether a sound is heard	האם צליל נשמע
 Whether an action is held	אם הפעולה מוחזקת

@@ -2,7 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::coat::{moved, Point, Sight, Under};
+use crate::coat::{is_out_of, Moves, Point, Sight, Under};
 use crate::contact::{view_projection, Contact};
 use crate::decal::Ground;
 use crate::environment::{Environment, Glow, Sky, Tonemap};
@@ -11,7 +11,7 @@ use crate::light::{rig, Rig};
 use crate::mirror::Mirror;
 use crate::model::Blend;
 use crate::probe::placed;
-use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
+use crate::scene::{drawing_order, Camera3d, Casts, Material, Object, Scene3d};
 use crate::shadow::{clip_space, Maps};
 use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
@@ -580,7 +580,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
 }
 
 fn draw_object(
-    object: &Object,
+    (object, moved): (&Object, Option<&[(Vec3, Vec3)]>),
     scene: &Scene3d,
     view: &View,
     view_matrix: &Mat4,
@@ -590,12 +590,11 @@ fn draw_object(
         return;
     };
     let mesh = &object.mesh;
-    let moved = moved(object, &normals, scene.time);
     let corner = |i: u32| -> Option<Corner> {
         let p = *mesh.positions().get(i as usize)?;
         let n = *mesh.normals().get(i as usize)?;
         let still = object.world.transform_point(p);
-        let own = moved.as_ref().and_then(|all| all.get(i as usize));
+        let own = moved.and_then(|all| all.get(i as usize));
         let (world, normal) = own.copied().unwrap_or((still, direction(&normals, n)));
         Some(Corner {
             view: view_matrix.transform_point(world),
@@ -710,19 +709,27 @@ pub fn render3d(
     if let Some(c) = scene.environment.background {
         background = opaque(c);
     }
+    let to_clip = scene.camera.as_ref().and_then(|c| {
+        let aspect = width as f32 / height as f32;
+        view_projection(c, aspect)
+    });
+    // What is out of the picture can still throw a shadow on it.
+    let moves = Moves::of(scene, |o| {
+        o.showing.casts != Casts::Off || to_clip.is_some_and(|view| !is_out_of(&view, o))
+    });
     let mut eye = None;
     if let Some(camera) = &scene.camera {
         let aspect = width as f32 / height as f32;
         if let (Some(lens), Some(view_matrix)) = (camera.lens(aspect), camera.world.inverse()) {
             let rig = rig(scene, aspect);
-            let maps = Maps::new(scene, &rig);
+            let maps = Maps::new(scene, &moves, &rig);
             let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
                 lighting: Lighting {
                     rig,
                     maps,
                     around: Surroundings::of(scene).with(placed(scene)),
-                    contact: Contact::new(scene, camera, aspect, (w, h)),
+                    contact: Contact::new((scene, &moves), camera, aspect, (w, h)),
                     mirror: None,
                     bare: scene.environment.reflections.is_some(),
                     exposure,
@@ -747,10 +754,15 @@ pub fn render3d(
         if let Some(sky) = scene.environment.sky.as_ref().filter(|_| !bare) {
             draw_sky(sky, scene.panorama.as_deref(), view, target);
         }
-        for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
-            let seen = object.showing.seen_by(view.camera.layers);
+        let strip = to_clip.map(|all| strip(&all, target));
+        for &i in &order {
+            let Some(object) = scene.objects.get(i) else {
+                continue;
+            };
+            let seen = object.showing.seen_by(view.camera.layers)
+                && !strip.is_some_and(|strip| is_out_of(&strip, object));
             if seen && !(solid && object.skin.see_through()) {
-                draw_object(object, scene, view, view_matrix, target);
+                draw_object((object, moves.at(i)), scene, view, view_matrix, target);
             }
         }
     };
@@ -866,6 +878,7 @@ pub(crate) fn sides(
         lens,
         size: [size as f32; 2],
     };
+    let moves = Moves::of(scene, |_| true);
     let mut out = vec![Vec::new(); all.len()];
     let jobs = out.iter_mut().zip(&all).collect();
     share(jobs, |(picture, side): (&mut Vec<[f32; 3]>, &Side)| {
@@ -881,11 +894,12 @@ pub(crate) fn sides(
         let to_view = side.camera.world.inverse();
         let to_clip = view_projection(&side.camera, 1.0);
         if let (Some(to_view), Some(to_clip)) = (to_view, to_clip) {
-            for object in &scene.objects {
+            let own = side.turned.as_ref().map(|s| Moves::of(s, |_| true));
+            let moves = own.as_ref().unwrap_or(&moves);
+            for (i, object) in scene.objects.iter().enumerate() {
                 let seen = object.showing.seen_by(side.camera.layers);
-                let moves = object.skin.coat.as_ref().is_some_and(|c| c.moves());
-                if seen && (moves || !out_of_sight(&to_clip, &object.box_corners())) {
-                    draw_object(object, scene, &view, &to_view, &mut target);
+                if seen && !is_out_of(&to_clip, object) {
+                    draw_object((object, moves.at(i)), scene, &view, &to_view, &mut target);
                 }
             }
         }
@@ -906,6 +920,18 @@ pub(crate) fn sides(
             .collect();
     });
     (out, view.lighting)
+}
+
+/// The view that sees of what `all` does only the rows of `target`.
+fn strip(all: &Mat4, target: &Target) -> Mat4 {
+    let tall = target.height.max(1) as f32;
+    let top = 1.0 - 2.0 * target.top as f32 / tall;
+    let bottom = 1.0 - 2.0 * (target.top + target.rows) as f32 / tall;
+    let scale = 2.0 / (top - bottom).max(1e-6);
+    let by = -(top + bottom) / 2.0 * scale;
+    Mat4 {
+        cols: all.cols.map(|[x, y, z, w]| [x, y * scale + w * by, z, w]),
+    }
 }
 
 /// Whether a box lies wholly to one side of what `view` sees, so nothing in it can show.
@@ -1888,7 +1914,11 @@ mod tests {
         };
         let rig = Rig::default();
         let black = Color::new(0.0, 0.0, 0.0, 1.0);
-        let maps = Maps::new(&Scene3d::default(), &rig);
+        let maps = Maps::new(
+            &Scene3d::default(),
+            &Moves::of(&Scene3d::default(), |_| true),
+            &rig,
+        );
         let lighting = Lighting {
             rig,
             maps,

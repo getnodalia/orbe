@@ -44,6 +44,7 @@ mod named;
 mod physical;
 mod picker;
 mod pickers;
+mod plants;
 mod play;
 mod players;
 mod project_page;

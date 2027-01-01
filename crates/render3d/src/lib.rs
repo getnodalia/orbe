@@ -31,6 +31,8 @@ mod csg_scene;
 mod decal;
 mod environment;
 mod far;
+mod foliage;
+mod kept;
 mod land;
 mod lens;
 mod light;
@@ -44,6 +46,7 @@ mod probe;
 mod projector;
 mod raster;
 mod reach;
+mod scatter;
 mod scene;
 mod shadow;
 mod shape;
@@ -76,6 +79,7 @@ pub use probe::{
 };
 pub use projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES, MAX_SLIDE_SIDE};
 pub use raster::{finish, glow_of, out_of_sight, render3d};
+pub use scatter::{portrait, LEAF, OTHER};
 pub use scene::{
     build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, piece_objects,
     tall_of, Camera3d, Casts, Facing, Material, Object, Scene3d, Showing, ALL_LAYERS, LAYERS,

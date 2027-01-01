@@ -204,6 +204,7 @@ Brake	Broms
 Braking	Bromsning
 Braking over life	Bromsning under livet
 Bringing the player: {} %	Hämtar spelaren: {} %
+Bushes	Buskar
 Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
@@ -450,6 +451,7 @@ Fine	Fin
 Finer	Finare
 Finest	Finast
 Firmness	Fasthet
+Firs	Granar
 First frame	Första bildrutan
 Fit	Passa
 Fit Height	Passa höjd
@@ -472,6 +474,7 @@ Floating	Flytande
 Floats	Flyter
 Floor hold	Håll kvar på marken
 Floor {}	Våning {}
+Flowers	Blommor
 Focus	Fokus
 Following	Följer
 Following a path	Följer en väg
@@ -495,6 +498,8 @@ Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
 From 0 to 1 as x goes from one to the other, gently	Mjukt från 0 till 1 medan x går från den ena till den andra
+From a picture…	Från en bild…
+From height	Från höjd
 From inside	Inifrån
 From one to the other	Från den ena till den andra
 From the bone	Från benet
@@ -536,6 +541,7 @@ Goes to	Går till
 Goes to…	Går till…
 Gone in	Borta på
 Gradient	Toning
+Grass	Gräs
 Gravity	Gravitation
 Green	Grön
 Grid	Rutnät
@@ -610,6 +616,7 @@ Image tiling	Upprepning av bild
 Immediate	Omedelbar
 Imported {}	Importerade {}
 In	In
+In groups	I grupper
 In its container	I sin behållare
 In layers	I lagren
 In other windows	I andra fönster
@@ -674,6 +681,7 @@ Layer 2	Lager 2
 Layer 3	Lager 3
 Layers	Lager
 Layout	Layout
+Lean	Lutning
 Leave the network game	Lämna nätverksspelet
 Leaves a trail	Lämnar ett spår
 Leaves in the wind	Löv i vinden
@@ -841,9 +849,11 @@ Offset	Förskjutning
 Offsets	Förskjutningar
 OmniLight3D Cluster	OmniLight3D-kluster
 On	På
+On 100 m²	Per 100 m²
 On Hover	Vid hovring
 On contact	Vid kontakt
 On its own	För sig
+On layers	På lagren
 On the floor	På marken
 On those below	På dem under
 On top	Ovanpå
@@ -874,6 +884,7 @@ Open Files	Öppna filer
 Open Folder	Öppna mapp
 Open the mixer	Öppna mixern
 Opened {}	Öppnade {}
+Orbe cannot read that picture	Orbe kan inte läsa den bilden
 Orbe scene	Orbe-scen
 Orbit (turns/s)	Omlopp (varv/s)
 Order	Ordning
@@ -939,6 +950,8 @@ Place	Plats
 Placed at	Placerad vid
 Placeholder	Platshållare
 Plane	Plan
+Plant	Växt
+Plants	Växter
 Play	Spela
 Play a sound	Spela upp ett ljud
 Play on start	Spela vid start
@@ -1084,6 +1097,7 @@ Scroll Zooms	Rullning zoomar
 Search	Sök
 Search (Ctrl+F)	Sök (Ctrl+F)
 Search nodes	Sök noder
+Second colour	Andra färgen
 Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
 Seconds	Sekunder
 Seconds since the game began	Sekunder sedan spelet startade
@@ -1142,6 +1156,7 @@ Skip parent	Hoppa över förälder
 Skipped lines	Överhoppade rader
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
+Slope up to	Sluttning till
 Slow at both ends	Långsam i båda ändar
 Slowly	Långsamt
 Smart	Smart
@@ -1202,6 +1217,7 @@ Steps	Steg
 Stereo	Stereo
 Stiffness	Styvhet
 Stirred air	Orolig luft
+Stones	Stenar
 Stop	Stopp
 Stop a sound, fading out	Stoppa ett ljud som tonar ut
 Stop listening to it	Sluta lyssna på den
@@ -1384,6 +1400,7 @@ Transparency	Genomskinlighet
 Travel	Slaglängd
 Tread	Däckbredd
 Treble	Diskant
+Trees	Träd
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
@@ -1419,6 +1436,7 @@ Untitled	Namnlös
 Untitled scene	Namnlös scen
 Up	Uppåt
 Up to	Upp till
+Up to height	Till höjd
 Uppercase	Versaler
 Upright	Upprätt
 Upwards	Lodrätt
@@ -1477,6 +1495,7 @@ When Visible	När synlig
 When the node enters the game	När noden kommer in i spelet
 Where the node is	Var noden är
 Where the pointer is	Där pekaren är
+Where they grow	Var de växer
 Whether a character stands on the floor	Om en karaktär står på golvet
 Whether a sound is heard	Om ett ljud hörs
 Whether an action is held	Om en åtgärd hålls nedtryckt

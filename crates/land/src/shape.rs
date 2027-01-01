@@ -59,13 +59,13 @@ impl Form {
 }
 
 /// Goes from 0 to 1 gently.
-fn ease(t: f32) -> f32 {
+pub(crate) fn ease(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
 /// A number from 0 to 1 that always goes with a point of a grid.
-fn chance(x: i32, z: i32, seed: u32) -> f32 {
+pub(crate) fn chance(x: i32, z: i32, seed: u32) -> f32 {
     let mut h = (x as u32).wrapping_mul(0x9E37_79B1)
         ^ (z as u32).wrapping_mul(0x85EB_CA77)
         ^ seed.wrapping_mul(0xC2B2_AE3D);
@@ -92,7 +92,7 @@ fn sway(x: f32, z: f32, seed: u32) -> f32 {
 }
 
 /// Chance with finer chance in it.
-fn rough(x: f32, z: f32, seed: u32, times: u32) -> f32 {
+pub(crate) fn rough(x: f32, z: f32, seed: u32, times: u32) -> f32 {
     let (mut sum, mut all, mut size, mut much) = (0.0, 0.0, 1.0, 1.0);
     for i in 0..times {
         sum += sway(x * size, z * size, seed.wrapping_add(i * 101)) * much;
@@ -234,6 +234,74 @@ impl Land {
         }
         land.dress(form, tall, step, seed);
         land
+    }
+
+    /// Takes the heights of a picture `wide` dots across, laid over the whole ground: what is 1 in
+    /// it ends `tall` metres high. `step` is how far apart two of its heights that follow each
+    /// other are; the terraces that leaves are smoothed away. The layers stay as they are. `false`
+    /// when there is no such picture.
+    pub fn lay(&mut self, values: &[f32], wide: usize, step: f32, tall: f32) -> bool {
+        let long = values.len().checked_div(wide).unwrap_or(0);
+        if wide < 2 || long < 2 || !(tall.is_finite() && step.is_finite()) {
+            return false;
+        }
+        let value = |x: usize, z: usize| {
+            let i = z.min(long - 1) * wide + x.min(wide - 1);
+            values
+                .get(i)
+                .copied()
+                .filter(|v| v.is_finite())
+                .unwrap_or(0.0)
+        };
+        let between = |x: f32, z: f32| {
+            let (cx, cz) = (x.max(0.0) as usize, z.max(0.0) as usize);
+            let (fx, fz) = (x.max(0.0) - cx as f32, z.max(0.0) - cz as f32);
+            let row = |z: usize| value(cx, z) + (value(cx + 1, z) - value(cx, z)) * fx;
+            let (top, low) = (row(cz), row(cz + 1));
+            top + (low - top) * fz
+        };
+        let cells = self.cells as f32;
+        // How many dots there are for each cell: all of them count.
+        let (sx, sz) = ((wide - 1) as f32 / cells, (long - 1) as f32 / cells);
+        let many = |s: f32| (s.ceil() as usize).clamp(1, 32);
+        let (nx, nz) = (many(sx), many(sz));
+        let across = self.cells + 1;
+        for (i, h) in self.heights.iter_mut().enumerate() {
+            let (x, z) = ((i % across) as f32, (i / across) as f32);
+            let off = |k: usize, n: usize| (k as f32 + 0.5) / n as f32 - 0.5;
+            let mut all = 0.0;
+            for kz in 0..nz {
+                for kx in 0..nx {
+                    all += between((x + off(kx, nx)) * sx, (z + off(kz, nz)) * sz);
+                }
+            }
+            *h = all / (nx * nz) as f32;
+        }
+        if step > 1e-3 {
+            self.even(step * 0.5);
+        }
+        let tall = tall.clamp(-TALLEST, TALLEST);
+        for h in &mut self.heights {
+            *h *= tall;
+        }
+        true
+    }
+
+    /// Smooths the ground without taking any point further than `most` from where it is.
+    fn even(&mut self, most: f32) {
+        let was = self.heights.clone();
+        let across = self.cells + 1;
+        for _ in 0..8 {
+            let before = self.clone();
+            for (i, (h, was)) in self.heights.iter_mut().zip(&was).enumerate() {
+                let (x, z) = ((i % across) as isize, (i / across) as isize);
+                let sides = before.point(x - 1, z)
+                    + before.point(x + 1, z)
+                    + before.point(x, z - 1)
+                    + before.point(x, z + 1);
+                *h = (*h * 0.5 + sides * 0.125).clamp(was - most, was + most);
+            }
+        }
     }
 
     /// Lays the layers that suit a landscape: bare earth in patches, and sand by the water.

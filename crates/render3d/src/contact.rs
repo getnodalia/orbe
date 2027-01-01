@@ -2,6 +2,7 @@
 //! Contact shadows: the dark where things meet, in corners and under what stands on a floor,
 //! where the light from all around hardly reaches. Found from the depth of the picture.
 
+use crate::coat::Moves;
 use crate::environment::ContactShadow;
 use crate::lens::Lens;
 use crate::light::axes;
@@ -42,7 +43,7 @@ pub(crate) struct Contact {
 impl Contact {
     /// Draws the depth of the scene at the size of the picture, when it wants contact shadows.
     pub(crate) fn new(
-        scene: &Scene3d,
+        (scene, moves): (&Scene3d, &Moves),
         camera: &Camera3d,
         aspect: f32,
         size: (usize, usize),
@@ -52,7 +53,7 @@ impl Contact {
         let lens = camera.lens(aspect)?;
         Some(Contact {
             settings,
-            seen: DepthMap::new(scene, &to_clip, size, false, |o| {
+            seen: DepthMap::new((scene, moves), &to_clip, size, false, |o| {
                 !o.skin.see_through() && o.showing.seen_by(camera.layers)
             }),
             to_clip,

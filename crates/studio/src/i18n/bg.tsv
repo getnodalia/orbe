@@ -204,6 +204,7 @@ Brake	Спирачка
 Braking	Спиране
 Braking over life	Спиране през живота
 Bringing the player: {} %	Изтегляне на плейъра: {} %
+Bushes	Храсти
 Busy	Зает
 Button Press	Натискане на бутон
 Button Release	Пускане на бутон
@@ -450,6 +451,7 @@ Fine	Фино
 Finer	По-фино
 Finest	Най-фино
 Firmness	Твърдост
+Firs	Ели
 First frame	Първи кадър
 Fit	Побиране
 Fit Height	Побиране по височина
@@ -472,6 +474,7 @@ Floating	Плаваща
 Floats	Числа с плаваща запетая
 Floor hold	Задържане на пода
 Floor {}	Етаж {}
+Flowers	Цветя
 Focus	Фокус
 Following	Следване
 Following a path	Следване на път
@@ -495,6 +498,8 @@ Friction	Триене
 From	От
 From -1 to 1 between two actions	От -1 до 1 между две действия
 From 0 to 1 as x goes from one to the other, gently	От 0 до 1 плавно, докато x минава от едното до другото
+From a picture…	От изображение…
+From height	От височина
 From inside	Отвътре
 From one to the other	От едното към другото
 From the bone	От костта
@@ -536,6 +541,7 @@ Goes to	Отива към
 Goes to…	Минава към…
 Gone in	Изчезва за
 Gradient	Преливане
+Grass	Трева
 Gravity	Гравитация
 Green	Зелен
 Grid	Мрежа
@@ -610,6 +616,7 @@ Image tiling	Повторение на изображението
 Immediate	Незабавно
 Imported {}	Импортирано: {}
 In	Вход
+In groups	На групи
 In its container	В контейнера си
 In layers	В слоеве
 In other windows	В други прозорци
@@ -674,6 +681,7 @@ Layer 2	Слой 2
 Layer 3	Слой 3
 Layers	Слоеве
 Layout	Разположение
+Lean	Наклон
 Leave the network game	Напускане на мрежовата игра
 Leaves a trail	Оставя следа
 Leaves in the wind	Листа на вятъра
@@ -841,9 +849,11 @@ Offset	Отместване
 Offsets	Отмествания
 OmniLight3D Cluster	Клъстер на OmniLight3D
 On	Включено
+On 100 m²	На 100 м²
 On Hover	При задържане с курсора
 On contact	При допир
 On its own	Самостоятелно
+On layers	На слоевете
 On the floor	На земята
 On those below	Върху другите
 On top	Отгоре
@@ -874,6 +884,7 @@ Open Files	Отвори файлове
 Open Folder	Отвори папка
 Open the mixer	Отваряне на смесителя
 Opened {}	Отворено: {}
+Orbe cannot read that picture	Orbe не може да прочете това изображение
 Orbe scene	Сцена на Orbe
 Orbit (turns/s)	Орбита (обороти/с)
 Order	Ред
@@ -939,6 +950,8 @@ Place	Място
 Placed at	Поставен в
 Placeholder	Примерен текст
 Plane	Равнина
+Plant	Растение
+Plants	Растения
 Play	Възпроизведи
 Play a sound	Възпроизведи звук
 Play on start	Възпроизвеждане при старт
@@ -1084,6 +1097,7 @@ Scroll Zooms	Превъртането мащабира
 Search	Търсене
 Search (Ctrl+F)	Търсене (Ctrl+F)
 Search nodes	Търси възли
+Second colour	Втори цвят
 Secondary Diagonal Resize	Промяна на размера по вторичния диагонал
 Seconds	Секунди
 Seconds since the game began	Секунди от началото на играта
@@ -1142,6 +1156,7 @@ Skip parent	Пропусни родителя
 Skipped lines	Пропуснати редове
 Sky Only	Само небе
 SliderJoint	SliderJoint
+Slope up to	Склон до
 Slow at both ends	Бавно в двата края
 Slowly	Бавно
 Smart	Умно
@@ -1202,6 +1217,7 @@ Steps	Стъпки
 Stereo	Стерео
 Stiffness	Твърдост
 Stirred air	Развълнуван въздух
+Stones	Камъни
 Stop	Спри
 Stop a sound, fading out	Спира звук с плавен край
 Stop listening to it	Спри да го слушаш
@@ -1384,6 +1400,7 @@ Transparency	Прозрачност
 Travel	Ход
 Tread	Ширина на гумата
 Treble	Високи
+Trees	Дървета
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
@@ -1419,6 +1436,7 @@ Untitled	Без име
 Untitled scene	Сцена без име
 Up	Нагоре
 Up to	До
+Up to height	До височина
 Uppercase	Главни букви
 Upright	Изправен
 Upwards	Вертикално
@@ -1477,6 +1495,7 @@ When Visible	Когато е видим
 When the node enters the game	Когато възелът влезе в играта
 Where the node is	Къде е възелът
 Where the pointer is	Където е показалецът
+Where they grow	Къде растат
 Whether a character stands on the floor	Дали знакът стои на земята
 Whether a sound is heard	Дали звукът се чува
 Whether an action is held	Дали действието е задържано

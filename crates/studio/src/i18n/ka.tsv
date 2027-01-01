@@ -204,6 +204,7 @@ Brake	მუხრუჭი
 Braking	დამუხრუჭება
 Braking over life	დამუხრუჭება სიცოცხლის განმავლობაში
 Bringing the player: {} %	დამკვრელის მოტანა: {} %
+Bushes	ბუჩქები
 Busy	დაკავებული
 Button Press	ღილაკის დაჭერა
 Button Release	ღილაკის გაშვება
@@ -450,6 +451,7 @@ Fine	წვრილი
 Finer	უფრო წვრილი
 Finest	უწვრილესი
 Firmness	სიმტკიცე
+Firs	ნაძვები
 First frame	პირველი კადრი
 Fit	მორგება
 Fit Height	სიმაღლის მორგება
@@ -472,6 +474,7 @@ Floating	მცურავი
 Floats	ცურავს
 Floor hold	იატაკზე დაჭერა
 Floor {}	სართული {}
+Flowers	ყვავილები
 Focus	ფოკუსი
 Following	მიყოლა
 Following a path	გზის მიყოლა
@@ -495,6 +498,8 @@ Friction	ხახუნი
 From	დან
 From -1 to 1 between two actions	-1-დან 1-მდე ორ მოქმედებას შორის
 From 0 to 1 as x goes from one to the other, gently	0-დან 1-მდე რბილად, როცა x ერთიდან მეორეზე გადადის
+From a picture…	სურათიდან…
+From height	სიმაღლიდან
 From inside	შიგნიდან
 From one to the other	ერთიდან მეორემდე
 From the bone	ძვლიდან
@@ -536,6 +541,7 @@ Goes to	მიდის
 Goes to…	გადადის…
 Gone in	უჩინარდება
 Gradient	გრადიენტი
+Grass	ბალახი
 Gravity	გრავიტაცია
 Green	მწვანე
 Grid	ბადე
@@ -610,6 +616,7 @@ Image tiling	გამოსახულების გამეორება
 Immediate	უშუალო
 Imported {}	იმპორტირებულია {}
 In	შესვლა
+In groups	ჯგუფებად
 In its container	თავის კონტეინერში
 In layers	ფენებში
 In other windows	სხვა ფანჯრებში
@@ -674,6 +681,7 @@ Layer 2	ფენა 2
 Layer 3	ფენა 3
 Layers	ფენები
 Layout	განლაგება
+Lean	დახრა
 Leave the network game	გადი ქსელური თამაშიდან
 Leaves a trail	ტოვებს კვალს
 Leaves in the wind	ფოთლები ქარში
@@ -841,9 +849,11 @@ Offset	წანაცვლება
 Offsets	წანაცვლებები
 OmniLight3D Cluster	OmniLight3D კლასტერი
 On	ჩართული
+On 100 m²	100 მ²-ზე
 On Hover	მაუსის მოტანისას
 On contact	შეხებისას
 On its own	ცალკე
+On layers	ფენებზე
 On the floor	მიწაზე
 On those below	ქვედაებზე
 On top	ზემოდან
@@ -874,6 +884,7 @@ Open Files	ფაილების გახსნა
 Open Folder	საქაღალდის გახსნა
 Open the mixer	მიქსერის გახსნა
 Opened {}	გახსნილია {}
+Orbe cannot read that picture	Orbe ამ სურათს ვერ კითხულობს
 Orbe scene	Orbe-ს სცენა
 Orbit (turns/s)	ორბიტა (ბრუნი/წმ)
 Order	რიგითობა
@@ -939,6 +950,8 @@ Place	ადგილი
 Placed at	მდებარეობა
 Placeholder	ნიმუშის ტექსტი
 Plane	სიბრტყე
+Plant	მცენარე
+Plants	მცენარეები
 Play	დაკვრა
 Play a sound	ხმის დაკვრა
 Play on start	დაკვრა დაწყებისას
@@ -1084,6 +1097,7 @@ Scroll Zooms	გადახვევა ზოომავს
 Search	ძებნა
 Search (Ctrl+F)	ძებნა (Ctrl+F)
 Search nodes	კვანძების ძებნა
+Second colour	მეორე ფერი
 Secondary Diagonal Resize	მეორადი დიაგონალის ზომის შეცვლა
 Seconds	წამები
 Seconds since the game began	წამები თამაშის დაწყებიდან
@@ -1142,6 +1156,7 @@ Skip parent	მშობლის გამოტოვება
 Skipped lines	გამოტოვებული სტრიქონები
 Sky Only	მხოლოდ ცა
 SliderJoint	SliderJoint
+Slope up to	ფერდობი მდე
 Slow at both ends	ნელი ორივე ბოლოში
 Slowly	ნელა
 Smart	ჭკვიანი
@@ -1202,6 +1217,7 @@ Steps	ნაბიჯები
 Stereo	სტერეო
 Stiffness	სიხისტე
 Stirred air	აფორიაქებული ჰაერი
+Stones	ქვები
 Stop	გაჩერება
 Stop a sound, fading out	ხმის გამორთვა თანდათან
 Stop listening to it	მისი მოსმენის შეწყვეტა
@@ -1384,6 +1400,7 @@ Transparency	გამჭვირვალობა
 Travel	სვლა
 Tread	საბურავის სიგანე
 Treble	მაღალი
+Trees	ხეები
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
@@ -1419,6 +1436,7 @@ Untitled	უსათაურო
 Untitled scene	უსათაურო სცენა
 Up	ზემოთ
 Up to	მდე
+Up to height	სიმაღლემდე
 Uppercase	დიდი ასოები
 Upright	ვერტიკალური
 Upwards	ვერტიკალურად
@@ -1477,6 +1495,7 @@ When Visible	როცა ჩანს
 When the node enters the game	როცა კვანძი თამაშში შემოდის
 Where the node is	სად არის კვანძი
 Where the pointer is	სად არის მაჩვენებელი
+Where they grow	სად იზრდება
 Whether a character stands on the floor	დგას თუ არა პერსონაჟი იატაკზე
 Whether a sound is heard	ისმის თუ არა ხმა
 Whether an action is held	დაჭერილია თუ არა მოქმედება

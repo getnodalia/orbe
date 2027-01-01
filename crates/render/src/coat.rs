@@ -90,6 +90,8 @@ pub struct Coat {
     pub pictures: [Option<Arc<Texture>>; MAX_PICTURES],
     /// How much of the surface is left once its node has faded it.
     pub left: f32,
+    /// The furthest it takes a point from its place, in metres, when that is known.
+    pub reach: f32,
 }
 
 /// A colour or numbers of a node as a paint takes them.
@@ -139,6 +141,7 @@ impl Coat {
             paint: Arc::new(paint),
             pictures,
             left: 1.0,
+            reach: f32::INFINITY,
         }
     }
 

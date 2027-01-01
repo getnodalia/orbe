@@ -204,6 +204,7 @@ Brake	Bremse
 Braking	Bremsning
 Braking over life	Bremsning gennem livet
 Bringing the player: {} %	Henter afspilleren: {} %
+Bushes	Buskads
 Busy	Optaget
 Button Press	Knaptryk
 Button Release	Knapslip
@@ -450,6 +451,7 @@ Fine	Fin
 Finer	Finere
 Finest	Finest
 Firmness	Fasthed
+Firs	Graner
 First frame	Første billedramme
 Fit	Tilpas
 Fit Height	Tilpas højde
@@ -472,6 +474,7 @@ Floating	Svævende
 Floats	Kommatal
 Floor hold	Hold på gulvet
 Floor {}	Etage {}
+Flowers	Blomster
 Focus	Fokus
 Following	Følger
 Following a path	Følger en sti
@@ -495,6 +498,8 @@ Friction	Friktion
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellem to handlinger
 From 0 to 1 as x goes from one to the other, gently	Fra 0 til 1 blødt, mens x går fra den ene til den anden
+From a picture…	Fra et billede…
+From height	Fra højde
 From inside	Indefra
 From one to the other	Fra den ene til den anden
 From the bone	Fra knoglen
@@ -536,6 +541,7 @@ Goes to	Går til
 Goes to…	Går til…
 Gone in	Væk over
 Gradient	Farveforløb
+Grass	Græs
 Gravity	Tyngdekraft
 Green	Grøn
 Grid	Gitter
@@ -610,6 +616,7 @@ Image tiling	Gentagelse af billede
 Immediate	Øjeblikkelig
 Imported {}	Importeret {}
 In	Ind
+In groups	I grupper
 In its container	I sin beholder
 In layers	I lagene
 In other windows	I andre vinduer
@@ -674,6 +681,7 @@ Layer 2	Lag 2
 Layer 3	Lag 3
 Layers	Lag
 Layout	Layout
+Lean	Hældning
 Leave the network game	Forlad netværksspillet
 Leaves a trail	Efterlader et spor
 Leaves in the wind	Blade i vinden
@@ -841,9 +849,11 @@ Offset	Forskydning
 Offsets	Forskydninger
 OmniLight3D Cluster	OmniLight3D-klynge
 On	Til
+On 100 m²	Pr. 100 m²
 On Hover	Ved svæv
 On contact	Ved kontakt
 On its own	For sig selv
+On layers	På lagene
 On the floor	På jorden
 On those below	På dem under
 On top	Ovenpå
@@ -874,6 +884,7 @@ Open Files	Åbn filer
 Open Folder	Åbn mappe
 Open the mixer	Åbn mixeren
 Opened {}	Åbnet {}
+Orbe cannot read that picture	Orbe kan ikke læse det billede
 Orbe scene	Orbe-scene
 Orbit (turns/s)	Kredsløb (omdr./s)
 Order	Rækkefølge
@@ -939,6 +950,8 @@ Place	Sted
 Placed at	Placeret ved
 Placeholder	Pladsholder
 Plane	Plan
+Plant	Plante
+Plants	Planter
 Play	Afspil
 Play a sound	Afspil en lyd
 Play on start	Afspil ved start
@@ -1084,6 +1097,7 @@ Scroll Zooms	Rulning zoomer
 Search	Søg
 Search (Ctrl+F)	Søg (Ctrl+F)
 Search nodes	Søg i noder
+Second colour	Anden farve
 Secondary Diagonal Resize	Størrelsesændring ad sekundær diagonal
 Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startede
@@ -1142,6 +1156,7 @@ Skip parent	Spring forælder over
 Skipped lines	Oversprungne linjer
 Sky Only	Kun himmel
 SliderJoint	SliderJoint
+Slope up to	Skråning til
 Slow at both ends	Langsom i begge ender
 Slowly	Langsomt
 Smart	Smart
@@ -1202,6 +1217,7 @@ Steps	Trin
 Stereo	Stereo
 Stiffness	Stivhed
 Stirred air	Urolig luft
+Stones	Sten
 Stop	Stop
 Stop a sound, fading out	Stop en lyd, der toner ud
 Stop listening to it	Stop med at lytte til det
@@ -1384,6 +1400,7 @@ Transparency	Gennemsigtighed
 Travel	Vandring
 Tread	Dækbredde
 Treble	Diskant
+Trees	Træer
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord
@@ -1419,6 +1436,7 @@ Untitled	Unavngivet
 Untitled scene	Unavngiven scene
 Up	Op
 Up to	Op til
+Up to height	Til højde
 Uppercase	Store bogstaver
 Upright	Oprejst
 Upwards	Lodret
@@ -1477,6 +1495,7 @@ When Visible	Når synlig
 When the node enters the game	Når noden kommer ind i spillet
 Where the node is	Hvor noden er
 Where the pointer is	Hvor markøren er
+Where they grow	Hvor de gror
 Whether a character stands on the floor	Om en figur står på gulvet
 Whether a sound is heard	Om en lyd høres
 Whether an action is held	Om en handling holdes nede

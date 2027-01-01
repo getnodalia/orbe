@@ -2152,7 +2152,7 @@ struct Laid {
     slopes: wgpu::Buffer,
     /// A pipeline for each part of the picture it is in.
     parts: Vec<(Part, wgpu::RenderPipeline)>,
-    /// Whether it takes things out of the boxes around them.
+    /// Whether it takes things out of the boxes around them, nobody knows how far.
     moves: bool,
 }
 
@@ -2340,7 +2340,7 @@ impl Gpu {
             parts: ready.collect(),
             group,
             slopes: self.slopes(cache, mesh),
-            moves: coat.moves(),
+            moves: coat.moves() && !coat.reach.is_finite(),
         })
     }
 
@@ -2863,7 +2863,9 @@ impl Gpu {
                         batch
                     }
                 };
-                batch.objects.push((object.box_corners(), object.showing));
+                batch
+                    .objects
+                    .push((object.reached_corners(), object.showing));
                 if let Some(all) = each.get_mut(found.unwrap_or(last.wrapping_add(1))) {
                     all.extend(floats);
                 }

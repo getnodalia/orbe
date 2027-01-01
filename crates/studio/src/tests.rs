@@ -3002,6 +3002,62 @@ fn a_landscape_is_made_rained_on_and_taken_back() {
 }
 
 #[test]
+fn plants_are_sown_over_a_terrain_and_changed_with_all_that_goes_with_them() {
+    use crate::app::ground::Act;
+    use orbe_land::{Plant, Scatter};
+    let (ctx, mut s, ground) = terrain_scene();
+    s.apply(Action::Ground(Act::Plants));
+    assert!(s.shaping().is_none());
+    for plant in Plant::ALL {
+        s.apply(Action::Ground(Act::Sow(plant)));
+        let h = s.editor.selection().unwrap();
+        assert_eq!(orbe_land::sown_on(s.editor.tree(), h), Some(ground));
+        assert_eq!(Scatter::of(s.editor.tree(), h).plant, plant);
+        // The ground is still at hand.
+        assert_eq!(s.terrain_here(), Some(ground));
+        frame(&ctx, &mut s);
+        // A second press picks the same one.
+        s.editor.select(Some(ground));
+        s.apply(Action::Ground(Act::Sow(plant)));
+        assert_eq!(s.editor.selection(), Some(h));
+    }
+    let count = |s: &Studio| s.editor.tree().node(ground).unwrap().children().len();
+    assert_eq!(count(&s), Plant::ALL.len());
+
+    // Another plant grows its own way, in one step back.
+    let h = s.editor.selection().unwrap();
+    let solid = |s: &Studio| s.editor.tree().property(h, "use_collision") == Some(&true.into());
+    assert!(solid(&s));
+    s.editor.end_gesture();
+    let before = Scatter::of(s.editor.tree(), h);
+    s.apply(Action::SetValue("plant".into(), 0_i64.into()));
+    assert!(!solid(&s));
+    assert_eq!(Scatter::of(s.editor.tree(), h).density, 1200.0);
+    s.apply(Action::Undo);
+    assert_eq!(Scatter::of(s.editor.tree(), h), before);
+    s.apply(Action::Undo);
+    assert_eq!(count(&s), Plant::ALL.len() - 1);
+    assert!(!s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn every_plant_has_a_picture_of_itself() {
+    use orbe_land::Plant;
+    let none = orbe_math::Color::new(0.0, 0.0, 0.0, 0.0);
+    let green = [orbe_render3d::LEAF, orbe_render3d::OTHER];
+    for plant in Plant::ALL {
+        let scene = orbe_render3d::portrait(plant, green);
+        let image = orbe_render3d::render3d(&scene, 48, 48, none).unwrap();
+        let pixels = image.pixels().as_chunks::<4>().0;
+        let drawn = pixels.iter().filter(|p| p[3] > 128).count();
+        assert!((48..48 * 40).contains(&drawn), "{plant:?} {drawn}");
+        // None of it is cut by the edge.
+        let edge = (0..48).flat_map(|i| [i, 47 * 48 + i, i * 48, i * 48 + 47]);
+        assert!(edge.into_iter().all(|i| pixels[i][3] < 8), "{plant:?}");
+    }
+}
+
+#[test]
 fn holding_the_button_over_a_terrain_raises_it() {
     use egui::{pos2, Event, Modifiers, PointerButton};
     let (ctx, mut s, ground) = terrain_scene();
@@ -3037,4 +3093,35 @@ fn holding_the_button_over_a_terrain_raises_it() {
     assert!(!orbe_land::of(s.editor.tree(), ground).is_bare());
     s.apply(Action::Undo);
     assert!(orbe_land::of(s.editor.tree(), ground).is_bare());
+}
+
+#[test]
+fn a_picture_gives_a_terrain_its_heights() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-heights-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // A square of numbers that rises from left to right.
+    let side = 65_usize;
+    let rise = |i: usize| ((i % side) as f32 / (side - 1) as f32 * 65_535.0) as u16;
+    let raw: Vec<u8> = (0..side * side)
+        .flat_map(|i| rise(i).to_le_bytes())
+        .collect();
+    std::fs::write(dir.join("rise.raw"), raw).unwrap();
+    std::fs::write(dir.join("words.png"), b"not a picture").unwrap();
+    let (ctx, mut s, ground) = terrain_scene();
+    s.ground.tall = 30.0;
+    s.set_launcher(answering(Some(dir.join("rise.raw"))));
+    s.apply(Action::Browse(crate::picker::Browse::Heights));
+    frame(&ctx, &mut s);
+    let land = orbe_land::of(s.editor.tree(), ground);
+    let most = land.cells() as isize;
+    assert!(land.point(0, 9) < 0.2 && land.point(most, 9) > 29.8);
+    assert!(s.status().is_none());
+    s.apply(Action::EndDrag);
+    // One step takes it back, and what is no picture changes nothing and says so.
+    s.apply(Action::Heights(dir.join("words.png")));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert_eq!(*orbe_land::of(s.editor.tree(), ground), *land);
+    s.apply(Action::Undo);
+    assert!(orbe_land::of(s.editor.tree(), ground).is_bare());
+    let _ = std::fs::remove_dir_all(&dir);
 }

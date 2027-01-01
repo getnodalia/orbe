@@ -204,6 +204,7 @@ Brake	Frână
 Braking	Frânare
 Braking over life	Frânare pe durata vieții
 Bringing the player: {} %	Se aduce playerul: {} %
+Bushes	Tufișuri
 Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
@@ -450,6 +451,7 @@ Fine	Fin
 Finer	Mai fin
 Finest	Cel mai fin
 Firmness	Fermitate
+Firs	Brazi
 First frame	Primul cadru
 Fit	Potrivire
 Fit Height	Potrivire la înălțime
@@ -472,6 +474,7 @@ Floating	Flotant
 Floats	Plutește
 Floor hold	Menținere la sol
 Floor {}	Etajul {}
+Flowers	Flori
 Focus	Focalizare
 Following	Urmează
 Following a path	Urmează o cale
@@ -495,6 +498,8 @@ Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
 From 0 to 1 as x goes from one to the other, gently	Lin de la 0 la 1 când x merge de la unul la celălalt
+From a picture…	Dintr-o imagine…
+From height	De la înălțime
 From inside	Din interior
 From one to the other	De la unul la celălalt
 From the bone	De la osul
@@ -536,6 +541,7 @@ Goes to	Merge la
 Goes to…	Trece la…
 Gone in	Dispare în
 Gradient	Degrade
+Grass	Iarbă
 Gravity	Gravitație
 Green	Verde
 Grid	Grilă
@@ -610,6 +616,7 @@ Image tiling	Repetare imagine
 Immediate	Imediat
 Imported {}	Importat: {}
 In	În
+In groups	În grupuri
 In its container	În containerul său
 In layers	În straturile
 In other windows	În alte ferestre
@@ -674,6 +681,7 @@ Layer 2	Stratul 2
 Layer 3	Stratul 3
 Layers	Straturi
 Layout	Aranjare
+Lean	Înclinare
 Leave the network game	Părăsește jocul în rețea
 Leaves a trail	Lasă o dâră
 Leaves in the wind	Frunze în vânt
@@ -841,9 +849,11 @@ Offset	Decalaj
 Offsets	Decalaje
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
+On 100 m²	La 100 m²
 On Hover	La trecerea cursorului
 On contact	La contact
 On its own	Separat
+On layers	Pe straturi
 On the floor	Pe sol
 On those below	Peste celelalte
 On top	Deasupra
@@ -874,6 +884,7 @@ Open Files	Deschide fișiere
 Open Folder	Deschide folder
 Open the mixer	Deschide mixerul
 Opened {}	Deschis: {}
+Orbe cannot read that picture	Orbe nu poate citi această imagine
 Orbe scene	Scenă Orbe
 Orbit (turns/s)	Orbită (rotații/s)
 Order	Ordine
@@ -939,6 +950,8 @@ Place	Loc
 Placed at	Așezat la
 Placeholder	Text de exemplu
 Plane	Plan
+Plant	Plantă
+Plants	Plante
 Play	Redă
 Play a sound	Redă un sunet
 Play on start	Redă la pornire
@@ -1084,6 +1097,7 @@ Scroll Zooms	Derularea face zoom
 Search	Caută
 Search (Ctrl+F)	Caută (Ctrl+F)
 Search nodes	Caută noduri
+Second colour	A doua culoare
 Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
 Seconds	Secunde
 Seconds since the game began	Secunde de la începerea jocului
@@ -1142,6 +1156,7 @@ Skip parent	Sari peste părinte
 Skipped lines	Rânduri sărite
 Sky Only	Doar cer
 SliderJoint	SliderJoint
+Slope up to	Pantă până la
 Slow at both ends	Lent la ambele capete
 Slowly	Încet
 Smart	Inteligent
@@ -1202,6 +1217,7 @@ Steps	Pași
 Stereo	Stereo
 Stiffness	Rigiditate
 Stirred air	Aer agitat
+Stones	Pietre
 Stop	Oprește
 Stop a sound, fading out	Oprește un sunet treptat
 Stop listening to it	Nu mai asculta
@@ -1384,6 +1400,7 @@ Transparency	Transparență
 Travel	Cursă
 Tread	Lățimea anvelopei
 Treble	Înalte
+Trees	Copaci
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
@@ -1419,6 +1436,7 @@ Untitled	Fără titlu
 Untitled scene	Scenă fără titlu
 Up	În sus
 Up to	Până la
+Up to height	Până la înălțime
 Uppercase	Majuscule
 Upright	Drept
 Upwards	Pe verticală
@@ -1477,6 +1495,7 @@ When Visible	Când este vizibil
 When the node enters the game	Când nodul intră în joc
 Where the node is	Unde este nodul
 Where the pointer is	Unde se află cursorul
+Where they grow	Unde cresc
 Whether a character stands on the floor	Dacă un personaj stă pe sol
 Whether a sound is heard	Dacă un sunet se aude
 Whether an action is held	Dacă o acțiune este ținută apăsată

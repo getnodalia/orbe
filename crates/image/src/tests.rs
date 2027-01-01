@@ -304,3 +304,35 @@ fn hostile_bytes_never_panic() {
         let _ = inflate(&data, 10_000);
     }
 }
+
+#[test]
+fn heights_keep_their_sixteen_bits() {
+    // Two dots of grey: 0x0102 and 0xFFFF.
+    let file = png(2, 1, 16, 0, &[], &[0, 0x01, 0x02, 0xFF, 0xFF]);
+    let read = crate::decode_heights(&file).unwrap();
+    assert_eq!((read.width, read.height), (2, 1));
+    assert!((read.values[0] - 258.0 / 65_535.0).abs() < 1e-7);
+    assert_eq!(read.values[1], 1.0);
+    // Colours count as light as they look.
+    let file = png(1, 1, 16, 2, &[], &[0, 0, 0, 0xFF, 0xFF, 0, 0]);
+    let read = crate::decode_heights(&file).unwrap();
+    assert!((read.values[0] - 0.7152).abs() < 1e-3);
+}
+
+#[test]
+fn heights_come_from_any_picture_and_from_bare_numbers() {
+    let file = png(2, 1, 8, 0, &[], &[0, 0, 255]);
+    let read = crate::decode_heights(&file).unwrap();
+    assert_eq!(read.values.len(), 2);
+    assert!(read.values[0] == 0.0 && (read.values[1] - 1.0).abs() < 1e-6);
+    assert_eq!(read.step, 1.0 / 255.0);
+    let mut raw = vec![0_u8; 33 * 33 * 2];
+    raw[2..4].copy_from_slice(&0x8000_u16.to_le_bytes());
+    let read = crate::decode_heights(&raw).unwrap();
+    assert_eq!((read.width, read.height), (33, 33));
+    assert!((read.values[1] - 0.5).abs() < 1e-4);
+    // What is neither says so.
+    assert!(crate::decode_heights(&raw[..raw.len() - 2]).is_err());
+    assert!(crate::decode_heights(&[]).is_err());
+    assert!(crate::decode_heights(&file[..40]).is_err());
+}

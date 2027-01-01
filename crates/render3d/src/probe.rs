@@ -6,6 +6,7 @@
 //! one sharp table and the same blurred ones as [`crate::SkyLight`]. The processor works them out,
 //! so both renderers read the same.
 
+use crate::coat::Moves;
 use crate::light::{rig, Rig};
 use crate::model::Blend;
 use crate::orbit::face_camera;
@@ -417,7 +418,7 @@ fn look(scene: &Scene3d, which: &[usize]) -> Vec<Arc<ProbeLight>> {
                     light.shadows &= probe.shadows;
                 }
                 let rig = rig(&plain, 1.0);
-                let maps = Maps::new(&plain, &rig);
+                let maps = Maps::new(&plain, &Moves::of(&plain, |_| true), &rig);
                 (rig, maps)
             });
             let from = probe.world.transform_point(probe.origin);
@@ -699,7 +700,7 @@ fn own_of(probe: &Probe, when: When) -> u64 {
 fn content_of(scene: &Scene3d) -> u64 {
     let mut sum = Sum::new();
     for object in &scene.objects {
-        if object.skin.blend == Blend::Opaque {
+        if object.skin.blend == Blend::Opaque && !object.skin.passing {
             sum.object(object, scene.time);
             object.showing.hash(&mut sum.0);
         }

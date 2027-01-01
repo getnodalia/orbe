@@ -87,6 +87,8 @@ pub struct Skin {
     pub over: bool,
     /// Among see-through things, those with a higher one are drawn later, wherever they are.
     pub turn: i16,
+    /// It comes and goes with the camera, so what probes keep of the scene does not wait for it.
+    pub passing: bool,
 }
 
 impl Skin {

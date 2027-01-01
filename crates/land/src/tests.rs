@@ -190,3 +190,45 @@ fn a_node_says_how_large_and_how_fine_it_is() {
     assert_eq!(side(&t, h), SIDE);
     assert!(of(&t, h).is_bare());
 }
+
+#[test]
+fn a_picture_becomes_the_ground() {
+    // A slope that rises from left to right, with more dots than there are points.
+    let (wide, long) = (513, 257);
+    let values: Vec<f32> = (0..wide * long)
+        .map(|i| (i % wide) as f32 / (wide - 1) as f32)
+        .collect();
+    let mut land = Land::flat(64);
+    land.layers[5] = [9, 0, 0];
+    assert!(land.lay(&values, wide, 0.0, 50.0));
+    for z in [0, 20, 64] {
+        assert!(land.point(0, z) < 0.3 && land.point(64, z) > 49.7);
+        assert!((land.point(32, z) - 25.0).abs() < 1e-3);
+    }
+    // What was painted stays.
+    assert_eq!(land.layers()[5], [9, 0, 0]);
+    // Fewer dots than points are joined up.
+    let mut land = Land::flat(64);
+    assert!(land.lay(&[0.0, 1.0, 0.0, 1.0], 2, 0.0, 8.0));
+    assert!((land.point(16, 40) - 2.0).abs() < 1e-3);
+    assert!(!land.lay(&[], 0, 0.0, 8.0) && !land.lay(&[1.0], 1, 0.0, 8.0));
+    assert!(land.lay(&[f32::NAN; 4], 2, 0.0, 8.0) && land.point(3, 3) == 0.0);
+}
+
+#[test]
+fn a_picture_of_few_greys_leaves_no_terraces() {
+    let step = 1.0 / 255.0;
+    // A gentle slope: each grey covers about 8 points.
+    let values: Vec<f32> = (0..129 * 129)
+        .map(|i| ((i % 129) as f32 / 8.0).floor() * step)
+        .collect();
+    let mut land = Land::flat(128);
+    assert!(land.lay(&values, 129, step, 255.0));
+    let steepest = (1..128).map(|x| (land.point(x, 60) - land.point(x - 1, 60)).abs());
+    let steepest = steepest.fold(0.0, f32::max);
+    assert!(steepest < 0.5, "{steepest}");
+    for x in 0..=128 {
+        let was = (x as f32 / 8.0).floor();
+        assert!((land.point(x, 60) - was).abs() <= 0.501);
+    }
+}

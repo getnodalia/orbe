@@ -204,6 +204,7 @@ Brake	煞車
 Braking	減速
 Braking over life	隨生命減速
 Bringing the player: {} %	正在取得播放器：{} %
+Bushes	灌木
 Busy	忙碌
 Button Press	按鈕按下
 Button Release	按鈕放開
@@ -450,6 +451,7 @@ Fine	細
 Finer	較細
 Finest	最細
 Firmness	緊實度
+Firs	冷杉
 First frame	第一個影格
 Fit	適合
 Fit Height	適合高度
@@ -472,6 +474,7 @@ Floating	浮動
 Floats	浮動
 Floor hold	保持在地面上
 Floor {}	第 {} 層
+Flowers	花
 Focus	焦點
 Following	跟隨
 Following a path	沿路徑跟隨
@@ -495,6 +498,8 @@ Friction	摩擦
 From	從
 From -1 to 1 between two actions	兩個動作之間從 -1 到 1
 From 0 to 1 as x goes from one to the other, gently	x 從一個到另一個時，平緩地從 0 到 1
+From a picture…	從圖片匯入…
+From height	高度下限
 From inside	從內部
 From one to the other	從一個到另一個
 From the bone	起始骨骼
@@ -536,6 +541,7 @@ Goes to	前往
 Goes to…	轉到…
 Gone in	消失距離
 Gradient	漸層
+Grass	草
 Gravity	重力
 Green	綠色
 Grid	網格
@@ -610,6 +616,7 @@ Image tiling	影像並排
 Immediate	立即
 Imported {}	已匯入 {}
 In	內部
+In groups	成群
 In its container	在容器中
 In layers	所在圖層
 In other windows	在其他視窗中
@@ -674,6 +681,7 @@ Layer 2	圖層 2
 Layer 3	圖層 3
 Layers	圖層
 Layout	版面配置
+Lean	傾斜
 Leave the network game	離開連線遊戲
 Leaves a trail	留下拖尾
 Leaves in the wind	風中的樹葉
@@ -841,9 +849,11 @@ Offset	位移
 Offsets	偏移量
 OmniLight3D Cluster	OmniLight3D 叢集
 On	開
+On 100 m²	每 100 m²
 On Hover	滑鼠懸停時
 On contact	接觸時
 On its own	個別設定
+On layers	在圖層上
 On the floor	在地面上
 On those below	對下層動畫
 On top	疊加在上
@@ -874,6 +884,7 @@ Open Files	開啟檔案
 Open Folder	開啟資料夾
 Open the mixer	開啟混音器
 Opened {}	已開啟 {}
+Orbe cannot read that picture	Orbe 無法讀取該圖片
 Orbe scene	Orbe 場景
 Orbit (turns/s)	環繞（圈/秒）
 Order	順序
@@ -939,6 +950,8 @@ Place	位置
 Placed at	位於
 Placeholder	預留文字
 Plane	平面
+Plant	植物種類
+Plants	植物
 Play	播放
 Play a sound	播放聲音
 Play on start	啟動時播放
@@ -1084,6 +1097,7 @@ Scroll Zooms	捲動縮放
 Search	搜尋
 Search (Ctrl+F)	搜尋 (Ctrl+F)
 Search nodes	搜尋節點
+Second colour	第二種顏色
 Secondary Diagonal Resize	沿副對角線調整大小
 Seconds	秒
 Seconds since the game began	遊戲開始後經過的秒數
@@ -1142,6 +1156,7 @@ Skip parent	跳過父層
 Skipped lines	略過的行
 Sky Only	僅天空
 SliderJoint	SliderJoint
+Slope up to	坡度上限
 Slow at both ends	兩端緩和
 Slowly	慢
 Smart	智慧
@@ -1202,6 +1217,7 @@ Steps	步數
 Stereo	立體聲
 Stiffness	剛性
 Stirred air	擾動的空氣
+Stones	石頭
 Stop	停止
 Stop a sound, fading out	停止聲音並淡出
 Stop listening to it	停止監聽
@@ -1384,6 +1400,7 @@ Transparency	透明度
 Travel	行程
 Tread	輪胎寬度
 Treble	高音
+Trees	樹
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字
@@ -1419,6 +1436,7 @@ Untitled	未命名
 Untitled scene	未命名場景
 Up	向上
 Up to	範圍
+Up to height	高度上限
 Uppercase	大寫
 Upright	直立
 Upwards	縱向
@@ -1477,6 +1495,7 @@ When Visible	可見時
 When the node enters the game	節點進入遊戲時
 Where the node is	節點所在的位置
 Where the pointer is	指標所在位置
+Where they grow	生長的地方
 Whether a character stands on the floor	角色是否站在地面上
 Whether a sound is heard	聲音是否在播放
 Whether an action is held	動作是否按住

@@ -204,6 +204,7 @@ Brake	Brzda
 Braking	Brzdění
 Braking over life	Brzdění během života
 Bringing the player: {} %	Stahování přehrávače: {} %
+Bushes	Keře
 Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
@@ -450,6 +451,7 @@ Fine	Jemné
 Finer	Jemnější
 Finest	Nejjemnější
 Firmness	Pevnost
+Firs	Jedle
 First frame	První snímek
 Fit	Přizpůsobit
 Fit Height	Přizpůsobit výšce
@@ -472,6 +474,7 @@ Floating	Plovoucí
 Floats	Čísla s pohyblivou řádovou čárkou
 Floor hold	Držet na zemi
 Floor {}	Patro {}
+Flowers	Květiny
 Focus	Fokus
 Following	Následování
 Following a path	Následování cesty
@@ -495,6 +498,8 @@ Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
 From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 pozvolna, jak x jde od jednoho k druhému
+From a picture…	Z obrázku…
+From height	Od výšky
 From inside	Zevnitř
 From one to the other	Od jednoho k druhému
 From the bone	Od kosti
@@ -536,6 +541,7 @@ Goes to	Jde na
 Goes to…	Přejde do…
 Gone in	Zmizí za
 Gradient	Přechod
+Grass	Tráva
 Gravity	Gravitace
 Green	Zelená
 Grid	Mřížka
@@ -610,6 +616,7 @@ Image tiling	Opakování obrázku
 Immediate	Okamžité
 Imported {}	Importováno: {}
 In	Dovnitř
+In groups	Ve skupinách
 In its container	Ve svém kontejneru
 In layers	Ve vrstvách
 In other windows	V jiných oknech
@@ -674,6 +681,7 @@ Layer 2	Vrstva 2
 Layer 3	Vrstva 3
 Layers	Vrstvy
 Layout	Rozložení
+Lean	Naklonění
 Leave the network game	Opustit síťovou hru
 Leaves a trail	Zanechává stopu
 Leaves in the wind	Listí ve větru
@@ -841,9 +849,11 @@ Offset	Posun
 Offsets	Odsazení
 OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
+On 100 m²	Na 100 m²
 On Hover	Při přejetí myší
 On contact	Při dotyku
 On its own	Samostatně
+On layers	Na vrstvách
 On the floor	Na zemi
 On those below	Na ostatní
 On top	Navrch
@@ -874,6 +884,7 @@ Open Files	Otevřít soubory
 Open Folder	Otevřít složku
 Open the mixer	Otevřít mixér
 Opened {}	Otevřeno: {}
+Orbe cannot read that picture	Orbe tento obrázek nedokáže přečíst
 Orbe scene	Scéna Orbe
 Orbit (turns/s)	Oběh (otáčky/s)
 Order	Pořadí
@@ -939,6 +950,8 @@ Place	Místo
 Placed at	Umístěno v
 Placeholder	Zástupný text
 Plane	Rovina
+Plant	Rostlina
+Plants	Rostliny
 Play	Přehrát
 Play a sound	Přehrát zvuk
 Play on start	Přehrát při spuštění
@@ -1084,6 +1097,7 @@ Scroll Zooms	Posouvání kolečkem přibližuje
 Search	Hledat
 Search (Ctrl+F)	Hledat (Ctrl+F)
 Search nodes	Hledat uzly
+Second colour	Druhá barva
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds	Sekundy
 Seconds since the game began	Sekund od začátku hry
@@ -1142,6 +1156,7 @@ Skip parent	Přeskočit rodiče
 Skipped lines	Přeskočené řádky
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
+Slope up to	Svah do
 Slow at both ends	Na obou koncích pomalu
 Slowly	Pomalu
 Smart	Chytré
@@ -1202,6 +1217,7 @@ Steps	Kroky
 Stereo	Stereo
 Stiffness	Tuhost
 Stirred air	Zvířený vzduch
+Stones	Kameny
 Stop	Zastavit
 Stop a sound, fading out	Zastaví zvuk s dozněním
 Stop listening to it	Přestat poslouchat
@@ -1384,6 +1400,7 @@ Transparency	Průhlednost
 Travel	Zdvih
 Tread	Šířka pneu
 Treble	Výšky
+Trees	Stromy
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
@@ -1419,6 +1436,7 @@ Untitled	Bez názvu
 Untitled scene	Scéna bez názvu
 Up	Nahoru
 Up to	Až do
+Up to height	Do výšky
 Uppercase	Velká písmena
 Upright	Vzpřímené
 Upwards	Svisle
@@ -1477,6 +1495,7 @@ When Visible	Když je viditelné
 When the node enters the game	Když uzel vstoupí do hry
 Where the node is	Kde je uzel
 Where the pointer is	Kde je ukazatel
+Where they grow	Kde rostou
 Whether a character stands on the floor	Zda postava stojí na zemi
 Whether a sound is heard	Zda je zvuk slyšet
 Whether an action is held	Zda je akce držena

@@ -12,6 +12,7 @@ use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Sk
 use crate::probe::{self, Probe, MAX_PROBES};
 use crate::projector::Projector;
 use crate::reach;
+use crate::scatter;
 use crate::shape::{laid_out, Shape};
 use crate::soft;
 use crate::terrain;
@@ -154,6 +155,37 @@ impl Object {
             ))
         };
         [at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7)]
+    }
+
+    /// The box around all that the object may take, once its paint has moved it as far as it does
+    /// when that is known.
+    pub fn reached_corners(&self) -> [Vec3; 8] {
+        let corners = self.box_corners();
+        let coat = self.skin.coat.as_ref().filter(|c| c.moves());
+        let Some(by) = coat.map(|c| c.reach).filter(|r| *r > 0.0 && r.is_finite()) else {
+            return corners;
+        };
+        let all = corners.iter();
+        let (low, high) = all.fold((corners[0], corners[0]), |(low, high), p| {
+            (
+                Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z)),
+                Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z)),
+            )
+        });
+        let side = |bit: usize, i: usize, low: f32, high: f32| {
+            if i & bit == 0 {
+                low - by
+            } else {
+                high + by
+            }
+        };
+        std::array::from_fn(|i| {
+            Vec3::new(
+                side(1, i, low.x, high.x),
+                side(2, i, low.y, high.y),
+                side(4, i, low.z, high.z),
+            )
+        })
     }
 }
 
@@ -320,7 +352,7 @@ pub fn tall_of(tree: &SceneTree, h: Handle<Node>) -> Option<f32> {
 /// The order to draw the objects of a scene in: those that hide what is behind them as they come,
 /// and then the see-through ones, from the farthest to the nearest.
 pub fn drawing_order(scene: &Scene3d) -> Vec<usize> {
-    let (mut first, mut last) = (Vec::new(), Vec::new());
+    let (mut first, mut last, mut small) = (Vec::new(), Vec::new(), Vec::new());
     let eye = scene.camera.as_ref().map(|c| c.world);
     let ahead = eye.map_or(Vec3::Z, |w| w.transform_vector(-Vec3::Z));
     let from = eye.map_or(Vec3::ZERO, |w| w.transform_point(Vec3::ZERO));
@@ -329,10 +361,16 @@ pub fn drawing_order(scene: &Scene3d) -> Vec<usize> {
             let [low, .., high] = object.box_corners();
             let away = ((low + high) * 0.5 - from).dot(ahead);
             last.push(((object.skin.over, object.skin.turn), away, i));
+        } else if object.skin.passing {
+            let [low, .., high] = object.box_corners();
+            small.push((((low + high) * 0.5 - from).dot(ahead), i));
         } else {
             first.push(i);
         }
     }
+    // Plants hide each other and the ground, so the nearest go first and little is drawn in vain.
+    small.sort_by(|a, b| a.0.total_cmp(&b.0));
+    first.splice(0..0, small.into_iter().map(|(_, i)| i));
     last.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
     first.extend(last.into_iter().map(|(.., i)| i));
     first
@@ -388,7 +426,7 @@ pub(crate) fn layers(tree: &SceneTree, h: Handle<Node>, key: &str, usual: u32) -
 }
 
 /// Which lights and cameras take what a node draws into account.
-fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
+pub(crate) fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
     Showing {
         layers: layers(tree, h, "layers", 1),
         // Shadows are always of both sides, so 1 and 2 are the same.
@@ -403,7 +441,7 @@ fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
 }
 
 /// Fades objects by the `transparency` of their node: 0 as they are, 1 not seen at all.
-fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
+pub(crate) fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
     let left = 1.0
         - float(tree, h, "transparency")
             .unwrap_or(0.0)
@@ -1177,7 +1215,16 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
 /// [`build_scene3d`] for a scene whose meshes may be model files: a `mesh` naming a `.glb` or
 /// `.gltf` file draws every part of that model from `models`, with the model's own materials.
 /// A model that is not in `models` draws nothing.
+///
+/// What a `Scatter3D` sows depends on where it is seen from, so it is not there: see
+/// [`crate::prepare_with`].
 pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
+    read(tree, models).0
+}
+
+/// The scene, and what is scattered over its terrains.
+pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::Field>) {
+    let mut fields = Vec::new();
     let mut scene = Scene3d::default();
     let mut emitters = crate::particles::Emitters::default();
     let land = Land::default();
@@ -1217,6 +1264,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             }
             // A piece of a grid is drawn in its cells.
             grid::PIECE_KIND if grid::is_piece(tree, h) => {}
+            "MeshInstance3D" if orbe_land::is_seed(tree, h) => {}
+            orbe_land::SCATTER => fields.push(scatter::Field {
+                node: h,
+                world: parent,
+            }),
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
                 let drawn = drawn(tree, h, world, models, &land);
@@ -1363,7 +1415,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             stack.push((child, world));
         }
     }
-    scene
+    (scene, fields)
 }
 
 #[cfg(test)]

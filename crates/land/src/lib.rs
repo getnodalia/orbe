@@ -10,8 +10,10 @@
 
 mod code;
 mod shape;
+mod sow;
 
 pub use shape::{Form, Stroke, Tool};
+pub use sow::{is_seed, seeds, sown_on, Plant, Scatter, Sown, DENSEST, SCATTER};
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec3;

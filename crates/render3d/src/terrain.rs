@@ -2,9 +2,10 @@
 //! Terrains (`Terrain3D`): the ground [`orbe_land`] keeps, in squares of triangles that are only
 //! made again when they change, with the paint that mixes its layers over it.
 
+use crate::kept::Kept;
 use crate::mesh::Mesh;
 use crate::model::{Model3d, Models, Skin};
-use crate::scene::{color, float, named, Material, Object, Showing};
+use crate::scene::{color, float, named, Camera3d, Material, Object, Scene3d, Showing};
 use orbe_core::Handle;
 use orbe_land::{Land, LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
@@ -18,9 +19,20 @@ pub(crate) use orbe_land::KIND;
 
 /// Cells along each side of a square that is drawn on its own.
 const SQUARE: usize = 32;
-/// Most squares and pictures of layers kept made: those of a few of the finest terrains.
-const MOST_SQUARES: usize = 2048;
+/// How many cells may go together where that is not seen.
+const COARSER: [usize; 4] = [2, 4, 8, 16];
+/// The dots of a picture from top to bottom that a terrain is made to look right in.
+const DOTS: f32 = 1000.0;
+/// How much the way the ground faces may turn without anyone seeing it in its light.
+const TURNED: f32 = 0.03;
+/// How many dots a cell may take where its ground is rough.
+const SMALL: f32 = 8.0;
+/// Most points of all the squares that are kept, those of a few of the finest terrains; and most
+/// pictures of layers and terrains.
+const MOST_POINTS: usize = 2_000_000;
+const MOST_ROUGH: usize = 4096;
 const MOST_PICTURES: usize = 8;
+const MOST_LANDS: usize = 8;
 
 /// The paint of a terrain that has none of its own.
 const GROUND: &str = include_str!("ground.paint");
@@ -36,92 +48,321 @@ pub const GROUNDS: [(Color, f32); LAYERS] = [
 /// How steep the ground is, in degrees, where its last layer begins to show by itself.
 pub const ROCKY: f32 = 40.0;
 
-/// What has been made, by what it was made from.
-struct Made<T> {
-    kept: Mutex<Vec<(u64, Arc<T>)>>,
-    most: usize,
+static SQUARES: Mutex<Kept<Mesh>> =
+    Mutex::new(Kept::new(|mesh| mesh.positions().len(), MOST_POINTS));
+static ROUGH: Mutex<Kept<Rough>> = Mutex::new(Kept::new(|_| 1, MOST_ROUGH));
+static PICTURES: Mutex<Kept<Texture>> = Mutex::new(Kept::new(|_| 1, MOST_PICTURES));
+
+/// What goes with `key` in `all`, made with `make` unless it was before.
+fn known<T>(all: &Mutex<Kept<T>>, key: u64, make: impl FnOnce() -> Option<T>) -> Option<Arc<T>> {
+    let mut all = all.lock().unwrap_or_else(PoisonError::into_inner);
+    all.get(key, make)
 }
 
-impl<T> Made<T> {
-    const fn new(most: usize) -> Made<T> {
-        Made {
-            kept: Mutex::new(Vec::new()),
-            most,
-        }
-    }
+/// Numbers that change when a square or the layers of a terrain do.
+struct Prints {
+    squares: Vec<u64>,
+    layers: u64,
+}
 
-    /// What goes with `key`, made with `make` unless it was before.
-    fn get(&self, key: u64, make: impl FnOnce() -> Option<T>) -> Option<Arc<T>> {
-        let mut kept = self.kept.lock().unwrap_or_else(PoisonError::into_inner);
-        match kept.binary_search_by_key(&key, |(k, _)| *k) {
-            Ok(at) => kept.get(at).map(|(_, made)| Arc::clone(made)),
-            Err(at) => {
-                let made = Arc::new(make()?);
-                let at = if kept.len() >= self.most {
-                    kept.clear();
-                    0
-                } else {
-                    at
-                };
-                kept.insert(at, (key, Arc::clone(&made)));
-                Some(made)
+/// The [`Prints`] of `land`, for cells of `step` metres.
+fn prints(land: &Arc<Land>, step: f32) -> Arc<Prints> {
+    type Known = Vec<(Arc<Land>, u32, Arc<Prints>)>;
+    static KNOWN: Mutex<Known> = Mutex::new(Vec::new());
+    let mut all = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
+    let same =
+        |(l, s, _): &&(Arc<Land>, u32, Arc<Prints>)| Arc::ptr_eq(l, land) && *s == step.to_bits();
+    if let Some((_, _, found)) = all.iter().find(same) {
+        return Arc::clone(found);
+    }
+    let squares = starts(land).map(|(x0, z0)| {
+        let mut hasher = DefaultHasher::new();
+        (land.cells(), step.to_bits(), x0, z0).hash(&mut hasher);
+        // The points around it say how its edges face the light.
+        for z in z0 as isize - 1..=(z0 + SQUARE) as isize + 1 {
+            for x in x0 as isize - 1..=(x0 + SQUARE) as isize + 1 {
+                land.point(x, z).to_bits().hash(&mut hasher);
             }
         }
-    }
-}
-
-static SQUARES: Made<Mesh> = Made::new(MOST_SQUARES);
-static PICTURES: Made<Texture> = Made::new(MOST_PICTURES);
-
-/// The square of a terrain that starts at the cell `(x0, z0)`.
-fn square(land: &Land, side: f32, x0: usize, z0: usize) -> Option<Arc<Mesh>> {
-    let cells = land.cells();
-    let (x1, z1) = ((x0 + SQUARE).min(cells), (z0 + SQUARE).min(cells));
+        hasher.finish()
+    });
     let mut hasher = DefaultHasher::new();
-    (cells, side.to_bits(), x0, z0).hash(&mut hasher);
-    // The points around it say how its edges face the light.
-    for z in z0 as isize - 1..=z1 as isize + 1 {
-        for x in x0 as isize - 1..=x1 as isize + 1 {
-            land.point(x, z).to_bits().hash(&mut hasher);
+    (land.cells(), land.layers()).hash(&mut hasher);
+    let made = Arc::new(Prints {
+        squares: squares.collect(),
+        layers: hasher.finish(),
+    });
+    if all.len() >= MOST_LANDS {
+        all.remove(0);
+    }
+    all.push((Arc::clone(land), step.to_bits(), Arc::clone(&made)));
+    made
+}
+
+/// The first cell of each square of `land`, a row along x after another along z.
+fn starts(land: &Land) -> impl Iterator<Item = (usize, usize)> {
+    let cells = land.cells();
+    let firsts = move || (0..cells).step_by(SQUARE);
+    firsts().flat_map(move |z| firsts().map(move |x| (x, z)))
+}
+
+/// A square of a terrain that is drawn on its own.
+struct Square<'a> {
+    land: &'a Land,
+    /// How long a cell is, in metres.
+    step: f32,
+    /// Its first cell.
+    x0: usize,
+    z0: usize,
+    /// What it is known by.
+    print: u64,
+}
+
+/// How many cells go together in a square, and in those to its left, its right, before it and
+/// behind it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct Coarse {
+    own: usize,
+    around: [usize; 4],
+}
+
+impl Coarse {
+    /// Every cell by itself.
+    const FINE: Coarse = Coarse {
+        own: 1,
+        around: [1; 4],
+    };
+}
+
+/// The point among those `coarse` steps apart that is nearest to `at`, along a side of a square:
+/// the one towards its nearer end when two are, so no triangle of a corner stands upright.
+fn nearest(at: usize, coarse: usize) -> usize {
+    let half = if at * 2 > SQUARE {
+        coarse / 2
+    } else {
+        (coarse - 1) / 2
+    };
+    (at + half) / coarse * coarse
+}
+
+impl Square<'_> {
+    /// The cells it has along x and along z: fewer at the end of a terrain of an odd size.
+    fn size(&self) -> (usize, usize) {
+        let left = |from: usize| (self.land.cells() - from).min(SQUARE);
+        (left(self.x0), left(self.z0))
+    }
+
+    /// The place of a point, in cells from its first.
+    fn place(&self, x: usize, z: usize) -> Vec3 {
+        let half = self.land.cells() as f32 * self.step * 0.5;
+        let (x, z) = (self.x0 + x, self.z0 + z);
+        Vec3::new(
+            x as f32 * self.step - half,
+            self.land.point(x as isize, z as isize),
+            z as f32 * self.step - half,
+        )
+    }
+
+    fn normal(&self, x: usize, z: usize) -> Vec3 {
+        self.land.normal(self.x0 + x, self.z0 + z, self.step)
+    }
+
+    /// Its triangles. The points of an edge go to those the coarser square beyond it has, so there
+    /// is never a gap between the two.
+    fn mesh(&self, coarse: Coarse) -> Option<Arc<Mesh>> {
+        let own = coarse.own;
+        let coarse = Coarse {
+            own,
+            around: coarse.around.map(|other| other.max(own)),
+        };
+        let mut hasher = DefaultHasher::new();
+        (self.print, coarse).hash(&mut hasher);
+        known(&SQUARES, hasher.finish(), || {
+            let (wide, long) = self.size();
+            let [left, right, before, behind] = coarse.around;
+            let (across, down) = (wide / own + 1, long / own + 1);
+            let points = across * down;
+            let (mut places, mut normals) =
+                (Vec::with_capacity(points), Vec::with_capacity(points));
+            let mut uvs = Vec::with_capacity(points);
+            let uv = |v: usize| (v as f32 + 0.5) / (self.land.cells() + 1) as f32;
+            for z in (0..=long).step_by(own) {
+                for x in (0..=wide).step_by(own) {
+                    let z = match x {
+                        0 => nearest(z, left),
+                        x if x == wide => nearest(z, right),
+                        _ => z,
+                    };
+                    let x = match z {
+                        0 => nearest(x, before),
+                        z if z == long => nearest(x, behind),
+                        _ => x,
+                    };
+                    places.push(self.place(x, z));
+                    normals.push(self.normal(x, z));
+                    uvs.push([uv(self.x0 + x), uv(self.z0 + z)]);
+                }
+            }
+            let mut corners = Vec::with_capacity((across - 1) * (down - 1) * 6);
+            let at = |i: usize| places.get(i).copied();
+            for z in 0..down - 1 {
+                for x in 0..across - 1 {
+                    let a = z * across + x;
+                    let (b, c) = (a + 1, a + across);
+                    for [a, b, c] in [[a, c, b], [b, c, c + 1]] {
+                        // Those with two corners in one place are nothing.
+                        if at(a) != at(b) && at(b) != at(c) && at(c) != at(a) {
+                            corners.extend([a as u32, b as u32, c as u32]);
+                        }
+                    }
+                }
+            }
+            Mesh::new(places, normals, corners)
+                .and_then(|m| m.with_uvs(uvs))
+                .ok()
+        })
+    }
+
+    /// How much is lost when its cells go together.
+    fn rough(&self) -> Option<Arc<Rough>> {
+        known(&ROUGH, self.print, || {
+            let (wide, long) = self.size();
+            let (mut low, mut high) = (f32::MAX, f32::MIN);
+            let mut lost = [(0.0_f32, 0.0_f32); COARSER.len()];
+            for z in 0..=long {
+                for x in 0..=wide {
+                    let (place, normal) = (self.place(x, z), self.normal(x, z));
+                    (low, high) = (low.min(place.y), high.max(place.y));
+                    for (own, lost) in COARSER.into_iter().zip(&mut lost) {
+                        let (y, faces) = self.without(x, z, own);
+                        lost.0 += (place.y - y) * (place.y - y);
+                        lost.1 += (normal - faces).dot(normal - faces);
+                    }
+                }
+            }
+            let many = ((wide + 1) * (long + 1)) as f32;
+            let lost = lost.map(|(deep, turned)| ((deep / many).sqrt(), (turned / many).sqrt()));
+            Some(Rough { low, high, lost })
+        })
+    }
+
+    /// The height and the way a point faces when only one of each `own` is there.
+    fn without(&self, x: usize, z: usize, own: usize) -> (f32, Vec3) {
+        let (wide, long) = self.size();
+        let first = |v: usize, most: usize| (v / own * own).min(most.saturating_sub(own));
+        let (x0, z0) = (first(x, wide), first(z, long));
+        let (fx, fz) = ((x - x0) as f32 / own as f32, (z - z0) as f32 / own as f32);
+        let at = |x: usize, z: usize| (self.place(x, z).y, self.normal(x, z));
+        let (b, c) = (at(x0 + own, z0), at(x0, z0 + own));
+        // The corner that is alone, and how far it is from the other two.
+        let ((y, n), [(by, bn), (cy, cn)], fx, fz) = if fx + fz <= 1.0 {
+            (at(x0, z0), [b, c], fx, fz)
+        } else {
+            (at(x0 + own, z0 + own), [c, b], 1.0 - fx, 1.0 - fz)
+        };
+        (
+            y + (by - y) * fx + (cy - y) * fz,
+            n + (bn - n) * fx + (cn - n) * fz,
+        )
+    }
+}
+
+/// How much a square loses for each of [`COARSER`], in the middle of its points: how far its ground
+/// goes, in metres, and how much the way it faces turns.
+struct Rough {
+    low: f32,
+    high: f32,
+    lost: [(f32, f32); COARSER.len()],
+}
+
+/// Draws the terrains of `scene` with fewer triangles where no one could tell from its camera.
+pub(crate) fn thin(tree: &SceneTree, scene: &mut Scene3d) {
+    let Some(camera) = scene.camera else { return };
+    for drawn in scene.objects.chunk_by_mut(|a, b| a.source == b.source) {
+        let Some(h) = drawn.first().and_then(|o| o.source) else {
+            continue;
+        };
+        if tree.node(h).is_some_and(|n| n.kind() == KIND) {
+            thin_one(tree, h, &camera, drawn);
         }
     }
-    SQUARES.get(hasher.finish(), || {
-        let step = side / cells as f32;
-        let across = x1 - x0 + 1;
-        let points = across * (z1 - z0 + 1);
-        let (mut places, mut normals) = (Vec::with_capacity(points), Vec::with_capacity(points));
-        let mut uvs = Vec::with_capacity(points);
-        let uv = |v: usize| (v as f32 + 0.5) / (cells + 1) as f32;
-        for z in z0..=z1 {
-            for x in x0..=x1 {
-                places.push(Vec3::new(
-                    x as f32 * step - side * 0.5,
-                    land.point(x as isize, z as isize),
-                    z as f32 * step - side * 0.5,
-                ));
-                normals.push(land.normal(x, z, step));
-                uvs.push([uv(x), uv(z)]);
-            }
+}
+
+fn thin_one(tree: &SceneTree, h: Handle<Node>, camera: &Camera3d, drawn: &mut [Object]) {
+    let Some(world) = drawn.first().map(|o| o.world) else {
+        return;
+    };
+    let Some(back) = world.inverse() else { return };
+    let land = orbe_land::of(tree, h);
+    let across = land.cells() / SQUARE;
+    // Those of another size have no whole squares to put together.
+    if across * SQUARE != land.cells() || drawn.len() != across * across {
+        return;
+    }
+    let step = orbe_land::side(tree, h) / land.cells() as f32;
+    let prints = prints(&land, step);
+    let eye = back.transform_point(camera.stand());
+    // How many metres of ground a dot of the picture covers, `away` metres from it.
+    let dot = |away: f32| match camera.tall {
+        Some(tall) => back.transform_vector(Vec3::Y * tall).length() / DOTS,
+        None => away * camera.fov_y / DOTS,
+    };
+    let squares: Vec<Square> = starts(&land)
+        .zip(&prints.squares)
+        .map(|((x0, z0), print)| Square {
+            land: &land,
+            step,
+            x0,
+            z0,
+            print: *print,
+        })
+        .collect();
+    let chosen: Vec<usize> = squares
+        .iter()
+        .map(|square| {
+            let Some(rough) = square.rough() else {
+                return 1;
+            };
+            let (a, b) = (square.place(0, 0), square.place(SQUARE, SQUARE));
+            let out = |v: f32, low: f32, high: f32| (low - v).max(v - high).max(0.0);
+            let away = Vec3::new(
+                out(eye.x, a.x, b.x),
+                out(eye.y, rough.low, rough.high),
+                out(eye.z, a.z, b.z),
+            );
+            let dot = dot(away.length());
+            let fits = |(own, (deep, turned)): &(usize, (f32, f32))| {
+                let small = *own as f32 * step <= dot * SMALL && *deep <= dot * 2.0;
+                small || (*turned <= TURNED && *deep <= dot)
+            };
+            let all = COARSER.into_iter().zip(rough.lost);
+            all.take_while(fits).last().map_or(1, |(own, _)| own)
+        })
+        .collect();
+    for (i, (object, square)) in drawn.iter_mut().zip(&squares).enumerate() {
+        let (x, z) = (i % across, i / across);
+        let at = |there: bool, i: usize| match there {
+            true => chosen.get(i).copied().unwrap_or(1),
+            false => 1,
+        };
+        let coarse = Coarse {
+            own: at(true, i),
+            around: [
+                at(x > 0, i.wrapping_sub(1)),
+                at(x + 1 < across, i + 1),
+                at(z > 0, i.wrapping_sub(across)),
+                at(z + 1 < across, i + across),
+            ],
+        };
+        if let Some(mesh) = square.mesh(coarse) {
+            object.mesh = mesh;
         }
-        let mut corners = Vec::with_capacity((x1 - x0) * (z1 - z0) * 6);
-        for z in 0..z1 - z0 {
-            for x in 0..x1 - x0 {
-                let a = (z * across + x) as u32;
-                let (b, c) = (a + 1, a + across as u32);
-                corners.extend([a, c, b, b, c, c + 1]);
-            }
-        }
-        Mesh::new(places, normals, corners)
-            .and_then(|m| m.with_uvs(uvs))
-            .ok()
-    })
+    }
 }
 
 /// How much there is of each layer, as a picture with a dot for each point.
-fn layers(land: &Land) -> Option<Arc<Texture>> {
-    let mut hasher = DefaultHasher::new();
-    (land.cells(), land.layers()).hash(&mut hasher);
-    PICTURES.get(hasher.finish(), || {
+fn layers(land: &Land, print: u64) -> Option<Arc<Texture>> {
+    known(&PICTURES, print, || {
         let across = land.cells() as u32 + 1;
         let bytes: Vec<u8> = land
             .layers()
@@ -172,6 +413,7 @@ fn ground(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Arc<Coat
         values,
         pictures,
         left: 1.0,
+        reach: 0.0,
     }))
 }
 
@@ -188,16 +430,26 @@ pub(crate) fn objects(
     world: Mat4,
     models: &Models,
 ) -> Vec<Object> {
-    let (land, side) = (orbe_land::of(tree, h), orbe_land::side(tree, h));
+    let land = orbe_land::of(tree, h);
+    let step = orbe_land::side(tree, h) / land.cells() as f32;
+    let prints = prints(&land, step);
     let skin = Skin {
-        texture: layers(&land),
+        texture: layers(&land, prints.layers),
         coat: ground(tree, h, models),
         ..Skin::default()
     };
-    let starts = || (0..land.cells()).step_by(SQUARE);
-    starts()
-        .flat_map(|z| starts().map(move |x| (x, z)))
-        .filter_map(|(x, z)| square(&land, side, x, z))
+    starts(&land)
+        .zip(&prints.squares)
+        .filter_map(|((x0, z0), print)| {
+            let square = Square {
+                land: &land,
+                step,
+                x0,
+                z0,
+                print: *print,
+            };
+            square.mesh(Coarse::FINE)
+        })
         .map(|mesh| Object {
             mesh,
             world,
@@ -284,6 +536,83 @@ mod tests {
         for [a, b, c] in triangles(&t, h) {
             assert!((b - a).cross(c - a).y > 0.0);
         }
+    }
+
+    /// The triangles of `drawn`, each with the points of its corners.
+    fn corners(drawn: &[Object]) -> Vec<[Vec3; 3]> {
+        let each = drawn.iter().flat_map(|o| {
+            let at = o.mesh.positions();
+            let all = o.mesh.indices().as_chunks::<3>().0;
+            all.iter().map(|t| t.map(|i| at[i as usize]))
+        });
+        each.collect()
+    }
+
+    #[test]
+    fn far_ground_has_fewer_triangles_and_no_gaps() {
+        let (mut t, h) = scene(Some(Land::made(
+            Form::Mountains,
+            256,
+            1024.0,
+            200.0,
+            1.0,
+            4,
+        )));
+        t.set_property(h, "side", Variant::Float(1024.0)).unwrap();
+        t.set_property(h, "detail", Variant::Int(256)).unwrap();
+        let root = t.root();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        let mut counts = Vec::new();
+        for away in [0.0, 700.0, 4000.0, 60_000.0] {
+            let place = Vec3::new(-400.0, 220.0, 400.0 + away);
+            t.set_property(eye, "position", Variant::Vec3(place))
+                .unwrap();
+            let drawn = crate::prepare(&t, &crate::Orbit::default(), false).objects;
+            assert_eq!(drawn.len(), 64);
+            let all = corners(&drawn);
+            counts.push(all.len());
+            // It covers all of its ground once, and always faces up.
+            let mut covered = 0.0;
+            let mut edges = std::collections::HashMap::new();
+            for [a, b, c] in &all {
+                let up = (*b - *a).cross(*c - *a).y;
+                assert!(up > 0.0, "{away} {a:?} {b:?} {c:?}");
+                covered += f64::from(up) * 0.5;
+                for (from, to) in [(a, b), (b, c), (c, a)] {
+                    let key = |p: &Vec3| [p.x, p.y, p.z].map(f32::to_bits);
+                    *edges.entry((key(from), key(to))).or_insert(0) += 1;
+                }
+            }
+            assert!((covered - 1024.0 * 1024.0).abs() < 1.0, "{covered}");
+            // Each side of a triangle is that of another, but those at the end of the terrain.
+            for ((from, to), many) in &edges {
+                let ends = |i: usize| {
+                    let [a, b] = [from[i], to[i]].map(f32::from_bits);
+                    a == b && a.abs() == 512.0
+                };
+                assert_eq!(*many, 1);
+                assert!(edges.contains_key(&(*to, *from)) || ends(0) || ends(2));
+            }
+        }
+        assert!(counts.windows(2).all(|w| w[0] > w[1]), "{counts:?}");
+        assert!(counts[0] < 256 * 256 * 2 && counts[3] < 2000, "{counts:?}");
+    }
+
+    #[test]
+    fn what_is_seen_up_close_keeps_its_points() {
+        let (mut t, _) = scene(Some(Land::made(Form::Mountains, 128, 128.0, 40.0, 1.0, 4)));
+        let root = t.root();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        let place = Variant::Vec3(Vec3::new(-50.0, 30.0, -50.0));
+        t.set_property(eye, "position", place).unwrap();
+        let drawn = crate::prepare(&t, &crate::Orbit::default(), false).objects;
+        assert_eq!(drawn[0].mesh.indices().len(), SQUARE * SQUARE * 6);
+        // Flat ground needs no more than a few, however near.
+        let (mut t, _) = scene(None);
+        let root = t.root();
+        t.add_child(root, "Eye", "Camera3D").unwrap();
+        let drawn = crate::prepare(&t, &crate::Orbit::default(), false).objects;
+        assert_eq!(corners(&drawn).len(), 16 * 2 * 2 * 2);
     }
 
     #[test]

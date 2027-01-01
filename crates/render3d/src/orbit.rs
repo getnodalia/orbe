@@ -2,7 +2,8 @@
 //! A camera that orbits a point and the scene drawn through it: what the editor looks at a 3D
 //! scene with, and what a game falls back to when its scene has no camera of its own.
 
-use crate::{build_scene3d_with, by_distance, Camera3d, Light, Models, Scene3d};
+use crate::scatter::{grow, Seen};
+use crate::{by_distance, Camera3d, Light, Models, Scene3d};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::SceneTree;
 
@@ -325,7 +326,7 @@ pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
 
 /// [`prepare`] with the model files the scene's meshes name.
 pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool) -> Scene3d {
-    let mut scene = build_scene3d_with(tree, models);
+    let (mut scene, fields) = crate::scene::read(tree, models);
     if scene.lights.is_empty() {
         let direction = Vec3::new(-0.4, -1.0, -0.6).normalized().unwrap_or(Vec3::Y);
         scene.lights.push(Light::directional(
@@ -336,6 +337,20 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
     }
     if free || scene.camera.is_none() {
         scene.camera = Some(orbit.camera());
+    }
+    crate::terrain::thin(tree, &mut scene);
+    if let Some(eye) = scene
+        .camera
+        .map(|c| c.stand())
+        .filter(|_| !fields.is_empty())
+    {
+        // Whoever edits a scene looks at it from afar, and wants the plants where they look.
+        let around = [eye, if free { orbit.target() } else { eye }];
+        let seen = Seen {
+            eye,
+            around: &around,
+        };
+        grow(tree, models, &fields, &seen, &mut scene);
     }
     by_distance(tree, &mut scene);
     if let Some(camera) = scene.camera {

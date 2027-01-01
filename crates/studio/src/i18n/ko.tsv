@@ -204,6 +204,7 @@ Brake	브레이크
 Braking	감속
 Braking over life	수명 동안의 감속
 Bringing the player: {} %	플레이어 가져오는 중: {} %
+Bushes	덤불
 Busy	바쁨
 Button Press	버튼 누름
 Button Release	버튼 놓음
@@ -450,6 +451,7 @@ Fine	세밀
 Finer	더 세밀
 Finest	가장 세밀
 Firmness	탄탄함
+Firs	전나무
 First frame	첫 프레임
 Fit	맞춤
 Fit Height	높이 맞춤
@@ -472,6 +474,7 @@ Floating	떠 있음
 Floats	떠다님
 Floor hold	바닥에서 유지
 Floor {}	{}층
+Flowers	꽃
 Focus	포커스
 Following	따라가는 중
 Following a path	경로를 따라가기
@@ -495,6 +498,8 @@ Friction	마찰
 From	시작
 From -1 to 1 between two actions	두 동작 사이 -1에서 1까지
 From 0 to 1 as x goes from one to the other, gently	x가 하나에서 다른 하나로 갈 때 0에서 1로 부드럽게
+From a picture…	그림에서…
+From height	높이부터
 From inside	안쪽부터
 From one to the other	하나에서 다른 하나로
 From the bone	시작 뼈
@@ -536,6 +541,7 @@ Goes to	목표
 Goes to…	다음으로…
 Gone in	사라지는 거리
 Gradient	그라데이션
+Grass	풀
 Gravity	중력
 Green	녹색
 Grid	격자
@@ -610,6 +616,7 @@ Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴
+In groups	무리 짓기
 In its container	컨테이너 안에서
 In layers	속한 레이어
 In other windows	다른 창에서는
@@ -674,6 +681,7 @@ Layer 2	레이어 2
 Layer 3	레이어 3
 Layers	레이어
 Layout	레이아웃
+Lean	기울기
 Leave the network game	네트워크 게임 나가기
 Leaves a trail	궤적 남기기
 Leaves in the wind	바람에 날리는 잎
@@ -841,9 +849,11 @@ Offset	오프셋
 Offsets	오프셋
 OmniLight3D Cluster	OmniLight3D 클러스터
 On	켬
+On 100 m²	100 m²당
 On Hover	마우스 올렸을 때
 On contact	접촉 시
 On its own	개별 설정
+On layers	자라는 레이어
 On the floor	바닥 위
 On those below	아래 동작에 대해
 On top	위에 겹치기
@@ -874,6 +884,7 @@ Open Files	파일 열기
 Open Folder	폴더 열기
 Open the mixer	믹서 열기
 Opened {}	{} 열림
+Orbe cannot read that picture	Orbe가 이 그림을 읽을 수 없습니다
 Orbe scene	Orbe 씬
 Orbit (turns/s)	궤도 (회전/초)
 Order	순서
@@ -939,6 +950,8 @@ Place	위치
 Placed at	위치
 Placeholder	안내 텍스트
 Plane	평면
+Plant	식물 종류
+Plants	식물
 Play	재생
 Play a sound	소리 재생
 Play on start	시작 시 재생
@@ -1084,6 +1097,7 @@ Scroll Zooms	스크롤은 확대/축소
 Search	검색
 Search (Ctrl+F)	검색 (Ctrl+F)
 Search nodes	노드 검색
+Second colour	두 번째 색
 Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds	초
 Seconds since the game began	게임 시작 후 경과 초
@@ -1142,6 +1156,7 @@ Skip parent	부모 건너뛰기
 Skipped lines	건너뛴 줄
 Sky Only	하늘만
 SliderJoint	SliderJoint
+Slope up to	경사 한도
 Slow at both ends	양 끝에서 느리게
 Slowly	천천히
 Smart	스마트
@@ -1202,6 +1217,7 @@ Steps	단계
 Stereo	스테레오
 Stiffness	강성
 Stirred air	흐트러진 공기
+Stones	돌
 Stop	정지
 Stop a sound, fading out	소리를 서서히 끄기
 Stop listening to it	듣기 중지
@@ -1384,6 +1400,7 @@ Transparency	투명도
 Travel	이동 거리
 Tread	타이어 폭
 Treble	고음
+Trees	나무
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
@@ -1419,6 +1436,7 @@ Untitled	제목 없음
 Untitled scene	제목 없는 씬
 Up	위로
 Up to	최대 거리
+Up to height	높이까지
 Uppercase	대문자
 Upright	똑바로
 Upwards	세로
@@ -1477,6 +1495,7 @@ When Visible	보일 때
 When the node enters the game	노드가 게임에 들어올 때
 Where the node is	노드의 위치
 Where the pointer is	포인터가 있는 곳
+Where they grow	자라는 곳
 Whether a character stands on the floor	캐릭터가 바닥에 서 있는지 여부
 Whether a sound is heard	소리가 들리는지
 Whether an action is held	동작이 눌려 있는지 여부

@@ -204,6 +204,7 @@ Brake	Jarru
 Braking	Jarrutus
 Braking over life	Jarrutus eliniän aikana
 Bringing the player: {} %	Haetaan soitinta: {} %
+Bushes	Pensaat
 Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
@@ -450,6 +451,7 @@ Fine	Hieno
 Finer	Hienompi
 Finest	Hienoin
 Firmness	Lujuus
+Firs	Kuuset
 First frame	Ensimmäinen kehys
 Fit	Sovita
 Fit Height	Sovita korkeuteen
@@ -472,6 +474,7 @@ Floating	Kelluva
 Floats	Liukuluvut
 Floor hold	Pitäminen maassa
 Floor {}	Kerros {}
+Flowers	Kukat
 Focus	Kohdistus
 Following	Seuraaminen
 Following a path	Polun seuraaminen
@@ -495,6 +498,8 @@ Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
 From 0 to 1 as x goes from one to the other, gently	Pehmeästi 0:sta 1:een, kun x kulkee toisesta toiseen
+From a picture…	Kuvasta…
+From height	Korkeudesta
 From inside	Sisältä
 From one to the other	Toisesta toiseen
 From the bone	Luusta alkaen
@@ -536,6 +541,7 @@ Goes to	Menee kohti
 Goes to…	Siirtyy tilaan…
 Gone in	Poissa matkalla
 Gradient	Liukuväri
+Grass	Ruoho
 Gravity	Painovoima
 Green	Vihreä
 Grid	Ruudukko
@@ -610,6 +616,7 @@ Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään
+In groups	Ryhmissä
 In its container	Säiliössään
 In layers	Tasoilla
 In other windows	Muissa ikkunoissa
@@ -674,6 +681,7 @@ Layer 2	Kerros 2
 Layer 3	Kerros 3
 Layers	Tasot
 Layout	Asettelu
+Lean	Kallistus
 Leave the network game	Poistu verkkopelistä
 Leaves a trail	Jättää vanan
 Leaves in the wind	Lehdet tuulessa
@@ -841,9 +849,11 @@ Offset	Siirtymä
 Offsets	Siirtymät
 OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
+On 100 m²	100 m²:llä
 On Hover	Osoittaessa
 On contact	Kosketuksessa
 On its own	Itsenäisesti
+On layers	Kerroksilla
 On the floor	Maassa
 On those below	Alempien päällä
 On top	Päällä
@@ -874,6 +884,7 @@ Open Files	Avaa tiedostot
 Open Folder	Avaa kansio
 Open the mixer	Avaa mikseri
 Opened {}	Avattu: {}
+Orbe cannot read that picture	Orbe ei voi lukea tätä kuvaa
 Orbe scene	Orbe-kohtaus
 Orbit (turns/s)	Kiertorata (kierrosta/s)
 Order	Järjestys
@@ -939,6 +950,8 @@ Place	Paikka
 Placed at	Sijainti
 Placeholder	Paikkateksti
 Plane	Taso
+Plant	Kasvi
+Plants	Kasvit
 Play	Toista
 Play a sound	Toista ääni
 Play on start	Toista käynnistyessä
@@ -1084,6 +1097,7 @@ Scroll Zooms	Vieritys zoomaa
 Search	Haku
 Search (Ctrl+F)	Haku (Ctrl+F)
 Search nodes	Hae solmuja
+Second colour	Toinen väri
 Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds	Sekunnit
 Seconds since the game began	Sekuntia pelin alusta
@@ -1142,6 +1156,7 @@ Skip parent	Ohita vanhempi
 Skipped lines	Ohitetut rivit
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
+Slope up to	Rinne enintään
 Slow at both ends	Hidas molemmissa päissä
 Slowly	Hitaasti
 Smart	Älykäs
@@ -1202,6 +1217,7 @@ Steps	Askeleet
 Stereo	Stereo
 Stiffness	Jäykkyys
 Stirred air	Levoton ilma
+Stones	Kivet
 Stop	Pysäytä
 Stop a sound, fading out	Lopettaa äänen häivyttäen ulos
 Stop listening to it	Lopeta sen kuuntelu
@@ -1384,6 +1400,7 @@ Transparency	Läpinäkyvyys
 Travel	Liikevara
 Tread	Renkaan leveys
 Treble	Diskantti
+Trees	Puut
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
@@ -1419,6 +1436,7 @@ Untitled	Nimetön
 Untitled scene	Nimetön kohtaus
 Up	Ylös
 Up to	Enintään
+Up to height	Korkeuteen
 Uppercase	Isot kirjaimet
 Upright	Pystysuora
 Upwards	Pystysuunta
@@ -1477,6 +1495,7 @@ When Visible	Kun näkyvissä
 When the node enters the game	Kun solmu tulee peliin
 Where the node is	Missä solmu on
 Where the pointer is	Missä osoitin on
+Where they grow	Missä ne kasvavat
 Whether a character stands on the floor	Seisooko hahmo maassa
 Whether a sound is heard	Kuuluuko ääni
 Whether an action is held	Onko toiminto pidettynä

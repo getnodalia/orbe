@@ -1359,6 +1359,7 @@ impl Game {
             self.sounds.watch(&mut self.tree, h);
             bones::remember(&mut self.tree, h);
             solids::lay(&mut self.tree, h);
+            solids::plant(&mut self.tree, h);
             if let Some(shaper) = &self.shaper {
                 solids::make(&mut self.tree, shaper, h);
             }
@@ -1418,6 +1419,9 @@ impl Game {
         }
         for h in std::mem::take(&mut self.orders.grounds) {
             solids::lay(&mut self.tree, h);
+            for over in self.tree.subtree(h) {
+                solids::plant(&mut self.tree, over);
+            }
         }
         let grids = std::mem::take(&mut self.orders.grids);
         if let Some(shaper) = &self.shaper {

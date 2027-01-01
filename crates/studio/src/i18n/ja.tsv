@@ -204,6 +204,7 @@ Brake	ブレーキ
 Braking	減速
 Braking over life	寿命中の減速
 Bringing the player: {} %	プレーヤーを取得中: {} %
+Bushes	茂み
 Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
@@ -450,6 +451,7 @@ Fine	細かい
 Finer	より細かい
 Finest	最も細かい
 Firmness	張り
+Firs	モミの木
 First frame	最初のフレーム
 Fit	フィット
 Fit Height	高さに合わせる
@@ -472,6 +474,7 @@ Floating	浮動
 Floats	浮く
 Floor hold	床で保持
 Floor {}	{} 階
+Flowers	花
 Focus	フォーカス
 Following	追従
 Following a path	パスに沿って追従
@@ -495,6 +498,8 @@ Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
 From 0 to 1 as x goes from one to the other, gently	xが一方からもう一方へ進むと0から1へなめらかに変わる
+From a picture…	画像から…
+From height	高さの下限
 From inside	内側から
 From one to the other	一方からもう一方へ
 From the bone	起点のボーン
@@ -536,6 +541,7 @@ Goes to	行き先
 Goes to…	移る先…
 Gone in	消えるまで
 Gradient	グラデーション
+Grass	草
 Gravity	重力
 Green	緑
 Grid	グリッド
@@ -610,6 +616,7 @@ Image tiling	画像の繰り返し
 Immediate	即時
 Imported {}	{}をインポートしました
 In	入
+In groups	まとまり
 In its container	コンテナの中で
 In layers	属するレイヤー
 In other windows	他のウィンドウでは
@@ -674,6 +681,7 @@ Layer 2	レイヤー 2
 Layer 3	レイヤー 3
 Layers	レイヤー
 Layout	レイアウト
+Lean	傾き
 Leave the network game	ネットワークゲームから抜ける
 Leaves a trail	軌跡を残す
 Leaves in the wind	風に揺れる葉
@@ -841,9 +849,11 @@ Offset	オフセット
 Offsets	オフセット
 OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
+On 100 m²	100 m² あたり
 On Hover	ホバー時
 On contact	接触時
 On its own	個別
+On layers	生えるレイヤー
 On the floor	地面の上
 On those below	下の動きに対して
 On top	上に重ねる
@@ -874,6 +884,7 @@ Open Files	ファイルを開く
 Open Folder	フォルダーを開く
 Open the mixer	ミキサーを開く
 Opened {}	{}を開きました
+Orbe cannot read that picture	Orbe はこの画像を読み込めません
 Orbe scene	Orbeシーン
 Orbit (turns/s)	軌道 (回転/秒)
 Order	順番
@@ -939,6 +950,8 @@ Place	位置
 Placed at	位置
 Placeholder	入力例
 Plane	平面
+Plant	植物の種類
+Plants	植物
 Play	再生
 Play a sound	サウンドを再生
 Play on start	開始時に再生
@@ -1084,6 +1097,7 @@ Scroll Zooms	スクロールでズーム
 Search	検索
 Search (Ctrl+F)	検索 (Ctrl+F)
 Search nodes	ノードを検索
+Second colour	2 つ目の色
 Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds	秒
 Seconds since the game began	ゲーム開始からの秒数
@@ -1142,6 +1156,7 @@ Skip parent	親をスキップ
 Skipped lines	飛ばす行数
 Sky Only	空のみ
 SliderJoint	SliderJoint
+Slope up to	斜面の上限
 Slow at both ends	両端で低速
 Slowly	ゆっくり
 Smart	スマート
@@ -1202,6 +1217,7 @@ Steps	ステップ
 Stereo	ステレオ
 Stiffness	剛性
 Stirred air	乱れた空気
+Stones	石
 Stop	停止
 Stop a sound, fading out	音を止める（フェードアウト）
 Stop listening to it	受信をやめる
@@ -1384,6 +1400,7 @@ Transparency	透明度
 Travel	ストローク
 Tread	タイヤ幅
 Treble	高音
+Trees	木
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
@@ -1419,6 +1436,7 @@ Untitled	無題
 Untitled scene	無題のシーン
 Up	上
 Up to	範囲
+Up to height	高さの上限
 Uppercase	大文字
 Upright	直立
 Upwards	縦方向
@@ -1477,6 +1495,7 @@ When Visible	表示時
 When the node enters the game	ノードがゲームに入ったとき
 Where the node is	ノードの位置
 Where the pointer is	ポインターのある位置
+Where they grow	生える場所
 Whether a character stands on the floor	キャラクターが床に立っているかどうか
 Whether a sound is heard	音が鳴っているか
 Whether an action is held	アクションが押され続けているかどうか
