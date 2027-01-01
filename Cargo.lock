@@ -3007,6 +3007,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-land"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-math",
+ "orbe-scene",
+]
+
+[[package]]
 name = "orbe-math"
 version = "0.4.0-dev"
 
@@ -3145,6 +3154,7 @@ dependencies = [
  "orbe-collision",
  "orbe-core",
  "orbe-gltf",
+ "orbe-land",
  "orbe-math",
  "orbe-paint",
  "orbe-particles",
@@ -3166,6 +3176,7 @@ dependencies = [
  "orbe-core",
  "orbe-import",
  "orbe-input",
+ "orbe-land",
  "orbe-math",
  "orbe-navigation",
  "orbe-net",
@@ -3251,6 +3262,7 @@ dependencies = [
  "orbe-image",
  "orbe-import",
  "orbe-input",
+ "orbe-land",
  "orbe-math",
  "orbe-pad",
  "orbe-paint",

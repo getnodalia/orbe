@@ -114,6 +114,7 @@ Animation states	Состояния анимации
 Another player joins	Присоединяется другой игрок
 Another player leaves	Другой игрок выходит
 Another scene…	Другая сцена…
+Another seed	Другое зерно
 Another tab is shown	Показывается другая вкладка
 Any	Любой
 Any state	Любое состояние
@@ -306,6 +307,7 @@ Cover	Заполнение
 Covers colour	Кроет цвет
 Create	Создать
 Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
+Create landscape	Создать ландшафт
 Cross	Крест
 Cross-fade (s)	Плавный переход (с)
 Cube	Куб
@@ -375,6 +377,7 @@ Drawing	Рисунок
 Drive	Перегруз
 Driven	Ведущее
 Dual Paraboloid	Двойной параболоид
+Dunes	Дюны
 Duplicate	Дублировать
 Dynamic	Динамический
 Each foot goes to the ground under it, on stairs and slopes	Каждая нога встаёт на землю под ней, на лестницах и склонах
@@ -461,6 +464,7 @@ Fixed Top Left	Фиксировано вверху слева
 Fixed edges	Неподвижные края
 Flash	Вспышка
 Flat	Плоская
+Flatten (F)	Выровнять (F)
 Flies outwards	Летит наружу
 Flip horizontally	Отразить по горизонтали
 Flip vertically	Отразить по вертикали
@@ -560,6 +564,7 @@ Hide	Скрыть
 High	Высокий
 High pass	Верхние частоты
 Highlights	Блики
+Hills	Холмы
 HingeJoint	HingeJoint
 Hint	Подсказка
 Hologram	Голограмма
@@ -576,6 +581,7 @@ How far one is from the other	Расстояние между ними
 How far the mouse has gone	Насколько сдвинулась мышь
 How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
 How far the surface goes from its place	Насколько поверхность отходит от своего места
+How high the ground of a terrain is there	Высота земли ландшафта в этом месте
 How long a path is	Какой длины путь
 How long it is	Длина
 How loud a bus is right now	Насколько громка шина сейчас
@@ -599,6 +605,7 @@ Ignores it	Не замечает
 Ignores the light	Не учитывает свет
 Image	Изображение
 Image offset	Смещение изображения
+Image size	Размер картинки
 Image tiling	Повтор изображения
 Immediate	Немедленно
 Imported {}	Импортировано: {}
@@ -621,6 +628,7 @@ Intersection	Пересечение
 Inverse	Инверсия
 Inverse Square	Обратный квадрат
 Is on	Включено
+Island	Остров
 It cannot be moved there	Туда нельзя переместить
 It ends	Кончается
 It flies	Летит
@@ -659,7 +667,11 @@ Kinematic	Кинематический
 Landscape	Альбомная
 Last frame	Последний кадр
 Lava	Лава
+Lay a layer over a terrain	Кладёт слой на ландшафт
 Layer	Слой
+Layer 1	Слой 1
+Layer 2	Слой 2
+Layer 3	Слой 3
 Layers	Слои
 Layout	Размещение
 Leave the network game	Выйти из сетевой игры
@@ -675,6 +687,7 @@ Left to Right	Слева направо
 Left-to-Right	Слева направо
 Length	Длина
 Let a held game go on	Продолжить остановленную игру
+Let it rain	Пустить дождь
 Lets it through	Пропускает
 Letter size	Размер букв
 Level	Ровно
@@ -763,6 +776,7 @@ Most at once	Сразу не более
 Most lines	Строк не больше
 Motion Vectors	Векторы движения
 Motor	Мотор
+Mountains	Горы
 Mouse	Мышь
 Move	Переместить
 Move (V)	Переместить (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 разбиения (средне)
 PSSM 4 Splits (Slow)	PSSM 4 разбиения (медленно)
 Page	Страница
 Paint (B)	Рисовать (B)
+Paint the layer (P)	Рисовать слой (P)
 Paint tiles	Рисовать тайлы
 Painting with the layer's colour	Рисование цветом слоя
 Panorama	Панорама
@@ -970,6 +985,8 @@ Quaternion	Кватернион
 Quickly	Быстро
 Quint	Пятая
 Radius	Радиус
+Raise the ground of a terrain, or dig	Поднимает землю ландшафта или копает
+Raise, or dig with Ctrl (B)	Поднять или копать с Ctrl (B)
 Range	Диапазон
 Rate	Скорость
 Ratio	Степень
@@ -1022,10 +1039,13 @@ Right to Left	Справа налево
 Right-to-Left	Справа налево
 Ring	Кольцо
 Ripples	Рябь
+Rock	Скала
+Rock from	Скала от
 Rolling drag	Сопротивление качению
 Room inside	Место внутри
 Rotation	Поворот
 Rotation Only	Только поворот
+Roughen (N)	Огрубить (N)
 Roughness	Шероховатость
 Round	Скруглённый
 Roundness	Округлость
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Изменение размера по побочно�
 Seconds	Секунды
 Seconds since the game began	Секунд с начала игры
 See-through	Просвечивает
+Seed	Зерно
 Seen from	Видно от
 Seen up to	Видно до
 Sees layers	Видит слои
@@ -1107,6 +1128,7 @@ Show Never	Никогда не показывать
 Show, hide, capture or confine the pointer	Показывает, прячет, захватывает или запирает указатель
 Shows more	Показывает больше
 Shrinks	Сжимается
+Side	Сторона
 Signal	Сигнал
 Signals	Сигналы
 Sine	Синус
@@ -1124,6 +1146,7 @@ Slow at both ends	Медленно на обоих концах
 Slowly	Медленно
 Smart	Умный
 Smooth	Гладкий
+Smooth (M)	Сгладить (M)
 Smooth curve	Плавная кривая
 Snap to the grid while dragging	Привязка к сетке при перетаскивании
 Soft body	Мягкое тело
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	В сетке больше нет места дл�
 The ground	Земля
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
+The layer of a terrain there, from 1 to 4	Слой ландшафта в этом месте, от 1 до 4
 The lesser	Меньшее
 The light it gives off	Свет, который он излучает
 The light of what is drawn behind, at a place of the screen	Свет того, что нарисовано позади, в каком-то месте экрана
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
 The upper half blocks	Преграждает верхняя половина
+The water opens gullies and fills the valleys	Вода прорезает овраги и заполняет долины
 The way it faces	Куда он обращён
 The whole game goes in one file; nobody needs Orbe to play it.	Вся игра в одном файле; чтобы играть, Orbe не нужен.
 The whole number above	Целое число сверху
@@ -1404,6 +1429,7 @@ Value	Значение
 Vanishes	Исчезает
 Variables	Переменные
 Variation	Вариант
+Variety	Разнообразие
 Vehicle	Транспортное средство
 Velocity	Скорость
 Version {}	Версия {}

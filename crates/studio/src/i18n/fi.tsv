@@ -114,6 +114,7 @@ Animation states	Animaation tilat
 Another player joins	Toinen pelaaja liittyy
 Another player leaves	Toinen pelaaja poistuu
 Another scene…	Toinen kohtaus…
+Another seed	Toinen siemen
 Another tab is shown	Toinen välilehti näytetään
 Any	Mikä tahansa
 Any state	Mikä tahansa tila
@@ -306,6 +307,7 @@ Cover	Peitto
 Covers colour	Peittää värin
 Create	Luo
 Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
+Create landscape	Luo maisema
 Cross	Risti
 Cross-fade (s)	Ristihäivytys (s)
 Cube	Kuutio
@@ -375,6 +377,7 @@ Drawing	Piirros
 Drive	Yliohjaus
 Driven	Vetävä
 Dual Paraboloid	Kaksoisparaboloidi
+Dunes	Dyynit
 Duplicate	Monista
 Dynamic	Dynaaminen
 Each foot goes to the ground under it, on stairs and slopes	Kumpikin jalka menee alla olevaan maahan, portaissa ja rinteissä
@@ -461,6 +464,7 @@ Fixed Top Left	Kiinteä vasemmalle ylös
 Fixed edges	Kiinteät reunat
 Flash	Välähdys
 Flat	Litteä
+Flatten (F)	Litistä (F)
 Flies outwards	Lentää ulospäin
 Flip horizontally	Käännä vaakasuunnassa
 Flip vertically	Käännä pystysuunnassa
@@ -560,6 +564,7 @@ Hide	Piilota
 High	Korkea
 High pass	Ylipäästö
 Highlights	Kiillot
+Hills	Kukkulat
 HingeJoint	HingeJoint
 Hint	Vihje
 Hologram	Hologrammi
@@ -576,6 +581,7 @@ How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the mouse has gone	Kuinka paljon hiiri on liikkunut
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
+How high the ground of a terrain is there	Kuinka korkealla maaston pinta on siinä
 How long a path is	Kuinka pitkä polku on
 How long it is	Kuinka pitkä se on
 How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
@@ -599,6 +605,7 @@ Ignores it	Ohittaa sen
 Ignores the light	Ohittaa valon
 Image	Kuva
 Image offset	Kuvan siirtymä
+Image size	Kuvan koko
 Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
@@ -621,6 +628,7 @@ Intersection	Leikkaus
 Inverse	Käänteinen
 Inverse Square	Käänteinen neliö
 Is on	On päällä
+Island	Saari
 It cannot be moved there	Sinne ei voi siirtää
 It ends	Se päättyy
 It flies	Se lentää
@@ -659,7 +667,11 @@ Kinematic	Kinemaattinen
 Landscape	Vaaka
 Last frame	Viimeinen kehys
 Lava	Laava
+Lay a layer over a terrain	Levittää kerroksen maaston päälle
 Layer	Taso
+Layer 1	Kerros 1
+Layer 2	Kerros 2
+Layer 3	Kerros 3
 Layers	Tasot
 Layout	Asettelu
 Leave the network game	Poistu verkkopelistä
@@ -675,6 +687,7 @@ Left to Right	Vasemmalta oikealle
 Left-to-Right	Vasemmalta oikealle
 Length	Pituus
 Let a held game go on	Päästä pysäytetty peli jatkamaan
+Let it rain	Anna sataa
 Lets it through	Päästää läpi
 Letter size	Kirjainkoko
 Level	Vaaka
@@ -763,6 +776,7 @@ Most at once	Enintään kerralla
 Most lines	Rivejä enintään
 Motion Vectors	Liikevektorit
 Motor	Moottori
+Mountains	Vuoret
 Mouse	Hiiri
 Move	Siirrä
 Move (V)	Siirrä (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 jakoa (keskitaso)
 PSSM 4 Splits (Slow)	PSSM 4 jakoa (hidas)
 Page	Sivu
 Paint (B)	Maalaa (B)
+Paint the layer (P)	Maalaa kerros (P)
 Paint tiles	Maalaa laattoja
 Painting with the layer's colour	Maalaus tason värillä
 Panorama	Panoraama
@@ -970,6 +985,8 @@ Quaternion	Kvaternio
 Quickly	Nopeasti
 Quint	Viides
 Radius	Säde
+Raise the ground of a terrain, or dig	Nostaa maaston pintaa tai kaivaa
+Raise, or dig with Ctrl (B)	Nosta tai kaiva Ctrl-näppäimellä (B)
 Range	Alue
 Rate	Nopeus
 Ratio	Suhde
@@ -1022,10 +1039,13 @@ Right to Left	Oikealta vasemmalle
 Right-to-Left	Oikealta vasemmalle
 Ring	Rengas
 Ripples	Väreet
+Rock	Kallio
+Rock from	Kalliota alkaen
 Rolling drag	Vierintävastus
 Room inside	Sisätila
 Rotation	Kierto
 Rotation Only	Vain kierto
+Roughen (N)	Karhenna (N)
 Roughness	Karheus
 Round	Pyöristetty
 Roundness	Pyöreys
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds	Sekunnit
 Seconds since the game began	Sekuntia pelin alusta
 See-through	Läpinäkyvä
+Seed	Siemen
 Seen from	Näkyy alkaen
 Seen up to	Näkyy asti
 Sees layers	Näkee tasot
@@ -1107,6 +1128,7 @@ Show Never	Älä näytä koskaan
 Show, hide, capture or confine the pointer	Näyttää, piilottaa, kaappaa tai rajaa osoittimen
 Shows more	Näyttää enemmän
 Shrinks	Kutistuu
+Side	Sivu
 Signal	Signaali
 Signals	Signaalit
 Sine	Siniaalto
@@ -1124,6 +1146,7 @@ Slow at both ends	Hidas molemmissa päissä
 Slowly	Hitaasti
 Smart	Älykäs
 Smooth	Sileä
+Smooth (M)	Tasoita (M)
 Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
 Soft body	Pehmeä kappale
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Ruudukkoon ei mahdu enempää paloja
 The ground	Maa
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
+The layer of a terrain there, from 1 to 4	Maaston kerros siinä, 1–4
 The lesser	Pienempi
 The light it gives off	Valo, jota se antaa
 The light of what is drawn behind, at a place of the screen	Taakse piirretyn valo jossakin näytön kohdassa
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
 The upper half blocks	Yläpuolisko estää
+The water opens gullies and fills the valleys	Vesi uurtaa rotkoja ja täyttää laaksot
 The way it faces	Mihin se osoittaa
 The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhdessä tiedostossa; kukaan ei tarvitse Orbea pelatakseen.
 The whole number above	Kokonaisluku yläpuolella
@@ -1404,6 +1429,7 @@ Value	Arvo
 Vanishes	Katoaa
 Variables	Muuttujat
 Variation	Muunnelma
+Variety	Vaihtelu
 Vehicle	Ajoneuvo
 Velocity	Nopeus
 Version {}	Versio {}

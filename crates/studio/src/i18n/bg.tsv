@@ -114,6 +114,7 @@ Animation states	Състояния на анимацията
 Another player joins	Присъединява се друг играч
 Another player leaves	Друг играч напуска
 Another scene…	Друга сцена…
+Another seed	Друго семе
 Another tab is shown	Показва се друг раздел
 Any	Който и да е
 Any state	Всяко състояние
@@ -306,6 +307,7 @@ Cover	Покритие
 Covers colour	Покрива цвета
 Create	Създаване
 Create an animation to move the nodes beside this player	Създай анимация, която да премества възлите до този плейър
+Create landscape	Създай пейзаж
 Cross	Кръст
 Cross-fade (s)	Плавен преход (с)
 Cube	Куб
@@ -375,6 +377,7 @@ Drawing	Рисунка
 Drive	Насищане
 Driven	Задвижва се
 Dual Paraboloid	Двоен параболоид
+Dunes	Дюни
 Duplicate	Дублирай
 Dynamic	Динамичен
 Each foot goes to the ground under it, on stairs and slopes	Всеки крак стъпва на земята под него, по стълби и наклони
@@ -461,6 +464,7 @@ Fixed Top Left	Фиксиран горе вляво
 Fixed edges	Неподвижни краища
 Flash	Проблясък
 Flat	Плосък
+Flatten (F)	Изравняване (F)
 Flies outwards	Лети навън
 Flip horizontally	Обърни хоризонтално
 Flip vertically	Обърни вертикално
@@ -560,6 +564,7 @@ Hide	Скрий
 High	Високо
 High pass	Високочестотен
 Highlights	Отблясъци
+Hills	Хълмове
 HingeJoint	HingeJoint
 Hint	Подсказка
 Hologram	Холограма
@@ -576,6 +581,7 @@ How far one is from the other	Разстоянието между двете
 How far the mouse has gone	Колко се е преместила мишката
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
+How high the ground of a terrain is there	Колко висока е земята на терена там
 How long a path is	Колко е дълъг пътят
 How long it is	Колко е дълго
 How loud a bus is right now	Колко силно звучи шината сега
@@ -599,6 +605,7 @@ Ignores it	Пренебрегва я
 Ignores the light	Пренебрегва светлината
 Image	Изображение
 Image offset	Отместване на изображението
+Image size	Размер на картината
 Image tiling	Повторение на изображението
 Immediate	Незабавно
 Imported {}	Импортирано: {}
@@ -621,6 +628,7 @@ Intersection	Сечение
 Inverse	Обратен
 Inverse Square	Обратен квадрат
 Is on	Включено
+Island	Остров
 It cannot be moved there	Не може да се премести там
 It ends	Свършва
 It flies	Лети
@@ -659,7 +667,11 @@ Kinematic	Кинематичен
 Landscape	Пейзаж
 Last frame	Последен кадър
 Lava	Лава
+Lay a layer over a terrain	Полага слой върху терена
 Layer	Слой
+Layer 1	Слой 1
+Layer 2	Слой 2
+Layer 3	Слой 3
 Layers	Слоеве
 Layout	Разположение
 Leave the network game	Напускане на мрежовата игра
@@ -675,6 +687,7 @@ Left to Right	Отляво надясно
 Left-to-Right	Отляво надясно
 Length	Дължина
 Let a held game go on	Пусни спряната игра
+Let it rain	Пусни дъжд
 Lets it through	Пропуска я
 Letter size	Размер на буквите
 Level	Равно
@@ -763,6 +776,7 @@ Most at once	Най-много
 Most lines	Най-много редове
 Motion Vectors	Вектори на движението
 Motor	Мотор
+Mountains	Планини
 Mouse	Мишка
 Move	Преместване
 Move (V)	Преместване (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM с 2 деления (средно)
 PSSM 4 Splits (Slow)	PSSM с 4 деления (бавно)
 Page	Страница
 Paint (B)	Боядисване (B)
+Paint the layer (P)	Рисуване на слоя (P)
 Paint tiles	Боядисване на плочки
 Painting with the layer's colour	Боядисване с цвета на слоя
 Panorama	Панорама
@@ -970,6 +985,8 @@ Quaternion	Кватернион
 Quickly	Бързо
 Quint	Пет
 Radius	Радиус
+Raise the ground of a terrain, or dig	Повдига земята на терена или копае
+Raise, or dig with Ctrl (B)	Повдигане или копаене с Ctrl (B)
 Range	Обхват
 Rate	Скорост
 Ratio	Съотношение
@@ -1022,10 +1039,13 @@ Right to Left	Отдясно наляво
 Right-to-Left	Отдясно наляво
 Ring	Пръстен
 Ripples	Вълнички
+Rock	Скала
+Rock from	Скала от
 Rolling drag	Съпротивление
 Room inside	Вътрешно място
 Rotation	Завъртане
 Rotation Only	Само завъртане
+Roughen (N)	Награпавяване (N)
 Roughness	Грапавост
 Round	Закръглено
 Roundness	Заобленост
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Промяна на размера по вторичн
 Seconds	Секунди
 Seconds since the game began	Секунди от началото на играта
 See-through	Прозрачно
+Seed	Семе
 Seen from	Видимо от
 Seen up to	Видимо до
 Sees layers	Вижда слоеве
@@ -1107,6 +1128,7 @@ Show Never	Никога не показвай
 Show, hide, capture or confine the pointer	Показва, скрива, улавя или ограничава показалеца
 Shows more	Показва повече
 Shrinks	Свива се
+Side	Страна
 Signal	Сигнал
 Signals	Сигнали
 Sine	Синусоида
@@ -1124,6 +1146,7 @@ Slow at both ends	Бавно в двата края
 Slowly	Бавно
 Smart	Умно
 Smooth	Гладко
+Smooth (M)	Заглаждане (M)
 Smooth curve	Гладка крива
 Snap to the grid while dragging	Прилепване към мрежата при влачене
 Soft body	Меко тяло
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Мрежата не побира повече ча
 The ground	Земята
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
+The layer of a terrain there, from 1 to 4	Слоят на терена там, от 1 до 4
 The lesser	По-малкото
 The light it gives off	Светлината, която излъчва
 The light of what is drawn behind, at a place of the screen	Светлината на нарисуваното отзад, на дадено място на екрана
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
 The upper half blocks	Спира горната половина
+The water opens gullies and fills the valleys	Водата отваря дерета и запълва долините
 The way it faces	Накъде гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цялата игра е в един файл; никой не се нуждае от Orbe, за да я играе.
 The whole number above	Цялото число отгоре
@@ -1404,6 +1429,7 @@ Value	Стойност
 Vanishes	Изчезва
 Variables	Променливи
 Variation	Вариант
+Variety	Разнообразие
 Vehicle	Превозно средство
 Velocity	Скорост
 Version {}	Версия {}

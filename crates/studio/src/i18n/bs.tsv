@@ -114,6 +114,7 @@ Animation states	Stanja animacije
 Another player joins	Pridružuje se drugi igrač
 Another player leaves	Drugi igrač odlazi
 Another scene…	Druga scena…
+Another seed	Drugo sjeme
 Another tab is shown	Prikazuje se drugi tab
 Any	Bilo koji
 Any state	Bilo koje stanje
@@ -306,6 +307,7 @@ Cover	Pokrivanje
 Covers colour	Prekriva boju
 Create	Napravi
 Create an animation to move the nodes beside this player	Napravi animaciju za pomjeranje čvorova pored ovog igrača
+Create landscape	Napravi pejzaž
 Cross	Krst
 Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
@@ -375,6 +377,7 @@ Drawing	Crtež
 Drive	Zasićenje
 Driven	Pogonski
 Dual Paraboloid	Dvostruki paraboloid
+Dunes	Dine
 Duplicate	Dupliraj
 Dynamic	Dinamično
 Each foot goes to the ground under it, on stairs and slopes	Svako stopalo ide na tlo ispod sebe, na stepenicama i kosinama
@@ -461,6 +464,7 @@ Fixed Top Left	Fiksno gore lijevo
 Fixed edges	Nepomične ivice
 Flash	Bljesak
 Flat	Ravno
+Flatten (F)	Poravnaj (F)
 Flies outwards	Leti prema van
 Flip horizontally	Okreni horizontalno
 Flip vertically	Okreni vertikalno
@@ -560,6 +564,7 @@ Hide	Sakrij
 High	Visoko
 High pass	Visokopropusni
 Highlights	Odsjaji
+Hills	Brda
 HingeJoint	HingeJoint
 Hint	Savjet
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Koliko je jedno udaljeno od drugog
 How far the mouse has gone	Koliko se miš pomjerio
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
 How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
+How high the ground of a terrain is there	Koliko je tlo terena tu visoko
 How long a path is	Koliko je putanja duga
 How long it is	Koliko je dugo
 How loud a bus is right now	Koliko je sabirnica sada glasna
@@ -599,6 +605,7 @@ Ignores it	Zanemaruje ga
 Ignores the light	Zanemaruje svjetlo
 Image	Slika
 Image offset	Pomak slike
+Image size	Veličina slike
 Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
@@ -621,6 +628,7 @@ Intersection	Presjek
 Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
+Island	Ostrvo
 It cannot be moved there	Ne može se tamo premjestiti
 It ends	Završi
 It flies	Leti
@@ -659,7 +667,11 @@ Kinematic	Kinematičko
 Landscape	Pejzaž
 Last frame	Posljednji kadar
 Lava	Lava
+Lay a layer over a terrain	Stavlja sloj preko terena
 Layer	Sloj
+Layer 1	Sloj 1
+Layer 2	Sloj 2
+Layer 3	Sloj 3
 Layers	Slojevi
 Layout	Raspored
 Leave the network game	Napusti mrežnu igru
@@ -675,6 +687,7 @@ Left to Right	Lijevo prema desno
 Left-to-Right	Lijevo prema desno
 Length	Dužina
 Let a held game go on	Pusti zaustavljenu igru
+Let it rain	Pusti kišu
 Lets it through	Propušta ga
 Letter size	Veličina slova
 Level	Ravno
@@ -763,6 +776,7 @@ Most at once	Najviše odjednom
 Most lines	Najviše redova
 Motion Vectors	Vektori kretanja
 Motor	Motor
+Mountains	Planine
 Mouse	Miš
 Move	Pomjeri
 Move (V)	Pomjeri (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 podjele (prosječno)
 PSSM 4 Splits (Slow)	PSSM 4 podjele (sporo)
 Page	Stranica
 Paint (B)	Boja (B)
+Paint the layer (P)	Boji sloj (P)
 Paint tiles	Oboji pločice
 Painting with the layer's colour	Boja sloja
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Kvaternion
 Quickly	Brzo
 Quint	Peti
 Radius	Poluprečnik
+Raise the ground of a terrain, or dig	Podiže tlo terena ili kopa
+Raise, or dig with Ctrl (B)	Podigni ili kopaj uz Ctrl (B)
 Range	Opseg
 Rate	Brzina
 Ratio	Omjer
@@ -1022,10 +1039,13 @@ Right to Left	Desno prema lijevo
 Right-to-Left	Desno prema lijevo
 Ring	Prsten
 Ripples	Talasići
+Rock	Stijena
+Rock from	Stijena od
 Rolling drag	Otpor kotrljanja
 Room inside	Unutrašnji prostor
 Rotation	Rotacija
 Rotation Only	Samo rotacija
+Roughen (N)	Ohrapavi (N)
 Roughness	Hrapavost
 Round	Zaobljeno
 Roundness	Zaobljenost
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
 Seconds	Sekunde
 Seconds since the game began	Sekundi od početka igre
 See-through	Prozirno
+Seed	Sjeme
 Seen from	Vidi se od
 Seen up to	Vidi se do
 Sees layers	Vidi slojeve
@@ -1107,6 +1128,7 @@ Show Never	Nikad ne prikazuj
 Show, hide, capture or confine the pointer	Pokazuje, skriva, hvata ili ograničava pokazivač
 Shows more	Prikazuje više
 Shrinks	Skuplja se
+Side	Stranica
 Signal	Signal
 Signals	Signali
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Sporo na oba kraja
 Slowly	Sporo
 Smart	Pametno
 Smooth	Glatko
+Smooth (M)	Zagladi (M)
 Smooth curve	Glatka kriva
 Snap to the grid while dragging	Pri prevlačenju hvataj za mrežu
 Soft body	Meko tijelo
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	U mrežu ne stane više dijelova
 The ground	Tlo
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
+The layer of a terrain there, from 1 to 4	Sloj terena na tom mjestu, od 1 do 4
 The lesser	Manje
 The light it gives off	Svjetlost koju daje
 The light of what is drawn behind, at a place of the screen	Svjetlo onoga što je nacrtano iza, na nekom mjestu ekrana
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	List s pločicama nije učitan
 The tile sheet is smaller than one tile	List s pločicama je manji od jedne pločice
 The tile sheet is too large to show	List s pločicama je prevelik za prikaz
 The upper half blocks	Zaustavlja gornja polovina
+The water opens gullies and fills the valleys	Voda otvara jaruge i puni doline
 The way it faces	Kuda gleda
 The whole game goes in one file; nobody needs Orbe to play it.	Cijela igra ide u jednu datoteku; nikome ne treba Orbe da je igra.
 The whole number above	Cijeli broj iznad
@@ -1404,6 +1429,7 @@ Value	Vrijednost
 Vanishes	Nestaje
 Variables	Varijable
 Variation	Varijanta
+Variety	Raznolikost
 Vehicle	Vozilo
 Velocity	Brzina
 Version {}	Verzija {}

@@ -114,6 +114,7 @@ Animation states	מצבי הנפשה
 Another player joins	שחקן נוסף מצטרף
 Another player leaves	שחקן אחר עוזב
 Another scene…	סצנה אחרת…
+Another seed	זרע אחר
 Another tab is shown	מוצגת לשונית אחרת
 Any	כל אחד
 Any state	כל מצב
@@ -306,6 +307,7 @@ Cover	כיסוי
 Covers colour	מכסה צבע
 Create	יצירה
 Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
+Create landscape	יצירת נוף
 Cross	צלב
 Cross-fade (s)	מעבר הדרגתי (שנ׳)
 Cube	קובייה
@@ -375,6 +377,7 @@ Drawing	ציור
 Drive	הרוויה
 Driven	מונע
 Dual Paraboloid	פרבולואיד כפול
+Dunes	דיונות
 Duplicate	שכפול
 Dynamic	דינמי
 Each foot goes to the ground under it, on stairs and slopes	כל כף רגל מגיעה לקרקע שמתחתיה, במדרגות ובשיפועים
@@ -461,6 +464,7 @@ Fixed Top Left	קבוע שמאלה למעלה
 Fixed edges	קצוות קבועים
 Flash	הבזק
 Flat	שטוח
+Flatten (F)	יישור (F)
 Flies outwards	עף החוצה
 Flip horizontally	הפיכה אופקית
 Flip vertically	הפיכה אנכית
@@ -560,6 +564,7 @@ Hide	הסתרה
 High	גבוה
 High pass	מעביר גבוהים
 Highlights	הבהקים
+Hills	גבעות
 HingeJoint	HingeJoint
 Hint	רמז
 Hologram	הולוגרמה
@@ -576,6 +581,7 @@ How far one is from the other	המרחק של האחד מהשני
 How far the mouse has gone	כמה העכבר זז
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
 How far the surface goes from its place	כמה המשטח זז ממקומו
+How high the ground of a terrain is there	גובה הקרקע של השטח שם
 How long a path is	מה אורך המסלול
 How long it is	האורך שלו
 How loud a bus is right now	עוצמת הערוץ כרגע
@@ -599,6 +605,7 @@ Ignores it	מתעלם ממנו
 Ignores the light	מתעלם מהאור
 Image	תמונה
 Image offset	היסט התמונה
+Image size	גודל התמונה
 Image tiling	ריצוף התמונה
 Immediate	מיידי
 Imported {}	יובא: {}
@@ -621,6 +628,7 @@ Intersection	חיתוך
 Inverse	הפוך
 Inverse Square	ריבוע הפוך
 Is on	מופעל
+Island	אי
 It cannot be moved there	אי אפשר להזיז לשם
 It ends	הוא נגמר
 It flies	הוא עף
@@ -659,7 +667,11 @@ Kinematic	קינמטי
 Landscape	לרוחב
 Last frame	פריים אחרון
 Lava	לבה
+Lay a layer over a terrain	מניח שכבה על השטח
 Layer	שכבה
+Layer 1	שכבה 1
+Layer 2	שכבה 2
+Layer 3	שכבה 3
 Layers	שכבות
 Layout	פריסה
 Leave the network game	עזיבת המשחק ברשת
@@ -675,6 +687,7 @@ Left to Right	משמאל לימין
 Left-to-Right	משמאל לימין
 Length	אורך
 Let a held game go on	תן למשחק העצור להמשיך
+Let it rain	הורדת גשם
 Lets it through	מעביר אותו
 Letter size	גודל האותיות
 Level	מאוזן
@@ -763,6 +776,7 @@ Most at once	הכי הרבה יחד
 Most lines	מספר שורות מרבי
 Motion Vectors	וקטורי תנועה
 Motor	מנוע
+Mountains	הרים
 Mouse	עכבר
 Move	הזזה
 Move (V)	הזזה (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM עם 2 חלוקות (בינוני)
 PSSM 4 Splits (Slow)	PSSM עם 4 חלוקות (איטי)
 Page	עמוד
 Paint (B)	צביעה (B)
+Paint the layer (P)	צביעת השכבה (P)
 Paint tiles	צביעת אריחים
 Painting with the layer's colour	צביעה בצבע השכבה
 Panorama	פנורמה
@@ -970,6 +985,8 @@ Quaternion	קווטרניון
 Quickly	מהר
 Quint	חמישית
 Radius	רדיוס
+Raise the ground of a terrain, or dig	מרים את קרקע השטח, או חופר
+Raise, or dig with Ctrl (B)	הרמה, או חפירה עם Ctrl (B)
 Range	טווח
 Rate	קצב
 Ratio	יחס
@@ -1022,10 +1039,13 @@ Right to Left	מימין לשמאל
 Right-to-Left	מימין לשמאל
 Ring	טבעת
 Ripples	אדוות
+Rock	סלע
+Rock from	סלע מ
 Rolling drag	התנגדות גלגול
 Room inside	מרווח פנימי
 Rotation	סיבוב
 Rotation Only	סיבוב בלבד
+Roughen (N)	חספוס (N)
 Roughness	חספוסיות
 Round	מעוגל
 Roundness	עיגוליות
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשנ
 Seconds	שניות
 Seconds since the game began	שניות מאז תחילת המשחק
 See-through	שקוף
+Seed	זרע
 Seen from	נראה מ־
 Seen up to	נראה עד
 Sees layers	רואה שכבות
@@ -1107,6 +1128,7 @@ Show Never	לעולם אל תציג
 Show, hide, capture or confine the pointer	מציג, מסתיר, לוכד או מגביל את הסמן
 Shows more	מציג יותר
 Shrinks	מתכווץ
+Side	צלע
 Signal	אות
 Signals	אותות
 Sine	סינוס
@@ -1124,6 +1146,7 @@ Slow at both ends	איטי בשני הקצוות
 Slowly	לאט
 Smart	חכם
 Smooth	חלק
+Smooth (M)	החלקה (M)
 Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
 Soft body	גוף רך
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	אין ברשת מקום לחלקים נוספים
 The ground	הקרקע
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
+The layer of a terrain there, from 1 to 4	שכבת השטח שם, מ־1 עד 4
 The lesser	הקטן מביניהם
 The light it gives off	האור שהוא פולט
 The light of what is drawn behind, at a place of the screen	האור של מה שמצויר מאחור, במקום כלשהו במסך
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
 The upper half blocks	החצי העליון חוסם
+The water opens gullies and fills the valleys	המים חורצים ערוצים וממלאים את העמקים
 The way it faces	לאן הוא פונה
 The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק בקובץ אחד; אף אחד לא צריך את Orbe כדי לשחק בו.
 The whole number above	המספר השלם שמעל
@@ -1404,6 +1429,7 @@ Value	ערך
 Vanishes	נעלם
 Variables	משתנים
 Variation	גרסה חלופית
+Variety	גיוון
 Vehicle	רכב
 Velocity	מהירות
 Version {}	גרסה {}

@@ -24,6 +24,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-anim", 3),
     ("orbe-navigation", 3),
     ("orbe-particles", 3),
+    ("orbe-land", 3),
     ("orbe-tiles", 3),
     ("orbe-collision", 3),
     ("orbe-input", 1),

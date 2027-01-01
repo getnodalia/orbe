@@ -131,7 +131,7 @@ impl Studio {
             camera.ray(u, v, aspect)
         };
         // The arrows of the selection, as screen points: its place and the three tips.
-        let painting = self.painting_grid().is_some();
+        let painting = self.works_in_space();
         let arrows = (!painting)
             .then(|| together::held(&self.editor))
             .and_then(|held| {
@@ -192,6 +192,7 @@ impl Studio {
         }
         let key = |k: egui::Key| ui.input(|i| i.key_pressed(k) && !i.modifiers.any());
         self.grid_keys(ui, response, actions);
+        self.ground_keys(ui, response, actions);
         if response.hovered() && !painting && !ui.ctx().egui_wants_keyboard_input() {
             for (k, mode) in [
                 (egui::Key::W, Tool::Move),
@@ -450,8 +451,10 @@ impl Studio {
             }
         }
         self.grid_view(ui, look, response, &camera, actions);
+        self.ground_view(ui, look, response, &camera, actions);
         self.tool_buttons(ui, look, response.rect, actions);
         self.grid_buttons(ui, look, response.rect, actions);
+        self.ground_buttons(ui, look, response.rect, actions);
     }
 
     /// Brings the picked nodes into the middle of the 3D view.
@@ -496,7 +499,7 @@ impl Studio {
                 ui.make_persistent_id(("tool3", i)),
                 egui::Sense::click(),
             );
-            let on = self.tool3 == mode && self.painting_grid().is_none();
+            let on = self.tool3 == mode && !self.works_in_space();
             let fill = if on {
                 color(p.accent_default)
             } else if response.hovered() {

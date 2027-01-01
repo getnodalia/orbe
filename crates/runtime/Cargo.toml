@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-core = { path = "../core" }
+orbe-land = { path = "../land" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }

@@ -14,7 +14,8 @@
 //! | `points` | Points of a convex solid, which is the smallest around them |
 //! | `faces` | The corners of the triangles of a concave surface, three points for each, anticlockwise as seen from outside |
 //! | `backface_collision` | Whether a concave surface also stops what comes from behind |
-//! | `map_width`, `map_data` | How many points a landscape has for each row along x, and their heights, one unit apart |
+//! | `map_width`, `map_data` | How many points a landscape has for each row along x, and their heights |
+//! | `map_step` | How far apart those points are (1) |
 //! | `normal`, `distance` | The way out of a boundary, which is solid without end, and how far along it the surface is |
 //! | `disabled` | Whether it is left out |
 //!
@@ -302,8 +303,11 @@ fn landscape(tree: &SceneTree, h: Handle<Node>) -> Vec<[Vec3; 3]> {
     }
     let heights: Vec<f32> = data.iter().map(|v| plain(v).unwrap_or(f32::NAN)).collect();
     let across = number(tree, h, "map_width").unwrap_or(2.0).max(0.0) as usize;
+    let step = number(tree, h, "map_step").filter(|s| *s > 0.0);
+    let step = step.unwrap_or(1.0);
+    let wide = |p: Vec3| Vec3::new(p.x * step, p.y, p.z * step);
     Mesh::heights(across, &heights)
-        .map(|m| m.triangles().collect())
+        .map(|m| m.triangles().map(|t| t.map(wide)).collect())
         .unwrap_or_default()
 }
 
@@ -533,7 +537,7 @@ pub fn pieces(tree: &SceneTree, h: Handle<Node>) -> Vec<Piece> {
 
 /// A number that changes when what `h` is made of does, and stays while it only moves.
 pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
-    const SHAPE: [&str; 17] = [
+    const SHAPE: [&str; 18] = [
         "shape",
         "size",
         "radius",
@@ -543,6 +547,7 @@ pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
         "backface_collision",
         "map_width",
         "map_data",
+        "map_step",
         "normal",
         "distance",
         "polygon",

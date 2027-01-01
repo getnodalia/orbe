@@ -1022,6 +1022,8 @@ fn the_inspector_draws_every_kind_of_node_even_with_properties_of_another_type()
         s.apply(Action::SetValue("scale".into(), Variant::Bool(true)));
         s.apply(Action::SetValue("visible".into(), Variant::Float(2.0)));
         frame(&ctx, &mut s);
+        // Drawing all of them again for each is quadratic, and a terrain fills the view.
+        s.apply(Action::Delete);
     }
 }
 
@@ -2924,4 +2926,115 @@ fn a_game_that_adds_bars_is_played_whole_with_its_shape() {
     assert!((picture.width() - picture.height()).abs() < 1.0);
     let screen = s.play.as_ref().unwrap().tree().screen();
     assert_eq!(screen, orbe_math::Vec2::new(320.0, 320.0));
+}
+
+/// A new scene with a flat terrain selected and the brush that raises in hand.
+fn terrain_scene() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Terrain3D"));
+    let ground = s.editor.selection().unwrap();
+    s.apply(Action::Ground(crate::app::ground::Act::Take(Some(
+        crate::app::ground::Brush::Raise,
+    ))));
+    (ctx, s, ground)
+}
+
+#[test]
+fn a_stroke_shapes_the_ground_and_is_one_step_back() {
+    use crate::app::ground::Act;
+    use orbe_land::{Stroke, Tool};
+    use orbe_math::Vec3;
+    let (ctx, mut s, ground) = terrain_scene();
+    let high = |s: &Studio| orbe_land::of(s.editor.tree(), ground).height(Vec3::ZERO, 128.0);
+    let dab = Stroke {
+        at: Vec3::ZERO,
+        radius: 10.0,
+        tool: Tool::Raise(2.0),
+    };
+    for _ in 0..3 {
+        s.apply(Action::Ground(Act::Dab(vec![dab])));
+    }
+    s.apply(Action::EndDrag);
+    assert!((high(&s).unwrap() - 6.0).abs() < 0.1);
+    s.apply(Action::Undo);
+    assert_eq!(high(&s), Some(0.0));
+
+    // A layer takes the brush that lays it, and the move tools put the brushes away.
+    s.apply(Action::Ground(Act::Layer(2)));
+    assert_eq!(s.ground.layer, 2);
+    assert!(s.works_in_space());
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Tool3(crate::gizmo3d::Tool::Move));
+    assert!(!s.works_in_space());
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+}
+
+#[test]
+fn a_landscape_is_made_rained_on_and_taken_back() {
+    use crate::app::ground::Act;
+    use orbe_land::Form;
+    let (_, mut s, ground) = terrain_scene();
+    s.editor
+        .set_property(ground, "detail", 64_i64.into())
+        .unwrap();
+    s.editor.end_gesture();
+    let now = |s: &Studio| orbe_land::print_of(s.editor.tree(), ground);
+    let flat = now(&s);
+    for form in Form::ALL {
+        s.ground.form = form;
+        s.apply(Action::Ground(Act::Make));
+        s.apply(Action::EndDrag);
+        let made = now(&s);
+        assert_ne!(made, flat);
+        s.apply(Action::Ground(Act::Rain));
+        s.apply(Action::EndDrag);
+        assert_ne!(now(&s), made);
+        s.apply(Action::Undo);
+        assert_eq!(now(&s), made);
+        s.apply(Action::Undo);
+        assert_eq!(now(&s), flat);
+        assert!(!s.status().is_some_and(|(_, error)| error));
+    }
+}
+
+#[test]
+fn holding_the_button_over_a_terrain_raises_it() {
+    use egui::{pos2, Event, Modifiers, PointerButton};
+    let (ctx, mut s, ground) = terrain_scene();
+    let go = |s: &mut Studio, events: Vec<Event>| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                pos2(0.0, 0.0),
+                egui::vec2(1400.0, 900.0),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| s.show(ui));
+        out.textures_delta.clear();
+    };
+    for _ in 0..3 {
+        go(&mut s, Vec::new());
+    }
+    let pos = pos2(700.0, 450.0);
+    let button = |pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::default(),
+    };
+    go(&mut s, vec![Event::PointerMoved(pos)]);
+    go(&mut s, vec![button(true)]);
+    for _ in 0..6 {
+        go(&mut s, Vec::new());
+    }
+    go(&mut s, vec![button(false)]);
+    go(&mut s, Vec::new());
+    assert!(!orbe_land::of(s.editor.tree(), ground).is_bare());
+    s.apply(Action::Undo);
+    assert!(orbe_land::of(s.editor.tree(), ground).is_bare());
 }

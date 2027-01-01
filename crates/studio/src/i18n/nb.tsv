@@ -114,6 +114,7 @@ Animation states	Animasjonstilstander
 Another player joins	En annen spiller blir med
 Another player leaves	En annen spiller går ut
 Another scene…	En annen scene…
+Another seed	Et annet frø
 Another tab is shown	En annen fane vises
 Any	Alle
 Any state	Enhver tilstand
@@ -306,6 +307,7 @@ Cover	Dekk
 Covers colour	Dekker fargen
 Create	Opprett
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
+Create landscape	Lag landskap
 Cross	Kors
 Cross-fade (s)	Overtoning (s)
 Cube	Kube
@@ -375,6 +377,7 @@ Drawing	Tegning
 Drive	Overstyring
 Driven	Drevet
 Dual Paraboloid	Dual paraboloid
+Dunes	Sanddyner
 Duplicate	Dupliser
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Hver fot går til bakken under den, i trapper og bakker
@@ -461,6 +464,7 @@ Fixed Top Left	Fast øvre venstre
 Fixed edges	Faste kanter
 Flash	Glimt
 Flat	Flat
+Flatten (F)	Gjør flat (F)
 Flies outwards	Flyr utover
 Flip horizontally	Speil horisontalt
 Flip vertically	Speil vertikalt
@@ -560,6 +564,7 @@ Hide	Skjul
 High	Høy
 High pass	Høypass
 Highlights	Høylys
+Hills	Åser
 HingeJoint	HingeJoint
 Hint	Hint
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Hvor langt den ene er fra den andre
 How far the mouse has gone	Hvor langt musen har flyttet seg
 How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overflaten går fra sin plass
+How high the ground of a terrain is there	Hvor høyt terrengets bakke er der
 How long a path is	Hvor lang en sti er
 How long it is	Hvor lang den er
 How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
@@ -599,6 +605,7 @@ Ignores it	Ignorerer den
 Ignores the light	Ignorerer lyset
 Image	Bilde
 Image offset	Bildeforskyvning
+Image size	Bildestørrelse
 Image tiling	Bildegjentakelse
 Immediate	Umiddelbar
 Imported {}	{} importert
@@ -621,6 +628,7 @@ Intersection	Snitt
 Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Er på
+Island	Øy
 It cannot be moved there	Det kan ikke flyttes dit
 It ends	Den slutter
 It flies	Den flyr
@@ -659,7 +667,11 @@ Kinematic	Kinematisk
 Landscape	Liggende
 Last frame	Siste ramme
 Lava	Lava
+Lay a layer over a terrain	Legger et lag over et terreng
 Layer	Lag
+Layer 1	Lag 1
+Layer 2	Lag 2
+Layer 3	Lag 3
 Layers	Lag
 Layout	Oppsett
 Leave the network game	Forlat nettverksspillet
@@ -675,6 +687,7 @@ Left to Right	Venstre til høyre
 Left-to-Right	Venstre-til-høyre
 Length	Lengde
 Let a held game go on	La et stanset spill fortsette
+Let it rain	La det regne
 Lets it through	Slipper den gjennom
 Letter size	Bokstavstørrelse
 Level	Vannrett
@@ -763,6 +776,7 @@ Most at once	Høyst samtidig
 Most lines	Flest linjer
 Motion Vectors	Bevegelsesvektorer
 Motor	Motor
+Mountains	Fjell
 Mouse	Mus
 Move	Flytt
 Move (V)	Flytt (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 deler (gjennomsnittlig)
 PSSM 4 Splits (Slow)	PSSM 4 deler (langsom)
 Page	Side
 Paint (B)	Mal (B)
+Paint the layer (P)	Mal laget (P)
 Paint tiles	Mal fliser
 Painting with the layer's colour	Maling med lagets farge
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Kvaternion
 Quickly	Raskt
 Quint	Kvint
 Radius	Radius
+Raise the ground of a terrain, or dig	Hever terrengets bakke eller graver
+Raise, or dig with Ctrl (B)	Hev, eller grav med Ctrl (B)
 Range	Område
 Rate	Hastighet
 Ratio	Forhold
@@ -1022,10 +1039,13 @@ Right to Left	Høyre til venstre
 Right-to-Left	Høyre-til-venstre
 Ring	Ring
 Ripples	Krusninger
+Rock	Berg
+Rock from	Berg fra
 Rolling drag	Rullemotstand
 Room inside	Plass inni
 Rotation	Rotasjon
 Rotation Only	Bare rotasjon
+Roughen (N)	Gjør ru (N)
 Roughness	Ruhet
 Round	Rund
 Roundness	Rundhet
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
 Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
+Seed	Frø
 Seen from	Synlig fra
 Seen up to	Synlig til
 Sees layers	Ser lagene
@@ -1107,6 +1128,7 @@ Show Never	Vis aldri
 Show, hide, capture or confine the pointer	Viser, skjuler, fanger eller begrenser pekeren
 Shows more	Viser mer
 Shrinks	Krymper
+Side	Side
 Signal	Signal
 Signals	Signaler
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Langsom i begge ender
 Slowly	Sakte
 Smart	Smart
 Smooth	Jevn
+Smooth (M)	Jevn ut (M)
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
 Soft body	Mykt legeme
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Rutenettet har ikke plass til flere brikker
 The ground	Bakken
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
+The layer of a terrain there, from 1 to 4	Terrengets lag der, fra 1 til 4
 The lesser	Den minste
 The light it gives off	Lyset den gir fra seg
 The light of what is drawn behind, at a place of the screen	Lyset fra det som er tegnet bak, på et sted på skjermen
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Flisarket er ikke lastet
 The tile sheet is smaller than one tile	Flisarket er mindre enn én flis
 The tile sheet is too large to show	Flisarket er for stort til å vises
 The upper half blocks	Øvre halvdel stopper
+The water opens gullies and fills the valleys	Vannet åpner kløfter og fyller dalene
 The way it faces	Hvilken vei den vender
 The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen trenger Orbe for å spille det.
 The whole number above	Heltallet over
@@ -1404,6 +1429,7 @@ Value	Verdi
 Vanishes	Forsvinner
 Variables	Variabler
 Variation	Variant
+Variety	Variasjon
 Vehicle	Kjøretøy
 Velocity	Fart
 Version {}	Versjon {}

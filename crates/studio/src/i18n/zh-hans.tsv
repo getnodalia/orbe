@@ -114,6 +114,7 @@ Animation states	动画状态
 Another player joins	另一名玩家加入
 Another player leaves	另一名玩家离开
 Another scene…	其他场景…
+Another seed	换个种子
 Another tab is shown	显示另一个标签页
 Any	任意
 Any state	任意状态
@@ -306,6 +307,7 @@ Cover	覆盖
 Covers colour	覆盖颜色
 Create	创建
 Create an animation to move the nodes beside this player	创建动画，使节点随此播放器一起移动
+Create landscape	生成地貌
 Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方体
@@ -375,6 +377,7 @@ Drawing	手绘
 Drive	激励
 Driven	驱动轮
 Dual Paraboloid	双抛物面
+Dunes	沙丘
 Duplicate	复制
 Dynamic	动态
 Each foot goes to the ground under it, on stairs and slopes	在楼梯和斜坡上，每只脚都会踩到其下方的地面
@@ -461,6 +464,7 @@ Fixed Top Left	固定在左上角
 Fixed edges	固定边缘
 Flash	闪白
 Flat	扁平
+Flatten (F)	压平 (F)
 Flies outwards	向外飞
 Flip horizontally	水平翻转
 Flip vertically	垂直翻转
@@ -560,6 +564,7 @@ Hide	隐藏
 High	高
 High pass	高通
 Highlights	高光
+Hills	丘陵
 HingeJoint	HingeJoint
 Hint	提示文字
 Hologram	全息影像
@@ -576,6 +581,7 @@ How far one is from the other	两者之间的距离
 How far the mouse has gone	鼠标移动了多远
 How far the nearest of some strewn points is, from 0 to 1	到散布点中最近一点的距离，0 到 1
 How far the surface goes from its place	表面离开原位的距离
+How high the ground of a terrain is there	地形在该处的高度
 How long a path is	路径有多长
 How long it is	长度
 How loud a bus is right now	总线此刻的响度
@@ -599,6 +605,7 @@ Ignores it	忽略鼠标
 Ignores the light	忽略光照
 Image	图像
 Image offset	图像偏移
+Image size	图片大小
 Image tiling	图像平铺
 Immediate	立即
 Imported {}	已导入 {}
@@ -621,6 +628,7 @@ Intersection	交集
 Inverse	反向
 Inverse Square	平方反比
 Is on	已开启
+Island	岛屿
 It cannot be moved there	无法移动到那里
 It ends	结束时
 It flies	飞行时
@@ -659,7 +667,11 @@ Kinematic	运动学
 Landscape	横向
 Last frame	最后一帧
 Lava	熔岩
+Lay a layer over a terrain	在地形上铺一层
 Layer	图层
+Layer 1	图层 1
+Layer 2	图层 2
+Layer 3	图层 3
 Layers	图层
 Layout	布局
 Leave the network game	退出联网游戏
@@ -675,6 +687,7 @@ Left to Right	从左到右
 Left-to-Right	从左到右
 Length	长度
 Let a held game go on	让停住的游戏继续
+Let it rain	下雨
 Lets it through	让鼠标穿过
 Letter size	字号
 Level	水平
@@ -763,6 +776,7 @@ Most at once	同时最多
 Most lines	最多行数
 Motion Vectors	运动矢量
 Motor	电机
+Mountains	山脉
 Mouse	鼠标
 Move	移动
 Move (V)	移动 (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 分割（中等）
 PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
 Page	页
 Paint (B)	绘制 (B)
+Paint the layer (P)	绘制图层 (P)
 Paint tiles	绘制瓦片
 Painting with the layer's colour	使用图层颜色绘制
 Panorama	全景图
@@ -970,6 +985,8 @@ Quaternion	四元数
 Quickly	快
 Quint	五分之一
 Radius	半径
+Raise the ground of a terrain, or dig	抬高地形的地面，或挖低
+Raise, or dig with Ctrl (B)	抬高，按 Ctrl 挖低 (B)
 Range	范围
 Rate	速率
 Ratio	压缩比
@@ -1022,10 +1039,13 @@ Right to Left	从右到左
 Right-to-Left	从右到左
 Ring	圆环
 Ripples	涟漪
+Rock	岩石
+Rock from	岩石起点
 Rolling drag	滚动阻力
 Room inside	内边距
 Rotation	旋转
 Rotation Only	仅旋转
+Roughen (N)	变粗糙 (N)
 Roughness	粗糙度
 Round	圆角
 Roundness	圆度
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	沿副对角线调整大小
 Seconds	秒
 Seconds since the game began	游戏开始后经过的秒数
 See-through	半透明
+Seed	种子
 Seen from	可见起点
 Seen up to	可见终点
 Sees layers	可见图层
@@ -1107,6 +1128,7 @@ Show Never	从不显示
 Show, hide, capture or confine the pointer	显示、隐藏、捕获或限制指针
 Shows more	显示更多
 Shrinks	收缩
+Side	边长
 Signal	信号
 Signals	信号
 Sine	正弦
@@ -1124,6 +1146,7 @@ Slow at both ends	两端缓动
 Slowly	慢
 Smart	智能
 Smooth	平滑
+Smooth (M)	平滑 (M)
 Smooth curve	平滑曲线
 Snap to the grid while dragging	拖动时对齐网格
 Soft body	软体
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	网格放不下更多部件
 The ground	地面
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
+The layer of a terrain there, from 1 to 4	地形在该处的图层，1 到 4
 The lesser	较小者
 The light it gives off	它发出的光
 The light of what is drawn behind, at a place of the screen	屏幕某处后方所绘内容的光
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
 The upper half blocks	上半部分阻挡
+The water opens gullies and fills the valleys	雨水冲出沟壑并填平山谷
 The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整个游戏都在一个文件里；玩游戏不需要 Orbe。
 The whole number above	上方的整数
@@ -1404,6 +1429,7 @@ Value	值
 Vanishes	消失
 Variables	变量
 Variation	变体
+Variety	变化
 Vehicle	车辆
 Velocity	速度
 Version {}	版本 {}

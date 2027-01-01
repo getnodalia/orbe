@@ -91,6 +91,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Area2D" | "Area3D" => "marquee",
         "Node3D" => "axis",
         "MeshInstance3D" => "cube",
+        "Terrain3D" => "mountain",
         "SoftBody3D" => "flag",
         "VehicleWheel3D" => "rotate",
         k if k.starts_with("CSG") => "cube",

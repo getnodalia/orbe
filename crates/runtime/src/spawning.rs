@@ -65,6 +65,8 @@ pub(crate) struct Orders {
     pub(crate) mail: Vec<Called>,
     /// The grids whose cells have changed.
     pub(crate) grids: HashSet<Handle<Node>>,
+    /// The terrains whose ground has changed.
+    pub(crate) grounds: HashSet<Handle<Node>>,
     /// Makes spawned names different.
     count: u64,
 }

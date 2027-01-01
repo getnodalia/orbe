@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! Still bodies for the CSG solids that ask for one with `use_collision`, and for `GridMap`s,
-//! which have one unless `use_collision` is off. Cutting the solids is
+//! Still bodies for the CSG solids that ask for one with `use_collision`, and for `GridMap`s and
+//! `Terrain3D`s, which have one unless `use_collision` is off. Cutting the solids is
 //! the renderer's work, so whoever starts the game says how their triangles are had.
 
 use orbe_core::{Handle, Variant};
@@ -91,8 +91,71 @@ fn blocks(triangles: Vec<[Vec3; 3]>, cell: Vec3) -> Vec<Vec<[Vec3; 3]>> {
         .collect()
 }
 
+/// Cells along each side of the blocks a terrain's bodies are cut into.
+const PATCH: usize = 64;
+
+/// Gives the terrain `h` its bodies, one for each block, or takes those it has to its ground as it
+/// is now.
+pub(crate) fn lay(tree: &mut SceneTree, h: Handle<Node>) {
+    let wanted = tree.node(h).is_some_and(|n| n.kind() == orbe_land::KIND)
+        && tree.property(h, "use_collision") != Some(&Variant::Bool(false));
+    if !wanted {
+        return;
+    }
+    let (land, side) = (orbe_land::of(tree, h), orbe_land::side(tree, h));
+    let step = side / land.cells() as f32;
+    let blocks = land.cells().div_ceil(PATCH);
+    for (i, (bz, bx)) in (0..blocks)
+        .flat_map(|z| (0..blocks).map(move |x| (z, x)))
+        .enumerate()
+    {
+        let heights = (0..=PATCH).flat_map(|z| {
+            let land = &land;
+            (0..=PATCH).map(move |x| {
+                let high = land.point((bx * PATCH + x) as isize, (bz * PATCH + z) as isize);
+                Variant::Float(f64::from(high))
+            })
+        });
+        let name = match i {
+            0 => BODY.to_string(),
+            n => format!("{BODY}{}", n + 1),
+        };
+        let heights = Variant::Array(heights.collect());
+        if let Some(body) = tree.child_named(h, &name) {
+            if tree.property(body, "map_data") != Some(&heights) {
+                let _ = tree.set_property(body, "map_data", heights);
+            }
+            continue;
+        }
+        let middle = |b: usize| (b as f32 + 0.5) * PATCH as f32 * step - side * 0.5;
+        let place = Vec3::new(middle(bx), 0.0, middle(bz));
+        let shape = [
+            ("shape", Variant::Str("heightmap".into())),
+            ("map_width", Variant::Int(PATCH as i64 + 1)),
+            ("map_step", Variant::Float(f64::from(step))),
+            ("map_data", heights),
+            ("position", Variant::Vec3(place)),
+        ];
+        still(tree, h, &name, shape);
+    }
+}
+
 fn body(tree: &mut SceneTree, h: Handle<Node>, name: &str, triangles: Vec<[Vec3; 3]>) {
     let faces = triangles.into_iter().flatten().map(Variant::Vec3).collect();
+    let shape = [
+        ("shape", Variant::Str("concave".into())),
+        ("faces", Variant::Array(faces)),
+    ];
+    still(tree, h, name, shape);
+}
+
+/// A still body under `h`, which collides with what `h` says.
+fn still<const N: usize>(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    name: &str,
+    shape: [(&str, Variant); N],
+) {
     let layers: Vec<(&str, Variant)> = ["collision_layer", "collision_mask"]
         .into_iter()
         .filter_map(|key| Some((key, tree.property(h, key)?.clone())))
@@ -100,10 +163,6 @@ fn body(tree: &mut SceneTree, h: Handle<Node>, name: &str, triangles: Vec<[Vec3;
     let Ok(body) = tree.add_child(h, name, "StaticBody3D") else {
         return;
     };
-    let shape = [
-        ("shape", Variant::Str("concave".into())),
-        ("faces", Variant::Array(faces)),
-    ];
     for (key, value) in shape.into_iter().chain(layers) {
         let _ = tree.set_property(body, key, value);
     }

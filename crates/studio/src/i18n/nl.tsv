@@ -114,6 +114,7 @@ Animation states	Animatietoestanden
 Another player joins	Een andere speler doet mee
 Another player leaves	Een andere speler gaat weg
 Another scene…	Een andere scène…
+Another seed	Ander startgetal
 Another tab is shown	Een ander tabblad wordt getoond
 Any	Elk
 Any state	Elke toestand
@@ -306,6 +307,7 @@ Cover	Bedekken
 Covers colour	Dekt kleur
 Create	Maken
 Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
+Create landscape	Landschap maken
 Cross	Kruis
 Cross-fade (s)	Overvloeien (s)
 Cube	Kubus
@@ -375,6 +377,7 @@ Drawing	Tekening
 Drive	Oversturing
 Driven	Aangedreven
 Dual Paraboloid	Dubbele paraboloïde
+Dunes	Duinen
 Duplicate	Dupliceren
 Dynamic	Dynamisch
 Each foot goes to the ground under it, on stairs and slopes	Elke voet gaat naar de grond eronder, op trappen en hellingen
@@ -461,6 +464,7 @@ Fixed Top Left	Vast linksboven
 Fixed edges	Vaste randen
 Flash	Flits
 Flat	Vlak
+Flatten (F)	Vlak maken (F)
 Flies outwards	Vliegt naar buiten
 Flip horizontally	Horizontaal spiegelen
 Flip vertically	Verticaal spiegelen
@@ -560,6 +564,7 @@ Hide	Verbergen
 High	Hoog
 High pass	Hoogdoorlaat
 Highlights	Glans
+Hills	Heuvels
 HingeJoint	HingeJoint
 Hint	Hint
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Hoe ver de een van de ander is
 How far the mouse has gone	Hoe ver de muis is bewogen
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
+How high the ground of a terrain is there	Hoe hoog de grond van een terrein daar is
 How long a path is	Hoe lang een pad is
 How long it is	Hoe lang het is
 How loud a bus is right now	Hoe luid een bus nu is
@@ -599,6 +605,7 @@ Ignores it	Negeert hem
 Ignores the light	Negeert het licht
 Image	Afbeelding
 Image offset	Verschuiving van afbeelding
+Image size	Afbeeldingsgrootte
 Image tiling	Herhaling van afbeelding
 Immediate	Direct
 Imported {}	{} geïmporteerd
@@ -621,6 +628,7 @@ Intersection	Doorsnede
 Inverse	Omgekeerd
 Inverse Square	Omgekeerd kwadraat
 Is on	Staat aan
+Island	Eiland
 It cannot be moved there	Het kan daar niet worden verplaatst
 It ends	Het eindigt
 It flies	Het vliegt
@@ -659,7 +667,11 @@ Kinematic	Kinematisch
 Landscape	Liggend
 Last frame	Laatste frame
 Lava	Lava
+Lay a layer over a terrain	Legt een laag over een terrein
 Layer	Laag
+Layer 1	Laag 1
+Layer 2	Laag 2
+Layer 3	Laag 3
 Layers	Lagen
 Layout	Indeling
 Leave the network game	Het netwerkspel verlaten
@@ -675,6 +687,7 @@ Left to Right	Links naar rechts
 Left-to-Right	Links-naar-rechts
 Length	Lengte
 Let a held game go on	Een stilgezet spel laten doorgaan
+Let it rain	Laat het regenen
 Lets it through	Laat hem door
 Letter size	Lettergrootte
 Level	Vlak
@@ -763,6 +776,7 @@ Most at once	Tegelijk hoogstens
 Most lines	Meeste regels
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
+Mountains	Bergen
 Mouse	Muis
 Move	Verplaatsen
 Move (V)	Verplaatsen (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 splitsingen (gemiddeld)
 PSSM 4 Splits (Slow)	PSSM 4 splitsingen (traag)
 Page	Pagina
 Paint (B)	Schilderen (B)
+Paint the layer (P)	Laag schilderen (P)
 Paint tiles	Tegels schilderen
 Painting with the layer's colour	Schilderen met de kleur van de laag
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Quaternion
 Quickly	Snel
 Quint	Kwint
 Radius	Straal
+Raise the ground of a terrain, or dig	Verhoogt de grond van een terrein, of graaft
+Raise, or dig with Ctrl (B)	Verhogen, of graven met Ctrl (B)
 Range	Bereik
 Rate	Snelheid
 Ratio	Verhouding
@@ -1022,10 +1039,13 @@ Right to Left	Rechts naar links
 Right-to-Left	Rechts-naar-links
 Ring	Ring
 Ripples	Rimpels
+Rock	Rots
+Rock from	Rots vanaf
 Rolling drag	Rolweerstand
 Room inside	Ruimte binnenin
 Rotation	Rotatie
 Rotation Only	Alleen rotatie
+Roughen (N)	Ruw maken (N)
 Roughness	Ruwheid
 Round	Afgerond
 Roundness	Rondheid
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds	Seconden
 Seconds since the game began	Seconden sinds het spel startte
 See-through	Doorzichtig
+Seed	Startgetal
 Seen from	Te zien vanaf
 Seen up to	Te zien tot
 Sees layers	Ziet lagen
@@ -1107,6 +1128,7 @@ Show Never	Nooit tonen
 Show, hide, capture or confine the pointer	Toont, verbergt, vangt of begrenst de aanwijzer
 Shows more	Toont meer
 Shrinks	Krimpt
+Side	Zijde
 Signal	Signaal
 Signals	Signalen
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Traag aan beide uiteinden
 Slowly	Langzaam
 Smart	Slim
 Smooth	Glad
+Smooth (M)	Gladmaken (M)
 Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
 Soft body	Zacht lichaam
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Er passen geen stukken meer in het raster
 The ground	De grond
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
+The layer of a terrain there, from 1 to 4	De laag van een terrein daar, van 1 tot 4
 The lesser	De kleinste
 The light it gives off	Het licht dat het geeft
 The light of what is drawn behind, at a place of the screen	Het licht van wat erachter is getekend, op een plek van het scherm
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
 The upper half blocks	De bovenste helft blokkeert
+The water opens gullies and fills the valleys	Het water opent geulen en vult de dalen
 The way it faces	Welke kant het op kijkt
 The whole game goes in one file; nobody needs Orbe to play it.	Het hele spel zit in één bestand; niemand heeft Orbe nodig om het te spelen.
 The whole number above	Het gehele getal erboven
@@ -1404,6 +1429,7 @@ Value	Waarde
 Vanishes	Verdwijnt
 Variables	Variabelen
 Variation	Variant
+Variety	Variatie
 Vehicle	Voertuig
 Velocity	Snelheid
 Version {}	Versie {}

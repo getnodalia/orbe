@@ -114,6 +114,7 @@ Animation states	Animációs állapotok
 Another player joins	Csatlakozik egy másik játékos
 Another player leaves	Egy másik játékos kilép
 Another scene…	Másik jelenet…
+Another seed	Másik mag
 Another tab is shown	Egy másik lap látszik
 Any	Bármelyik
 Any state	Bármely állapot
@@ -306,6 +307,7 @@ Cover	Fedés
 Covers colour	Fedi a színt
 Create	Létrehozás
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
+Create landscape	Táj létrehozása
 Cross	Kereszt
 Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
@@ -375,6 +377,7 @@ Drawing	Rajz
 Drive	Túlvezérlés
 Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
+Dunes	Dűnék
 Duplicate	Duplikálás
 Dynamic	Dinamikus
 Each foot goes to the ground under it, on stairs and slopes	Mindkét láb az alatta lévő talajra megy, lépcsőn és lejtőn
@@ -461,6 +464,7 @@ Fixed Top Left	Rögzített bal felső
 Fixed edges	Rögzített szélek
 Flash	Villanás
 Flat	Lapos
+Flatten (F)	Egyengetés (F)
 Flies outwards	Kifelé repül
 Flip horizontally	Vízszintes tükrözés
 Flip vertically	Függőleges tükrözés
@@ -560,6 +564,7 @@ Hide	Elrejtés
 High	Magas
 High pass	Felüláteresztő
 Highlights	Csillanás
+Hills	Dombok
 HingeJoint	HingeJoint
 Hint	Súgószöveg
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Milyen messze van egyik a másiktól
 How far the mouse has gone	Mennyit mozdult az egér
 How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
 How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
+How high the ground of a terrain is there	Milyen magas ott a terep talaja
 How long a path is	Milyen hosszú egy útvonal
 How long it is	Milyen hosszú
 How loud a bus is right now	Milyen hangos most egy busz
@@ -599,6 +605,7 @@ Ignores it	Nem törődik vele
 Ignores the light	Figyelmen kívül hagyja a fényt
 Image	Kép
 Image offset	Kép eltolása
+Image size	Kép mérete
 Image tiling	Kép ismétlése
 Immediate	Azonnali
 Imported {}	Importálva: {}
@@ -621,6 +628,7 @@ Intersection	Metszet
 Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
+Island	Sziget
 It cannot be moved there	Oda nem lehet áthelyezni
 It ends	Véget ér
 It flies	Repül
@@ -659,7 +667,11 @@ Kinematic	Kinematikus
 Landscape	Fekvő
 Last frame	Utolsó képkocka
 Lava	Láva
+Lay a layer over a terrain	Réteget terít a terepre
 Layer	Réteg
+Layer 1	1. réteg
+Layer 2	2. réteg
+Layer 3	3. réteg
 Layers	Rétegek
 Layout	Elrendezés
 Leave the network game	Kilépés a hálózati játékból
@@ -675,6 +687,7 @@ Left to Right	Balról jobbra
 Left-to-Right	Balról jobbra
 Length	Hossz
 Let a held game go on	A megállított játék folytatása
+Let it rain	Essen az eső
 Lets it through	Átengedi
 Letter size	Betűméret
 Level	Vízszintes
@@ -763,6 +776,7 @@ Most at once	Egyszerre legfeljebb
 Most lines	Legtöbb sor
 Motion Vectors	Mozgásvektorok
 Motor	Motor
+Mountains	Hegyek
 Mouse	Egér
 Move	Mozgatás
 Move (V)	Mozgatás (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 felosztás (közepes)
 PSSM 4 Splits (Slow)	PSSM 4 felosztás (lassú)
 Page	Oldal
 Paint (B)	Festés (B)
+Paint the layer (P)	Réteg festése (P)
 Paint tiles	Csempék festése
 Painting with the layer's colour	Festés a réteg színével
 Panorama	Panoráma
@@ -970,6 +985,8 @@ Quaternion	Kvaternió
 Quickly	Gyorsan
 Quint	Ötödik
 Radius	Sugár
+Raise the ground of a terrain, or dig	Megemeli a terep talajt vagy ás
+Raise, or dig with Ctrl (B)	Emelés, vagy ásás Ctrl-lal (B)
 Range	Tartomány
 Rate	Sebesség
 Ratio	Arány
@@ -1022,10 +1039,13 @@ Right to Left	Jobbról balra
 Right-to-Left	Jobbról balra
 Ring	Gyűrű
 Ripples	Fodrok
+Rock	Szikla
+Rock from	Szikla ettől
 Rolling drag	Gördülési ellenállás
 Room inside	Belső hely
 Rotation	Forgatás
 Rotation Only	Csak forgatás
+Roughen (N)	Érdesítés (N)
 Roughness	Érdesség
 Round	Lekerekített
 Roundness	Kerekség
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds	Másodpercek
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
+Seed	Mag
 Seen from	Látszik ettől
 Seen up to	Látszik eddig
 Sees layers	Látott rétegek
@@ -1107,6 +1128,7 @@ Show Never	Soha ne mutasd
 Show, hide, capture or confine the pointer	Mutatja, elrejti, elfogja vagy bezárja a mutatót
 Shows more	Többet mutat
 Shrinks	Zsugorodik
+Side	Oldal
 Signal	Jel
 Signals	Jelek
 Sine	Szinusz
@@ -1124,6 +1146,7 @@ Slow at both ends	Lassú mindkét végén
 Slowly	Lassan
 Smart	Okos
 Smooth	Sima
+Smooth (M)	Simítás (M)
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
 Soft body	Lágy test
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	A rácsba nem fér több elem
 The ground	A talaj
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
+The layer of a terrain there, from 1 to 4	A terep rétege ott, 1-től 4-ig
 The lesser	A kisebb
 The light it gives off	A fény, amelyet kibocsát
 The light of what is drawn behind, at a place of the screen	A mögötte rajzoltak fénye a képernyő egy helyén
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
 The upper half blocks	A felső fele akadály
+The water opens gullies and fills the valleys	A víz árkokat váj és feltölti a völgyeket
 The way it faces	Merre néz
 The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
 The whole number above	A fölötte lévő egész szám
@@ -1404,6 +1429,7 @@ Value	Érték
 Vanishes	Eltűnik
 Variables	Változók
 Variation	Változat
+Variety	Változatosság
 Vehicle	Jármű
 Velocity	Sebesség
 Version {}	{}. verzió

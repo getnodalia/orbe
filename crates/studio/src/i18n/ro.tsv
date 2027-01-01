@@ -114,6 +114,7 @@ Animation states	Stări de animație
 Another player joins	Se alătură alt jucător
 Another player leaves	Alt jucător pleacă
 Another scene…	Altă scenă…
+Another seed	Altă sămânță
 Another tab is shown	Se afișează un alt tab
 Any	Oricare
 Any state	Orice stare
@@ -306,6 +307,7 @@ Cover	Acoperire
 Covers colour	Acoperă culoarea
 Create	Creează
 Create an animation to move the nodes beside this player	Creează o animație care mută nodurile de lângă acest player de animație
+Create landscape	Creează peisaj
 Cross	Cruce
 Cross-fade (s)	Tranziție lină (s)
 Cube	Cub
@@ -375,6 +377,7 @@ Drawing	Desen
 Drive	Saturație
 Driven	Motoare
 Dual Paraboloid	Paraboloid dual
+Dunes	Dune
 Duplicate	Duplică
 Dynamic	Dinamic
 Each foot goes to the ground under it, on stairs and slopes	Fiecare picior merge la solul de sub el, pe scări și pante
@@ -461,6 +464,7 @@ Fixed Top Left	Fix sus stânga
 Fixed edges	Margini fixe
 Flash	Sclipire
 Flat	Plat
+Flatten (F)	Aplatizează (F)
 Flies outwards	Zboară spre exterior
 Flip horizontally	Oglindește orizontal
 Flip vertically	Oglindește vertical
@@ -560,6 +564,7 @@ Hide	Ascunde
 High	Ridicat
 High pass	Trece-sus
 Highlights	Luciri
+Hills	Dealuri
 HingeJoint	HingeJoint
 Hint	Indiciu
 Hologram	Hologramă
@@ -576,6 +581,7 @@ How far one is from the other	Cât de departe e unul de celălalt
 How far the mouse has gone	Cât s-a mișcat mouse-ul
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
 How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
+How high the ground of a terrain is there	Cât de înalt e acolo solul unui teren
 How long a path is	Cât de lung este un traseu
 How long it is	Cât de lung este
 How loud a bus is right now	Cât de tare se aude o magistrală acum
@@ -599,6 +605,7 @@ Ignores it	Îl ignoră
 Ignores the light	Ignoră lumina
 Image	Imagine
 Image offset	Decalaj imagine
+Image size	Mărimea imaginii
 Image tiling	Repetare imagine
 Immediate	Imediat
 Imported {}	Importat: {}
@@ -621,6 +628,7 @@ Intersection	Intersecție
 Inverse	Invers
 Inverse Square	Pătrat invers
 Is on	Este activat
+Island	Insulă
 It cannot be moved there	Nu poate fi mutat acolo
 It ends	Se termină
 It flies	Zboară
@@ -659,7 +667,11 @@ Kinematic	Cinematic
 Landscape	Peisaj
 Last frame	Ultimul cadru
 Lava	Lavă
+Lay a layer over a terrain	Așază un strat peste un teren
 Layer	Strat
+Layer 1	Stratul 1
+Layer 2	Stratul 2
+Layer 3	Stratul 3
 Layers	Straturi
 Layout	Aranjare
 Leave the network game	Părăsește jocul în rețea
@@ -675,6 +687,7 @@ Left to Right	De la stânga la dreapta
 Left-to-Right	Stânga-dreapta
 Length	Lungime
 Let a held game go on	Lasă jocul oprit să continue
+Let it rain	Lasă să plouă
 Lets it through	Îl lasă să treacă
 Letter size	Mărimea literelor
 Level	Orizontal
@@ -763,6 +776,7 @@ Most at once	Cel mult odată
 Most lines	Cele mai multe rânduri
 Motion Vectors	Vectori de mișcare
 Motor	Motor
+Mountains	Munți
 Mouse	Mouse
 Move	Mută
 Move (V)	Mută (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 diviziuni (mediu)
 PSSM 4 Splits (Slow)	PSSM 4 diviziuni (lent)
 Page	Pagină
 Paint (B)	Pictează (B)
+Paint the layer (P)	Pictează stratul (P)
 Paint tiles	Pictează dale
 Painting with the layer's colour	Pictează cu culoarea stratului
 Panorama	Panoramă
@@ -970,6 +985,8 @@ Quaternion	Cuaternion
 Quickly	Repede
 Quint	Cvint
 Radius	Rază
+Raise the ground of a terrain, or dig	Ridică solul unui teren sau sapă
+Raise, or dig with Ctrl (B)	Ridică sau sapă cu Ctrl (B)
 Range	Interval
 Rate	Viteză
 Ratio	Raport
@@ -1022,10 +1039,13 @@ Right to Left	De la dreapta la stânga
 Right-to-Left	Dreapta-stânga
 Ring	Inel
 Ripples	Unduiri
+Rock	Stâncă
+Rock from	Stâncă de la
 Rolling drag	Rezistență la rulare
 Room inside	Spațiu interior
 Rotation	Rotație
 Rotation Only	Doar rotație
+Roughen (N)	Înăsprește (N)
 Roughness	Rugozitate
 Round	Rotund
 Roundness	Rotunjime
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
 Seconds	Secunde
 Seconds since the game began	Secunde de la începerea jocului
 See-through	Translucid
+Seed	Sămânță
 Seen from	Se vede de la
 Seen up to	Se vede până la
 Sees layers	Vede straturile
@@ -1107,6 +1128,7 @@ Show Never	Nu arăta niciodată
 Show, hide, capture or confine the pointer	Arată, ascunde, captează sau limitează indicatorul
 Shows more	Arată mai mult
 Shrinks	Se strânge
+Side	Latură
 Signal	Semnal
 Signals	Semnale
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Lent la ambele capete
 Slowly	Încet
 Smart	Inteligent
 Smooth	Neted
+Smooth (M)	Netezește (M)
 Smooth curve	Curbă netedă
 Snap to the grid while dragging	Aliniază la grilă la trage
 Soft body	Corp moale
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Grila nu mai încape alte piese
 The ground	Solul
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
+The layer of a terrain there, from 1 to 4	Stratul unui teren acolo, de la 1 la 4
 The lesser	Cel mai mic
 The light it gives off	Lumina pe care o emite
 The light of what is drawn behind, at a place of the screen	Lumina a ceea ce e desenat în spate, într-un loc al ecranului
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
 The upper half blocks	Blochează jumătatea de sus
+The water opens gullies and fills the valleys	Apa deschide ravene și umple văile
 The way it faces	Încotro este îndreptat
 The whole game goes in one file; nobody needs Orbe to play it.	Tot jocul stă într-un fișier; nimeni nu are nevoie de Orbe ca să-l joace.
 The whole number above	Numărul întreg de deasupra
@@ -1404,6 +1429,7 @@ Value	Valoare
 Vanishes	Dispare
 Variables	Variabile
 Variation	Variantă
+Variety	Varietate
 Vehicle	Vehicul
 Velocity	Viteză
 Version {}	Versiunea {}

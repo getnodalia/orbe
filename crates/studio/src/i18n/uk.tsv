@@ -114,6 +114,7 @@ Animation states	Стани анімації
 Another player joins	Приєднується інший гравець
 Another player leaves	Інший гравець виходить
 Another scene…	Інша сцена…
+Another seed	Інше зерно
 Another tab is shown	Показується інша вкладка
 Any	Будь-який
 Any state	Будь-який стан
@@ -306,6 +307,7 @@ Cover	Покрити
 Covers colour	Криє колір
 Create	Створити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
+Create landscape	Створити краєвид
 Cross	Хрест
 Cross-fade (s)	Плавний перехід (с)
 Cube	Куб
@@ -375,6 +377,7 @@ Drawing	Малюнок
 Drive	Перевантаження
 Driven	Ведуче
 Dual Paraboloid	Подвійний параболоїд
+Dunes	Дюни
 Duplicate	Дублювати
 Dynamic	Динамічний
 Each foot goes to the ground under it, on stairs and slopes	Кожна нога стає на землю під нею, на сходах і схилах
@@ -461,6 +464,7 @@ Fixed Top Left	Фіксовано вгорі ліворуч
 Fixed edges	Нерухомі краї
 Flash	Спалах
 Flat	Плоска
+Flatten (F)	Вирівняти (F)
 Flies outwards	Летить назовні
 Flip horizontally	Віддзеркалити горизонтально
 Flip vertically	Віддзеркалити вертикально
@@ -560,6 +564,7 @@ Hide	Приховати
 High	Високий
 High pass	Верхні частоти
 Highlights	Відблиски
+Hills	Пагорби
 HingeJoint	HingeJoint
 Hint	Підказка
 Hologram	Голограма
@@ -576,6 +581,7 @@ How far one is from the other	Відстань між ними
 How far the mouse has gone	Наскільки зсунулася миша
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
 How far the surface goes from its place	Наскільки поверхня відходить від свого місця
+How high the ground of a terrain is there	Висота землі рельєфу в цьому місці
 How long a path is	Якої довжини шлях
 How long it is	Довжина
 How loud a bus is right now	Наскільки гучна шина зараз
@@ -599,6 +605,7 @@ Ignores it	Не зважає
 Ignores the light	Не зважає на світло
 Image	Зображення
 Image offset	Зсув зображення
+Image size	Розмір картинки
 Image tiling	Повторення зображення
 Immediate	Негайно
 Imported {}	Імпортовано: {}
@@ -621,6 +628,7 @@ Intersection	Перетин
 Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
+Island	Острів
 It cannot be moved there	Туди не можна перемістити
 It ends	Закінчується
 It flies	Летить
@@ -659,7 +667,11 @@ Kinematic	Кінематичний
 Landscape	Альбомна
 Last frame	Останній кадр
 Lava	Лава
+Lay a layer over a terrain	Кладе шар на рельєф
 Layer	Шар
+Layer 1	Шар 1
+Layer 2	Шар 2
+Layer 3	Шар 3
 Layers	Шари
 Layout	Розміщення
 Leave the network game	Вийти з мережевої гри
@@ -675,6 +687,7 @@ Left to Right	Зліва направо
 Left-to-Right	Зліва направо
 Length	Довжина
 Let a held game go on	Продовжити зупинену гру
+Let it rain	Пустити дощ
 Lets it through	Пропускає
 Letter size	Розмір літер
 Level	Рівно
@@ -763,6 +776,7 @@ Most at once	Разом не більше
 Most lines	Рядків не більше
 Motion Vectors	Вектори руху
 Motor	Мотор
+Mountains	Гори
 Mouse	Миша
 Move	Перемістити
 Move (V)	Перемістити (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 розподіли (середньо)
 PSSM 4 Splits (Slow)	PSSM 4 розподіли (повільно)
 Page	Сторінка
 Paint (B)	Малювати (B)
+Paint the layer (P)	Малювати шар (P)
 Paint tiles	Малювати плитки
 Painting with the layer's colour	Малювання кольором шару
 Panorama	Панорама
@@ -970,6 +985,8 @@ Quaternion	Кватерніон
 Quickly	Швидко
 Quint	Квінта
 Radius	Радіус
+Raise the ground of a terrain, or dig	Піднімає землю рельєфу або копає
+Raise, or dig with Ctrl (B)	Підняти або копати з Ctrl (B)
 Range	Діапазон
 Rate	Швидкість
 Ratio	Ступінь
@@ -1022,10 +1039,13 @@ Right to Left	Справа наліво
 Right-to-Left	Справа наліво
 Ring	Кільце
 Ripples	Брижі
+Rock	Скеля
+Rock from	Скеля від
 Rolling drag	Опір коченню
 Room inside	Місце всередині
 Rotation	Обертання
 Rotation Only	Лише обертання
+Roughen (N)	Зробити шорстким (N)
 Roughness	Шорсткість
 Round	Округлий
 Roundness	Округлість
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Зміна розміру побічною діаго�
 Seconds	Секунди
 Seconds since the game began	Секунд від початку гри
 See-through	Просвічує
+Seed	Зерно
 Seen from	Видно від
 Seen up to	Видно до
 Sees layers	Бачить шари
@@ -1107,6 +1128,7 @@ Show Never	Ніколи не показувати
 Show, hide, capture or confine the pointer	Показує, ховає, захоплює або обмежує вказівник
 Shows more	Показує більше
 Shrinks	Стискається
+Side	Сторона
 Signal	Сигнал
 Signals	Сигнали
 Sine	Синус
@@ -1124,6 +1146,7 @@ Slow at both ends	Повільно на обох кінцях
 Slowly	Повільно
 Smart	Розумний
 Smooth	Плавний
+Smooth (M)	Згладити (M)
 Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
 Soft body	М’яке тіло
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	У сітці більше немає місця �
 The ground	Земля
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
+The layer of a terrain there, from 1 to 4	Шар рельєфу в цьому місці, від 1 до 4
 The lesser	Менше
 The light it gives off	Світло, яке він випромінює
 The light of what is drawn behind, at a place of the screen	Світло намальованого позаду в певному місці екрана
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
 The upper half blocks	Перегороджує верхня половина
+The water opens gullies and fills the valleys	Вода прорізає яри й заповнює долини
 The way it faces	Куди він звернений
 The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
 The whole number above	Ціле число зверху
@@ -1404,6 +1429,7 @@ Value	Значення
 Vanishes	Зникає
 Variables	Змінні
 Variation	Варіант
+Variety	Розмаїття
 Vehicle	Транспортний засіб
 Velocity	Швидкість
 Version {}	Версія {}

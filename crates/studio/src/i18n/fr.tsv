@@ -114,6 +114,7 @@ Animation states	États d’animation
 Another player joins	Un autre joueur arrive
 Another player leaves	Un autre joueur part
 Another scene…	Une autre scène…
+Another seed	Autre graine
 Another tab is shown	Un autre onglet est affiché
 Any	N'importe lequel
 Any state	N’importe quel état
@@ -306,6 +307,7 @@ Cover	Couverture
 Covers colour	Couvre la couleur
 Create	Créer
 Create an animation to move the nodes beside this player	Créer une animation pour déplacer les nœuds à côté de ce lecteur
+Create landscape	Créer un paysage
 Cross	Croix
 Cross-fade (s)	Fondu enchaîné (s)
 Cube	Cube
@@ -375,6 +377,7 @@ Drawing	Dessin
 Drive	Saturation
 Driven	Motrice
 Dual Paraboloid	Paraboloïde double
+Dunes	Dunes
 Duplicate	Dupliquer
 Dynamic	Dynamique
 Each foot goes to the ground under it, on stairs and slopes	Chaque pied va au sol qu’il a dessous, dans les escaliers et les pentes
@@ -461,6 +464,7 @@ Fixed Top Left	Fixe en haut à gauche
 Fixed edges	Bords fixes
 Flash	Éclair
 Flat	Plat
+Flatten (F)	Aplanir (F)
 Flies outwards	Part vers l’extérieur
 Flip horizontally	Retourner horizontalement
 Flip vertically	Retourner verticalement
@@ -560,6 +564,7 @@ Hide	Masquer
 High	Élevée
 High pass	Passe-haut
 Highlights	Reflets
+Hills	Collines
 HingeJoint	HingeJoint
 Hint	Indication
 Hologram	Hologramme
@@ -576,6 +581,7 @@ How far one is from the other	La distance de l’un à l’autre
 How far the mouse has gone	De combien la souris a bougé
 How far the nearest of some strewn points is, from 0 to 1	La distance au plus proche de points éparpillés, de 0 à 1
 How far the surface goes from its place	De combien la surface s’écarte de sa place
+How high the ground of a terrain is there	La hauteur du sol d’un terrain à cet endroit
 How long a path is	La longueur d’un chemin
 How long it is	Sa longueur
 How loud a bus is right now	Le niveau actuel d’un bus
@@ -599,6 +605,7 @@ Ignores it	L’ignore
 Ignores the light	Ignore la lumière
 Image	Image
 Image offset	Décalage de l'image
+Image size	Taille de l’image
 Image tiling	Répétition de l'image
 Immediate	Immédiat
 Imported {}	{} importé
@@ -621,6 +628,7 @@ Intersection	Intersection
 Inverse	Inverse
 Inverse Square	Carré inverse
 Is on	Est activé
+Island	Île
 It cannot be moved there	Impossible de le déplacer là
 It ends	Elle finit
 It flies	Elle vole
@@ -659,7 +667,11 @@ Kinematic	Cinématique
 Landscape	Paysage
 Last frame	Dernière image
 Lava	Lave
+Lay a layer over a terrain	Pose une couche sur un terrain
 Layer	Calque
+Layer 1	Couche 1
+Layer 2	Couche 2
+Layer 3	Couche 3
 Layers	Calques
 Layout	Disposition
 Leave the network game	Quitter la partie en réseau
@@ -675,6 +687,7 @@ Left to Right	De gauche à droite
 Left-to-Right	De gauche à droite
 Length	Longueur
 Let a held game go on	Laisser le jeu arrêté continuer
+Let it rain	Faire pleuvoir
 Lets it through	La laisse passer
 Letter size	Taille des lettres
 Level	À plat
@@ -763,6 +776,7 @@ Most at once	Max. à la fois
 Most lines	Lignes au plus
 Motion Vectors	Vecteurs de mouvement
 Motor	Moteur
+Mountains	Montagnes
 Mouse	Souris
 Move	Déplacer
 Move (V)	Déplacer (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 divisions (moyen)
 PSSM 4 Splits (Slow)	PSSM 4 divisions (lent)
 Page	Page
 Paint (B)	Peindre (B)
+Paint the layer (P)	Peindre la couche (P)
 Paint tiles	Peindre des tuiles
 Painting with the layer's colour	Peindre avec la couleur du calque
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Quaternion
 Quickly	Vite
 Quint	Quinte
 Radius	Rayon
+Raise the ground of a terrain, or dig	Élève le sol d’un terrain, ou creuse
+Raise, or dig with Ctrl (B)	Élever, ou creuser avec Ctrl (B)
 Range	Plage
 Rate	Vitesse
 Ratio	Rapport
@@ -1022,10 +1039,13 @@ Right to Left	De droite à gauche
 Right-to-Left	De droite à gauche
 Ring	Anneau
 Ripples	Ondulations
+Rock	Roche
+Rock from	Roche dès
 Rolling drag	Résist. au roulement
 Room inside	Marge intérieure
 Rotation	Rotation
 Rotation Only	Rotation seule
+Roughen (N)	Rendre rugueux (N)
 Roughness	Rugosité
 Round	Arrondi
 Roundness	Rondeur
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
 Seconds	Des secondes
 Seconds since the game began	Secondes depuis le lancement du jeu
 See-through	Translucide
+Seed	Graine
 Seen from	Visible dès
 Seen up to	Visible jusqu’à
 Sees layers	Voit les calques
@@ -1107,6 +1128,7 @@ Show Never	Ne jamais afficher
 Show, hide, capture or confine the pointer	Montre, cache, capture ou confine le pointeur
 Shows more	Montre plus
 Shrinks	Rétrécit
+Side	Côté
 Signal	Signal
 Signals	Signaux
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Lent aux deux extrémités
 Slowly	Lentement
 Smart	Intelligent
 Smooth	Lisse
+Smooth (M)	Lisser (M)
 Smooth curve	Courbe lisse
 Snap to the grid while dragging	Aimanter à la grille pendant le glissement
 Soft body	Corps souple
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	La grille ne peut pas contenir plus de pièces
 The ground	Le sol
 The host is gone	L'hôte n'est plus là
 The layer holds no more tiles	Le calque ne contient plus de tuiles
+The layer of a terrain there, from 1 to 4	La couche d’un terrain à cet endroit, de 1 à 4
 The lesser	Le plus petit
 The light it gives off	La lumière qu’il émet
 The light of what is drawn behind, at a place of the screen	La lumière de ce qui est dessiné derrière, à un endroit de l’écran
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	La planche de tuiles n'est pas chargée
 The tile sheet is smaller than one tile	La planche de tuiles est plus petite qu'une tuile
 The tile sheet is too large to show	La planche de tuiles est trop grande pour être affichée
 The upper half blocks	La moitié haute bloque
+The water opens gullies and fills the valleys	L’eau ouvre des ravins et remplit les vallées
 The way it faces	Vers où il est tourné
 The whole game goes in one file; nobody needs Orbe to play it.	Tout le jeu tient dans un fichier ; personne n’a besoin d’Orbe pour y jouer.
 The whole number above	Le nombre entier au-dessus
@@ -1404,6 +1429,7 @@ Value	Valeur
 Vanishes	Disparaît
 Variables	Variables
 Variation	Variante
+Variety	Variété
 Vehicle	Véhicule
 Velocity	Vitesse
 Version {}	Version {}

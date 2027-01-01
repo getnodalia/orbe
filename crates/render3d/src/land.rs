@@ -14,7 +14,7 @@ use orbe_scene::{Node, SceneTree};
 use orbe_tiles::grid;
 
 use crate::scene::node_triangles;
-use crate::{csg_scene, Models};
+use crate::{csg_scene, terrain, Models};
 
 /// Most forms kept ready.
 const MAX_KEPT: usize = 4096;
@@ -59,7 +59,7 @@ fn lands(tree: &SceneTree) -> bool {
 fn will_have_a_body(tree: &SceneTree, h: Handle<Node>, node: &Node) -> bool {
     let asked = tree.property(h, "use_collision");
     let kind = |h| tree.node(h).map_or("", Node::kind);
-    let wanted = if node.kind() == grid::KIND {
+    let wanted = if matches!(node.kind(), grid::KIND | terrain::KIND) {
         asked != Some(&Variant::Bool(false))
     } else {
         csg_scene::is_csg(node.kind())
@@ -113,6 +113,13 @@ impl Land {
     }
 }
 
+/// What a body of these triangles is made of.
+fn solid(triangles: &[[Vec3; 3]]) -> Vec<Piece> {
+    let mesh = Mesh::new(triangles, false).map(Arc::new);
+    let piece = mesh.and_then(|m| Piece::new(Shape::Mesh(m)));
+    piece.into_iter().collect()
+}
+
 /// All the still bodies, and with `lifts` those that only go where they are taken.
 fn all(tree: &SceneTree, models: &Models, lifts: bool) -> Still {
     let mut all = Vec::new();
@@ -126,6 +133,19 @@ fn all(tree: &SceneTree, models: &Models, lifts: bool) -> Still {
             (h, fingerprint(tree, h)).hash(&mut hasher);
             let form = form(hasher.finish(), || pieces(tree, h));
             all.push((form, pose.position, pose.rotation));
+        } else if will_have_a_body(tree, h, node) && node.kind() == terrain::KIND {
+            // It may be large, so it is told by what it is made from.
+            let world: Mat4 = world_transform(tree, h);
+            orbe_land::print_of(tree, h).hash(&mut hasher);
+            let of = world.cols.iter().flatten();
+            of.for_each(|v| v.to_bits().hash(&mut hasher));
+            let form = form(hasher.finish(), || {
+                let mut triangles = node_triangles(tree, h, models);
+                let all = triangles.iter_mut().flatten();
+                all.for_each(|p| *p = world.transform_point(*p));
+                solid(&triangles)
+            });
+            all.push((form, Vec3::ZERO, Quat::IDENTITY));
         } else if will_have_a_body(tree, h, node) {
             let world: Mat4 = world_transform(tree, h);
             let mut triangles = node_triangles(tree, h, models);
@@ -133,11 +153,7 @@ fn all(tree: &SceneTree, models: &Models, lifts: bool) -> Still {
                 *p = world.transform_point(*p);
                 [p.x, p.y, p.z].map(f32::to_bits).hash(&mut hasher);
             }
-            let form = form(hasher.finish(), || {
-                let mesh = Mesh::new(&triangles, false).map(Arc::new);
-                let piece = mesh.and_then(|m| Piece::new(Shape::Mesh(m)));
-                piece.into_iter().collect()
-            });
+            let form = form(hasher.finish(), || solid(&triangles));
             all.push((form, Vec3::ZERO, Quat::IDENTITY));
         }
     }

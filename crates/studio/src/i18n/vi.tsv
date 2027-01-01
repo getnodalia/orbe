@@ -114,6 +114,7 @@ Animation states	Trạng thái hoạt ảnh
 Another player joins	Người chơi khác tham gia
 Another player leaves	Người chơi khác rời đi
 Another scene…	Cảnh khác…
+Another seed	Hạt giống khác
 Another tab is shown	Một thẻ khác được hiển thị
 Any	Bất kỳ
 Any state	Trạng thái bất kỳ
@@ -306,6 +307,7 @@ Cover	Phủ
 Covers colour	Phủ màu
 Create	Tạo
 Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
+Create landscape	Tạo phong cảnh
 Cross	Chữ thập
 Cross-fade (s)	Chuyển tiếp (giây)
 Cube	Khối lập phương
@@ -375,6 +377,7 @@ Drawing	Nét vẽ
 Drive	Độ bão hòa
 Driven	Dẫn động
 Dual Paraboloid	Paraboloid kép
+Dunes	Cồn cát
 Duplicate	Nhân bản
 Dynamic	Động
 Each foot goes to the ground under it, on stairs and slopes	Mỗi bàn chân đặt xuống mặt đất bên dưới, trên cầu thang và dốc
@@ -461,6 +464,7 @@ Fixed Top Left	Cố định trên trái
 Fixed edges	Mép cố định
 Flash	Lóe sáng
 Flat	Phẳng
+Flatten (F)	San phẳng (F)
 Flies outwards	Bay ra ngoài
 Flip horizontally	Lật ngang
 Flip vertically	Lật dọc
@@ -560,6 +564,7 @@ Hide	Ẩn
 High	Cao
 High pass	Thông cao
 Highlights	Điểm sáng
+Hills	Đồi
 HingeJoint	HingeJoint
 Hint	Gợi ý
 Hologram	Ảnh nổi ba chiều
@@ -576,6 +581,7 @@ How far one is from the other	Khoảng cách giữa hai điểm
 How far the mouse has gone	Chuột đã đi bao xa
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
 How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
+How high the ground of a terrain is there	Độ cao mặt đất của địa hình tại đó
 How long a path is	Độ dài của một đường đi
 How long it is	Độ dài
 How loud a bus is right now	Bus đang to đến mức nào
@@ -599,6 +605,7 @@ Ignores it	Bỏ qua chuột
 Ignores the light	Bỏ qua ánh sáng
 Image	Hình ảnh
 Image offset	Độ lệch ảnh
+Image size	Cỡ hình ảnh
 Image tiling	Lặp ảnh
 Immediate	Ngay lập tức
 Imported {}	Đã nhập {}
@@ -621,6 +628,7 @@ Intersection	Giao
 Inverse	Nghịch đảo
 Inverse Square	Bình phương nghịch đảo
 Is on	Đang bật
+Island	Đảo
 It cannot be moved there	Không thể di chuyển đến đó
 It ends	Nó kết thúc
 It flies	Nó bay
@@ -659,7 +667,11 @@ Kinematic	Động học
 Landscape	Ngang
 Last frame	Khung hình cuối
 Lava	Dung nham
+Lay a layer over a terrain	Trải một lớp lên địa hình
 Layer	Lớp
+Layer 1	Lớp 1
+Layer 2	Lớp 2
+Layer 3	Lớp 3
 Layers	Lớp
 Layout	Bố cục
 Leave the network game	Rời ván chơi mạng
@@ -675,6 +687,7 @@ Left to Right	Từ trái sang phải
 Left-to-Right	Trái sang phải
 Length	Độ dài
 Let a held game go on	Cho trò chơi đang dừng chạy tiếp
+Let it rain	Cho mưa xuống
 Lets it through	Cho chuột đi qua
 Letter size	Cỡ chữ
 Level	Nằm ngang
@@ -763,6 +776,7 @@ Most at once	Nhiều nhất cùng lúc
 Most lines	Số dòng tối đa
 Motion Vectors	Vectơ chuyển động
 Motor	Động cơ
+Mountains	Núi
 Mouse	Chuột
 Move	Di chuyển
 Move (V)	Di chuyển (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 phân đoạn (Trung bình)
 PSSM 4 Splits (Slow)	PSSM 4 phân đoạn (Chậm)
 Page	Trang
 Paint (B)	Tô (B)
+Paint the layer (P)	Vẽ lớp (P)
 Paint tiles	Tô ô
 Painting with the layer's colour	Tô bằng màu của lớp
 Panorama	Toàn cảnh
@@ -970,6 +985,8 @@ Quaternion	Quaternion
 Quickly	Nhanh
 Quint	Quint
 Radius	Bán kính
+Raise the ground of a terrain, or dig	Nâng mặt đất của địa hình, hoặc đào
+Raise, or dig with Ctrl (B)	Nâng lên, hoặc đào với Ctrl (B)
 Range	Phạm vi
 Rate	Tốc độ
 Ratio	Tỉ lệ
@@ -1022,10 +1039,13 @@ Right to Left	Từ phải sang trái
 Right-to-Left	Phải sang trái
 Ring	Vòng
 Ripples	Gợn sóng
+Rock	Đá
+Rock from	Đá từ
 Rolling drag	Lực cản lăn
 Room inside	Khoảng trống bên trong
 Rotation	Xoay
 Rotation Only	Chỉ xoay
+Roughen (N)	Làm gồ ghề (N)
 Roughness	Độ nhám
 Round	Tròn
 Roundness	Độ tròn
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
 Seconds	Giây
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
 See-through	Trong suốt
+Seed	Hạt giống
 Seen from	Thấy từ
 Seen up to	Thấy đến
 Sees layers	Thấy các lớp
@@ -1107,6 +1128,7 @@ Show Never	Không bao giờ hiển thị
 Show, hide, capture or confine the pointer	Hiện, ẩn, giữ hoặc giới hạn con trỏ
 Shows more	Hiện nhiều hơn
 Shrinks	Co lại
+Side	Cạnh
 Signal	Tín hiệu
 Signals	Các tín hiệu
 Sine	Sin
@@ -1124,6 +1146,7 @@ Slow at both ends	Chậm ở cả hai đầu
 Slowly	Chậm
 Smart	Thông minh
 Smooth	Mượt
+Smooth (M)	Làm mượt (M)
 Smooth curve	Đường cong mượt
 Snap to the grid while dragging	Bắt vào lưới khi kéo
 Soft body	Vật thể mềm
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Lưới không chứa thêm được mảnh nào
 The ground	Mặt đất
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
+The layer of a terrain there, from 1 to 4	Lớp của địa hình tại đó, từ 1 đến 4
 The lesser	Số nhỏ hơn
 The light it gives off	Ánh sáng nó phát ra
 The light of what is drawn behind, at a place of the screen	Ánh sáng của thứ được vẽ phía sau, tại một chỗ trên màn hình
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Bảng ô chưa được tải
 The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
 The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
 The upper half blocks	Nửa trên chặn
+The water opens gullies and fills the valleys	Nước xẻ khe và lấp đầy thung lũng
 The way it faces	Hướng của nó
 The whole game goes in one file; nobody needs Orbe to play it.	Cả trò chơi nằm trong một tệp; không ai cần Orbe để chơi.
 The whole number above	Số nguyên ở trên
@@ -1404,6 +1429,7 @@ Value	Giá trị
 Vanishes	Biến mất
 Variables	Biến
 Variation	Biến thể
+Variety	Đa dạng
 Vehicle	Xe
 Velocity	Vận tốc
 Version {}	Phiên bản {}

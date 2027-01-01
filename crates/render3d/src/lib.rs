@@ -51,6 +51,7 @@ mod skid;
 mod skylight;
 mod soft;
 mod spring;
+mod terrain;
 mod words;
 
 pub use coat::{flows, COAT_STEP};
@@ -82,3 +83,4 @@ pub use scene::{
 };
 pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
 pub use spring::{guards, is_guard};
+pub use terrain::{GROUNDS, ROCKY};

@@ -843,3 +843,89 @@ fn a_toy_with_its_weight_low_stands_up_again() {
     assert!(leaning(1).abs() < 0.05, "{}", leaning(1));
     assert!(leaning(0) > 0.9);
 }
+
+fn valley() -> (SceneTree, Handle<Node>) {
+    let mut t = world();
+    let ground = add(
+        &mut t,
+        "Ground",
+        "Terrain3D",
+        &[("side", num(64.0)), ("detail", Variant::Int(64))],
+    );
+    let land = orbe_land::Land::made(orbe_land::Form::Hills, 64, 64.0, 6.0, 1.0, 5);
+    t.set_property(ground, orbe_land::LAND, orbe_land::kept(land))
+        .unwrap();
+    (t, ground)
+}
+
+#[test]
+fn a_ball_comes_to_rest_on_a_terrain() {
+    let (mut t, ground) = valley();
+    let ball = [
+        ("shape", text("sphere")),
+        ("radius", num(0.5)),
+        ("position", v(4.0, 12.0, -7.0)),
+        ("linear_damp", num(1.0)),
+    ];
+    let ball = add(&mut t, "Ball", "RigidBody3D", &ball);
+    let mut g = run(t);
+    for _ in 0..60 {
+        go(&mut g, 10);
+        let at = vec_of(&g, ball, "position");
+        let high = orbe_land::of(g.tree(), ground).height(at, 64.0).unwrap();
+        assert!(at.y > high + 0.3, "{at:?} {high}");
+    }
+    let at = vec_of(&g, ball, "position");
+    let high = orbe_land::of(g.tree(), ground).height(at, 64.0).unwrap();
+    assert!(at.y < high + 0.9, "{at:?} {high}");
+}
+
+#[test]
+fn a_terrain_without_collision_has_no_bodies() {
+    let (mut t, ground) = valley();
+    t.set_property(ground, "use_collision", Variant::Bool(false))
+        .unwrap();
+    let g = run(t);
+    assert!(g.tree().node(ground).unwrap().children().is_empty());
+}
+
+#[test]
+fn scripts_read_the_ground_and_change_it() {
+    let mut t = world();
+    add(
+        &mut t,
+        "Ground",
+        "Terrain3D",
+        &[("position", v(0.0, 2.0, 0.0))],
+    );
+    let mark = add(&mut t, "Mark", "Node3D", &[]);
+    let root = t.root();
+    let script = r#"
+fn _ready() {
+    print([ground_height("Ground", vec3(3, 50, 3)), ground_layer("Ground", vec3(3, 0, 3))])
+    print([ground_height("Ground", vec3(300, 0, 3)), ground_layer("Ground", vec3(0, 0, -90))])
+    shape_ground("Ground", vec3(0, 0, 0), 8, -1.5)
+    paint_ground("Ground", vec3(0, 0, 0), 8, 3)
+    print([ground_height("Ground", vec3(0, 0, 0)), ground_layer("Ground", vec3(0, 0, 0))])
+}
+fn _process(dt) {
+    let hit = ray(vec3(0, 50, 0), vec3(0, -50, 0))
+    if hit != nil { set("Mark", "position", hit["position"]) }
+}
+"#;
+    t.set_property(root, "script", text(script)).unwrap();
+    let mut g = run(t);
+    go(&mut g, 3);
+    assert_eq!(g.log(), ["[2, 1]", "[nil, nil]", "[0.5, 3]"]);
+    let met = vec_of(&g, mark, "position");
+    assert!((met.y - 0.5).abs() < 0.01, "{met:?}");
+    let mut t = world();
+    add(&mut t, "Ground", "Terrain3D", &[]);
+    let root = t.root();
+    let bad = r#"fn _ready() { paint_ground("Ground", vec3(0, 0, 0), 8, 5) }"#;
+    t.set_property(root, "script", text(bad)).unwrap();
+    let mut g = run(t);
+    g.update(1.0 / 60.0);
+    let said = &g.failures()[0].error.message;
+    assert!(said.contains("1 to 4"), "{said}");
+}

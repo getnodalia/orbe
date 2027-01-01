@@ -25,6 +25,7 @@ serde_json = "1"
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
+orbe-land = { path = "../land" }
 orbe-math = { path = "../math" }
 orbe-paint = { path = "../paint" }
 orbe-particles = { path = "../particles" }

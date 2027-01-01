@@ -114,6 +114,7 @@ Animation states	アニメーションの状態
 Another player joins	別のプレイヤーが参加
 Another player leaves	別のプレイヤーが退出
 Another scene…	別のシーン…
+Another seed	別のシード
 Another tab is shown	別のタブが表示される
 Any	任意
 Any state	どの状態でも
@@ -306,6 +307,7 @@ Cover	覆う
 Covers colour	色を覆う
 Create	作成
 Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
+Create landscape	地形を作る
 Cross	十字
 Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
@@ -375,6 +377,7 @@ Drawing	手描き
 Drive	ドライブ
 Driven	駆動輪
 Dual Paraboloid	デュアル放物面
+Dunes	砂丘
 Duplicate	複製
 Dynamic	動的
 Each foot goes to the ground under it, on stairs and slopes	階段や坂で、それぞれの足がその下の地面につきます
@@ -461,6 +464,7 @@ Fixed Top Left	左上に固定
 Fixed edges	固定する端
 Flash	フラッシュ
 Flat	フラット
+Flatten (F)	平らにする (F)
 Flies outwards	外側へ飛ぶ
 Flip horizontally	左右反転
 Flip vertically	上下反転
@@ -560,6 +564,7 @@ Hide	非表示
 High	高
 High pass	ハイパス
 Highlights	ハイライト
+Hills	丘
 HingeJoint	HingeJoint
 Hint	ヒント
 Hologram	ホログラム
@@ -576,6 +581,7 @@ How far one is from the other	2つの間の距離
 How far the mouse has gone	マウスが動いた距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
+How high the ground of a terrain is there	その場所の地形の高さ
 How long a path is	パスの長さ
 How long it is	長さ
 How loud a bus is right now	今のバスの音の大きさ
@@ -599,6 +605,7 @@ Ignores it	無視する
 Ignores the light	光を無視
 Image	画像
 Image offset	画像のオフセット
+Image size	画像の大きさ
 Image tiling	画像の繰り返し
 Immediate	即時
 Imported {}	{}をインポートしました
@@ -621,6 +628,7 @@ Intersection	交差
 Inverse	逆
 Inverse Square	逆二乗
 Is on	オンかどうか
+Island	島
 It cannot be moved there	そこには移動できません
 It ends	消える時
 It flies	飛ぶ間
@@ -659,7 +667,11 @@ Kinematic	キネマティック
 Landscape	横向き
 Last frame	最後のフレーム
 Lava	溶岩
+Lay a layer over a terrain	地形にレイヤーを塗る
 Layer	レイヤー
+Layer 1	レイヤー 1
+Layer 2	レイヤー 2
+Layer 3	レイヤー 3
 Layers	レイヤー
 Layout	レイアウト
 Leave the network game	ネットワークゲームから抜ける
@@ -675,6 +687,7 @@ Left to Right	左から右
 Left-to-Right	左から右
 Length	長さ
 Let a held game go on	止めたゲームを続ける
+Let it rain	雨を降らせる
 Lets it through	後ろへ通す
 Letter size	文字の大きさ
 Level	水平
@@ -763,6 +776,7 @@ Most at once	同時に鳴る数
 Most lines	最大行数
 Motion Vectors	モーションベクトル
 Motor	モーター
+Mountains	山
 Mouse	マウス
 Move	移動
 Move (V)	移動 (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2分割（標準）
 PSSM 4 Splits (Slow)	PSSM 4分割（低速）
 Page	ページ
 Paint (B)	ペイント (B)
+Paint the layer (P)	レイヤーを塗る (P)
 Paint tiles	タイルを描く
 Painting with the layer's colour	レイヤーの色で描画
 Panorama	パノラマ
@@ -970,6 +985,8 @@ Quaternion	クォータニオン
 Quickly	速く
 Quint	五次
 Radius	半径
+Raise the ground of a terrain, or dig	地形を盛り上げる、または掘る
+Raise, or dig with Ctrl (B)	盛り上げる、Ctrlで掘る (B)
 Range	範囲
 Rate	速さ
 Ratio	レシオ
@@ -1022,10 +1039,13 @@ Right to Left	右から左
 Right-to-Left	右から左
 Ring	リング
 Ripples	さざ波
+Rock	岩
+Rock from	岩の始まり
 Rolling drag	転がり抵抗
 Room inside	内側の余白
 Rotation	回転
 Rotation Only	回転のみ
+Roughen (N)	荒らす (N)
 Roughness	粗さ
 Round	丸め
 Roundness	丸み
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds	秒
 Seconds since the game began	ゲーム開始からの秒数
 See-through	半透明
+Seed	シード
 Seen from	見え始め
 Seen up to	見え終わり
 Sees layers	見るレイヤー
@@ -1107,6 +1128,7 @@ Show Never	表示しない
 Show, hide, capture or confine the pointer	ポインターを表示・非表示・捕捉・制限する
 Shows more	広く見せる
 Shrinks	縮み
+Side	一辺
 Signal	シグナル
 Signals	シグナル
 Sine	正弦
@@ -1124,6 +1146,7 @@ Slow at both ends	両端で低速
 Slowly	ゆっくり
 Smart	スマート
 Smooth	滑らか
+Smooth (M)	滑らかにする (M)
 Smooth curve	滑らかな曲線
 Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
 Soft body	ソフトボディ
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	グリッドにこれ以上ピースを置けま�
 The ground	地面
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
+The layer of a terrain there, from 1 to 4	その場所の地形のレイヤー（1〜4）
 The lesser	小さいほう
 The light it gives off	放つ光
 The light of what is drawn behind, at a place of the screen	画面のある場所で、後ろに描かれているものの光
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
 The upper half blocks	上半分が当たる
+The water opens gullies and fills the valleys	水が谷を刻み、低地を埋めます
 The way it faces	向き
 The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体が 1 つのファイルに入ります。遊ぶのに Orbe は要りません。
 The whole number above	上の整数
@@ -1404,6 +1429,7 @@ Value	値
 Vanishes	消える
 Variables	変数
 Variation	バリエーション
+Variety	変化
 Vehicle	乗り物
 Velocity	速度
 Version {}	バージョン {}

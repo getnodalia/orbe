@@ -114,6 +114,7 @@ Animation states	Stati di animazione
 Another player joins	Entra un altro giocatore
 Another player leaves	Un altro giocatore esce
 Another scene…	Un'altra scena…
+Another seed	Un altro seme
 Another tab is shown	Viene mostrata un'altra scheda
 Any	Qualsiasi
 Any state	Qualsiasi stato
@@ -306,6 +307,7 @@ Cover	Copri
 Covers colour	Copre il colore
 Create	Crea
 Create an animation to move the nodes beside this player	Crea un'animazione per muovere i nodi accanto a questo lettore
+Create landscape	Crea paesaggio
 Cross	Croce
 Cross-fade (s)	Dissolvenza (s)
 Cube	Cubo
@@ -375,6 +377,7 @@ Drawing	Disegno
 Drive	Saturazione
 Driven	Motrice
 Dual Paraboloid	Paraboloide doppio
+Dunes	Dune
 Duplicate	Duplica
 Dynamic	Dinamico
 Each foot goes to the ground under it, on stairs and slopes	Ogni piede va al suolo che ha sotto, su scale e pendii
@@ -461,6 +464,7 @@ Fixed Top Left	Fisso in alto a sinistra
 Fixed edges	Bordi fissi
 Flash	Lampo
 Flat	Piatto
+Flatten (F)	Spiana (F)
 Flies outwards	Vola verso l’esterno
 Flip horizontally	Capovolgi orizzontalmente
 Flip vertically	Capovolgi verticalmente
@@ -560,6 +564,7 @@ Hide	Nascondi
 High	Alto
 High pass	Passa-alto
 Highlights	Riflessi
+Hills	Colline
 HingeJoint	HingeJoint
 Hint	Suggerimento
 Hologram	Ologramma
@@ -576,6 +581,7 @@ How far one is from the other	La distanza dell’uno dall’altro
 How far the mouse has gone	Di quanto si è mosso il mouse
 How far the nearest of some strewn points is, from 0 to 1	La distanza dal più vicino di alcuni punti sparsi, da 0 a 1
 How far the surface goes from its place	Quanto la superficie si sposta dal suo posto
+How high the ground of a terrain is there	Quanto è alto lì il suolo di un terreno
 How long a path is	Quanto è lungo un percorso
 How long it is	Quanto è lungo
 How loud a bus is right now	Quanto è forte un bus in questo momento
@@ -599,6 +605,7 @@ Ignores it	Lo ignora
 Ignores the light	Ignora la luce
 Image	Immagine
 Image offset	Scostamento immagine
+Image size	Dimensione immagine
 Image tiling	Ripetizione immagine
 Immediate	Immediato
 Imported {}	{} importato
@@ -621,6 +628,7 @@ Intersection	Intersezione
 Inverse	Inversa
 Inverse Square	Quadrato inverso
 Is on	È attivo
+Island	Isola
 It cannot be moved there	Non può essere spostato lì
 It ends	Finisce
 It flies	Vola
@@ -659,7 +667,11 @@ Kinematic	Cinematico
 Landscape	Orizzontale
 Last frame	Ultimo fotogramma
 Lava	Lava
+Lay a layer over a terrain	Stende uno strato su un terreno
 Layer	Livello
+Layer 1	Strato 1
+Layer 2	Strato 2
+Layer 3	Strato 3
 Layers	Livelli
 Layout	Disposizione
 Leave the network game	Esci dalla partita in rete
@@ -675,6 +687,7 @@ Left to Right	Da sinistra a destra
 Left-to-Right	Da sinistra a destra
 Length	Lunghezza
 Let a held game go on	Lascia proseguire il gioco fermo
+Let it rain	Fai piovere
 Lets it through	Lo lascia passare
 Letter size	Dimensione lettere
 Level	Piatto
@@ -763,6 +776,7 @@ Most at once	Max insieme
 Most lines	Righe al massimo
 Motion Vectors	Vettori di movimento
 Motor	Motore
+Mountains	Montagne
 Mouse	Mouse
 Move	Sposta
 Move (V)	Sposta (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 suddivisioni (Medio)
 PSSM 4 Splits (Slow)	PSSM 4 suddivisioni (Lento)
 Page	Pagina
 Paint (B)	Dipingi (B)
+Paint the layer (P)	Dipingi lo strato (P)
 Paint tiles	Dipingi tile
 Painting with the layer's colour	Dipingere con il colore del livello
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Quaternione
 Quickly	In fretta
 Quint	Quinta
 Radius	Raggio
+Raise the ground of a terrain, or dig	Alza il suolo di un terreno, o scava
+Raise, or dig with Ctrl (B)	Alza, o scava con Ctrl (B)
 Range	Intervallo
 Rate	Velocità
 Ratio	Rapporto
@@ -1022,10 +1039,13 @@ Right to Left	Da destra a sinistra
 Right-to-Left	Da destra a sinistra
 Ring	Anello
 Ripples	Increspature
+Rock	Roccia
+Rock from	Roccia da
 Rolling drag	Attrito di rotolamento
 Room inside	Spazio interno
 Rotation	Rotazione
 Rotation Only	Solo rotazione
+Roughen (N)	Irruvidisci (N)
 Roughness	Ruvidità
 Round	Arrotondato
 Roundness	Rotondità
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Ridimensiona diagonale secondaria
 Seconds	Secondi
 Seconds since the game began	Secondi dall'avvio del gioco
 See-through	Trasparente
+Seed	Seme
 Seen from	Visibile da
 Seen up to	Visibile fino a
 Sees layers	Vede i livelli
@@ -1107,6 +1128,7 @@ Show Never	Non mostrare mai
 Show, hide, capture or confine the pointer	Mostra, nasconde, cattura o confina il puntatore
 Shows more	Mostra di più
 Shrinks	Si restringe
+Side	Lato
 Signal	Segnale
 Signals	Segnali
 Sine	Seno
@@ -1124,6 +1146,7 @@ Slow at both ends	Lento ai due estremi
 Slowly	Lentamente
 Smart	Intelligente
 Smooth	Liscio
+Smooth (M)	Leviga (M)
 Smooth curve	Curva morbida
 Snap to the grid while dragging	Aggancia alla griglia durante il trascinamento
 Soft body	Corpo morbido
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	La griglia non può contenere altri pezzi
 The ground	Il suolo
 The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
+The layer of a terrain there, from 1 to 4	Lo strato di un terreno in quel punto, da 1 a 4
 The lesser	Il minore
 The light it gives off	La luce che emette
 The light of what is drawn behind, at a place of the screen	La luce di ciò che è disegnato dietro, in un punto dello schermo
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Il foglio di tile non è caricato
 The tile sheet is smaller than one tile	Il foglio di tile è più piccolo di un tile
 The tile sheet is too large to show	Il foglio di tile è troppo grande per essere mostrato
 The upper half blocks	Blocca la metà superiore
+The water opens gullies and fills the valleys	L’acqua apre calanchi e riempie le valli
 The way it faces	Dove guarda
 The whole game goes in one file; nobody needs Orbe to play it.	Tutto il gioco sta in un file; a nessuno serve Orbe per giocarci.
 The whole number above	Il numero intero sopra
@@ -1404,6 +1429,7 @@ Value	Valore
 Vanishes	Scompare
 Variables	Variabili
 Variation	Variante
+Variety	Varietà
 Vehicle	Veicolo
 Velocity	Velocità
 Version {}	Versione {}

@@ -114,6 +114,7 @@ Animation states	حالات الحركة
 Another player joins	ينضم لاعب آخر
 Another player leaves	يغادر لاعب آخر
 Another scene…	مشهد آخر…
+Another seed	بذرة أخرى
 Another tab is shown	يُعرض تبويب آخر
 Any	أي
 Any state	أي حالة
@@ -306,6 +307,7 @@ Cover	تغطية
 Covers colour	يغطي اللون
 Create	إنشاء
 Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
+Create landscape	إنشاء منظر طبيعي
 Cross	صليب
 Cross-fade (s)	مزج متدرج (ث)
 Cube	مكعب
@@ -375,6 +377,7 @@ Drawing	رسم
 Drive	الدفع
 Driven	تُدار بالمحرك
 Dual Paraboloid	مكافئ مزدوج
+Dunes	كثبان
 Duplicate	تكرار
 Dynamic	ديناميكي
 Each foot goes to the ground under it, on stairs and slopes	تذهب كل قدم إلى الأرض التي تحتها، على الدرج والمنحدرات
@@ -461,6 +464,7 @@ Fixed Top Left	ثابت أعلى اليسار
 Fixed edges	حواف ثابتة
 Flash	وميض
 Flat	مسطّح
+Flatten (F)	سطّح (F)
 Flies outwards	يطير إلى الخارج
 Flip horizontally	قلب أفقي
 Flip vertically	قلب عمودي
@@ -560,6 +564,7 @@ Hide	إخفاء
 High	عالٍ
 High pass	تمرير مرتفع
 Highlights	اللمعان
+Hills	تلال
 HingeJoint	HingeJoint
 Hint	تلميح
 Hologram	هولوغرام
@@ -576,6 +581,7 @@ How far one is from the other	بعد أحدهما عن الآخر
 How far the mouse has gone	المسافة التي تحركها الفأرة
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
+How high the ground of a terrain is there	ارتفاع أرض التضاريس هناك
 How long a path is	طول المسار
 How long it is	طوله
 How loud a bus is right now	شدة صوت الناقل الآن
@@ -599,6 +605,7 @@ Ignores it	يتجاهلها
 Ignores the light	يتجاهل الضوء
 Image	صورة
 Image offset	إزاحة الصورة
+Image size	حجم الصورة
 Image tiling	تكرار الصورة
 Immediate	فوري
 Imported {}	استُورد {}
@@ -621,6 +628,7 @@ Intersection	التقاطع
 Inverse	عكسي
 Inverse Square	مربع عكسي
 Is on	مفعّل
+Island	جزيرة
 It cannot be moved there	لا يمكن نقله إلى هناك
 It ends	تنتهي
 It flies	تطير
@@ -659,7 +667,11 @@ Kinematic	حركي
 Landscape	أفقي
 Last frame	الإطار الأخير
 Lava	حمم
+Lay a layer over a terrain	يضع طبقة فوق التضاريس
 Layer	الطبقة
+Layer 1	الطبقة 1
+Layer 2	الطبقة 2
+Layer 3	الطبقة 3
 Layers	الطبقات
 Layout	التخطيط
 Leave the network game	غادر اللعبة عبر الشبكة
@@ -675,6 +687,7 @@ Left to Right	من اليسار إلى اليمين
 Left-to-Right	من اليسار إلى اليمين
 Length	الطول
 Let a held game go on	دع اللعبة الموقوفة تتابع
+Let it rain	أنزل المطر
 Lets it through	يمررها
 Letter size	حجم الخط
 Level	مستوٍ
@@ -763,6 +776,7 @@ Most at once	الأقصى معًا
 Most lines	أكثر الأسطر
 Motion Vectors	متجهات الحركة
 Motor	المحرك
+Mountains	جبال
 Mouse	الفأرة
 Move	تحريك
 Move (V)	تحريك (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM بتقسيمين (متوسط)
 PSSM 4 Splits (Slow)	PSSM بأربعة تقسيمات (بطيء)
 Page	الصفحة
 Paint (B)	رسم (B)
+Paint the layer (P)	ارسم الطبقة (P)
 Paint tiles	رسم البلاطات
 Painting with the layer's colour	الرسم بلون الطبقة
 Panorama	بانوراما
@@ -970,6 +985,8 @@ Quaternion	الرباعي الفائق
 Quickly	بسرعة
 Quint	خماسي
 Radius	نصف القطر
+Raise the ground of a terrain, or dig	يرفع أرض التضاريس أو يحفرها
+Raise, or dig with Ctrl (B)	ارفع، أو احفر مع Ctrl (B)
 Range	المدى
 Rate	المعدل
 Ratio	النسبة
@@ -1022,10 +1039,13 @@ Right to Left	من اليمين إلى اليسار
 Right-to-Left	من اليمين إلى اليسار
 Ring	حلقة
 Ripples	تموّجات
+Rock	صخر
+Rock from	صخر من
 Rolling drag	مقاومة التدحرج
 Room inside	المساحة الداخلية
 Rotation	الدوران
 Rotation Only	الدوران فقط
+Roughen (N)	خشّن (N)
 Roughness	الخشونة
 Round	مستدير
 Roundness	الاستدارة
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
 Seconds	الثواني
 Seconds since the game began	الثواني منذ بدء اللعبة
 See-through	شفاف
+Seed	البذرة
 Seen from	يُرى من
 Seen up to	يُرى حتى
 Sees layers	يرى الطبقات
@@ -1107,6 +1128,7 @@ Show Never	عدم العرض أبدًا
 Show, hide, capture or confine the pointer	إظهار المؤشر أو إخفاؤه أو التقاطه أو حصره
 Shows more	تُظهر المزيد
 Shrinks	ينكمش
+Side	الضلع
 Signal	إشارة
 Signals	الإشارات
 Sine	جيبي
@@ -1124,6 +1146,7 @@ Slow at both ends	بطيء في الطرفين
 Slowly	ببطء
 Smart	ذكي
 Smooth	ناعم
+Smooth (M)	نعّم (M)
 Smooth curve	منحنى أملس
 Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
 Soft body	جسم مرن
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	لا تتسع الشبكة لمزيد من الق�
 The ground	الأرض
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
+The layer of a terrain there, from 1 to 4	طبقة التضاريس هناك، من 1 إلى 4
 The lesser	الأصغر
 The light it gives off	الضوء الذي يصدره
 The light of what is drawn behind, at a place of the screen	ضوء ما يُرسم في الخلف، عند موضع من الشاشة
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
 The upper half blocks	يصدّ نصفها العلوي
+The water opens gullies and fills the valleys	يشق الماء الأخاديد ويملأ الوديان
 The way it faces	الاتجاه الذي يواجهه
 The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كاملة في ملف واحد؛ لا يحتاج أحد إلى Orbe ليلعبها.
 The whole number above	العدد الصحيح الأعلى
@@ -1404,6 +1429,7 @@ Value	القيمة
 Vanishes	تختفي
 Variables	المتغيرات
 Variation	شكل بديل
+Variety	التنوع
 Vehicle	المركبة
 Velocity	السرعة الموجّهة
 Version {}	الإصدار {}

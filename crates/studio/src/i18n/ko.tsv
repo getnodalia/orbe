@@ -114,6 +114,7 @@ Animation states	애니메이션 상태
 Another player joins	다른 플레이어가 참가함
 Another player leaves	다른 플레이어가 나감
 Another scene…	다른 씬…
+Another seed	다른 시드
 Another tab is shown	다른 탭이 표시됨
 Any	아무거나
 Any state	모든 상태
@@ -306,6 +307,7 @@ Cover	덮기
 Covers colour	색 덮기
 Create	만들기
 Create an animation to move the nodes beside this player	이 플레이어 옆의 노드를 움직이는 애니메이션 만들기
+Create landscape	지형 만들기
 Cross	십자
 Cross-fade (s)	크로스페이드(초)
 Cube	큐브
@@ -375,6 +377,7 @@ Drawing	그림체
 Drive	드라이브
 Driven	구동 바퀴
 Dual Paraboloid	이중 파라볼로이드
+Dunes	모래 언덕
 Duplicate	복제
 Dynamic	동적
 Each foot goes to the ground under it, on stairs and slopes	계단과 경사에서 각 발이 그 아래 바닥에 닿습니다
@@ -461,6 +464,7 @@ Fixed Top Left	왼쪽 위 고정
 Fixed edges	고정 가장자리
 Flash	번쩍임
 Flat	평면
+Flatten (F)	평평하게 (F)
 Flies outwards	바깥으로 날아감
 Flip horizontally	가로로 뒤집기
 Flip vertically	세로로 뒤집기
@@ -560,6 +564,7 @@ Hide	숨기기
 High	높음
 High pass	하이 패스
 Highlights	하이라이트
+Hills	언덕
 HingeJoint	HingeJoint
 Hint	힌트
 Hologram	홀로그램
@@ -576,6 +581,7 @@ How far one is from the other	둘 사이의 거리
 How far the mouse has gone	마우스가 움직인 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
+How high the ground of a terrain is there	그곳의 지형 높이
 How long a path is	경로의 길이
 How long it is	길이
 How loud a bus is right now	지금 버스의 소리 크기
@@ -599,6 +605,7 @@ Ignores it	무시함
 Ignores the light	빛 무시
 Image	이미지
 Image offset	이미지 오프셋
+Image size	이미지 크기
 Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
@@ -621,6 +628,7 @@ Intersection	교차
 Inverse	역
 Inverse Square	역제곱
 Is on	켜짐
+Island	섬
 It cannot be moved there	그곳으로는 이동할 수 없습니다
 It ends	끝날 때
 It flies	나는 동안
@@ -659,7 +667,11 @@ Kinematic	키네마틱
 Landscape	가로 방향
 Last frame	마지막 프레임
 Lava	용암
+Lay a layer over a terrain	지형 위에 레이어를 깝니다
 Layer	레이어
+Layer 1	레이어 1
+Layer 2	레이어 2
+Layer 3	레이어 3
 Layers	레이어
 Layout	레이아웃
 Leave the network game	네트워크 게임 나가기
@@ -675,6 +687,7 @@ Left to Right	왼쪽에서 오른쪽
 Left-to-Right	왼쪽에서 오른쪽
 Length	길이
 Let a held game go on	멈춘 게임 계속하기
+Let it rain	비 내리기
 Lets it through	통과시킴
 Letter size	글자 크기
 Level	수평
@@ -763,6 +776,7 @@ Most at once	동시 최대
 Most lines	최대 줄 수
 Motion Vectors	모션 벡터
 Motor	모터
+Mountains	산
 Mouse	마우스
 Move	이동
 Move (V)	이동 (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2분할 (보통)
 PSSM 4 Splits (Slow)	PSSM 4분할 (느림)
 Page	페이지
 Paint (B)	페인트 (B)
+Paint the layer (P)	레이어 칠하기 (P)
 Paint tiles	타일 칠하기
 Painting with the layer's colour	레이어 색상으로 칠하기
 Panorama	파노라마
@@ -970,6 +985,8 @@ Quaternion	쿼터니언
 Quickly	빠르게
 Quint	5차
 Radius	반지름
+Raise the ground of a terrain, or dig	지형의 땅을 올리거나 팝니다
+Raise, or dig with Ctrl (B)	올리기, Ctrl로 파기 (B)
 Range	범위
 Rate	속도
 Ratio	비율
@@ -1022,10 +1039,13 @@ Right to Left	오른쪽에서 왼쪽
 Right-to-Left	오른쪽에서 왼쪽
 Ring	고리
 Ripples	잔물결
+Rock	바위
+Rock from	바위 시작
 Rolling drag	구름 저항
 Room inside	안쪽 여백
 Rotation	회전
 Rotation Only	회전만
+Roughen (N)	거칠게 (N)
 Roughness	거칠기
 Round	둥글게
 Roundness	둥글기
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds	초
 Seconds since the game began	게임 시작 후 경과 초
 See-through	반투명
+Seed	시드
 Seen from	보이기 시작
 Seen up to	보이는 끝
 Sees layers	보는 레이어
@@ -1107,6 +1128,7 @@ Show Never	표시 안 함
 Show, hide, capture or confine the pointer	포인터 표시, 숨김, 잡기 또는 가두기
 Shows more	더 많이 보여 줌
 Shrinks	수축
+Side	한 변
 Signal	시그널
 Signals	시그널
 Sine	사인
@@ -1124,6 +1146,7 @@ Slow at both ends	양 끝에서 느리게
 Slowly	천천히
 Smart	스마트
 Smooth	부드럽게
+Smooth (M)	매끄럽게 (M)
 Smooth curve	부드러운 곡선
 Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
 Soft body	소프트 바디
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	격자에 조각을 더 놓을 수 없습니다
 The ground	바닥
 The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
+The layer of a terrain there, from 1 to 4	그곳의 지형 레이어, 1부터 4까지
 The lesser	더 작은 값
 The light it gives off	내는 빛
 The light of what is drawn behind, at a place of the screen	화면의 한 곳에서 뒤에 그려진 것의 빛
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
 The upper half blocks	위 절반이 막음
+The water opens gullies and fills the valleys	물이 골짜기를 파고 계곡을 채웁니다
 The way it faces	향하는 방향
 The whole game goes in one file; nobody needs Orbe to play it.	게임 전체가 파일 하나에 들어갑니다. 플레이하는 데 Orbe는 필요 없습니다.
 The whole number above	위의 정수
@@ -1404,6 +1429,7 @@ Value	값
 Vanishes	사라짐
 Variables	변수
 Variation	변형
+Variety	다양함
 Vehicle	차량
 Velocity	속도
 Version {}	버전 {}

@@ -177,7 +177,7 @@ impl Studio {
 
     /// Room to keep free under the view for the sheet.
     pub(crate) fn tile_strip_height(&self) -> f32 {
-        if self.painting_grid().is_some() {
+        if self.painting_grid().is_some() || self.terrain_here().is_some() {
             return super::pieces::STRIP;
         }
         match self.painting_layer() {

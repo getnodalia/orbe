@@ -114,6 +114,7 @@ Animation states	動畫狀態
 Another player joins	另一名玩家加入
 Another player leaves	另一名玩家離開
 Another scene…	其他場景…
+Another seed	換個種子
 Another tab is shown	顯示另一個分頁
 Any	任意
 Any state	任何狀態
@@ -306,6 +307,7 @@ Cover	覆蓋
 Covers colour	覆蓋顏色
 Create	建立
 Create an animation to move the nodes beside this player	建立動畫，讓節點隨此播放器一起移動
+Create landscape	產生地貌
 Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方體
@@ -375,6 +377,7 @@ Drawing	手繪
 Drive	激勵
 Driven	驅動輪
 Dual Paraboloid	雙拋物面
+Dunes	沙丘
 Duplicate	複製
 Dynamic	動態
 Each foot goes to the ground under it, on stairs and slopes	在樓梯和斜坡上，每隻腳都會踩到其下方的地面
@@ -461,6 +464,7 @@ Fixed Top Left	固定於左上
 Fixed edges	固定邊緣
 Flash	閃白
 Flat	扁平
+Flatten (F)	壓平 (F)
 Flies outwards	向外飛
 Flip horizontally	水平翻轉
 Flip vertically	垂直翻轉
@@ -560,6 +564,7 @@ Hide	隱藏
 High	高
 High pass	高通
 Highlights	高光
+Hills	丘陵
 HingeJoint	HingeJoint
 Hint	提示文字
 Hologram	全像影像
@@ -576,6 +581,7 @@ How far one is from the other	兩者之間的距離
 How far the mouse has gone	滑鼠移動了多遠
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
 How far the surface goes from its place	表面離開原位的距離
+How high the ground of a terrain is there	地形在該處的高度
 How long a path is	路徑有多長
 How long it is	長度
 How loud a bus is right now	匯流排此刻的響度
@@ -599,6 +605,7 @@ Ignores it	忽略滑鼠
 Ignores the light	忽略光照
 Image	圖片
 Image offset	影像偏移
+Image size	圖片大小
 Image tiling	影像並排
 Immediate	立即
 Imported {}	已匯入 {}
@@ -621,6 +628,7 @@ Intersection	交集
 Inverse	反向
 Inverse Square	平方反比
 Is on	已開啟
+Island	島嶼
 It cannot be moved there	無法移到那裡
 It ends	結束時
 It flies	飛行時
@@ -659,7 +667,11 @@ Kinematic	運動學
 Landscape	橫向
 Last frame	最後一個影格
 Lava	熔岩
+Lay a layer over a terrain	在地形上鋪一層
 Layer	圖層
+Layer 1	圖層 1
+Layer 2	圖層 2
+Layer 3	圖層 3
 Layers	圖層
 Layout	版面配置
 Leave the network game	離開連線遊戲
@@ -675,6 +687,7 @@ Left to Right	由左至右
 Left-to-Right	由左至右
 Length	長度
 Let a held game go on	讓停住的遊戲繼續
+Let it rain	下雨
 Lets it through	讓滑鼠穿過
 Letter size	字級
 Level	水平
@@ -763,6 +776,7 @@ Most at once	同時最多
 Most lines	最多行數
 Motion Vectors	運動向量
 Motor	馬達
+Mountains	山脈
 Mouse	滑鼠
 Move	移動
 Move (V)	移動 (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 分割（中等）
 PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
 Page	頁
 Paint (B)	繪製 (B)
+Paint the layer (P)	繪製圖層 (P)
 Paint tiles	繪製圖塊
 Painting with the layer's colour	使用圖層顏色繪製
 Panorama	全景圖
@@ -970,6 +985,8 @@ Quaternion	四元數
 Quickly	快
 Quint	五分之一
 Radius	半徑
+Raise the ground of a terrain, or dig	抬高地形的地面，或挖低
+Raise, or dig with Ctrl (B)	抬高，按 Ctrl 挖低 (B)
 Range	範圍
 Rate	速率
 Ratio	壓縮比
@@ -1022,10 +1039,13 @@ Right to Left	由右至左
 Right-to-Left	由右至左
 Ring	環
 Ripples	漣漪
+Rock	岩石
+Rock from	岩石起點
 Rolling drag	滾動阻力
 Room inside	內距
 Rotation	旋轉
 Rotation Only	僅旋轉
+Roughen (N)	變粗糙 (N)
 Roughness	粗糙度
 Round	圓角
 Roundness	圓度
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	沿副對角線調整大小
 Seconds	秒
 Seconds since the game began	遊戲開始後經過的秒數
 See-through	半透明
+Seed	種子
 Seen from	可見起點
 Seen up to	可見終點
 Sees layers	可見圖層
@@ -1107,6 +1128,7 @@ Show Never	從不顯示
 Show, hide, capture or confine the pointer	顯示、隱藏、擷取或限制指標
 Shows more	顯示更多
 Shrinks	收縮
+Side	邊長
 Signal	訊號
 Signals	訊號
 Sine	正弦
@@ -1124,6 +1146,7 @@ Slow at both ends	兩端緩和
 Slowly	慢
 Smart	智慧
 Smooth	平滑
+Smooth (M)	平滑 (M)
 Smooth curve	平滑曲線
 Snap to the grid while dragging	拖曳時貼齊格線
 Soft body	軟體
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	網格放不下更多部件
 The ground	地面
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
+The layer of a terrain there, from 1 to 4	地形在該處的圖層，1 到 4
 The lesser	較小者
 The light it gives off	它發出的光
 The light of what is drawn behind, at a place of the screen	螢幕某處後方所繪內容的光
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
 The upper half blocks	上半部阻擋
+The water opens gullies and fills the valleys	雨水沖出溝壑並填平山谷
 The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整個遊戲都在一個檔案裡；玩遊戲不需要 Orbe。
 The whole number above	上方的整數
@@ -1404,6 +1429,7 @@ Value	數值
 Vanishes	消失
 Variables	變數
 Variation	變體
+Variety	變化
 Vehicle	車輛
 Velocity	速度
 Version {}	版本 {}

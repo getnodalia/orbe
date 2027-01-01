@@ -114,6 +114,7 @@ Animation states	Stavy animace
 Another player joins	Připojí se další hráč
 Another player leaves	Jiný hráč odejde
 Another scene…	Jiná scéna…
+Another seed	Jiné semínko
 Another tab is shown	Zobrazí se jiná karta
 Any	Libovolný
 Any state	Libovolný stav
@@ -306,6 +307,7 @@ Cover	Pokrytí
 Covers colour	Kryje barvu
 Create	Vytvořit
 Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
+Create landscape	Vytvořit krajinu
 Cross	Kříž
 Cross-fade (s)	Prolínání (s)
 Cube	Krychle
@@ -375,6 +377,7 @@ Drawing	Kresba
 Drive	Přebuzení
 Driven	Poháněné
 Dual Paraboloid	Duální paraboloid
+Dunes	Duny
 Duplicate	Duplikovat
 Dynamic	Dynamické
 Each foot goes to the ground under it, on stairs and slopes	Každá noha jde na zem pod sebou, na schodech i svazích
@@ -461,6 +464,7 @@ Fixed Top Left	Pevně vlevo nahoře
 Fixed edges	Pevné okraje
 Flash	Záblesk
 Flat	Ploché
+Flatten (F)	Zarovnat (F)
 Flies outwards	Letí ven
 Flip horizontally	Překlopit vodorovně
 Flip vertically	Překlopit svisle
@@ -560,6 +564,7 @@ Hide	Skrýt
 High	Vysoká
 High pass	Horní propust
 Highlights	Odlesky
+Hills	Kopce
 HingeJoint	HingeJoint
 Hint	Nápověda
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Jak daleko je jeden od druhého
 How far the mouse has gone	Jak daleko se myš posunula
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
+How high the ground of a terrain is there	Jak vysoko je tam povrch terénu
 How long a path is	Jak dlouhá je cesta
 How long it is	Jak je dlouhý
 How loud a bus is right now	Jak hlasitá je sběrnice právě teď
@@ -599,6 +605,7 @@ Ignores it	Ignoruje ji
 Ignores the light	Ignoruje světlo
 Image	Obrázek
 Image offset	Posun obrázku
+Image size	Velikost obrázku
 Image tiling	Opakování obrázku
 Immediate	Okamžité
 Imported {}	Importováno: {}
@@ -621,6 +628,7 @@ Intersection	Průnik
 Inverse	Inverzní
 Inverse Square	Inverzní čtverec
 Is on	Je zapnuto
+Island	Ostrov
 It cannot be moved there	Tam to nelze přesunout
 It ends	Skončí
 It flies	Letí
@@ -659,7 +667,11 @@ Kinematic	Kinematické
 Landscape	Na šířku
 Last frame	Poslední snímek
 Lava	Láva
+Lay a layer over a terrain	Položí vrstvu na terén
 Layer	Vrstva
+Layer 1	Vrstva 1
+Layer 2	Vrstva 2
+Layer 3	Vrstva 3
 Layers	Vrstvy
 Layout	Rozložení
 Leave the network game	Opustit síťovou hru
@@ -675,6 +687,7 @@ Left to Right	Zleva doprava
 Left-to-Right	Zleva doprava
 Length	Délka
 Let a held game go on	Pustit pozastavenou hru dál
+Let it rain	Nechat pršet
 Lets it through	Propustí ji
 Letter size	Velikost písma
 Level	Vodorovně
@@ -763,6 +776,7 @@ Most at once	Najednou nejvýše
 Most lines	Nejvíce řádků
 Motion Vectors	Vektory pohybu
 Motor	Motor
+Mountains	Hory
 Mouse	Myš
 Move	Přesunout
 Move (V)	Přesunout (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 dělení (střední)
 PSSM 4 Splits (Slow)	PSSM 4 dělení (pomalé)
 Page	Stránka
 Paint (B)	Malovat (B)
+Paint the layer (P)	Malovat vrstvu (P)
 Paint tiles	Malovat dlaždice
 Painting with the layer's colour	Malování barvou vrstvy
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Kvaternion
 Quickly	Rychle
 Quint	Páté
 Radius	Poloměr
+Raise the ground of a terrain, or dig	Zvedne povrch terénu, nebo kope
+Raise, or dig with Ctrl (B)	Zvednout, nebo kopat s Ctrl (B)
 Range	Rozsah
 Rate	Rychlost
 Ratio	Poměr
@@ -1022,10 +1039,13 @@ Right to Left	Zprava doleva
 Right-to-Left	Zprava doleva
 Ring	Prstenec
 Ripples	Vlnky
+Rock	Skála
+Rock from	Skála od
 Rolling drag	Valivý odpor
 Room inside	Vnitřní prostor
 Rotation	Otočení
 Rotation Only	Pouze otočení
+Roughen (N)	Zdrsnit (N)
 Roughness	Drsnost
 Round	Zaoblené
 Roundness	Zaoblení
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds	Sekundy
 Seconds since the game began	Sekund od začátku hry
 See-through	Průhledné
+Seed	Semínko
 Seen from	Vidět od
 Seen up to	Vidět do
 Sees layers	Vidí vrstvy
@@ -1107,6 +1128,7 @@ Show Never	Nikdy nezobrazovat
 Show, hide, capture or confine the pointer	Ukáže, skryje, zachytí nebo omezí ukazatel
 Shows more	Ukáže více
 Shrinks	Smrští se
+Side	Strana
 Signal	Signál
 Signals	Signály
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Na obou koncích pomalu
 Slowly	Pomalu
 Smart	Chytré
 Smooth	Hladké
+Smooth (M)	Vyhladit (M)
 Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
 Soft body	Měkké těleso
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Do mřížky se už nevejdou další dílky
 The ground	Zem
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
+The layer of a terrain there, from 1 to 4	Vrstva terénu v tom místě, od 1 do 4
 The lesser	Menší
 The light it gives off	Světlo, které vydává
 The light of what is drawn behind, at a place of the screen	Světlo toho, co je nakresleno vzadu, na místě obrazovky
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
 The upper half blocks	Blokuje horní polovina
+The water opens gullies and fills the valleys	Voda vymílá rokle a plní údolí
 The way it faces	Kam je obrácen
 The whole game goes in one file; nobody needs Orbe to play it.	Celá hra je v jednom souboru; k hraní nikdo nepotřebuje Orbe.
 The whole number above	Celé číslo nad
@@ -1404,6 +1429,7 @@ Value	Hodnota
 Vanishes	Zmizí
 Variables	Proměnné
 Variation	Varianta
+Variety	Rozmanitost
 Vehicle	Vozidlo
 Velocity	Rychlost
 Version {}	Verze {}

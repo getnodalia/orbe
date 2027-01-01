@@ -26,7 +26,7 @@ pub(super) const STRIP: f32 = 96.0;
 const PICTURE: f32 = 56.0;
 const PIXELS: u32 = 112;
 /// Side of the buttons over the view.
-const SIDE: f32 = 30.0;
+pub(super) const SIDE: f32 = 30.0;
 /// Furthest a cell is painted from the camera, in cells, and how far the lines of the floor go
 /// around the pointer.
 const FAR: f32 = 400.0;
@@ -601,7 +601,14 @@ impl Marks<'_> {
 }
 
 /// A square button over the view; true when it is pressed.
-fn tool_button(ui: &mut Ui, look: &Look, rect: Rect, icon: &str, hint: &str, on: bool) -> bool {
+pub(super) fn tool_button(
+    ui: &mut Ui,
+    look: &Look,
+    rect: Rect,
+    icon: &str,
+    hint: &str,
+    on: bool,
+) -> bool {
     let p = &look.palette;
     let id = ui.make_persistent_id(("grid-tool", icon));
     let response = ui.interact(rect, id, egui::Sense::click());

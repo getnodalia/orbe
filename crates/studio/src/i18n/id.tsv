@@ -114,6 +114,7 @@ Animation states	Status animasi
 Another player joins	Pemain lain bergabung
 Another player leaves	Pemain lain keluar
 Another scene…	Adegan lain…
+Another seed	Benih lain
 Another tab is shown	Tab lain ditampilkan
 Any	Apa pun
 Any state	Status apa pun
@@ -306,6 +307,7 @@ Cover	Tutupi
 Covers colour	Menutup warna
 Create	Buat
 Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
+Create landscape	Buat lanskap
 Cross	Silang
 Cross-fade (s)	Peralihan (d)
 Cube	Kubus
@@ -375,6 +377,7 @@ Drawing	Gambar tangan
 Drive	Saturasi
 Driven	Digerakkan mesin
 Dual Paraboloid	Paraboloid Ganda
+Dunes	Gumuk pasir
 Duplicate	Duplikat
 Dynamic	Dinamis
 Each foot goes to the ground under it, on stairs and slopes	Setiap kaki menuju tanah di bawahnya, di tangga dan lereng
@@ -461,6 +464,7 @@ Fixed Top Left	Kiri atas tetap
 Fixed edges	Tepi tetap
 Flash	Kilat
 Flat	Datar
+Flatten (F)	Ratakan (F)
 Flies outwards	Terbang ke luar
 Flip horizontally	Balik horizontal
 Flip vertically	Balik vertikal
@@ -560,6 +564,7 @@ Hide	Sembunyikan
 High	Tinggi
 High pass	Lolos tinggi
 Highlights	Kilau
+Hills	Bukit
 HingeJoint	HingeJoint
 Hint	Petunjuk
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Seberapa jauh satu dari yang lain
 How far the mouse has gone	Seberapa jauh tetikus bergerak
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
+How high the ground of a terrain is there	Tinggi tanah medan di sana
 How long a path is	Panjang sebuah jalur
 How long it is	Seberapa panjang
 How loud a bus is right now	Seberapa keras bus saat ini
@@ -599,6 +605,7 @@ Ignores it	Mengabaikannya
 Ignores the light	Mengabaikan cahaya
 Image	Gambar
 Image offset	Geser gambar
+Image size	Ukuran gambar
 Image tiling	Pengulangan gambar
 Immediate	Langsung
 Imported {}	{} diimpor
@@ -621,6 +628,7 @@ Intersection	Irisan
 Inverse	Terbalik
 Inverse Square	Kuadrat terbalik
 Is on	Sedang aktif
+Island	Pulau
 It cannot be moved there	Tidak dapat dipindahkan ke sana
 It ends	Berakhir
 It flies	Terbang
@@ -659,7 +667,11 @@ Kinematic	Kinematik
 Landscape	Lanskap
 Last frame	Bingkai terakhir
 Lava	Lava
+Lay a layer over a terrain	Meletakkan lapisan di atas medan
 Layer	Lapisan
+Layer 1	Lapisan 1
+Layer 2	Lapisan 2
+Layer 3	Lapisan 3
 Layers	Lapisan
 Layout	Tata letak
 Leave the network game	Keluar dari game jaringan
@@ -675,6 +687,7 @@ Left to Right	Kiri ke kanan
 Left-to-Right	Kiri ke kanan
 Length	Panjang
 Let a held game go on	Lanjutkan permainan yang tertahan
+Let it rain	Turunkan hujan
 Lets it through	Meneruskannya
 Letter size	Ukuran huruf
 Level	Datar
@@ -763,6 +776,7 @@ Most at once	Maks. bersamaan
 Most lines	Baris terbanyak
 Motion Vectors	Vektor gerak
 Motor	Motor
+Mountains	Pegunungan
 Mouse	Tetikus
 Move	Pindahkan
 Move (V)	Pindahkan (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 Pembagian (Rata-rata)
 PSSM 4 Splits (Slow)	PSSM 4 Pembagian (Lambat)
 Page	Halaman
 Paint (B)	Cat (B)
+Paint the layer (P)	Lukis lapisan (P)
 Paint tiles	Cat tile
 Painting with the layer's colour	Mengecat dengan warna lapisan
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Kuaternion
 Quickly	Cepat
 Quint	Kuinta
 Radius	Radius
+Raise the ground of a terrain, or dig	Menaikkan tanah medan, atau menggali
+Raise, or dig with Ctrl (B)	Naikkan, atau gali dengan Ctrl (B)
 Range	Jangkauan
 Rate	Laju
 Ratio	Rasio
@@ -1022,10 +1039,13 @@ Right to Left	Kanan ke kiri
 Right-to-Left	Kanan ke kiri
 Ring	Cincin
 Ripples	Riak
+Rock	Batu
+Rock from	Batu mulai
 Rolling drag	Hambatan gulir
 Room inside	Ruang dalam
 Rotation	Rotasi
 Rotation Only	Rotasi saja
+Roughen (N)	Kasarkan (N)
 Roughness	Kekasaran
 Round	Bulat
 Roundness	Kebulatan
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds	Detik
 Seconds since the game began	Detik sejak game dimulai
 See-through	Tembus pandang
+Seed	Benih
 Seen from	Terlihat dari
 Seen up to	Terlihat sampai
 Sees layers	Melihat lapisan
@@ -1107,6 +1128,7 @@ Show Never	Jangan pernah tampilkan
 Show, hide, capture or confine the pointer	Menampilkan, menyembunyikan, menangkap, atau mengurung penunjuk
 Shows more	Menampilkan lebih banyak
 Shrinks	Menyusut
+Side	Sisi
 Signal	Sinyal
 Signals	Sinyal
 Sine	Sinus
@@ -1124,6 +1146,7 @@ Slow at both ends	Lambat di kedua ujung
 Slowly	Lambat
 Smart	Pintar
 Smooth	Halus
+Smooth (M)	Haluskan (M)
 Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
 Soft body	Benda lunak
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Kisi tidak memuat keping lagi
 The ground	Tanah
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
+The layer of a terrain there, from 1 to 4	Lapisan medan di sana, dari 1 sampai 4
 The lesser	Yang lebih kecil
 The light it gives off	Cahaya yang dipancarkan
 The light of what is drawn behind, at a place of the screen	Cahaya dari yang digambar di belakang, pada suatu tempat di layar
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
 The upper half blocks	Separuh atas menghalangi
+The water opens gullies and fills the valleys	Air membuka parit dan mengisi lembah
 The way it faces	Arah hadapnya
 The whole game goes in one file; nobody needs Orbe to play it.	Seluruh permainan ada dalam satu berkas; tak ada yang perlu Orbe untuk memainkannya.
 The whole number above	Bilangan bulat di atasnya
@@ -1404,6 +1429,7 @@ Value	Nilai
 Vanishes	Menghilang
 Variables	Variabel
 Variation	Varian
+Variety	Ragam
 Vehicle	Kendaraan
 Velocity	Kecepatan
 Version {}	Versi {}

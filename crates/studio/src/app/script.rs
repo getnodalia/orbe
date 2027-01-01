@@ -136,6 +136,22 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "path_nearest(path, place)",
         "How far along a path the nearest place is",
     ),
+    (
+        "ground_height(path, place)",
+        "How high the ground of a terrain is there",
+    ),
+    (
+        "ground_layer(path, place)",
+        "The layer of a terrain there, from 1 to 4",
+    ),
+    (
+        "shape_ground(path, place, radius, metres)",
+        "Raise the ground of a terrain, or dig",
+    ),
+    (
+        "paint_ground(path, place, radius, layer)",
+        "Lay a layer over a terrain",
+    ),
     ("time()", "Seconds since the game began"),
     ("play_sound(path, seconds)", "Start a sound, fading in"),
     ("stop_sound(path, seconds)", "Stop a sound, fading out"),
@@ -659,6 +675,9 @@ const TAKE_PATHS: &[&str] = &[
     "exists",
     "get",
     "get_cell",
+    "ground_height",
+    "ground_layer",
+    "paint_ground",
     "path_length",
     "path_nearest",
     "path_point",
@@ -666,6 +685,7 @@ const TAKE_PATHS: &[&str] = &[
     "set",
     "set_cell",
     "set_land",
+    "shape_ground",
     "tween",
 ];
 

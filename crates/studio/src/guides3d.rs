@@ -385,6 +385,7 @@ pub fn bare(tree: &SceneTree) -> Vec<Guide> {
                             | "SoftBody3D"
                             | "MultiMeshInstance3D"
                             | "GridMap"
+                            | "Terrain3D"
                             | "Sprite3D"
                             | "AnimatedSprite3D"
                             | "Label3D"

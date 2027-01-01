@@ -22,6 +22,10 @@
 //! | `path_nearest(path, place)` | How far along it the place nearest to that one is |
 //! | `set_land(path, cell, land)` | Puts a land of the sheet in a cell, with the edges it asks for there and around |
 //! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
+//! | `ground_height(path, place)` | How high the ground of a `Terrain3D` is at a place of the scene, or `nil` outside it |
+//! | `ground_layer(path, place)` | The layer there is most of there, from 1 to 4, or `nil` |
+//! | `shape_ground(path, place, radius, metres)` | Raises the ground around a place by these metres in the middle, or digs when they are less than 0 |
+//! | `paint_ground(path, place, radius, layer)` | Lays a layer of the ground over the others around a place |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -62,6 +66,7 @@ mod fields;
 mod flat;
 mod gearbox;
 mod globals;
+mod ground;
 mod joints;
 mod motion;
 mod navigation;
@@ -108,6 +113,7 @@ use orbe_anim::{Animation, Player};
 pub use orbe_audio::{Bus, Heard};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, Input, InputMap, InputState, MouseMode, Vibration};
+use orbe_land::Tool;
 use orbe_math::{Mat4, Vec2};
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
@@ -924,6 +930,44 @@ impl Host for NodeHost<'_> {
                 }
                 _ => bad(),
             },
+            ("ground_height" | "ground_layer", 2) => match (args.first(), args.get(1)) {
+                (Some(Variant::Str(path)), Some(Variant::Vec3(place))) => {
+                    let told = if name == "ground_height" {
+                        ground::height
+                    } else {
+                        ground::layer
+                    };
+                    Some(told(self.tree, self.node, path, *place))
+                }
+                _ => bad(),
+            },
+            ("shape_ground" | "paint_ground", 4) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(place)), Some(radius), Some(by)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2).and_then(Variant::as_float),
+                    args.get(3),
+                ) else {
+                    return bad();
+                };
+                let tool = match by {
+                    Variant::Int(n) if name == "paint_ground" => Tool::Paint {
+                        layer: usize::try_from(n.wrapping_sub(1)).unwrap_or(usize::MAX),
+                        by: 1.0,
+                    },
+                    Variant::Int(_) | Variant::Float(_) if name == "shape_ground" => {
+                        Tool::Raise(by.as_float().unwrap_or(f64::NAN) as f32)
+                    }
+                    _ => return bad(),
+                };
+                let done = ground::work(self.tree, self.node, path, (*place, radius), tool);
+                Some(done.map(|h| {
+                    if let (Some(h), Tool::Raise(_)) = (h, tool) {
+                        self.orders.grounds.insert(h);
+                    }
+                    Variant::Nil
+                }))
+            }
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {
                     Some(Ok(Variant::Bool(self.tree.find(self.node, path).is_some())))
@@ -1314,6 +1358,7 @@ impl Game {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
             bones::remember(&mut self.tree, h);
+            solids::lay(&mut self.tree, h);
             if let Some(shaper) = &self.shaper {
                 solids::make(&mut self.tree, shaper, h);
             }
@@ -1370,6 +1415,9 @@ impl Game {
     fn obey(&mut self) {
         for h in std::mem::take(&mut self.orders.gone) {
             let _ = self.tree.remove(h);
+        }
+        for h in std::mem::take(&mut self.orders.grounds) {
+            solids::lay(&mut self.tree, h);
         }
         let grids = std::mem::take(&mut self.orders.grids);
         if let Some(shaper) = &self.shaper {

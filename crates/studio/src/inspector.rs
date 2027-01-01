@@ -562,6 +562,7 @@ pub(crate) fn takes_paint(kind: &str) -> bool {
             | "CSGPolygon3D"
             | "CSGMesh3D"
             | "GridMap"
+            | "Terrain3D"
             | "MeshInstance3D"
             | "SoftBody3D"
             | "Sprite3D"
@@ -1299,6 +1300,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             });
             out.push(material_3d());
         }
+        "Terrain3D" => out.extend(terrain_sections()),
         "MeshInstance3D" => {
             let mut mesh = mesh_3d();
             mesh.specs.push(spec(
@@ -1907,6 +1909,90 @@ fn mesh_3d() -> Section {
             ),
         ],
     }
+}
+
+/// What a terrain is made of; its ground is shaped in the view.
+fn terrain_sections() -> Vec<Section> {
+    let layer = |title, [tint, picture, size]: [&'static str; 3], n: usize| {
+        let (usual, across) = orbe_render3d::GROUNDS
+            .get(n)
+            .copied()
+            .unwrap_or((WHITE, 4.0));
+        Section {
+            title,
+            specs: vec![
+                spec(tint, "Colour", Field::Color, Variant::Color(usual)),
+                spec(picture, "Image", Field::File(Sort::Image), none()),
+                spec(
+                    size,
+                    "Image size",
+                    between(0.01, 10_000.0, 0.05),
+                    Variant::Float(f64::from(across)),
+                ),
+            ],
+        }
+    };
+    let float = |key, label, field, usual| spec(key, label, field, Variant::Float(usual));
+    vec![
+        Section {
+            title: "Terrain",
+            specs: vec![
+                float(
+                    "side",
+                    "Side",
+                    between(1.0, 100_000.0, 1.0),
+                    f64::from(orbe_land::SIDE),
+                ),
+                spec(
+                    "detail",
+                    "Detail",
+                    Field::IntChoice(&[
+                        ("64", "64 × 64"),
+                        ("128", "128 × 128"),
+                        ("256", "256 × 256"),
+                        ("512", "512 × 512"),
+                    ]),
+                    Variant::Int(orbe_land::DETAIL as i64),
+                ),
+                float(
+                    "rock_angle",
+                    "Rock from",
+                    between(0.0, 90.0, 0.5),
+                    f64::from(orbe_render3d::ROCKY),
+                ),
+                float("ground_variety", "Variety", between(0.0, 2.0, 0.01), 1.0),
+                float("roughness", "Roughness", between(0.0, 1.0, 0.01), 0.95),
+            ],
+        },
+        layer(
+            "Layer 1",
+            ["ground1_color", "ground1_texture", "ground1_size"],
+            0,
+        ),
+        layer(
+            "Layer 2",
+            ["ground2_color", "ground2_texture", "ground2_size"],
+            1,
+        ),
+        layer(
+            "Layer 3",
+            ["ground3_color", "ground3_texture", "ground3_size"],
+            2,
+        ),
+        layer(
+            "Rock",
+            ["ground4_color", "ground4_texture", "ground4_size"],
+            3,
+        ),
+        Section {
+            title: "Collision",
+            specs: vec![
+                spec("use_collision", "Solid", Field::Bool, Variant::Bool(true)),
+                layer_set("collision_layer", "Is on", 1),
+                layer_set("collision_mask", "Looks at", 1),
+            ],
+        },
+    ]
 }
 
 fn material_3d() -> Section {
@@ -2569,6 +2655,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (crate::reach::LIMB, _) => crate::reach::relevant(key, tree, h),
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
+        // The ground is shaped in the view.
+        ("Terrain3D", "land") => false,
         ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {
             is_model_path(&text("mesh"))
         }
@@ -4195,7 +4283,9 @@ mod tests {
                     | Field::Pick(options) = s.field
                     {
                         for (_, name) in options {
-                            assert!(i18n::is_translated(name), "{name}");
+                            // A size in figures reads the same in every language.
+                            let said = name.contains(char::is_alphabetic);
+                            assert!(!said || i18n::is_translated(name), "{name}");
                         }
                     }
                 }

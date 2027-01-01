@@ -47,6 +47,7 @@ mod boxing;
 mod compass;
 pub(crate) mod debug;
 pub(crate) mod files;
+pub(crate) mod ground;
 mod groups;
 mod marks;
 mod menus;
@@ -179,6 +180,8 @@ pub enum Action {
     TileTool(tiles::TileTool),
     /// Paint a grid, or change what it is painted with.
     Grid(pieces::Act),
+    /// Shape a terrain.
+    Ground(ground::Act),
     /// Pick the tile of the sheet to paint.
     Brush(u16, u16),
     /// Paint, or erase, the cells on the line from one to another.
@@ -466,6 +469,7 @@ pub struct Studio {
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
     pub(crate) pieces: pieces::PiecePaint,
+    pub(crate) ground: ground::Ground,
     /// The script of the selected node, when it is open in the middle.
     pub(crate) script: script::ScriptEditor,
     /// The rotate or scale handle being dragged.
@@ -590,6 +594,7 @@ impl Studio {
             pointer_back: false,
             tiles: tiles::TilePaint::default(),
             pieces: pieces::PiecePaint::default(),
+            ground: ground::Ground::default(),
             script: Default::default(),
             gizmo: None,
             flock: None,
@@ -1100,6 +1105,7 @@ impl Studio {
                 self.tool3 = mode;
                 self.gizmo3 = None;
                 self.tiles.tool = tiles::TileTool::Move;
+                self.ground.brush = None;
                 Ok(())
             }
             Action::ArrowTo(ray) => match self.gizmo3.as_mut() {
@@ -1129,6 +1135,7 @@ impl Studio {
                 Ok(())
             }
             Action::Grid(act) => self.paint_grid(act),
+            Action::Ground(act) => self.shape_ground(act),
             Action::Brush(x, y) => {
                 self.tiles.brush = (x, y);
                 Ok(())
@@ -1141,6 +1148,7 @@ impl Studio {
                 self.free.clear();
                 self.tiles.stroke = None;
                 self.pieces.drop_stroke();
+                self.ground.drop_stroke();
                 self.gizmo = None;
                 self.flock = None;
                 self.grip = None;
@@ -3020,7 +3028,7 @@ impl Studio {
                             ui.scope(|ui| {
                             ui.set_max_width((ui.available_width() - after).max(0.0));
                             ui.add(egui::Label::new(
-                                RichText::new(tr(if self.painting_grid().is_some() {
+                                RichText::new(tr(if self.works_in_space() {
                                     "Drag to paint, right-drag to turn, scroll to zoom"
                                 } else {
                                     "Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom"
@@ -3276,6 +3284,7 @@ impl Studio {
                             self.space_input(ui, look, &response, size, actions);
                             compass::show(ui, look, response.rect, &mut self.orbit);
                             self.piece_strip(ui, look, actions);
+                            self.ground_strip(ui, look, actions);
                         }
                         return;
                     }

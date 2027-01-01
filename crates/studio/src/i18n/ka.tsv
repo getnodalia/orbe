@@ -114,6 +114,7 @@ Animation states	ანიმაციის მდგომარეობე�
 Another player joins	სხვა მოთამაშე უერთდება
 Another player leaves	სხვა მოთამაშე გადის
 Another scene…	სხვა სცენა…
+Another seed	სხვა მარცვალი
 Another tab is shown	ნაჩვენებია სხვა ჩანართი
 Any	ნებისმიერი
 Any state	ნებისმიერი მდგომარეობა
@@ -306,6 +307,7 @@ Cover	დაფარვა
 Covers colour	ფარავს ფერს
 Create	შექმნა
 Create an animation to move the nodes beside this player	შექმენით ანიმაცია ამ დამკვრელის გვერდით კვანძების გადასატანად
+Create landscape	პეიზაჟის შექმნა
 Cross	ჯვარი
 Cross-fade (s)	გადასვლა (წმ)
 Cube	კუბი
@@ -375,6 +377,7 @@ Drawing	ნახატი
 Drive	გაჯერება
 Driven	წამყვანი
 Dual Paraboloid	ორმაგი პარაბოლოიდი
+Dunes	დიუნები
 Duplicate	დუბლირება
 Dynamic	დინამიური
 Each foot goes to the ground under it, on stairs and slopes	თითოეული ფეხი მის ქვეშ მყოფ მიწაზე დგება, კიბეებსა და ფერდობებზე
@@ -461,6 +464,7 @@ Fixed Top Left	ფიქსირებული ზედა მარცხე
 Fixed edges	უძრავი კიდეები
 Flash	გაელვება
 Flat	ბრტყელი
+Flatten (F)	მოსწორება (F)
 Flies outwards	გარეთ მიფრინავს
 Flip horizontally	ჰორიზონტალურად შებრუნება
 Flip vertically	ვერტიკალურად შებრუნება
@@ -560,6 +564,7 @@ Hide	დამალვა
 High	მაღალი
 High pass	მაღალი გამტარი
 Highlights	ბზინვარება
+Hills	გორაკები
 HingeJoint	HingeJoint
 Hint	მინიშნება
 Hologram	ჰოლოგრამა
@@ -576,6 +581,7 @@ How far one is from the other	რამდენად შორსაა ერ
 How far the mouse has gone	რამდენით გადაადგილდა თაგვი
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
+How high the ground of a terrain is there	რა სიმაღლეზეა იქ რელიეფის მიწა
 How long a path is	რა სიგრძისაა ბილიკი
 How long it is	რამდენად გრძელია
 How loud a bus is right now	რამდენად ხმამაღალია სალტე ახლა
@@ -599,6 +605,7 @@ Ignores it	უგულებელყოფს
 Ignores the light	სინათლის უგულებელყოფა
 Image	სურათი
 Image offset	გამოსახულების წანაცვლება
+Image size	სურათის ზომა
 Image tiling	გამოსახულების გამეორება
 Immediate	უშუალო
 Imported {}	იმპორტირებულია {}
@@ -621,6 +628,7 @@ Intersection	გადაკვეთა
 Inverse	შებრუნებული
 Inverse Square	შებრუნებული კვადრატი
 Is on	ჩართულია
+Island	კუნძული
 It cannot be moved there	იქ ვერ გადაიტანება
 It ends	სრულდება
 It flies	დაფრინავს
@@ -659,7 +667,11 @@ Kinematic	კინემატიკური
 Landscape	პეიზაჟი
 Last frame	ბოლო კადრი
 Lava	ლავა
+Lay a layer over a terrain	აფენს ფენას რელიეფზე
 Layer	ფენა
+Layer 1	ფენა 1
+Layer 2	ფენა 2
+Layer 3	ფენა 3
 Layers	ფენები
 Layout	განლაგება
 Leave the network game	გადი ქსელური თამაშიდან
@@ -675,6 +687,7 @@ Left to Right	მარცხნიდან მარჯვნივ
 Left-to-Right	მარცხნიდან მარჯვნივ
 Length	სიგრძე
 Let a held game go on	შეჩერებული თამაშის გაგრძელება
+Let it rain	წვიმის მოყვანა
 Lets it through	ატარებს
 Letter size	ასოების ზომა
 Level	ჰორიზონტალური
@@ -763,6 +776,7 @@ Most at once	ერთდროულად
 Most lines	მაქს. სტრიქონები
 Motion Vectors	მოძრაობის ვექტორები
 Motor	მოტორი
+Mountains	მთები
 Mouse	თაგვი
 Move	გადაადგილება
 Move (V)	გადაადგილება (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 დაყოფა (საშუალო)
 PSSM 4 Splits (Slow)	PSSM 4 დაყოფა (ნელი)
 Page	გვერდი
 Paint (B)	შეღებვა (B)
+Paint the layer (P)	ფენის ხატვა (P)
 Paint tiles	ტაილების შეღებვა
 Painting with the layer's colour	შეღებვა ფენის ფერით
 Panorama	პანორამა
@@ -970,6 +985,8 @@ Quaternion	კვატერნიონი
 Quickly	სწრაფად
 Quint	მეხუთე ხარისხი
 Radius	რადიუსი
+Raise the ground of a terrain, or dig	წევს რელიეფის მიწას ან თხრის
+Raise, or dig with Ctrl (B)	აწევა, ან თხრა Ctrl-ით (B)
 Range	დიაპაზონი
 Rate	სისწრაფე
 Ratio	თანაფარდობა
@@ -1022,10 +1039,13 @@ Right to Left	მარჯვნიდან მარცხნივ
 Right-to-Left	მარჯვნიდან მარცხნივ
 Ring	რგოლი
 Ripples	ჭავლები
+Rock	კლდე
+Rock from	კლდე საიდან
 Rolling drag	გორვის წინაღობა
 Room inside	შიდა სივრცე
 Rotation	ბრუნვა
 Rotation Only	მხოლოდ ბრუნვა
+Roughen (N)	გაუხეშება (N)
 Roughness	უხეშობა
 Round	მომრგვალება
 Roundness	სიმრგვალე
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	მეორადი დიაგონალის �
 Seconds	წამები
 Seconds since the game began	წამები თამაშის დაწყებიდან
 See-through	გამჭვირვალე
+Seed	მარცვალი
 Seen from	ჩანს აქედან
 Seen up to	ჩანს აქამდე
 Sees layers	ხედავს ფენებს
@@ -1107,6 +1128,7 @@ Show Never	არასდროს ჩვენება
 Show, hide, capture or confine the pointer	აჩვენებს, მალავს, იჭერს ან ზღუდავს მაჩვენებელს
 Shows more	აჩვენებს მეტს
 Shrinks	იკუმშება
+Side	გვერდი
 Signal	სიგნალი
 Signals	სიგნალები
 Sine	სინუსი
@@ -1124,6 +1146,7 @@ Slow at both ends	ნელი ორივე ბოლოში
 Slowly	ნელა
 Smart	ჭკვიანი
 Smooth	გლუვი
+Smooth (M)	გასწორება (M)
 Smooth curve	გლუვი მრუდი
 Snap to the grid while dragging	გადათრევისას ბადეზე მიბმა
 Soft body	რბილი სხეული
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	ბადეში მეტი ნაწილი
 The ground	მიწა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
+The layer of a terrain there, from 1 to 4	რელიეფის ფენა იქ, 1-დან 4-მდე
 The lesser	უმცირესი
 The light it gives off	სინათლე, რომელსაც გამოსცემს
 The light of what is drawn behind, at a place of the screen	უკან დახატულის სინათლე ეკრანის რომელიმე ადგილას
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	ტაილების ფურცელი ა�
 The tile sheet is smaller than one tile	ტაილების ფურცელი ერთ ტაილზე პატარაა
 The tile sheet is too large to show	ტაილების ფურცელი ძალიან დიდია საჩვენებლად
 The upper half blocks	ზედა ნახევარი აჩერებს
+The water opens gullies and fills the valleys	წყალი ხევებს ჭრის და ხეობებს ავსებს
 The way it faces	საით იყურება
 The whole game goes in one file; nobody needs Orbe to play it.	მთელი თამაში ერთ ფაილშია; სათამაშოდ Orbe არავის სჭირდება.
 The whole number above	ზედა მთელი რიცხვი
@@ -1404,6 +1429,7 @@ Value	მნიშვნელობა
 Vanishes	ქრება
 Variables	ცვლადები
 Variation	ვარიანტი
+Variety	მრავალფეროვნება
 Vehicle	სატრანსპორტო საშუალება
 Velocity	სიჩქარე
 Version {}	ვერსია {}

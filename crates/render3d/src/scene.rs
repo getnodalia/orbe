@@ -14,6 +14,7 @@ use crate::projector::Projector;
 use crate::reach;
 use crate::shape::{laid_out, Shape};
 use crate::soft;
+use crate::terrain;
 use crate::words;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
@@ -1089,6 +1090,10 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 [None, None]
             }
             Some("OmniLight3D" | "SpotLight3D") => [string_of(tree, h, "light_projector"), None],
+            Some(terrain::KIND) => {
+                shots.extend(terrain::picture_paths(tree, h));
+                [None, None]
+            }
             // The shot it shows now and those it may change to.
             Some("AnimatedSprite3D") => {
                 shots.extend(orbe_render::picture_paths(tree, h));
@@ -1113,9 +1118,12 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
 /// Most triangles [`node_triangles`] hands out.
 const MAX_GRID_TRIANGLES: usize = 500_000;
 
-/// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
+/// The triangles a node draws, in the node's own space and at rest: what a solid of the
 /// same shape is made of. Empty for a node that draws nothing.
 pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
+    if tree.node(h).is_some_and(|n| n.kind() == terrain::KIND) {
+        return terrain::triangles(tree, h);
+    }
     if tree.node(h).is_some_and(|n| n.kind() == grid::KIND) {
         // A grid's triangles are those of the piece in every cell.
         return in_cells(tree, h, |piece, place| {
@@ -1217,6 +1225,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             soft::KIND if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
                 let drawn = soft::objects(tree, h, world, models);
+                scene.objects.extend(drawn.into_iter().take(room));
+            }
+            terrain::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let drawn = terrain::objects(tree, h, world, models);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
             crate::skid::KIND if scene.objects.len() < MAX_OBJECTS => {
@@ -1333,6 +1346,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
         if matches!(
             node.kind(),
             soft::KIND
+                | terrain::KIND
                 | "Sprite3D"
                 | "AnimatedSprite3D"
                 | orbe_particles::KIND_3D

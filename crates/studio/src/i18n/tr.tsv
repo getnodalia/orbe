@@ -114,6 +114,7 @@ Animation states	Animasyon durumları
 Another player joins	Başka bir oyuncu katılır
 Another player leaves	Başka bir oyuncu ayrılır
 Another scene…	Başka bir sahne…
+Another seed	Başka tohum
 Another tab is shown	Başka bir sekme gösteriliyor
 Any	Herhangi
 Any state	Herhangi bir durum
@@ -306,6 +307,7 @@ Cover	Kapla
 Covers colour	Rengi kaplar
 Create	Oluştur
 Create an animation to move the nodes beside this player	Bu oynatıcının yanındaki düğümleri taşıyan bir canlandırma oluştur
+Create landscape	Manzara oluştur
 Cross	Çapraz
 Cross-fade (s)	Çapraz geçiş (sn)
 Cube	Küp
@@ -375,6 +377,7 @@ Drawing	Çizim
 Drive	Doygunluk
 Driven	Çekişli
 Dual Paraboloid	Çift paraboloid
+Dunes	Kumullar
 Duplicate	Çoğalt
 Dynamic	Dinamik
 Each foot goes to the ground under it, on stairs and slopes	Her ayak altındaki zemine basar; merdivenlerde ve yokuşlarda
@@ -461,6 +464,7 @@ Fixed Top Left	Sabit sol üst
 Fixed edges	Sabit kenarlar
 Flash	Parlama
 Flat	Düz
+Flatten (F)	Düzleştir (F)
 Flies outwards	Dışarı doğru uçar
 Flip horizontally	Yatay çevir
 Flip vertically	Dikey çevir
@@ -560,6 +564,7 @@ Hide	Gizle
 High	Yüksek
 High pass	Yüksek geçiren
 Highlights	Parlamalar
+Hills	Tepeler
 HingeJoint	HingeJoint
 Hint	İpucu
 Hologram	Hologram
@@ -576,6 +581,7 @@ How far one is from the other	Birinin diğerinden uzaklığı
 How far the mouse has gone	Farenin ne kadar gittiği
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
 How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
+How high the ground of a terrain is there	Arazinin o noktadaki yüksekliği
 How long a path is	Bir yolun uzunluğu
 How long it is	Ne kadar uzun
 How loud a bus is right now	Bir veri yolunun şu anki ses düzeyi
@@ -599,6 +605,7 @@ Ignores it	Yok sayar
 Ignores the light	Işığı yok sayar
 Image	Resim
 Image offset	Görüntü kaydırma
+Image size	Resim boyutu
 Image tiling	Görüntü yineleme
 Immediate	Hemen
 Imported {}	{} içe aktarıldı
@@ -621,6 +628,7 @@ Intersection	Kesişim
 Inverse	Ters
 Inverse Square	Ters kare
 Is on	Açık
+Island	Ada
 It cannot be moved there	Oraya taşınamaz
 It ends	Bitince
 It flies	Uçarken
@@ -659,7 +667,11 @@ Kinematic	Kinematik
 Landscape	Yatay
 Last frame	Son kare
 Lava	Lav
+Lay a layer over a terrain	Arazinin üzerine bir katman serer
 Layer	Katman
+Layer 1	Katman 1
+Layer 2	Katman 2
+Layer 3	Katman 3
 Layers	Katmanlar
 Layout	Yerleşim
 Leave the network game	Ağ oyunundan ayrıl
@@ -675,6 +687,7 @@ Left to Right	Soldan sağa
 Left-to-Right	Soldan sağa
 Length	Uzunluk
 Let a held game go on	Durdurulan oyunu sürdür
+Let it rain	Yağmur yağdır
 Lets it through	Geçirir
 Letter size	Harf boyutu
 Level	Yatay
@@ -763,6 +776,7 @@ Most at once	En çok birlikte
 Most lines	En çok satır
 Motion Vectors	Hareket vektörleri
 Motor	Motor
+Mountains	Dağlar
 Mouse	Fare
 Move	Taşı
 Move (V)	Taşı (V)
@@ -884,6 +898,7 @@ PSSM 2 Splits (Average)	PSSM 2 Bölme (Orta)
 PSSM 4 Splits (Slow)	PSSM 4 Bölme (Yavaş)
 Page	Sayfa
 Paint (B)	Boya (B)
+Paint the layer (P)	Katmanı boya (P)
 Paint tiles	Kiremitleri boya
 Painting with the layer's colour	Katmanın rengiyle boyama
 Panorama	Panorama
@@ -970,6 +985,8 @@ Quaternion	Dörtey
 Quickly	Hızlı
 Quint	Beşli
 Radius	Yarıçap
+Raise the ground of a terrain, or dig	Arazinin zeminini yükseltir veya kazar
+Raise, or dig with Ctrl (B)	Yükselt, Ctrl ile kaz (B)
 Range	Aralık
 Rate	Hız
 Ratio	Oran
@@ -1022,10 +1039,13 @@ Right to Left	Sağdan sola
 Right-to-Left	Sağdan sola
 Ring	Halka
 Ripples	Dalgacıklar
+Rock	Kaya
+Rock from	Kaya başlangıcı
 Rolling drag	Yuvarlanma direnci
 Room inside	İç boşluk
 Rotation	Döndürme
 Rotation Only	Yalnızca döndürme
+Roughen (N)	Pürüzlendir (N)
 Roughness	Pürüzlülük
 Round	Yuvarlak
 Roundness	Yuvarlaklık
@@ -1068,6 +1088,7 @@ Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds	Saniyeler
 Seconds since the game began	Oyun başladığından beri geçen saniye
 See-through	Yarı saydam
+Seed	Tohum
 Seen from	Görünür başlangıç
 Seen up to	Görünür bitiş
 Sees layers	Gördükleri
@@ -1107,6 +1128,7 @@ Show Never	Asla gösterme
 Show, hide, capture or confine the pointer	İmleci gösterir, gizler, yakalar veya sınırlar
 Shows more	Daha fazlasını gösterir
 Shrinks	Çeker
+Side	Kenar
 Signal	Sinyal
 Signals	Sinyaller
 Sine	Sinüs
@@ -1124,6 +1146,7 @@ Slow at both ends	İki uçta yavaş
 Slowly	Yavaş
 Smart	Akıllı
 Smooth	Pürüzsüz
+Smooth (M)	Yumuşat (M)
 Smooth curve	Yumuşak eğri
 Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
 Soft body	Yumuşak cisim
@@ -1243,6 +1266,7 @@ The grid holds no more pieces	Izgaraya daha fazla parça sığmıyor
 The ground	Zemin
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
+The layer of a terrain there, from 1 to 4	Arazinin o noktadaki katmanı, 1 ile 4 arası
 The lesser	Küçük olan
 The light it gives off	Yaydığı ışık
 The light of what is drawn behind, at a place of the screen	Arkada çizilenin ışığı, ekranın bir yerinde
@@ -1281,6 +1305,7 @@ The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
 The upper half blocks	Üst yarısı engeller
+The water opens gullies and fills the valleys	Su dereler açar ve vadileri doldurur
 The way it faces	Baktığı yön
 The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı tek dosyada; oynamak için kimseye Orbe gerekmez.
 The whole number above	Üstteki tam sayı
@@ -1404,6 +1429,7 @@ Value	Değer
 Vanishes	Kaybolur
 Variables	Değişkenler
 Variation	Çeşit
+Variety	Çeşitlilik
 Vehicle	Araç
 Velocity	Hız
 Version {}	Sürüm {}
