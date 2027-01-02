@@ -41,6 +41,44 @@ fn returning_home_keeps_the_edited_scene() {
 }
 
 #[test]
+fn preference_pages_keep_the_same_frame() {
+    use crate::app::Dialog;
+    let (ctx, mut app) = studio();
+    app.set_assistant(nodalia_assistant::Assistant::with_settings(
+        Default::default(),
+        std::sync::Arc::new(|| {}),
+    ));
+    app.at_home = true;
+    app.apply(Action::ShowDialog(Some(Dialog::Preferences)));
+    let kind = std::mem::discriminant(&Dialog::Preferences);
+    let id = egui::Id::unique(("orbe-dialog", kind));
+    let small = egui::vec2(800.0, 500.0);
+    for size in [small, egui::vec2(1440.0, 900.0)] {
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
+        let mut initial = None;
+        for page in [0, 1, 2, 0] {
+            app.preferences_page = page;
+            for tick in 0..3 {
+                let input = egui::RawInput {
+                    screen_rect: Some(screen),
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(input, |ui| app.show(ui));
+                out.textures_delta.clear();
+                // Allow sizing only on opening, never on a page change.
+                if initial.is_none() && tick < 2 {
+                    continue;
+                }
+                assert!(matches!(app.dialog, Some(Dialog::Preferences)));
+                let rect = ctx.memory(|m| m.area_rect(id)).expect("Preferences");
+                assert!(screen.contains_rect(rect), "{page} at {size:?}: {rect:?}");
+                assert_eq!(rect, *initial.get_or_insert(rect), "page {page}");
+            }
+        }
+    }
+}
+
+#[test]
 fn a_frame_draws_without_a_window() {
     let (ctx, mut s) = studio();
     frame(&ctx, &mut s);
