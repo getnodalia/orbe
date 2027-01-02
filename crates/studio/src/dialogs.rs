@@ -176,15 +176,20 @@ impl Studio {
         let mut state = std::mem::take(&mut self.preference_state);
         let style = engineering::Look::new(look.palette);
         preference_view(ui, |ui| {
-            preferences::show(ui, &style, &pages, &mut state, &labels, |ui, cx, page| {
-                match page {
+            preferences::show(
+                ui,
+                &style,
+                &pages,
+                &mut state,
+                &labels,
+                |ui, cx, page| match page {
                     "banner" => cx.block(ui, &banner, |ui| self.banner_page(ui, look, actions)),
                     "assistant" => cx.block(ui, &assistant, |ui| {
                         self.assistant_preferences(ui, look);
                     }),
                     _ => self.appearance_page(ui, cx, actions),
-                }
-            });
+                },
+            );
         });
         self.preference_state = state;
     }
