@@ -494,7 +494,7 @@ pub struct Studio {
 }
 
 /// Height of the top bar.
-const BAR_HEIGHT: f32 = 48.0;
+pub(crate) const BAR_HEIGHT: f32 = 48.0;
 
 /// Height of the menu bar, when the window draws its own menus.
 const MENU_BAR_HEIGHT: f32 = 30.0;
@@ -798,6 +798,7 @@ impl Studio {
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
         self.poll_export();
+        self.tick_assistant(ctx);
         if self.at_home {
             self.home_frame(ui, &look, &mut actions);
             for action in actions {
@@ -828,7 +829,6 @@ impl Studio {
         self.follow_marks();
         self.run_play(ctx);
         self.land();
-        self.tick_assistant(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);

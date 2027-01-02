@@ -13,6 +13,20 @@ use nodalia_theme::for_egui::color;
 impl Studio {
     pub(super) fn home_frame(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let ctx = ui.ctx().clone();
+        // Drain the desktop menu while Home is visible. Editing shortcuts must not
+        // run against the hidden scene, even after returning to the editor.
+        #[cfg(target_os = "linux")]
+        if let Some(menu) = &self.global_menu {
+            use crate::menu::MenuCommand::{About, Open, Preferences, Shortcuts};
+            for command in menu.take() {
+                if self.dialog.is_none()
+                    && self.waiting.is_none()
+                    && matches!(command, About | Open | Preferences | Shortcuts)
+                {
+                    actions.push(command.action());
+                }
+            }
+        }
         if self.dialog.is_none() && self.waiting.is_none() {
             if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::O)) {
                 actions.push(Action::Browse(Browse::Open));
@@ -115,7 +129,7 @@ impl Studio {
                 .show(|files, grid| home::recents(ui, look, &labels, files, grid));
         });
         match pick {
-            Some(Pick::NewFile | Pick::Home) => self.at_home = false,
+            Some(Pick::NewFile) => self.at_home = false,
             Some(Pick::Open) => actions.push(Action::Browse(Browse::Open)),
             Some(Pick::Link(i)) => {
                 if let Some(link) = links.get(i) {
