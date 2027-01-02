@@ -1,0 +1,54 @@
+name: Read release review for Orbe 0.8.0
+on:
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/review-100.yml]
+permissions:
+  checks: read
+jobs:
+  report:
+    if: github.head_ref == 'codex/orbe-review-100' && github.event.pull_request.head.repo.full_name == 'getnodalia/orbe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read existing public check results for PR 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/getnodalia/orbe/check-runs/165068871024/annotations \
+            --jq '.[] | {path,start_line,end_line,title,message}'
+      - name: Locate duplicated lines reported on the public review
+        if: always()
+        shell: python
+        run: |
+          import json
+          import urllib.parse
+          import urllib.request
+
+          def read(endpoint, **params):
+              qs = urllib.parse.urlencode(dict(pullRequest="100", **params))
+              url = "https://sonarcloud.io/api/" + endpoint + "?" + qs
+              with urllib.request.urlopen(url, timeout=15) as result:
+                  return json.load(result)
+
+          tree = read("measures/component_tree", component="getnodalia_orbe",
+                      metricKeys="new_duplicated_lines", qualifiers="FIL",
+                      s="metric", metricSort="new_duplicated_lines",
+                      metricSortFilter="withMeasuresOnly", metricPeriod=1, asc="false", ps=100)
+          files = []
+          for f in tree["components"]:
+              m = f["measures"][0]
+              p = m.get("period", {}) or (m.get("periods") or [{}])[0]
+              count = int(float(p.get("value", m.get("value", 0))))
+              if count:
+                  files.append((count, f["key"]))
+          for count, key in sorted(files, reverse=True)[:12]:
+              print(json.dumps([key, count]))
+              try:
+                  d = read("duplications/show", key=key)
+                  for block in d["duplications"][:15]:
+                      print(json.dumps([[d["files"][str(b["_ref"])]["key"], b["from"], b["size"]]
+                                        for b in block["blocks"][:12]]))
+              except (OSError, KeyError) as err:
+                  print(type(err).__name__)
