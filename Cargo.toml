@@ -2,6 +2,8 @@
 [workspace]
 resolver = "2"
 members = ["crates/*", "xtask", "xtask/page"]
+# Both physics crates compile this module against their own Body and World types.
+exclude = ["crates/physics-common"]
 
 [workspace.package]
 version = "0.4.0-dev"
