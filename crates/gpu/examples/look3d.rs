@@ -28,6 +28,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             skin: Default::default(),
             source: None,
             facing: None,
+            showing: orbe_render3d::Showing::default(),
         });
     };
     let stone = [0.55, 0.5, 0.44];
@@ -83,8 +84,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             },
             color: Color::new(1.0, 0.93, 0.82, 1.0),
             energy: 3.0,
+            shine: 1.0,
+            darkness: 1.0,
+            mist: 1.0,
             shadows: true,
             blur: 1.0,
+            layers: orbe_render3d::ALL_LAYERS,
+            casters: orbe_render3d::ALL_LAYERS,
+            projector: None,
+            far: None,
         }],
         camera: Some(Camera3d {
             world,

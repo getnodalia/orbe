@@ -4,7 +4,8 @@
 //! game is one file and needs nothing beside it.
 
 use crate::pack::{Pack, MAX_PACK_BYTES};
-use crate::ExportError;
+use crate::target::Target;
+use crate::{windows, ExportError, Icon};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
@@ -44,27 +45,47 @@ pub fn embedded_pack(program: &Path) -> Result<Option<Pack>, ExportError> {
     Pack::from_bytes(&bytes).map(Some)
 }
 
-/// Writes `player` followed by `pack` and the trailer to `out`, making it runnable on Unix.
-/// A player that already carries a pack is refused, so exporting twice never stacks packs.
-pub fn export_executable(player: &Path, pack: &Pack, out: &Path) -> Result<(), ExportError> {
+/// The bytes of `player`, with the game's icon in the one for Windows, followed by `pack` and the
+/// trailer.
+pub(crate) fn game_bytes(
+    target: Target,
+    player: &Path,
+    pack: &Pack,
+) -> Result<Vec<u8>, ExportError> {
     if embedded_pack(player)?.is_some() {
         return Err(ExportError::new(format!(
             "{} already carries a game",
             player.display()
         )));
     }
-    let bytes = pack.to_bytes()?;
+    let mut bytes = std::fs::read(player)
+        .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
+    // The other systems keep no icon inside a program; the game's window shows it.
+    if let (Some(icon), Target::Windows) = (Icon::of_game(pack)?, target) {
+        windows::put_icon(&mut bytes, &icon)?;
+    }
+    let game = pack.to_bytes()?;
+    bytes.extend_from_slice(&game);
+    bytes.extend_from_slice(&(game.len() as u64).to_le_bytes());
+    bytes.extend_from_slice(TRAILER_MAGIC);
+    Ok(bytes)
+}
+
+/// Writes the game made of `player`, the one for `target`, and `pack` to `out`, making it runnable
+/// on Unix.
+/// A player that already carries a pack is refused, so exporting twice never stacks packs.
+pub fn export_executable(
+    target: Target,
+    player: &Path,
+    pack: &Pack,
+    out: &Path,
+) -> Result<(), ExportError> {
+    let bytes = game_bytes(target, player, pack)?;
     let io = |e: std::io::Error| ExportError::new(format!("{}: {e}", out.display()));
     let tmp = out.with_extension("part");
     let result = (|| {
-        let mut src = File::open(player)
-            .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
         let mut dst = File::create(&tmp).map_err(io)?;
-        std::io::copy(&mut src, &mut dst).map_err(io)?;
         dst.write_all(&bytes).map_err(io)?;
-        dst.write_all(&(bytes.len() as u64).to_le_bytes())
-            .map_err(io)?;
-        dst.write_all(TRAILER_MAGIC).map_err(io)?;
         dst.flush().map_err(io)?;
         drop(dst);
         make_runnable(&tmp).map_err(io)?;
@@ -107,14 +128,14 @@ mod tests {
         pack.insert("project.orbe", b"orbe_project 1\n".to_vec())
             .unwrap();
         let out = d.join("game");
-        export_executable(&player, &pack, &out).unwrap();
+        export_executable(Target::Linux, &player, &pack, &out).unwrap();
         assert_eq!(embedded_pack(&out).unwrap(), Some(pack.clone()));
         assert_eq!(embedded_pack(&player).unwrap(), None);
         let bytes = std::fs::read(&out).unwrap();
         assert!(bytes.starts_with(b"\x7fELF fake player bytes"));
         assert!(!d.join("game.part").exists());
         // Exporting a game again would stack packs: refused.
-        assert!(export_executable(&out, &pack, &d.join("again")).is_err());
+        assert!(export_executable(Target::Linux, &out, &pack, &d.join("again")).is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -141,7 +162,9 @@ mod tests {
         assert!(embedded_pack(&junk).is_err());
         assert!(embedded_pack(&d.join("missing")).is_err());
         let pack = Pack::new();
-        assert!(export_executable(&d.join("missing"), &pack, &d.join("out")).is_err());
+        assert!(
+            export_executable(Target::Linux, &d.join("missing"), &pack, &d.join("out")).is_err()
+        );
         assert!(!d.join("out").exists() && !d.join("out.part").exists());
         let _ = std::fs::remove_dir_all(&d);
     }

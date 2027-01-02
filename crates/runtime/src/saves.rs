@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use orbe_core::Variant;
 
@@ -42,10 +42,64 @@ pub fn save_folder(game: &str) -> Option<PathBuf> {
         .map(|b| b.join("orbe").join("saves").join(folder))
 }
 
+/// Where a game's saved values are kept as text, each under its name: up to 64 letters, digits,
+/// `_` or `-`.
+pub trait Store {
+    /// The text kept under `name`, if there is one.
+    fn read(&self, name: &str) -> Result<Option<String>, String>;
+    /// Keeps `text` under `name`, whole or not at all.
+    fn write(&mut self, name: &str, text: &str) -> Result<(), String>;
+    /// Forgets `name`; one that was never kept is fine.
+    fn remove(&mut self, name: &str) -> Result<(), String>;
+}
+
+/// A file for each name.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn file(&self, name: &str) -> PathBuf {
+        self.0.join(format!("{name}.sav"))
+    }
+
+    fn write_aside(folder: &Path, file: &Path, text: &str) -> std::io::Result<()> {
+        // Written aside and then moved over, so a crash leaves the old one.
+        let aside = file.with_extension("tmp");
+        std::fs::create_dir_all(folder)?;
+        std::fs::File::create(&aside)?.write_all(text.as_bytes())?;
+        std::fs::rename(&aside, file)
+    }
+}
+
+impl Store for Folder {
+    fn read(&self, name: &str) -> Result<Option<String>, String> {
+        let file = self.file(name);
+        match std::fs::metadata(&file) {
+            Ok(m) if m.len() > MAX_BYTES as u64 => return Err("the save is too large".to_string()),
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e.to_string()),
+        }
+        std::fs::read_to_string(file)
+            .map(Some)
+            .map_err(|e| e.to_string())
+    }
+
+    fn write(&mut self, name: &str, text: &str) -> Result<(), String> {
+        Folder::write_aside(&self.0, &self.file(name), text).map_err(|e| e.to_string())
+    }
+
+    fn remove(&mut self, name: &str) -> Result<(), String> {
+        match std::fs::remove_file(self.file(name)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+            _ => Ok(()),
+        }
+    }
+}
+
 /// The saved values of a running game.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub(crate) struct Saves {
-    folder: Option<PathBuf>,
+    store: Option<Box<dyn Store>>,
     /// What this run has saved or read.
     known: BTreeMap<String, Variant>,
 }
@@ -62,12 +116,12 @@ fn check(name: &str) -> Result<(), String> {
 
 impl Saves {
     pub(crate) fn set_folder(&mut self, folder: PathBuf) {
-        self.folder = Some(folder);
-        self.known.clear();
+        self.set_store(Box::new(Folder(folder)));
     }
 
-    fn file(&self, name: &str) -> Option<PathBuf> {
-        Some(self.folder.as_ref()?.join(format!("{name}.sav")))
+    pub(crate) fn set_store(&mut self, store: Box<dyn Store>) {
+        self.store = Some(store);
+        self.known.clear();
     }
 
     /// Keeps `value` under `name`; `nil` forgets it.
@@ -83,24 +137,16 @@ impl Saves {
         }
         if *value == Variant::Nil {
             self.known.insert(name.to_string(), Variant::Nil);
-            if let Some(file) = self.file(name) {
-                match std::fs::remove_file(file) {
-                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
-                    _ => {}
-                }
-            }
-            return Ok(());
+            return match &mut self.store {
+                Some(store) => store.remove(name),
+                None => Ok(()),
+            };
         }
         if !self.known.contains_key(name) && self.known.len() >= MAX_NAMES {
             return Err("too many saved names".to_string());
         }
-        if let (Some(folder), Some(file)) = (self.folder.as_ref(), self.file(name)) {
-            // Written aside and then moved over, so a crash leaves the old one.
-            let aside = file.with_extension("tmp");
-            std::fs::create_dir_all(folder)
-                .and_then(|()| std::fs::File::create(&aside)?.write_all(text.as_bytes()))
-                .and_then(|()| std::fs::rename(&aside, &file))
-                .map_err(|e| e.to_string())?;
+        if let Some(store) = &mut self.store {
+            store.write(name, &text)?;
         }
         self.known.insert(name.to_string(), value.clone());
         Ok(())
@@ -113,16 +159,12 @@ impl Saves {
         if let Some(value) = self.known.get(name) {
             return Ok(Some(value.clone()).filter(|v| *v != Variant::Nil));
         }
-        let Some(file) = self.file(name) else {
+        let Some(text) = self.store.as_ref().map_or(Ok(None), |s| s.read(name))? else {
             return Ok(None);
         };
-        match std::fs::metadata(&file) {
-            Ok(m) if m.len() > MAX_BYTES as u64 => return Err("the save is too large".to_string()),
-            Ok(_) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(e) => return Err(e.to_string()),
+        if text.len() > MAX_BYTES {
+            return Err("the save is too large".to_string());
         }
-        let text = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
         let value = Variant::parse(text.trim()).map_err(|e| e.to_string())?;
         if self.known.len() < MAX_NAMES {
             self.known.insert(name.to_string(), value.clone());

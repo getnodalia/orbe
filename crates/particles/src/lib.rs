@@ -17,15 +17,23 @@
 //! bounce on `GPUParticlesCollision…3D` boxes and spheres, be pulled by attractors (see `flight` and
 //! `around`), leave trails, and change colour, hue, size, turn and pushes along curves (see `ramp`).
 //!
-//! Not yet: emission from lists of points or meshes, emitters that start others, turbulence, and
-//! collision for flat particles or with height fields.
+//! They can be stirred by turbulence (see `swirl`), and an emitter can be born from the particles of
+//! another, where they die or along their way (see `chain`).
+//!
+//! They are born at a point, in a simple shape, on a list of points or all over a model, a picture or a
+//! polygon (see `source`). Flat ones bounce on what stands still in the scene ([`Surroundings::on`]).
+//!
+//! Not yet: collision of 3D particles with meshes or height fields.
 //! Everything read is hostile: numbers are clamped and `amount` is capped.
 
 mod around;
+mod chain;
 mod emitter;
 mod flight;
 mod path;
 mod ramp;
+mod source;
+mod swirl;
 #[cfg(test)]
 mod tests;
 
@@ -34,7 +42,9 @@ use orbe_math::{Color, Mat4, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 pub use around::Surroundings;
-pub use emitter::{live, Emitter, Particle};
+pub use chain::afterlife;
+pub use emitter::{live, live_in, Emitter, Particle};
+pub use source::{Patch, Source, MAX_PATCHES};
 
 /// The node kind of a flat emitter.
 pub const KIND: &str = "CPUParticles2D";
@@ -140,6 +150,9 @@ pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64, world: &Mat4) {
         return;
     }
     let lifetime = num(tree, h, "lifetime", 1.0).clamp(MIN_LIFETIME, 1.0e6);
+    chain::note(tree, h, lifetime);
+    // Its particles matter for as long as what is born from them goes on.
+    let whole = lifetime + chain::afterlife(tree, h);
     let one_shot = flag(tree, h, "one_shot", false);
     let emitting = flag(tree, h, "emitting", true);
     let started = tree.property(h, "emitter_time").is_some();
@@ -162,10 +175,10 @@ pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64, world: &Mat4) {
     } else if !emitting && stop.is_none() {
         stop = Some(t);
     }
-    // The run is over once every particle has died: keep the clock bounded.
-    let end = stop.map_or(f64::INFINITY, |s| s + lifetime * 2.0);
+    // The run is over once every particle has died, and what was born from them: keep the clock bounded.
+    let end = stop.map_or(f64::INFINITY, |s| s + whole * 2.0);
     t = t.min(end).min(1.0e9);
     let _ = tree.set_property(h, "emitter_time", Variant::Float(t));
     let _ = tree.set_property(h, "emit_stop", Variant::Float(stop.unwrap_or(-1.0)));
-    path::note(tree, h, t, world, lifetime, fresh);
+    path::note(tree, h, t, world, whole, fresh);
 }

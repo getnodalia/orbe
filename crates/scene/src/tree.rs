@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
+use crate::themes::Themes;
 use crate::SceneError;
 use orbe_core::{Arena, Handle, Variant};
+use orbe_math::Vec2;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -75,6 +77,42 @@ impl Node {
     }
 }
 
+/// How big letters are: for the path of a font (empty when none is named) and a text, how far each
+/// character moves the pen and how tall a line is, for letters of size 1. `None` where the font
+/// is not known.
+type Measuring = dyn Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync;
+
+/// What tells how big the letters of the fonts and the pictures are, so that a control is as big
+/// as what it shows.
+#[derive(Clone)]
+pub struct Letters(Arc<Measuring>, Arc<BTreeMap<String, Vec2>>);
+
+impl Letters {
+    /// Measures with `how`: given the path of a font, empty when none is named, and a text, how
+    /// far each character moves the pen and how tall a line is, for letters of size 1.
+    pub fn new(
+        how: impl Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync + 'static,
+    ) -> Letters {
+        Letters(Arc::new(how), Arc::default())
+    }
+
+    /// The same, which also knows how big each of these pictures is.
+    pub fn with_pictures(self, sizes: Arc<BTreeMap<String, Vec2>>) -> Letters {
+        Letters(self.0, sizes)
+    }
+
+    /// Whether both measure the same way.
+    pub fn same(&self, other: &Letters) -> bool {
+        Arc::ptr_eq(&self.0, &other.0) && Arc::ptr_eq(&self.1, &other.1)
+    }
+}
+
+impl std::fmt::Debug for Letters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Letters")
+    }
+}
+
 /// A tree of nodes with a root. Handles stay valid until their node is removed.
 #[derive(Clone, Debug)]
 pub struct SceneTree {
@@ -82,7 +120,24 @@ pub struct SceneTree {
     root: Handle<Node>,
     /// What each text key says in the language being played; empty while editing.
     words: Arc<BTreeMap<String, String>>,
+    /// How big the screen the scene is on is.
+    screen: Vec2,
+    /// How big its letters are, once somebody who has the fonts says so.
+    letters: Option<Letters>,
+    /// The themes its controls name by their files.
+    themes: Arc<Themes>,
+    /// The nodes that were given a name of their own in their scene; some may be gone.
+    unique: Vec<Handle<Node>>,
 }
+
+/// The property of a node that stays where it is when its parent moves.
+pub const TOP_LEVEL_KEY: &str = "top_level";
+
+/// The property of a node that is found as `%Name` from anywhere in its scene.
+pub const UNIQUE_KEY: &str = "unique_name_in_owner";
+
+/// The screen of a scene nobody said the screen of.
+const SCREEN: Vec2 = Vec2::new(1152.0, 648.0);
 
 impl SceneTree {
     /// A tree holding only a root node.
@@ -103,7 +158,54 @@ impl SceneTree {
             arena,
             root,
             words: Arc::default(),
+            screen: SCREEN,
+            letters: None,
+            themes: Arc::default(),
+            unique: Vec::new(),
         })
+    }
+
+    /// How big the screen the scene is on is: the room of the controls that hold on to its edges.
+    pub fn screen(&self) -> Vec2 {
+        self.screen
+    }
+
+    /// Says how big the screen is. One without a size is left alone.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        if screen.is_finite() && screen.x > 0.0 && screen.y > 0.0 {
+            self.screen = screen;
+        }
+    }
+
+    /// Who measures the letters of the scene, if anybody does.
+    pub fn letters(&self) -> Option<&Letters> {
+        self.letters.as_ref()
+    }
+
+    /// Says who measures the letters of the scene.
+    pub fn set_letters(&mut self, letters: Option<Letters>) {
+        self.letters = letters;
+    }
+
+    /// The themes the controls of the scene name by their files.
+    pub fn themes(&self) -> &Arc<Themes> {
+        &self.themes
+    }
+
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: Arc<Themes>) {
+        self.themes = themes;
+    }
+
+    /// How far each character of `text` moves the pen in the font at `path`, empty when none is
+    /// named, and how tall a line is, for letters of size 1.
+    pub fn measured(&self, path: &str, text: &str) -> Option<(Vec<f32>, f32)> {
+        (self.letters.as_ref()?.0)(path, text)
+    }
+
+    /// How big the picture at `path` is in pixels, once somebody who has it says so.
+    pub fn picture_size(&self, path: &str) -> Option<Vec2> {
+        self.letters.as_ref()?.1.get(path).copied()
     }
 
     /// Sets what the texts of the controls say: each key and its words.
@@ -160,6 +262,31 @@ impl SceneTree {
             }
         }
         Some(depth)
+    }
+
+    /// The node that the place of `h` is measured from: its parent, or for one that is free of it
+    /// ([`TOP_LEVEL_KEY`]) the canvas layer or the viewport it is in. `None` is the scene itself.
+    pub fn measured_from(&self, h: Handle<Node>) -> Option<Handle<Node>> {
+        let mut at = self.node(h)?.parent();
+        if !self.is_top_level(h) {
+            return at;
+        }
+        for _ in 0..=MAX_TREE_DEPTH {
+            let node = self.node(at?)?;
+            if matches!(
+                node.kind(),
+                "CanvasLayer" | "ParallaxBackground" | "SubViewport"
+            ) {
+                return at;
+            }
+            at = node.parent();
+        }
+        None
+    }
+
+    /// Whether `h` stays where it is when its parent moves.
+    pub fn is_top_level(&self, h: Handle<Node>) -> bool {
+        matches!(self.property(h, TOP_LEVEL_KEY), Some(Variant::Bool(true)))
     }
 
     /// Adds a child at the end of `parent`'s children.
@@ -331,6 +458,11 @@ impl SceneTree {
         }
         let n = self.arena.get_mut(h).ok_or(SceneError::UnknownNode)?;
         n.props.insert(key.to_string(), value);
+        if key == UNIQUE_KEY && !self.unique.contains(&h) {
+            let arena = &self.arena;
+            self.unique.retain(|h| arena.get(*h).is_some());
+            self.unique.push(h);
+        }
         Ok(())
     }
 
@@ -345,13 +477,23 @@ impl SceneTree {
     }
 
     /// Finds a node by path relative to `from`: segments separated by `/`, where `.` is the node
-    /// itself and `..` its parent. A leading `/` starts at the root.
+    /// itself and `..` its parent. A leading `/` starts at the root. `%Name` at the start is the
+    /// node of that name among those with [`UNIQUE_KEY`], wherever it is: in the scene of `from`
+    /// first, then in the one that holds it, and then in any.
     pub fn find(&self, from: Handle<Node>, path: &str) -> Option<Handle<Node>> {
         let (mut cur, rest) = match path.strip_prefix('/') {
             Some(r) => (self.root, r),
             None => (from, path),
         };
         self.arena.get(cur)?;
+        let rest = match rest.strip_prefix('%') {
+            Some(named) => {
+                let (name, rest) = named.split_once('/').unwrap_or((named, ""));
+                cur = self.unique_named(cur, name)?;
+                rest
+            }
+            None => rest,
+        };
         for seg in rest.split('/') {
             match seg {
                 "" | "." => {}
@@ -360,6 +502,30 @@ impl SceneTree {
             }
         }
         Some(cur)
+    }
+
+    /// The node with a name of its own that is called `name`, the nearest to `from` by scenes.
+    fn unique_named(&self, from: Handle<Node>, name: &str) -> Option<Handle<Node>> {
+        let starts = |h: Handle<Node>| {
+            self.arena.get(h).is_some_and(|n| {
+                n.parent.is_none() || n.props.contains_key(crate::instance::INSTANCE_KEY)
+            })
+        };
+        let above = |h: Handle<Node>| {
+            std::iter::successors(Some(h), |h| self.arena.get(*h)?.parent).take(MAX_TREE_DEPTH + 2)
+        };
+        // The scenes that hold `from`, the nearest first. A node that brings a scene is in both.
+        let scenes: Vec<Handle<Node>> = above(from).filter(|h| starts(*h)).collect();
+        let named = self.unique.iter().copied().filter(|h| {
+            self.arena.get(*h).is_some_and(|n| {
+                n.name == name && n.props.get(UNIQUE_KEY) == Some(&Variant::Bool(true))
+            })
+        });
+        named.min_by_key(|h| {
+            let its = above(*h).skip(1).find(|h| starts(*h)).unwrap_or(*h);
+            let near = scenes.iter().position(|s| *s == its);
+            near.unwrap_or(usize::MAX)
+        })
     }
 
     /// The path of `h` from the root: `.` for the root itself, otherwise `Parent/Child`.
@@ -401,12 +567,69 @@ fn check_kind(kind: &str) -> Result<(), SceneError> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_unique_name_is_found_from_anywhere_in_its_scene() {
+        let (mut t, root, player, sprite) = sample();
+        let yes = Variant::Bool(true);
+        assert_eq!(t.find(root, "%Sprite"), None);
+        t.set_property(sprite, UNIQUE_KEY, yes.clone()).unwrap();
+        for from in [root, player, sprite] {
+            assert_eq!(t.find(from, "%Sprite"), Some(sprite));
+            assert_eq!(t.find(from, "%Sprite/.."), Some(player));
+        }
+        // Each copy of a scene finds its own.
+        let copies = ["One", "Two"].map(|name| {
+            let copy = t.add_child(root, name, "Node2D").unwrap();
+            t.set_property(
+                copy,
+                crate::INSTANCE_KEY,
+                Variant::Str("res://enemy.orb".into()),
+            )
+            .unwrap();
+            let arm = t.add_child(copy, "Arm", "Node2D").unwrap();
+            let bar = t.add_child(arm, "Life", "Node2D").unwrap();
+            t.set_property(bar, UNIQUE_KEY, yes.clone()).unwrap();
+            (copy, arm, bar)
+        });
+        for (copy, arm, bar) in copies {
+            assert_eq!(t.find(copy, "%Life"), Some(bar));
+            assert_eq!(t.find(arm, "%Life"), Some(bar));
+            assert_eq!(t.find(arm, "%Sprite"), Some(sprite));
+        }
+        // It follows a new name, and stops when it is no longer unique or is gone.
+        t.rename(sprite, "Body").unwrap();
+        assert_eq!(t.find(root, "%Sprite"), None);
+        assert_eq!(t.find(root, "%Body"), Some(sprite));
+        t.set_property(sprite, UNIQUE_KEY, Variant::Bool(false))
+            .unwrap();
+        assert_eq!(t.find(root, "%Body"), None);
+        t.set_property(sprite, UNIQUE_KEY, yes).unwrap();
+        t.remove(sprite).unwrap();
+        assert_eq!(t.find(root, "%Body"), None);
+    }
+
     fn sample() -> (SceneTree, Handle<Node>, Handle<Node>, Handle<Node>) {
         let mut t = SceneTree::new("World", "Node2D").unwrap();
         let root = t.root();
         let player = t.add_child(root, "Player", "Node2D").unwrap();
         let sprite = t.add_child(player, "Sprite", "Sprite2D").unwrap();
         (t, root, player, sprite)
+    }
+
+    #[test]
+    fn a_node_free_of_its_parent_is_measured_from_its_layer_or_the_scene() {
+        let (mut t, root, player, sprite) = sample();
+        assert_eq!(t.measured_from(sprite), Some(player));
+        t.set_property(sprite, TOP_LEVEL_KEY, Variant::Bool(true))
+            .unwrap();
+        assert_eq!(t.measured_from(sprite), None);
+        assert_eq!(t.measured_from(root), None);
+        let layer = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+        let bar = t.add_child(layer, "Bar", "Control").unwrap();
+        let mark = t.add_child(bar, "Mark", "Control").unwrap();
+        t.set_property(mark, TOP_LEVEL_KEY, Variant::Bool(true))
+            .unwrap();
+        assert_eq!(t.measured_from(mark), Some(layer));
     }
 
     #[test]

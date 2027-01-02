@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@NAME_MARK@</title>
+<link rel="icon" type="image/png" href="@ICON_MARK@">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111214; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+  #@STATUS@ {
+    position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+    gap: 20px; padding: 24px; box-sizing: border-box; text-align: center;
+    color: #f2f2f3; background: #111214; font: 600 20px/1.4 system-ui, sans-serif;
+  }
+  #@STATUS@[data-failed] { font-weight: 400; font-size: 16px; }
+  #@STATUS@ i { width: 160px; height: 4px; border-radius: 2px; background: #2a2b2f; overflow: hidden; }
+  #@STATUS@ i::after {
+    content: ""; display: block; width: 40%; height: 100%; border-radius: 2px;
+    background: #dda10a; animation: go 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes go { to { transform: translateX(150%); } }
+  @media (prefers-reduced-motion: reduce) { #@STATUS@ i::after { width: 100%; animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="@CANVAS@" tabindex="0"></canvas>
+<div id="@STATUS@" role="status">@NAME_MARK@<i></i></div>
+@GAME_MARK@
+<script id="orbe-wasm" type="text/plain">@PLAYER@</script>
+<script type="module">
+@SCRIPT@
+;(async () => {
+  const say = (what) => {
+    let status = document.getElementById("@STATUS@");
+    if (!status) {
+      status = document.createElement("div");
+      status.id = "@STATUS@";
+      document.body.append(status);
+    }
+    status.dataset.failed = "";
+    status.textContent = what;
+  };
+  const spanish = navigator.language.startsWith("es");
+  document.documentElement.lang = spanish ? "es" : "en";
+  // A game that stops says so instead of standing still.
+  addEventListener("error", (e) => { if (e.error instanceof WebAssembly.RuntimeError) say((spanish ? "El juego se ha parado: " : "The game stopped: ") + e.message); });
+  try {
+    const held = document.getElementById("orbe-wasm");
+    const letters = atob(held.textContent);
+    held.remove();
+    const bytes = Uint8Array.from(letters, (c) => c.charCodeAt(0));
+    const plain = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const wasm = await new Response(plain).arrayBuffer();
+    await __wbg_init({ module_or_path: wasm });
+    document.getElementById("@CANVAS@").focus();
+  } catch (e) {
+    console.error(e);
+    say((spanish ? "Este navegador no puede ejecutar el juego: " : "This browser cannot run the game: ") + e.message);
+  }
+})();
+</script>
+</body>
+</html>

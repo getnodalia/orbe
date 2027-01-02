@@ -10,9 +10,19 @@ rust-version.workspace = true
 [dependencies]
 orbe-input = { path = "../input" }
 
+# The motors of the pads, which the joystick files say nothing about.
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13"
+
 # Windows and macOS have no joystick files to read.
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 gilrs = "0.11"
+
+# A web page asks the browser for them.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Gamepad", "GamepadButton", "GamepadMappingType", "Navigator", "Window"] }
 
 [lints]
 workspace = true

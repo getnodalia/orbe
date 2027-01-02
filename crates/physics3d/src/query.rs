@@ -77,7 +77,7 @@ pub struct Walked {
 
 /// How far along `motion` the shape goes before it is `skin` away from `other`: the share of the
 /// way and the gap there. `None` when it never comes that close, or is moving away.
-fn meets(shape: &Placed, motion: Vec3, other: &Placed, skin: f32) -> Option<(f32, Gap)> {
+pub(crate) fn meets(shape: &Placed, motion: Vec3, other: &Placed, skin: f32) -> Option<(f32, Gap)> {
     let long = motion.length();
     let (mut t, mut moving) = (0.0_f32, shape.clone());
     let mut last: Option<Gap> = None;
@@ -235,6 +235,20 @@ impl World {
         self.sweep(&point, to - from, 0.0, mask, &|id, b| {
             !skip.contains(&id) && !touches(&point, b)
         })
+    }
+
+    /// A body on the layers of `mask` that `at` is inside of, other than those in `skip`.
+    pub fn around(&self, at: Vec3, mask: u32, skip: &[BodyId]) -> Option<BodyId> {
+        if !finite_vec(at) {
+            return None;
+        }
+        let point = [Placed::point(at)];
+        self.bodies
+            .iter()
+            .find(|(id, b)| {
+                b.traits().layer & mask != 0 && !skip.contains(id) && touches(&point, b)
+            })
+            .map(|(id, _)| id)
     }
 
     /// The first body on the layers of `mask` that `pieces`, standing at `position` turned by

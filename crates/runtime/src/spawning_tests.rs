@@ -99,6 +99,27 @@ fn messages_reach_a_group_and_levels_change() {
 }
 
 #[test]
+fn a_script_knows_the_screen_and_the_next_level_has_it_too() {
+    let main = format!(
+        "node \"One\" \"Node2D\"\n{}",
+        script("fn _process(dt) { print(screen_size())\n change_scene(\"two\") }")
+    );
+    let two = format!(
+        "node \"Two\" \"Node2D\"\n{}",
+        script("fn _ready() { print(screen_size()) }")
+    );
+    let mut g = game(&main, &[("two", two)]);
+    g.set_screen(orbe_math::Vec2::new(320.0, 200.0));
+    for _ in 0..4 {
+        g.update(0.01);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log().len(), 2, "{:?}", g.log());
+    assert_eq!(g.log()[0], g.log()[1]);
+    assert!(g.log()[0].contains("320") && g.log()[0].contains("200"));
+}
+
+#[test]
 fn bad_requests_say_why_and_change_nothing() {
     for (source, wanted) in [
         ("spawn(\"nope\")", "there is no such file"),

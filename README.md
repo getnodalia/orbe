@@ -39,14 +39,16 @@ It has no account and no cloud.
 > The installers are not signed. Orbe 0.6 and earlier were built on a different, C++ engine;
 > [`docs/parity.md`](docs/parity.md) lists what the Rust engine does not do yet.
 
+[**Orbe 0.8.0**](docs/release-notes/v0.8.0.md) · Use Home to start a 2D or 3D scene, reopen a recent scene or return to your work.
+
 ## What it does
 
 - **A scene editor.** A tree of nodes, a typed inspector with signals, 2D and 3D viewports with
   handles, an animation timeline, a tile painter and a script editor.
 - **Its own engines** for 2D and 3D rendering, physics, audio, animation, navigation, particles,
   interface layout and input, and its own scripting language.
-- **Play and export.** Run the game inside the editor and export it as one file for the system you
-  are on.
+- **Play and export.** Run the game inside the editor and export it for Linux, macOS or Windows,
+  or as one web page.
 - **Scenes and models.** Orbe's `.orb` scenes and `project.orb` projects (`.orbe` ones still open); it imports `.tscn`,
   `.scn`, `.tres` and `.res` scenes and glTF models (from [Relieve](https://getnodalia.com/relieve)
   and other tools).
@@ -89,7 +91,7 @@ cargo xtask ci   # format, lints, tests and layers
 |---|---|
 | Engine and editor | Early. Built and tested on Linux; the macOS and Windows builds are made by CI and not yet tried on a machine |
 | What is missing | [`docs/parity.md`](docs/parity.md) |
-| Export | Only for the system the editor runs on |
+| Export | For Linux, macOS and Windows from any of them, and for the web (checked in Chromium only) |
 | App icon | The face of John von Neumann |
 
 ## App icon

@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" može koristiti samo uv, time, place, world, origin i normal
+"{}" already means something else	"{}" već znači nešto drugo
+"{}" cannot be changed here	"{}" se ovdje ne može mijenjati
+"{}" is followed by brackets	iza "{}" idu zagrade
+"{}" is given something of another kind	"{}" dobija nešto druge vrste
+"{}" is given too many things or too few	"{}" dobija previše ili premalo stvari
+"{}" is new: write "let" before it	"{}" je novo: napišite "let" ispred
+"{}" is not a number	"{}" nije broj
+"{}" is not expected here	"{}" se ovdje ne očekuje
+-1, 0 or 1	-1, 0 ili 1
+0 before the edge and 1 past it	0 prije ruba i 1 poslije
+0 seen from the front, 1 at the edges	0 gledano sprijeda, 1 na rubovima
 1 Shadow	1 sjena
 1024 Shadows	1024 sjene
 16 Shadows	16 sjena
@@ -18,75 +30,121 @@
 8× (Slowest)	8× (najsporije)
 A body or area comes into this area	Tijelo ili područje ulazi u ovo područje
 A body or area leaves this area	Tijelo ili područje napušta ovo područje
+A character that stands, walks, runs and jumps by itself, by how it moves	Lik koji sam stoji, hoda, trči i skače prema tome kako se kreće
+A click writes it in the code	Klik to upisuje u kod
+A colour	Boja
+A colour from its place in the rainbow	Boja prema mjestu u dugi
+A colour that each node has in the inspector	Boja koju svaki čvor ima u inspektoru
 A direction from four actions	Smjer iz četiri radnje
-A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A link of this text is clicked	Klikne se veza u ovom tekstu
+A material goes on something that is drawn	Materijal ide na nešto što se crta
+A node	Čvor
+A node's shape	Oblik čvora
 A number at random between two	Nasumičan broj između dva
+A picture, read with grain(uv)	Slika, čita se sa grain(uv)
+A program, in a zip	Program u zipu
 A scene cannot hold itself	Scena ne može sadržavati samu sebe
 A script can call	Skripta može pozvati
+A setting that each node has in the inspector	Postavka koju svaki čvor ima u inspektoru
+A single program	Jedan program
+A slope that goes down	Kosina prema dolje
+A slope that goes up	Kosina prema gore
+A theme goes on a control	Tema se stavlja na kontrolu
 A value arrives from another player	Stiže vrijednost od drugog igrača
+A value with a name	Vrijednost s imenom
 ACES	ACES
 About {}	O programu {}
 Absolute	Apsolutno
 Accessibility	Pristupačnost
+Across	Vodoravno
 Action	Akcija
 Active	Aktivno
 Add	Dodaj
 Add Upward Velocity	Dodaj uzlaznu brzinu
 Add Velocity	Dodaj brzinu
 Add action	Dodaj radnju
+Add animation	Dodaj animaciju
 Add autoload	Dodaj automatsko učitavanje
 Add bus	Dodaj sabirnicu
+Add colours	Dodaj boje
+Add effect	Dodaj efekat
+Add item	Dodaj stavku
 Add key	Dodaj ključ
 Add node	Dodaj čvor
 Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
+Add wheels	Dodaj točkove
 Added {}	Dodano: {}
+Adds	Dodaje
+Adds bars	Dodaje trake
+Adds how it moves	Dodaje svoj pokret
+Adds its pose	Dodaje svoju pozu
 Adds light	Dodaje svjetlo
+Ahead	Naprijed
+Air	Zrak
+Air drag	Otpor zraka
 Align	Poravnaj
 Align to Velocity	Poravnaj s brzinom
+Alignment	Poravnanje
 All	Sve
 All at once	Sve odjednom
+All of it blocks	Cijela zaustavlja
 Alpha	Alfa
 Alpha Edge Blend	Miješanje alfa ivica
 Alpha Edge Clip	Odsijecanje alfa ivica
 Alpha Hash	Alfa heš
 Already running (s)	Već radi (s)
+Also from	Također iz
 Always	Uvijek
 Always (Slow)	Uvijek (sporo)
 Always Show	Uvijek prikaži
+Always the same	Uvijek isto
 Ambient light	Ambijentalno svjetlo
 Amount	Iznos
+An app, in a zip	Aplikacija u zipu
+An effect on a bus, and its numbers	Efekat na sabirnici i njegovi brojevi
+An expression, such as life * 2	Izraz, na primjer life * 2
 An item of a list of several is picked or left	Stavka liste s višestrukim izborom se označi ili odznači
 An item of this list is chosen	Bira se stavka s ove liste
 Anchors	Sidra
 Angle	Ugao
 Animating	Animiranje
 Animation	Animacija
+Animation states	Stanja animacije
 Another player joins	Pridružuje se drugi igrač
 Another player leaves	Drugi igrač odlazi
 Another scene…	Druga scena…
+Another seed	Drugo sjeme
 Another tab is shown	Prikazuje se drugi tab
 Any	Bilo koji
+Any state	Bilo koje stanje
 Appearance	Izgled
 Application Menu	Meni aplikacije
 Arbitrary	Proizvoljan
 Area	Područje
 AreaLight3D Atlas	Atlas za AreaLight3D
 AreaLight3D Cluster	Klaster za AreaLight3D
+Around	Okolina
 Arrow	Strelica
+As in life	Kao u životu
+As it comes	Kako jeste
 Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
 Assistant	Asistent
+At its end	Na kraju
+At most	Najviše
+At once	Odjednom
 At rest	U mirovanju
 At the end	Na kraju
 At the end and expand	Na kraju i proširi
 At the start	Na početku
+Attack	Napad
 Attenuation	Slabljenje
 Audio buses	Audio sabirnice
 Auto	Automatski
 Autoloads	Automatska učitavanja
 Automatic	Automatski
+Automatic edges	Auto. ivice
 Autoplay	Automatska reprodukcija
 Autostart	Automatsko pokretanje
 Back	Nazad
@@ -94,19 +152,36 @@ Base colour	Osnovna boja
 Based on Application Locale	Prema jeziku aplikacije
 Based on System Locale	Prema jeziku sistema
 Basis	Osnova
+Bass	Bas
 Before every physics step	Prije svakog koraka fizike
 Begin	Početak
 Begin to End	Od početka do kraja
+Behaviour	Ponašanje
+Behind parent	Iza roditelja
+Behind walls	Iza zidova
+Below	Ispod
+Bend	Savij
+Bends light	Lomi svjetlo
+Bends towards	Savija se prema
+Beside	Sa strane
 Bevel	Kosina
 Bilinear (Fastest)	Bilinearno (najbrže)
 Bilinear (Left and Right)	Bilinearno (lijevo i desno)
 Bilinear (Top and Bottom)	Bilinearno (gore i dolje)
 Billboard	Billboard
+Blending	Miješanje
 Block	Blok
 Blue	Plava
 Body A	Tijelo A
 Body B	Tijelo B
+Body roll	Naginjanje
+Bone	Kost
+Bones that turn	Kosti koje se okreću
+Border	Rub
+Border colour	Boja ivice
+Born from	Nastaje iz
 Born in	Nastaju u
+Born when	Nastaje kada
 Both	Oba
 Both sides	Obje strane
 Bottom	Dolje
@@ -118,16 +193,25 @@ Bottom edge	Donja ivica
 Bottom margin	Donja margina
 Bottom to Top	Od dolje prema gore
 Bounce	Odskok
+Bounced light	Odbijena svjetlost
+Bounced off a surface	Odbijeno od površine
 Bounces	Odbija se
 Boundary	Granica
 Boundless ground	Beskonačno tlo
 Box	Kutija
 Box (Local)	Kutija (lokalno)
+Boxes	Okviri
+Brake	Kočnica
 Braking	Kočenje
 Braking over life	Kočenje tokom života
+Bringing the player: {} %	Preuzimanje plejera: {} %
+Bushes	Grmlje
 Busy	Zauzeto
 Button Press	Pritisak dugmeta
 Button Release	Otpuštanje dugmeta
+By	Prema
+By chance from 0 to 1, the same between whole numbers	Nasumično od 0 do 1, isto između cijelih brojeva
+By hand	Ručno
 Call a function	Pozovi funkciju
 Call a function later	Pozovi funkciju kasnije
 Call a function of another script	Pozovi funkciju druge skripte
@@ -137,11 +221,16 @@ Can Drop	Može se ispustiti
 Can be seen	Može se vidjeti
 Cancel	Otkaži
 Cancel button	Dugme Otkaži
+Candy	Bombona
 Cannot find the editor's folder	Ne mogu pronaći fasciklu uređivača
 Canvas Items	Stavke platna
 Capsule	Kapsula
+Caret	Kursor
+Carried by	Kreće se uz
 Cast Ray	Baci zrak
 Cast Shape	Baci oblik
+Ceiling	Gornja granica
+Cell size	Veličina ćelije
 Center	Centar
 Center Bottom	Centar dolje
 Center Left	Centar lijevo
@@ -156,30 +245,51 @@ Centered	Centrirano
 Centred	Centrirano
 Centred and expand	Centrirano i prošireno
 Change a property of a node	Promijeni svojstvo čvora
+Change a setting of the custom material of a node	Mijenja postavku vlastitog materijala čvora
 Change the game's language	Promijeni jezik igre
+Change the shape of the pointer	Mijenja oblik pokazivača
+Changes	Promjena
+Changes (1/s)	Promjene (1/s)
 Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
 Characters Before Shaping	Znakovi prije oblikovanja
+Choose an image of the project	Odaberi sliku iz projekta
+Chorus	Horus
+Chosen row	Odabrani red
+Chosen tab	Odabrana kartica
 Circ	Kružno
 Circle	Krug
 Clamp to Border	Stegni do ruba
 Clamp to Edge	Stegni do ivice
+Clear button	Dugme za brisanje
+Clear up to	Bistra do
 Click	Klik
 Clip + Draw	Isijecanje + crtanje
 Clip Only	Samo isijecanje
+Clip contents	Odsijeci sadržaj
+Clip the text	Odsijeci tekst
 Clockwise	U smjeru kazaljke na satu
 Clockwise and Counter Clockwise	U smjeru i suprotno od kazaljke
 Close	Zatvori
+Close the game	Zatvori igru
+Close the holes of a terrain	Zatvara rupe u terenu
 Closed	Zatvoreno
+Cloud	Oblak
+Clouds	Oblaci
 Collision	Sudar
 Colour	Boja
 Colour and size	Boja i veličina
 Colour at the end	Boja na kraju
+Colours	Boje
 Colours at birth	Boje pri rođenju
 Colours over life	Boje tokom života
 Columns	Kolone
 Combine	Kombinuj
 Combine-Replace	Kombinuj-zamijeni
+Coming back, it goes on with the state it was last in.	Pri povratku nastavlja od posljednjeg stanja.
+Compressor	Kompresor
+Condition	Uslov
+Cone	Kupa
 Cone (Local)	Konus (lokalno)
 ConeJoint	ConeJoint
 Conform to controller	Prilagodi kontroleru
@@ -193,38 +303,56 @@ Continue	Nastavi
 Convex solid	Konveksno tijelo
 Conveyor	Transporter
 Copy	Kopiraj
+Corner	Ugao
+Corner colours	Boje uglova
+Corners	Uglovi
 Corridorfunnel	Corridorfunnel
 Could not start the export	Izvoz nije mogao početi
 Counter Clockwise	Suprotno od kazaljke na satu
 Cover	Pokrivanje
+Covers colour	Prekriva boju
+Create	Napravi
 Create an animation to move the nodes beside this player	Napravi animaciju za pomjeranje čvorova pored ovog igrača
+Create landscape	Napravi pejzaž
+Crests	Kreste
 Cross	Krst
 Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
 Cubic	Kubno
+Current	Struja
+Cursor	Kursor
 Curve graph	Grafikon krive
+Curves	Krive
 Custom	Prilagođeno
 Custom Color	Prilagođena boja
 Custom Sky	Prilagođeno nebo
+Custom material	Vlastiti materijal
 Cut	Izreži
 Cut below	Izreži ispod
 Cut out	Izrezano
 Cylinder	Cilindar
 Cylinder (Local)	Cilindar (lokalno)
 Damping	Prigušenje
+Damps going in	Prigušenje pri sabijanju
+Damps going out	Prigušenje pri širenju
 Dark	Tamno
 Darken corners	Zatamni uglove
 Dead zone	Mrtva zona
+Decal	Naljepnica
 Decal Atlas	Atlas nalijepnica
 Decal Cluster	Klaster nalijepnica
+Deep	Duboko
 Default	Podrazumijevano
 Deferred	Odgođeno
 Delete	Obriši
 Delete animation	Obriši animaciju
+Delete arrow	Obriši strelicu
 Delete key	Obriši ključ
+Delete state	Obriši stanje
 Dependencies	Zavisnosti
 Depth	Dubina
 Desktop	Radna površina
+Detail	Detalj
 Dialog	Dijalog
 Directed Points	Usmjerene tačke
 Direction	Smjer
@@ -234,33 +362,51 @@ Disable Mesh LOD	Onemogući LOD mreže
 Disabled	Onemogućeno
 Disabled (Fastest)	Onemogućeno (najbrže)
 Discard	Odbaci
+Dissolve	Rastvaranje
 Distance	Udaljenost
+Distortion	Distorzija
 Do Nothing	Ništa
 Dominant	Dominantno
+Doppler	Doppler
 Dots	Tačke
 Double-Sided	Dvostrano
+Double-click an edge to add a corner	Dvaput klikni na ivicu za novi ugao
 Double-click to add to the scene	Dvaput kliknite za dodavanje na scenu
 Double-click to open	Dvaput kliknite za otvaranje
 Drag	Prevlačenje
 Drag Center	Prevuci centar
-Drag to turn, Shift-drag to slide, scroll to zoom	Prevuci za okretanje, Shift + prevuci za klizanje, točkić za zumiranje
+Drag states here	Prevucite stanja ovdje
+Drag to move, right-click to remove	Prevuci za pomjeranje, desni klik za uklanjanje
+Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugmetom za okretanje, točkić za zumiranje
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Prevuci za okretanje, Shift + prevuci za pomicanje, Ctrl + prevuci za odabir, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
 Drags up and down	Prevlači se gore i dolje
+Draw order	Redoslijed crtanja
+Drawing	Crtež
+Drive	Zasićenje
+Driven	Pogonski
 Dual Paraboloid	Dvostruki paraboloid
+Dunes	Dine
 Duplicate	Dupliraj
 Dynamic	Dinamično
+Each foot goes to the ground under it, on stairs and slopes	Svako stopalo ide na tlo ispod sebe, na stepenicama i kosinama
+Eases at edges	Usporava na rubu
+Echo	Eho
 Edge fade	Stapanje ivica
 Edgecentered	Centrirano na ivici
 Edges	Ivice
 Edit	Uredi
 Edit script	Uredi skriptu
+Editable	Može se uređivati
 Elastic	Elastično
 Ellipsis	Elipsa
 Ellipsis (6+ Characters)	Elipsa (6+ znakova)
 Ellipsis (Always)	Elipsa (uvijek)
+Ellipsoid	Elipsoid
 Ellipsoid (Local)	Elipsoid (lokalno)
 Email	E-pošta
 Emitting	Emituje
+Empty	Prazno
 Empty a cell of a layer	Isprazni ćeliju sloja
 Empty scene	Prazna scena
 Enabled	Omogućeno
@@ -268,14 +414,23 @@ End	Kraj
 End to Begin	Od kraja do početka
 Ends slowly	Završava sporo
 Energy	Energija
+Engine	Motor
+Engine and gears	Motor i brzine
 Enter is pressed in this field	Pritisnuto je Enter u ovom polju
 Environment	Okruženje
+Equalizer	Ekvilajzer
+Eraser (X)	Gumica (X)
 Even	Parno
+Every control	Sve kontrole
 Every frame	Svaki kadar
+Everywhere	Svuda
 Exclusive Fullscreen	Ekskluzivni cijeli ekran
 Expand	Proširi
 Expected {}	Očekivano: {}
 Expo	Eksponencijalno
+Exponential	Eksponencijalno
+Export	Izvezi
+Export for {}	Izvezi za {}
 Export game	Izvezi igru
 Export the model as a .glb file, or move it into the project	Izvezi model kao .glb datoteku ili ga premjesti u projekat
 Exported {}	Izvezeno: {}
@@ -284,8 +439,14 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (brzo)
 FSR 2.2 (Slow)	FSR 2.2 (sporo)
 FXAA (Fast)	FXAA (brzo)
+Fade in and out	Ulaz i izlaz
+Fades	Nestaje
+Fades downwards	Blijedi dolje
+Fades from	Blijedi od
+Fades upwards	Blijedi gore
 Fades with distance	Slabi s udaljenošću
 Far	Daleko
+Feet on the ground	Stopala na tlu
 Field of view	Vidno polje
 File	Datoteka
 File System	Datotečni sistem
@@ -293,8 +454,16 @@ Files	Datoteke
 Fill	Popuni
 Fill (F)	Popuni (F)
 Fill and expand	Popuni i proširi
+Fill the screen with the game, or stop	Ispuni ekran igrom ili prestani
+Fills the air	Ispunjava zrak
 Filmic	Filmska
 Filter	Filter
+Final drive	Završni prenos
+Fine	Fino
+Finer	Finije
+Finest	Najfinije
+Firmness	Čvrstoća
+Firs	Jele
 First frame	Prvi kadar
 Fit	Uklopi
 Fit Height	Uklopi visinu
@@ -303,28 +472,53 @@ Fit Width	Uklopi širinu
 Fit Width Proportional	Uklopi širinu proporcionalno
 Fit to LineEdit	Uklopi u LineEdit
 Fit to Text	Uklopi u tekst
+Fits the walls	Prati zidove
 Fixed	Fiksno
 Fixed Top Left	Fiksno gore lijevo
+Fixed edges	Nepomične ivice
+Flash	Bljesak
+Flat	Ravno
+Flatten (F)	Poravnaj (F)
+Flies outwards	Leti prema van
 Flip horizontally	Okreni horizontalno
 Flip vertically	Okreni vertikalno
 Floating	Plutajuće
 Floats	Brojevi s pomičnim zarezom
 Floor hold	Zadržavanje poda
+Floor {}	Sprat {}
+Flowers	Cvijeće
+Foam	Pjena
+Focus	Fokus
 Following	Praćenje
 Following a path	Praćenje putanje
+Follows	Prati
 Follows smoothly	Glatko prati
 Font	Font
+For scripts	Za skripte
+For the whole game	Za cijelu igru
 Forbidden	Zabranjeno
 Force Continuous	Prisilno kontinuirano
 Force Hide	Prisilno sakrij
 Force Show	Prisilno prikaži
+Four numbers	Četiri broja
 Fractional	Razlomljeno
 Frame	Kadar
 Frames	Kadrovi
 Frames per second	Kadrova u sekundi
+Free of its parent	Slobodan od roditelja
+Frequency	Frekvencija
 Friction	Trenje
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 između dvije radnje
+From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 blago, dok x ide od jednog do drugog
+From a picture…	Iz slike…
+From height	Od visine
+From inside	Iznutra
+From one to the other	Od jednog do drugog
+From the bone	Od kosti
+From, to	Od, do
+Front	Sprijeda
+Front axis	Prednja osa
 Frozen	Zamrznuto
 Frustum	Odsječena piramida
 Full	Puno
@@ -333,54 +527,124 @@ Fullscreen	Cijeli ekran
 Function	Funkcija
 Function name	Naziv funkcije
 Functions	Funkcije
+Functions under way	Funkcije u toku
+Further	Dalje
+Gain	Pojačanje
 Game	Igra
 Game view	Prikaz igre
+Gap	Razmak
+Gap across	Vodoravni razmak
+Gap down	Okomiti razmak
+Gears	Brzine
 General	Opšte
+Give the keyboard to a control	Daje tastaturu kontroli
 Give the layer a texture or a colour in the inspector	Dodijelite sloju teksturu ili boju u inspektoru
 Give the signal and the function a name	Dajte signalu i funkciji naziv
+Gives every point handles to shape the curve with; a double click does it with one	Daje svakoj tački ručke za oblikovanje krive; dvoklik to radi za jednu
+Glass	Staklo
+Glow map	Mapa sjaja
 Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
+Go nearer or further	Približavanje ili udaljavanje
 Go to another scene	Idi u drugu scenu
+Goes by	Prati
+Goes into	Ulazi u
+Goes to	Ide na
+Goes to…	Prelazi u…
+Gone in	Nestaje za
+Gradient	Gradijent
+Grass	Trava
 Gravity	Gravitacija
 Green	Zelena
+Grid	Mreža
+Grip	Prianjanje
 Grounded	Na tlu
+Group	Grupa
 Group name	Naziv grupe
 Groups	Grupe
+Grows	Raste
 HCenter Wide	Centrirano horizontalno široko
+Hair or tail	Kosa ili rep
+Half a turn	Pola okreta
 Half size	Pola veličine
+Hand or foot	Ruka ili stopalo
+Handle	Ručka
 Hears here	Sluša odavde
 Height	Visina
 Height Controls Width	Visina određuje širinu
+Height seen	Vidljiva visina
+Held by	Drži se za
 Help	Pomoć
 Help Menu	Meni Pomoć
 Hidden	Skriveno
 Hidden and Collapsed	Skriveno i sažeto
 Hide	Sakrij
 High	Visoko
+High pass	Visokopropusni
+Highlights	Odsjaji
+Hills	Brda
 HingeJoint	HingeJoint
+Hint	Savjet
+Hologram	Hologram
+Horizontal	Vodoravno
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
+Horizontal growth	Širenje vodoravno
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
+Hot air	Vreli zrak
+How big the screen of the game is	Koliki je ekran igre
+How far along a path the nearest place is	Koliko daleko duž putanje je najbliže mjesto
+How far behind this point what is drawn there is	Koliko je iza ove tačke ono što je tamo nacrtano
+How far from the eye it is	Koliko je daleko od oka
+How far from zero	Koliko je daleko od nule
+How far one is from the other	Koliko je jedno udaljeno od drugog
+How far the mouse has gone	Koliko se miš pomjerio
+How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
+How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
+How fast the game goes, as in slow motion	Koliko brzo ide igra, kao usporeni snimak
+How high the ground of a terrain is there	Koliko je tlo terena tu visoko
+How high the water is there	Koliko je visoka voda tamo
+How long a path is	Koliko je putanja duga
+How long it is	Koliko je dugo
+How loud a bus is right now	Koliko je sabirnica sada glasna
+How many pixels the screen has	Koliko piksela ima ekran
+How much both go the same way	Koliko oba idu u istom smjeru
+How much of a metal it is, from 0 to 1	Koliko je metal, od 0 do 1
+How much of it	Koliko
+How much of it there is, from 0 to 1	Koliko ga ima, od 0 do 1
+How rough it is, from 0 to 1	Koliko je hrapavo, od 0 do 1
 Hue turn	Zakret nijanse
 Humanoid	Humanoid
 I-Beam	I-greda
+Icon	Ikona
+Icon alignment	Strana ikone
+Icon fills	Ikona ispunjava
 Idle	Mirovanje
+Idle rpm	Obrtaji u leru
 Ignore	Zanemari
 Ignore Size	Zanemari veličinu
+Ignores it	Zanemaruje ga
 Ignores the light	Zanemaruje svjetlo
 Image	Slika
 Image offset	Pomak slike
+Image size	Veličina slike
 Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz
+In groups	U grupama
+In its container	U svom kontejneru
+In layers	U slojevima
+In other windows	U drugim prozorima
+In the fog	U magli
 InOut	Ulaz i izlaz
 Index	Indeks
 Inherit	Naslijedi
 Inherited	Naslijeđeno
 Inner radius	Unutrašnji poluprečnik
 Inputs	Ulazi
+Inside	Unutar
 Inspector	Inspektor
 Integer	Cijeli broj
 Interface	Sučelje
@@ -389,7 +653,18 @@ Intersection	Presjek
 Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
+Is pointed at	Osjeća pokazivač
+Island	Ostrvo
 It cannot be moved there	Ne može se tamo premjestiti
+It ends	Završi
+It flies	Leti
+It goes quieter while that bus sounds.	Utišava se dok ta sabirnica svira.
+It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
+Its colour	Njegova boja
+Its place is	Položaj je
+Its real size	Prava veličina
+Its shapes	Njegovi oblici
+Itself	Samog sebe
 Join the game of a host	Pridruži se igri domaćina
 Joining the host did not work	Pridruživanje domaćinu nije uspjelo
 Joint	Zglob
@@ -405,86 +680,155 @@ Keep Size	Zadrži veličinu
 Keep Width	Zadrži širinu
 Keep the banner on screen	Zadrži baner na ekranu
 KeepActive	KeepActive
+Keeps in edges	Poštuje rubove
+Keeps it in	Drži unutra
+Keeps its size	Zadržava veličinu
+Keeps shape	Čuva oblik
+Keeps step	Drži korak
+Keeps the drag	Prati povlačenje
+Kept between two; between 0 and 1 when they are not given	Ograničeno između dva; između 0 i 1 ako nisu dati
+Keyboard focus	Fokus tastature
 Keyboard shortcuts	Tastaturne prečice
 Kind	Vrsta
 Kinematic	Kinematičko
+Lake	Jezero
 Landscape	Pejzaž
 Last frame	Posljednji kadar
+Lava	Lava
+Lay a layer over a terrain	Stavlja sloj preko terena
 Layer	Sloj
+Layer 1	Sloj 1
+Layer 2	Sloj 2
+Layer 3	Sloj 3
+Layers	Slojevi
+Layout	Raspored
+Lean	Nagnutost
 Leave the network game	Napusti mrežnu igru
 Leaves a trail	Ostavlja trag
+Leaves in the wind	Lišće na vjetru
 Left	Lijevo
 Left Hand	Lijeva ruka
 Left Wide	Lijevo široko
 Left edge	Lijeva ivica
+Left empty, it always stops there	Ako je prazno, uvijek staje tu
 Left margin	Lijeva margina
 Left to Right	Lijevo prema desno
 Left-to-Right	Lijevo prema desno
 Length	Dužina
+Let a held game go on	Pusti zaustavljenu igru
+Let it rain	Pusti kišu
+Lets it through	Propušta ga
+Letter size	Veličina slova
+Level	Ravno
+Lies on layers	Na slojevima
 Lifetime	Trajanje
+Lifts	Podiže
 Light	Svjetlo
 Light Only	Samo svjetlo
 Light and Sky	Svjetlo i nebo
 Light from the sky	Svjetlo s neba
+Light kind	Vrsta svjetla
 Lighting	Osvjetljenje
+Lights layers	Osvjetljava
 Limited	Ograničeno
+Limiter	Limiter
 Line	Linija
+Line numbers	Brojevi redova
+Line spacing	Prored
 Line {}	Linija {}
 Linear	Linearno
 Linear Mipmap	Linearni mipmap
 Linear Mipmap Anisotropic	Linearni mipmap anizotropni
 Lines	Linije
 List	Lista
+Listen	Slušaj
 Listen to a signal of a node	Slušaj signal čvora
+Little by little	Malo po malo
 Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
 Logarithmic	Logaritamsko
+Longest text	Najduži tekst
+Look	Pogled
+Look at what is picked	Pogledaj odabrano
+Look from the front, the right or above	Pogled sprijeda, zdesna ili odozgo
+Look from the other side	Pogled s druge strane
+Looks	Gleda
 Looks at	Gleda u
+Looks from	Gleda iz
 Loop	Petlja
 Low	Nisko
+Low pass	Niskopropusni
 Made of	Napravljeno od
 Main Diagonal Resize	Promjena veličine po glavnoj dijagonali
 Main Thread	Glavna nit
 Main menu	Glavni meni
 Main scene	Glavna scena
 Make Static	Učini statičnim
+Make states from its animations	Napravi stanja od animacija
+Makes a terrain of three by three tiles from this one	Pravi teren od tri puta tri pločice počev od ove
+Map of animations	Mapa animacija
 Margin	Margina
+Margin far	Margina daleko
+Margin near	Margina blizu
+Marked text	Označeni tekst
+Masks its children	Maska za djecu
 Mass	Masa
 Material	Materijal
 Maximize	Maksimiziraj
 Maximize First	Prvo maksimiziraj
 Maximized	Maksimizirano
+Maximum	Najviše
+Measured by	Mjeri se po
 Medium	Srednje
+Meets areas	Dodiruje oblasti
+Meets bodies	Dodiruje tijela
 Mesh	Mreža
 Message	Poruka
 MetalFX (Spatial - Fast)	MetalFX (prostorni - brzo)
 MetalFX (Temporal - Slow)	MetalFX (vremenski - sporo)
 Metallic	Metalik
 Middle	Sredina
+Middle tones	Srednji
 Minimize	Minimiziraj
 Minimized	Minimizirano
+Minimum	Najmanje
+Minimum size	Najmanja veličina
 Mirror	Ogledalo
 Mirror Clamp to Edge	Ogledalo pritisnuto do ivice
+Mirror the scene	Odraz scene
 Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
+Mix of {n}	Mješavina od {n}
+Mixed with	Miješano sa
+Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Više svojstava
+Most at once	Najviše odjednom
+Most lines	Najviše redova
 Motion Vectors	Vektori kretanja
 Motor	Motor
+Mountains	Planine
+Mouse	Miš
 Move	Pomjeri
 Move (V)	Pomjeri (V)
 Move a character, sliding along walls	Pomjeraj lik klizeći uz zidove
 Move a tile layer	Pomjeri sloj pločica
+Move down	Pomjeri dolje
+Move the 2D view	Pomjeranje 2D prikaza
 Move to	Pomjeri na
 Move until something is hit	Pomjeraj dok nešto ne bude pogođeno
+Move up	Pomjeri gore
 Moved; {} scenes updated	Pomjereno; ažurirano scena: {}
 Movement	Kretanje
 Moves	Kreće se
 Moves with the emitter	Kreću se s emiterom
+Muffling	Prigušenje
 Multi	Višestruko
 Multiline	Višeredno
+Mute	Utišaj
 Name	Naziv
 Near	Blizu
+Nearer	Bliže
 Nearest	Najbliže
 Nearest (Fastest)	Najbliže (najbrže)
 Nearest Mipmap	Najbliži mipmap
@@ -493,18 +837,30 @@ Never	Nikad
 Never Show	Nikad ne prikazuj
 New	Novo
 New action	Nova radnja
+New piece	Novi dio
 New scene based on this one	Nova scena zasnovana na ovoj
 New script	Nova skripta
+Next	Sljedeće
 Next Frame	Sljedeći kadar
+Night	Noć
+No animation	Bez animacije
+No end	Bez kraja
 No errors	Nema grešaka
 No node matches	Nijedan čvor se ne podudara
 No variables here	Ovdje nema varijabli
 Nodalia	Nodalia
 Node	Čvor
+Noise with finer noise in it, from 0 to 1	Šum s finijim šumom u sebi, od 0 do 1
 None	Nijedno
 None (Fast)	Nijedno (brzo)
+None of its animations fit this model’s bones	Nijedna njegova animacija ne odgovara kostima ovog modela
 None set	Nije postavljeno
+Normal	Obično
 Normal Buffer	Bafer normala
+Not at all	Nimalo
+Not ticked	Bez kvačice
+Nothing	Ništa
+Nothing blocks	Ništa ne zaustavlja
 Nothing closes this space in	Ništa ne zatvara ovaj prostor
 Nothing is connected to this node's signals	Ništa nije povezano sa signalima ovog čvora
 Nothing is selected	Ništa nije odabrano
@@ -512,17 +868,37 @@ Number	Broj
 OK button	Dugme U redu
 Occlusion Culling Buffer	Bafer za odbacivanje zaklonjenog
 Off	Isključeno
+Off centre	Van središta
 Offset	Pomak
+Offsets	Pomaci
 OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
+On 100 m²	Na 100 m²
 On Hover	Pri lebdenju
 On contact	Pri dodiru
+On its own	Zasebno
+On layers	Na slojevima
+On the floor	Na tlu
+On those below	Na ostale
+On top	Preko
 Once	Jednom
 Once (Fast)	Jednom (brzo)
 One	Jedan
+One floor down (Page Down)	Sprat niže (Page Down)
+One floor up (Page Up)	Sprat više (Page Up)
+One for each side	Po jedno za svaku stranu
+One of a script…	Vrijednost iz skripte…
+One page for any browser	Jedna stranica za svaki preglednik
+One pixel of what is drawn, as a part of uv	Jedan piksel nacrtanog, kao dio uv
+One raised to the other	Jedno na stepen drugog
 One shot	Jednokratno
 One way	Jednosmjerno
+Only facing	Samo okrenuto
+Only from above	Samo odozgo
+Only rows of numbers have curves	Samo redovi s brojevima imaju krive
 Only the view	Samo prikaz
+Only this one	Samo ova
+Opacity	Neprozirnost
 Opaque	Neprozirno
 Opaque Pre-Pass	Pretprolaz neprozirnih
 Open	Otvori
@@ -530,51 +906,84 @@ Open Any	Otvori bilo koji
 Open File	Otvori datoteku
 Open Files	Otvori datoteke
 Open Folder	Otvori fasciklu
+Open a hole in a terrain	Otvara rupu u terenu
+Open holes, or close them with Ctrl (H)	Otvori rupe ili ih zatvori uz Ctrl (H)
+Open the mixer	Otvori mikser
 Opened {}	Otvoreno: {}
+Orbe cannot read that picture	Orbe ne može pročitati tu sliku
 Orbe scene	Orbe scena
 Orbit (turns/s)	Orbita (okretaja/s)
+Order	Redoslijed
 Oriented	Orijentisano
 Orthogonal	Ortogonalno
 Orthogonal (Fast)	Ortogonalno (brzo)
+Other tabs	Ostale kartice
 Out	Izlaz
 OutIn	Izlaz pa ulaz
 Outer radius	Vanjski poluprečnik
+Outline	Obris
+Outline colour	Boja obrisa
+Outline width	Debljina obrisa
 Output	Izlaz
 Overdraw	Preuzorkovanje (overdraw)
+Overflow	Prelijevanje
 Overlay	Preklapanje
+Own tint	Vlastita nijansa
 PCF13 (Slow)	PCF13 (sporo)
 PCF5 (Average)	PCF5 (prosječno)
 PSSM 2 Splits (Average)	PSSM 2 podjele (prosječno)
 PSSM 4 Splits (Slow)	PSSM 4 podjele (sporo)
+Page	Stranica
 Paint (B)	Boja (B)
+Paint the layer (P)	Boji sloj (P)
 Paint tiles	Oboji pločice
 Painting with the layer's colour	Boja sloja
 Panorama	Panorama
+Paper	Papir
 Parent	Roditelj
 Part of Nodalia · Creator	Dio Nodalia · Creator
+Part of the way	Dio puta
 Particle attractor	Privlačitelj čestica
 Particle obstacle	Prepreka za čestice
 Particles	Čestice
 Pass (Propagate Up)	Prolaz (propagiraj nagore)
 Pass through	Prolaz kroz
+Passes by	Prolazi kroz
 Password	Lozinka
+Password character	Znak lozinke
+Past the maximum	Preko najvećeg
 Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
 Pause or resume the game	Pauziraj ili nastavi igru
+Pause the movement	Pauziraj kretanje
+Paused	Pauzirano
 Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Odaberi čvor u sceni ili u prikazu
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Odaberite stanje ili strelicu. Prevucite od tačke jednog stanja do drugog da ih spojite.
+Pick one more	Odaberi još jedan
+Pick with a box in 3D	Odabir okvirom u 3D
+Picture	Slika
+Picture shift	Pomak slike
+Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
+Pivot	Osovina
 Pixels	Pikseli
+Place	Mjesto
+Placed at	Postavljeno na
+Placeholder	Tekst primjera
 Plane	Ravan
+Plant	Biljka
+Plants	Biljke
 Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
 Play on start	Reprodukuj pri pokretanju
 Play or stop	Reprodukuj ili zaustavi
+Play the movement	Pokreni kretanje
 Playing	Reprodukuje se
 Plays	Reprodukuje
 Point	Tačka
@@ -583,28 +992,45 @@ Points	Tačke
 Points where it goes	Pokazuje kuda ide
 Polite	Uljudno
 Polygon	Poligon
+Pool	Bazen
 Position	Pozicija
+Precision	Preciznost
 Preferences	Postavke
+Prefix	Prefiks
+Preset	Gotova postavka
+Pressed	Pritisnuto
 Pressed by sliding in	Pritiska se prevlačenjem
 Pressed texture	Tekstura kad je pritisnuto
+Pressure	Pritisak
+Previous	Prethodno
+Prism	Prizma
 Project	Projekat
 Project name	Naziv projekta
 Project settings	Postavke projekta
+Projects	Projicira
 Properties	Svojstva
+Property name	Naziv svojstva
 Pulled by attractors	Privlače ih privlačitelji
 Push a rigid body	Gurni kruto tijelo
 Push ahead	Potisak naprijed
 Push outwards	Potisak prema van
 Push sideways	Potisak u stranu
+Put a piece in a cell of a 3D grid	Stavi dio u ćeliju 3D mreže
 Put a scene in the game	Stavi scenu u igru
+Put a terrain in a cell	Stavi teren u ćeliju
 Put a tile in a layer	Stavi pločicu u sloj
 Put it in the open scene	Stavi je u otvorenu scenu
 Quad	Četverougao
 Quart	Četvrti
 Quaternion	Kvaternion
+Quickly	Brzo
 Quint	Peti
 Radius	Poluprečnik
+Raise the ground of a terrain, or dig	Podiže tlo terena ili kopa
+Raise, or dig with Ctrl (B)	Podigni ili kopaj uz Ctrl (B)
 Range	Opseg
+Rate	Brzina
+Ratio	Omjer
 Ray	Zrak
 Reaches	Dostiže
 Read a property of a node	Pročitaj svojstvo čvora
@@ -615,22 +1041,35 @@ Rectangle (R)	Pravougaonik (R)
 Red	Crvena
 Redo	Ponovi
 ReflectionProbe Cluster	Klaster za ReflectionProbe
+Reflections	Odrazi
 Reinhard	Reinhard
+Relative layer	Relativni sloj
+Relative pivot	Relativna osovina
+Release	Otpuštanje
+Remembers	Pamti
 Remove	Ukloni
 Remove a point	Ukloni tačku
+Remove bus	Ukloni sabirnicu
+Remove colour	Ukloni boju
+Remove condition	Ukloni uslov
 Rename	Preimenuj
 Renamed; {} scenes updated	Preimenovano; ažurirano scena: {}
 Repeat	Ponavljanje
 Repeats	Ponavlja se
+Repetitions	Ponavljanja
 Replace	Zamijeni
 Replace all	Zamijeni sve
 Replace with	Zamijeni sa
 Replace-Combine	Zamijeni-kombinuj
 Reserve	Rezerviši
 Reset	Poništi
+Resonance	Rezonanca
 Resources	Resursi
 Restore	Vrati
+Reverb	Reverberacija
+Reverse	Rikverc
 Reverse Lifetime	Obrnuto trajanje
+Ridge	Sljeme
 Right	Desno
 Right Hand	Desna ruka
 Right Wide	Desno široko
@@ -640,15 +1079,25 @@ Right margin	Desna margina
 Right to Left	Desno prema lijevo
 Right-to-Left	Desno prema lijevo
 Ring	Prsten
+Ripples	Talasići
+River	Rijeka
+Rock	Stijena
+Rock from	Stijena od
+Rolling drag	Otpor kotrljanja
+Room inside	Unutrašnji prostor
 Rotation	Rotacija
 Rotation Only	Samo rotacija
+Roughen (N)	Ohrapavi (N)
 Roughness	Hrapavost
 Round	Zaobljeno
+Roundness	Zaobljenost
 Row	Red
 Rows	Redovi
+Runs	Radi
 SDFGI Cascades	SDFGI kaskade
 SDFGI Probes	SDFGI sonde
 SMAA (Average)	SMAA (prosječno)
+Same size far	Stalna veličina
 Sample	Uzorak
 Save	Sačuvaj
 Save as	Sačuvaj kao
@@ -659,6 +1108,7 @@ Save the scene before renaming files	Sačuvaj scenu prije preimenovanja datoteka
 Save the scene before renaming or moving files	Sačuvaj scenu prije preimenovanja ili premještanja datoteka
 Save the scene first, so the model has a project to go in	Prvo sačuvaj scenu da model ima projekat u koji ide
 Save the scene to see its project's files	Sačuvaj scenu da vidiš datoteke svog projekta
+Saved	Sačuvano
 Saved {}	Sačuvano: {}
 Scale	Skala
 Scene	Scena
@@ -668,33 +1118,62 @@ Scene file	Datoteka scene
 Scene inside	Scena unutra
 Scene settings	Postavke scene
 Scenes to import	Scene za uvoz
+Screen	Ekran
+Screen filter	Filter ekrana
 Script	Skripta
 Scroll Pans	Točkić pomjera prikaz
 Scroll Zooms	Točkić zumira
+Sea	More
 Search	Pretraga
 Search (Ctrl+F)	Pretraga (Ctrl+F)
 Search nodes	Pretraži čvorove
+Second colour	Druga boja
 Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
+Seconds	Sekunde
 Seconds since the game began	Sekundi od početka igre
 See-through	Prozirno
+Seed	Sjeme
+Seen from	Vidi se od
+Seen up to	Vidi se do
+Sees layers	Vidi slojeve
+Sees up to	Vidi do
 Segment	Segment
 Segments	Segmenti
 Select a node beside the player to key it	Odaberi čvor pored igrača da mu dodaš ključ
 Select a node to write its script	Odaberi čvor za pisanje njegove skripte
 Select a node, put the playhead on a moment and press Add key	Odaberi čvor, postavi glavu reprodukcije na trenutak i pritisni Dodaj ključ
+Select on focus	Označi pri fokusu
+Selectable	Može se označiti
+Selected	Odabrano
 Self	Sebe
 Send a value to the others, or to one	Pošalji vrijednost ostalima ili jednom
+Several, over two values	Više njih, po dvije vrijednosti
+Shades layers	Bacaju sjenu
+Shadow	Sjena
 Shadow Atlas	Atlas sjena
+Shadow colour	Boja sjene
+Shadow moved	Pomaknuta sjena
 Shadow softness	Mekoća sjene
+Shadow strength	Jačina sjene
+Shadow up to	Sjena do
 Shadows	Sjene
 Shadows Only	Samo sjene
+Shake the gamepads, or one of them	Zatrese gamepadove ili jedan od njih
+Shallow	Plitko
 Shape	Oblik
 Shape keys	Ključevi oblika
+Share of room	Udio prostora
 Sharp	Oštro
+Sharp up to	Najoštriji vrh
+Shift time	Vrijeme promjene
 Show	Prikaži
 Show Active Only	Prikaži samo aktivne
 Show Always	Uvijek prikaži
 Show Never	Nikad ne prikazuj
+Show, hide, capture or confine the pointer	Pokazuje, skriva, hvata ili ograničava pokazivač
+Shows more	Prikazuje više
+Shrinks	Skuplja se
+Side	Stranica
 Signal	Signal
 Signals	Signali
 Sine	Sinus
@@ -702,167 +1181,326 @@ Single	Jedno
 Size	Veličina
 Size at the end	Veličina na kraju
 Size over life	Veličina tokom života
+Skew	Nagib
+Skid marks	Tragovi guma
 Skip parent	Preskoči roditelja
+Skipped lines	Preskočeni redovi
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
+Slope up to	Nagib do
 Slow at both ends	Sporo na oba kraja
+Slowly	Sporo
+Slows	Usporava
 Smart	Pametno
 Smooth	Glatko
+Smooth (M)	Zagladi (M)
 Smooth curve	Glatka kriva
 Snap to the grid while dragging	Pri prevlačenju hvataj za mrežu
+Soft body	Meko tijelo
+Soft chance, from 0 to 1	Meka slučajnost, od 0 do 1
+Soft contact	Mekan dodir
+Soft edges	Meke ivice
 Softness	Mekoća
 Solid	Čvrsto
 Solids	Čvrsta tijela
+Sort by height	Poredaj po visini
 Sound	Zvuk
 Sound file	Zvučna datoteka
 Source code	Izvorni kod
+Space	Razmaknica
 SpecificBone	SpecificBone
 Speed	Brzina
+Speed ahead	Brzina naprijed
+Speed it keeps	Zadržana brzina
+Speed over the ground	Brzina po tlu
+Speed to the right	Brzina udesno
+Speed upwards	Brzina uvis
 Sphere	Sfera
 Sphere Surface	Površina sfere
 Spin	Rotiranje
 Spin (°/s)	Vrtnja (°/s)
 Spin over life	Vrtnja tokom života
+Splashes	Prskanje
 SpotLight3D Cluster	Klaster za SpotLight3D
 Spread	Raspršenje
+Spread evenly	Rasporedi ravnomjerno
+Spreads light	Raspoređuje svjetlo
 Spring	Opruga
 Sprite	Sprajt
+Square	Kvadrat
 Start	Početak
+Start a sound, fading in	Pokreće zvuk uz postepeno pojačavanje
+Start from the beginning	Pokreni ispočetka
+Start here	Počni ovdje
 Starting…	Pokretanje…
 Starts at	Počinje u
+Starts in	Počinje u
 Starts slowly	Počinje sporo
+State	Stanje
 Static	Statično
+Stays upright	Ostaje uspravna
 Steepest	Najstrmije
+Steering	Upravljanje
+Steers	Skreće
+Step	Korak
+Step into	Uđi u funkciju
+Step out	Izađi iz funkcije
+Step over	Preskoči poziv
 Steps	Koraci
 Stereo	Stereo
 Stiffness	Krutost
+Stirred air	Uzburkan zrak
+Stones	Kamenje
 Stop	Zaustavi
+Stop a sound, fading out	Zaustavlja zvuk uz postepeno utišavanje
 Stop listening to it	Prestani slušati
+Stop only when	Stani samo kad
 Stopped at line {}	Zaustavljeno na redu {}
+Stops the mouse	Zaustavlja miša
+Storm	Oluja
 Straight	Pravo
+Straighten	Ispravi
 Stream	Tok
 Strength	Snaga
+Strength and brightness	Jačina i svjetlina
 Stretch	Istezanje
 Sub Thread	Pod-nit
 Subdivide	Podijeli
 Subtract	Oduzmi
 Subtraction	Oduzimanje
+Suffix	Sufiks
 Surface	Površina
+Surface map	Mapa površine
 Surround	Okruži
+Suspension	Ovjes
+Swamp	Močvara
 Swap the docks	Zamijeni panele
+Swells and fades	Raste pa nestaje
 Swing	Njihanje
+Swirl size	Veličina vrtloga
 System	Sistem
 Tab to write it	Tab za pisanje
 Take a node out of the game	Izvadi čvor iz igre
 Take a property to a value over time	Postepeno promijeni svojstvo do vrijednosti
+Take it off the map	Ukloni s mape
+Takes away	Oduzima
+Takes its colour	Uzima njenu boju
+Takes light	Prima svjetlo
+Takes light away	Oduzima svjetlo
+Takes the handles of every point away	Uklanja ručke svih tačaka
+Takes their place	Zamjenjuje ih
 Tell whoever is connected	Obavijesti sve koji su povezani
+Terminal	Terminal
+Terrain	Teren
 Text	Tekst
 Texture	Tekstura
 That file is not in the project	Ta datoteka nije u projektu
 That name cannot be used	Taj naziv se ne može koristiti
+The angle of a direction	Ugao smjera
+The angle that has this cosine	Ugao koji ima ovaj kosinus
+The angle that has this sine	Ugao koji ima ovaj sinus
+The bus another one goes into	Sabirnica u koju ulazi druga
+The cell a place is in	Ćelija u kojoj je neko mjesto
+The control under the pointer	Kontrola pod pokazivačem
+The control with the keyboard	Kontrola s tastaturom
+The cosine	Kosinus
 The engine calls	Motor poziva
+The exponential	Eksponencijalna funkcija
 The export stopped	Izvoz je zaustavljen
+The first game for another system downloads what it needs.	Prva igra za drugi sistem preuzima ono što joj treba.
 The first thing between two points	Prvo između dvije tačke
+The first when it holds, else the second	Prvo ako vrijedi, inače drugo
 The function {} is written twice	Funkcija {} je napisana dvaput
 The game's language	Jezik igre
+The greater	Veće
+The grid holds no more pieces	U mrežu ne stane više dijelova
+The ground	Tlo
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
+The layer of a terrain there, from 1 to 4	Sloj terena na tom mjestu, od 1 do 4
+The lesser	Manje
+The light it gives off	Svjetlost koju daje
+The light of what is drawn behind, at a place of the screen	Svjetlo onoga što je nacrtano iza, na nekom mjestu ekrana
+The lower half blocks	Zaustavlja donja polovina
 The main scene is outside the project	Glavna scena je izvan projekta
+The material’s own	Ono od materijala
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
+The name of the tile in a cell	Naziv pločice u ćeliji
+The natural logarithm	Prirodni logaritam
 The navigation agent arrives	Navigacijski agent stiže
+The nearest whole number	Najbliži cijeli broj
 The nodes inside a node	Čvorovi unutar čvora
 The nodes of a group	Čvorovi grupe
 The numbers of the other players	Brojevi ostalih igrača
+The picked nodes differ here	Odabrani čvorovi se ovdje razlikuju
+The place in the mesh	Mjesto u mreži
+The place in the pictures	Mjesto na slikama
+The place in the world	Mjesto u svijetu
+The place on the screen, from 0 to 1 from the top left	Mjesto na ekranu, od 0 do 1 od gornjeg lijevog ugla
+The place that far along a path	Mjesto na toj udaljenosti duž putanje
+The player could not be downloaded: {}	Plejer se nije mogao preuzeti: {}
 The player is missing: {}	Nedostaje igrač: {}
+The player that arrived is damaged; try again	Plejer je stigao oštećen; pokušajte ponovo
+The pointer comes over this control	Pokazivač ulazi na ovu kontrolu
+The pointer leaves this control	Pokazivač napušta ovu kontrolu
 The project file keeps its name	Datoteka projekta zadržava naziv
 The project file stays where it is	Datoteka projekta ostaje gdje jeste
+The project has no files of this kind	Projekt nema datoteka ove vrste
+The same way, of length one	Isti smjer, dužine jedan
 The scene	Scena
+The sine	Sinus
+The square root	Kvadratni korijen
+The tangent	Tangens
 The text of this field changes	Tekst ovog polja se mijenja
 The tile sheet is not loaded	List s pločicama nije učitan
 The tile sheet is smaller than one tile	List s pločicama je manji od jedne pločice
 The tile sheet is too large to show	List s pločicama je prevelik za prikaz
+The upper half blocks	Zaustavlja gornja polovina
+The water opens gullies and fills the valleys	Voda otvara jaruge i puni doline
+The way it faces	Kuda gleda
+The whole game goes in one file; nobody needs Orbe to play it.	Cijela igra ide u jednu datoteku; nikome ne treba Orbe da je igra.
+The whole number above	Cijeli broj iznad
+The whole number below	Cijeli broj ispod
+The whole screen	Cijeli ekran
 The words of a key for a number of things	Riječi ključa prema broju
 The words of a key in the game's language	Riječi ključa na jeziku igre
 Theme	Tema
+There are no images in the project	U projektu nema slika
 There are too many models with that name	Previše je modela s tim nazivom
 There is already a file with that name	Datoteka s tim nazivom već postoji
+There is no folder to keep the player in	Nema mape u kojoj bi se čuvao plejer
+There is no function {}	Nema funkcije {}
 There is no node to paste	Nema čvora za lijepljenje
+Thickness	Debljina
+Thins upwards	Rjeđa uvis
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
+This control loses the keyboard	Ova kontrola gubi tastaturu
+This control takes the keyboard	Ova kontrola dobija tastaturu
 This folder has more files than are shown	Ova fascikla ima više datoteka nego što je prikazano
 This folder has no project with a main scene	Ova mapa nema projekt s glavnom scenom
 This game has joined the host	Ova igra se pridružila domaćinu
+This mesh has nothing to make solid	Ova mreža nema ništa što bi se učinilo čvrstim
+This mesh is too detailed to make solid	Ova mreža je previše detaljna da bi se učinila čvrstom
 This node	Ovaj čvor
 This node is in no group	Ovaj čvor nije ni u jednoj grupi
-This platform has no player to export with	Ova platforma nema igrača za izvoz
 This player's number	Broj ovog igrača
 This script comes from another engine and does not run here	Ova skripta dolazi iz drugog motora i ovdje ne radi
 This slider or bar changes	Ovaj klizač ili traka se mijenja
 This timer runs out	Ovaj tajmer ističe
+This version of Orbe has no player for that system	Ova verzija Orbea nema plejer za taj sistem
+Three numbers	Tri broja
+Through walls	Kroz zidove
 Thumbnails	Sličice
+Tick	Kvačica
+Ticked	S kvačicom
 Tile	Pločica
 Tile Fit	Uklapanje pločica
 Tile size	Veličina pločice
 Tiles	Pločice
+Time	Vrijeme
 Timeline	Vremenska linija
 Timer	Tajmer
 Tint	Nijansa
 Title	Naslov
+Title when folded	Naslov kad je sklopljeno
 To	Do
+To the left	Lijevo
+To the right	Desno
+To the sides	Na strane
 Toggle	Prebaci
 Tone curve	Tonska krivulja
+Tooltip	Oblačić
 Top	Vrh
 Top Left	Gore lijevo
 Top Right	Gore desno
 Top Wide	Gore široko
 Top and Left	Gore i lijevo
+Top corners	Gornji uglovi
 Top edge	Gornja ivica
 Top margin	Gornja margina
 Top radius	Gornji radijus
+Top rpm	Najviše obrtaja
 Top to Bottom	Od vrha do dna
+Torque	Obrtni moment
 Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
+Towards lights	Prema svjetlu
+Towards the eye	Prema oku
 Trail	Trag
 Trail time (s)	Trajanje traga (s)
 Trails	Tragovi
 Transform	Transformacija
+Translate	Prevedi
 Translations	Prijevodi
 Transparency	Prozirnost
+Travel	Hod
+Tread	Širina gume
+Treble	Visoki
+Trees	Drveće
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
+Turbulence	Turbulencija
 Turn a node to face a point	Okreni čvor prema tački
+Turn round	Okreni
+Turn the piece (T)	Okreni dio (T)
 Turned (°)	Zakret (°)
+Turned about the origin	Okrenuto oko ishodišta
+Turning speed	Brzina okretanja
 Turns from	Okreće se od
+Turns it too	I okreće se
+Turns like it	Okreće se kao on
+Turns smoothly	Glatko okretanje
 Turns to	Okreće se do
 Turns with the path	Okreće se s putanjom
 Twist	Uvijanje
+Two numbers	Dva broja
 Uncontrolled	Nekontrolisano
+Under the minimum	Ispod najmanjeg
+Under the pointer	Pod pokazivačem
 Undo	Poništi
 Unexpected character {}	Neočekivani znak {}
+Unfolds	Odmotava se
+Ungroup	Razgrupiši
 Union	Unija
+Unique name	Jedinstveno ime
 Unobstructed	Nezaklonjeno
 Unsaved changes	Nesačuvane promjene
 Unshaded	Bez senčenja
 Until ready	Dok ne bude spremno
 Untitled	Bez naziva
 Untitled scene	Scena bez naziva
+Up	Gore
+Up to	Do
+Up to height	Do visine
+Uppercase	Velika slova
 Upright	Uspravno
+Upwards	Uspravno
 Use Add node to start building your game.	Koristi „Dodaj čvor” da počneš graditi svoju igru.
 User Data	Korisnički podaci
 VCenter Wide	Centrirano vertikalno široko
 Value	Vrijednost
 Vanishes	Nestaje
+Variables	Varijable
+Variation	Varijanta
+Variety	Raznolikost
+Vehicle	Vozilo
 Velocity	Brzina
 Version {}	Verzija {}
 Vertical	Vertikalno
 Vertical Resize	Vertikalno mijenjanje veličine
 Vertical Split	Vertikalna podjela
+Vertical growth	Širenje okomito
+Very fine	Vrlo fino
 View	Prikaz
 View Depth	Dubina prikaza
 Viewport	Prikaz
 Visible	Vidljivo
+Visible letters	Vidljiva slova
+Visible part	Vidljivi dio
 Volume	Glasnoća
+Volumetric fog	Volumetrijska magla
 VoxelGI Albedo	VoxelGI albedo
 VoxelGI Emission	VoxelGI emisija
 VoxelGI Lighting	VoxelGI osvjetljenje
@@ -870,34 +1508,67 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI bafer
 Wait	Čekaj
 Wait time	Vrijeme čekanja
 Walks	Hoda
+Warmth (K)	Toplina (K)
+Watched	Praćeno
+Water	Voda
+Waves	Valovi
 Way out	Izlaz
+Web	Web
+Web page	Web stranica
 Website	Web-sajt
+Weight centre	Težište
+What floats	Što pluta
+What is done	Urađeno
+What is drawn there without the paint, with how much of it there is	Ono što se tu crta bez materijala, i koliko ga ima
+What is in a cell	Šta je u ćeliji
+What is over the whole number	Ostatak iznad cijelog broja
+What is square to both	Ono što je okomito na oba
+What it knows	Šta zna
+What it sets	Šta postavlja
+What the camera looks at through a place of the screen	Šta kamera gleda kroz mjesto na ekranu
 What the game prints appears here	Ovdje se prikazuje ono što igra ispisuje
+Wheel	Točak
 When Moved (Fast)	Pri pomjeranju (brzo)
 When Parent Visible	Kad je roditelj vidljiv
 When Paused	Pri pauzi
 When Touched	Pri dodiru
 When Visible	Kad je vidljivo
 When the node enters the game	Kad čvor uđe u igru
+Where on the screen a place of the scene is seen	Gdje se na ekranu vidi mjesto iz scene
+Where the node is	Gdje je čvor
 Where the pointer is	Gdje je pokazivač
+Where they grow	Gdje rastu
 Whether a character stands on the floor	Da li lik stoji na podu
+Whether a sound is heard	Da li se zvuk čuje
 Whether an action is held	Da li je radnja držana
 Whether an action was just pressed	Da li je radnja upravo pritisnuta
 Whether an action was just released	Da li je radnja upravo otpuštena
 Whether the game is paused	Da li je igra pauzirana
+Whether the terrain goes on there	Da li se teren nastavlja tamo
 Whether there is a node there	Da li tu postoji čvor
+Which node	Koji čvor
+Which way the surface faces	Kuda gleda površina
 While playing, {}	Dok se reprodukuje, {}
+Whole numbers	Cijeli brojevi
 Width	Širina
 Width Controls Height	Širina određuje visinu
+Width curve	Kriva širine
+Width limit	Najveća širina
+Wind	Vjetar
 Window Menu	Meni Prozor
 Window controls	Kontrole prozora
 Windowed	Prozor
 Wireframe	Žičani model
+With or without perspective	S perspektivom ili bez nje
+With the keyboard	S tastaturom
+Without effect yet	Još bez učinka
+Without sky	Bez neba
 Word	Riječ
 Word (Smart)	Riječ (pametno)
 Word Ellipsis	Elipsa za riječi
 Word Ellipsis (6+ Characters)	Elipsa za riječi (6+ znakova)
 Word Ellipsis (Always)	Elipsa za riječi (uvijek)
+Word wrap	Prelom reda
 Words	Riječi
 World (Global)	Svijet (globalno)
 Wrap	Prelamanje
@@ -909,30 +1580,69 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-osa
 Zero	Nula
 Zoom	Zumiranje
+a "{}" is missing	nedostaje "{}"
+a colour is written like color("{}")	boja se piše ovako: color("{}")
 a function name	naziv funkcije
 a loop variable	promjenljiva petlje
 a name after `.`	naziv nakon `.`
 a node that is gone	čvor koji više ne postoji
+a paint begins with "{}"	materijal počinje sa "{}"
+a paint has {} pictures at most	materijal ima najviše {} slika
+a paint has {} settings at most	materijal ima najviše {} postavki
 a parameter name	naziv parametra
+a picture is named between quotes	slika se imenuje pod navodnicima
+a range goes from less to more	raspon ide od manjeg ka većem
+a setting begins with a value that is the same everywhere	postavka počinje vrijednošću koja je svugdje ista
 a variable name	naziv promjenljive
 animation	animacija
 bad number	loš broj
+calls are nested too deeply	Pozivi su preduboko ugniježđeni
 cannot assign to this	ne može se dodijeliti ovome
+click	klik
+division by zero	Dijeljenje nulom
+drag	povlačenje
 expected `,` or a closing bracket	očekivano `,` ili zatvarajuća zagrada
 expected an expression	očekivan izraz
 expected the end of the statement	očekivan kraj naredbe
 files	datoteke
 functions can only be defined at the top level	funkcije se mogu definisati samo na najvišem nivou
 game	igra
+index out of range	Indeks je izvan opsega
 integer is too large	cijeli broj je prevelik
 missing `}`	nedostaje `}`
 nested too deeply	preduboko ugniježđeno
+no	ne
 nodes	čvorovi
 notes	bilješke
+nothing is called "{}"	ništa se ne zove "{}"
+over	iznad
+per second	u sekundi
 script is too large	skripta je prevelika
+script ran too long	Skripta je radila predugo
 string literal is too long	string literal je predugačak
+the line ends too soon	red se prerano završava
+the paint does too much	materijal radi previše
+the paint is too long	materijal je predugačak
+there is no ".{}" in this	ovdje nema ".{}"
+there is no function called "{}"	nema funkcije po imenu "{}"
+these have a different count of numbers: {}	ovi imaju različit broj brojeva: {}
+this goes too deep	ovo je preduboko ugniježđeno
+this needs a yes or a no and not numbers	ovdje treba da ili ne, a ne brojevi
+this needs numbers and not a yes or a no	ovdje trebaju brojevi, a ne da ili ne
+this paint is for a newer version of Orbe	ovaj materijal je za noviju verziju Orbea
+this takes one number	ovo prima jedan broj
+this takes three numbers	ovo prima tri broja
+this text is not closed	ovaj tekst nije zatvoren
+under	ispod
 unknown escape	nepoznat escape niz
 unterminated string	nezatvoren string
+wrong arguments	Pogrešni argumenti
+yes	da
+yes, once	da, jednom
+{} animations	{} animacija
 {} has no script yet	{} još nema skriptu
-{} nodes picked: changes go to those of this class	odabrano {} čvorova: promjene se primjenjuju na one iz ove klase
+{} is not defined	{} nije definisano
+{} is not in the project	{} nije u projektu
+{} items	{} stavki
+{} nodes picked: a change reaches all that have it	Odabrano čvorova: {}. Promjena stiže do svih koji imaju to svojstvo
 {}: the file is too large	{}: datoteka je prevelika

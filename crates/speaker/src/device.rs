@@ -2,10 +2,9 @@
 //! The default output device of Windows and macOS.
 
 use crate::feed::Feed;
-use crate::{run, Command, Sink, Speaker};
+use crate::{run, Back, Command, Desk, Sink, Speaker};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
-use orbe_audio::Mixer;
 use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender, TrySendError};
 use std::time::{Duration, Instant};
 
@@ -77,6 +76,7 @@ fn start(problems: Sender<String>) -> Result<(Stream, Queue, u32), String> {
 fn serve(
     commands: Receiver<Command>,
     problems: Sender<String>,
+    back: Back,
     opened: Sender<Result<(), String>>,
 ) {
     let (stream, mut queue, rate) = match start(problems.clone()) {
@@ -86,12 +86,12 @@ fn serve(
             return;
         }
     };
-    let Some(mixer) = Mixer::new(rate) else {
+    let Some(desk) = Desk::new(rate, back) else {
         let _ = opened.send(Err(format!("the device plays at {rate} Hz")));
         return;
     };
     let _ = opened.send(Ok(()));
-    run(commands, problems, mixer, &mut queue);
+    run(commands, problems, desk, &mut queue);
     drop(stream);
 }
 
@@ -99,10 +99,11 @@ fn serve(
 pub(crate) fn open() -> Result<Speaker, String> {
     let (commands, command_rx) = channel();
     let (problem_tx, problems) = channel();
+    let (back, ended, levels) = Back::new();
     let (opened, answer) = channel();
     std::thread::Builder::new()
         .name("orbe-sound".into())
-        .spawn(move || serve(command_rx, problem_tx, opened))
+        .spawn(move || serve(command_rx, problem_tx, back, opened))
         .map_err(|e| e.to_string())?;
     answer
         .recv_timeout(Duration::from_secs(5))
@@ -110,6 +111,8 @@ pub(crate) fn open() -> Result<Speaker, String> {
     Ok(Speaker {
         commands,
         problems,
+        ended,
+        levels,
         held: Default::default(),
     })
 }

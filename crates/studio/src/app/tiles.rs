@@ -11,16 +11,17 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
-use orbe_render::Camera;
 use orbe_scene::Node;
+use orbe_tiles::rules::Rules;
 use orbe_tiles::{Cells, MAX_ATLAS, MAX_CELLS};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-/// Height of the tile sheet under the view, and of the line that replaces it.
-const SHEET_HEIGHT: f32 = 120.0;
+/// Height of the line that replaces the sheet.
 const HINT_HEIGHT: f32 = 22.0;
 /// Room for the sheet's scroll bar.
 const SHEET_MARGIN: f32 = 12.0;
+/// Between the sheet and what the picked tile does.
+const SIDE_GAP: f32 = 14.0;
 /// Width a tile of the sheet is shown at, in points.
 const SHEET_TILE: f32 = 32.0;
 /// Most cells a single move of the pointer paints, and most grid lines drawn each way.
@@ -52,12 +53,16 @@ pub(crate) struct TilePaint {
     pub(crate) brush: (u16, u16),
     /// The last cell of the stroke being dragged, or where a rectangle started.
     pub(crate) stroke: Option<(i32, i32)>,
+    /// Whether the picked tile is painted as it is, without looking for the edges of its land.
+    pub(crate) exact: bool,
+    /// The name being typed for the picked tile.
+    pub(super) typing: Option<(egui::Id, String)>,
     /// The sheet as uploaded for display, with the path and asset generation it was made from.
     sheet: Option<(String, u64, TextureHandle)>,
 }
 
 /// The cells on the straight line from `a` to `b`, both included.
-fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
+pub(super) fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
     let dx = i64::from(b.0) - i64::from(a.0);
     let dy = i64::from(b.1) - i64::from(a.1);
     let steps = dx.abs().max(dy.abs()).min(MAX_LINE);
@@ -77,7 +82,7 @@ fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
 
 /// The cells of the box with `a` and `b` as opposite corners, or `None` when there are more than
 /// a layer holds.
-fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+pub(super) fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
     let (x0, x1) = (a.0.min(b.0), a.0.max(b.0));
     let (y0, y1) = (a.1.min(b.1), a.1.max(b.1));
     let width = i64::from(x1) - i64::from(x0) + 1;
@@ -94,7 +99,10 @@ fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
 
 /// The patch `start` is part of: cells holding the same tile that touch by a side. An empty patch
 /// only counts inside the box around the painted tiles; `None` when it has no end there.
-fn patch(map: &Cells, start: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+pub(super) fn patch<T: PartialEq>(
+    map: &BTreeMap<(i32, i32), T>,
+    start: (i32, i32),
+) -> Option<Vec<(i32, i32)>> {
     let tile = map.get(&start);
     let inside = if tile.is_some() {
         None
@@ -145,7 +153,7 @@ fn srgb(linear: f32) -> u8 {
 
 impl Studio {
     /// The selected node when it is a tile layer of the scene being edited.
-    fn tile_layer(&self) -> Option<Handle<Node>> {
+    pub(super) fn tile_layer(&self) -> Option<Handle<Node>> {
         if self.play.is_some() {
             return None;
         }
@@ -169,19 +177,17 @@ impl Studio {
 
     /// Room to keep free under the view for the sheet.
     pub(crate) fn tile_strip_height(&self) -> f32 {
+        if self.painting_grid().is_some() || self.terrain_here().is_some() {
+            return super::pieces::STRIP;
+        }
         match self.painting_layer() {
             None => 0.0,
             Some(node) => {
-                let size = orbe_tiles::tile_size(self.editor.tree(), node);
                 let sheet = self
                     .sheet_path(node)
                     .and_then(|path| self.assets.textures().get(path));
                 match sheet {
-                    Some(sheet) => {
-                        let rows = (sheet.height() as f32 / size.y).floor().max(1.0);
-                        let shown = rows * SHEET_TILE * size.y / size.x + SHEET_MARGIN;
-                        shown.min(SHEET_HEIGHT)
-                    }
+                    Some(_) => super::tile_rules::HEIGHT,
                     None => HINT_HEIGHT,
                 }
             }
@@ -242,7 +248,20 @@ impl Studio {
         };
         let before: Cells = orbe_tiles::cells(self.editor.tree(), node);
         let mut map = before.clone();
-        for cell in cells {
+        let rules = Rules::of(self.editor.tree(), node);
+        if let Some(land) = self.lays_land(&rules).filter(|_| !erase) {
+            rules.lay(&mut map, land, &cells, MAX_CELLS);
+            if cells.iter().any(|c| !map.contains_key(c)) {
+                self.status = Some((tr("The layer holds no more tiles"), true));
+            }
+            if map == before {
+                return Ok(());
+            }
+            return self
+                .editor
+                .set_property(node, orbe_tiles::CELLS, orbe_tiles::encode(&map));
+        }
+        for &cell in &cells {
             if erase {
                 map.remove(&cell);
             } else if map.len() < MAX_CELLS || map.contains_key(&cell) {
@@ -251,6 +270,9 @@ impl Studio {
                 self.status = Some((tr("The layer holds no more tiles"), true));
                 break;
             }
+        }
+        if erase && !self.tiles.exact {
+            rules.settle(&mut map, &cells);
         }
         if map == before {
             return Ok(());
@@ -339,28 +361,19 @@ impl Studio {
         ui: &mut Ui,
         look: &Look,
         view: &egui::Response,
-        camera: Option<Camera>,
-        picture: (u32, u32),
+        shown: &orbe_render::Shown,
         actions: &mut Vec<Action>,
     ) {
         let Some(layer) = self.painting_layer() else {
             return;
         };
-        let (w, h) = picture;
         let size = orbe_tiles::tile_size(self.editor.tree(), layer);
         let world = orbe_render::world_transform(self.editor.tree(), layer);
         let Some(inverse) = world.inverse() else {
             return;
         };
-        let scale = if view.rect.width() > 0.0 {
-            w as f32 / view.rect.width()
-        } else {
-            1.0
-        };
         let cell_of = |pos: egui::Pos2| {
-            let rel = pos - view.rect.min;
-            let at =
-                orbe_render::image_to_world(camera, w, h, Vec2::new(rel.x * scale, rel.y * scale));
+            let (_, at) = shown.under(Vec2::new(pos.x, pos.y));
             orbe_tiles::cell_at(inverse.apply(at), size)
         };
 
@@ -415,8 +428,8 @@ impl Studio {
         }
 
         let to_screen = |local: Vec2| {
-            let img = orbe_render::world_to_image(camera, w, h, world.apply(local));
-            view.rect.min + egui::vec2(img.x / scale, img.y / scale)
+            let at = shown.on_screen(world.apply(local));
+            egui::pos2(at.x, at.y)
         };
         self.tile_grid(ui, look, view.rect, size, &cell_of, &to_screen);
         let buttons = Rect::from_min_size(
@@ -534,7 +547,7 @@ impl Studio {
                 .load_texture("orbe-tile-sheet", image, TextureOptions::NEAREST);
             self.tiles.sheet = Some((path.clone(), generation, handle));
         }
-        let Some((_, _, handle)) = &self.tiles.sheet else {
+        let Some((_, _, handle)) = self.tiles.sheet.clone() else {
             return;
         };
         let size = orbe_tiles::tile_size(self.editor.tree(), layer);
@@ -548,13 +561,34 @@ impl Studio {
         let k = SHEET_TILE / size.x;
         let tile = egui::vec2(size.x * k, size.y * k);
         let brush = self.tiles.brush;
+        let (width, height) = (sheet.width() as f32, sheet.height() as f32);
+        let rules = Rules::of(self.editor.tree(), layer);
+        let room = Rect::from_min_size(
+            ui.cursor().min,
+            egui::vec2(ui.available_width(), super::tile_rules::HEIGHT),
+        );
+        ui.advance_cursor_after_rect(room);
+        let beside = self.tile_side(room.width());
+        let mut left = room;
+        if beside > 0.0 {
+            let side = Rect::from_min_max(pos2(room.right() - beside, room.top()), room.max);
+            left.max.x = side.left() - SIDE_GAP;
+            let from = egui::vec2(f32::from(brush.0) * size.x, f32::from(brush.1) * size.y);
+            let uv = Rect::from_min_max(
+                pos2(from.x / width, from.y / height),
+                pos2((from.x + size.x) / width, (from.y + size.y) / height),
+            );
+            let mut side = ui.new_child(egui::UiBuilder::new().max_rect(side));
+            self.tile_rule_side(&mut side, look, layer, (&handle, uv), actions);
+        }
+        let mut left = ui.new_child(egui::UiBuilder::new().max_rect(left));
         egui::ScrollArea::both()
             .id_salt("tile-sheet")
-            .max_height(SHEET_HEIGHT - SHEET_MARGIN)
-            .show(ui, |ui| {
-                let shown = egui::vec2(sheet.width() as f32 * k, sheet.height() as f32 * k);
+            .max_height(super::tile_rules::HEIGHT - SHEET_MARGIN)
+            .show(&mut left, |ui| {
+                let shown = egui::vec2(width * k, height * k);
                 let response = ui.add(
-                    egui::Image::new(handle)
+                    egui::Image::new(&handle)
                         .fit_to_exact_size(shown)
                         .sense(egui::Sense::click()),
                 );
@@ -572,12 +606,13 @@ impl Studio {
                         actions.push(Action::Brush(x as u16, y as u16));
                     }
                 }
-                let at = pos2(
-                    origin.x + f32::from(brush.0) * tile.x,
-                    origin.y + f32::from(brush.1) * tile.y,
-                );
+                let at = |(x, y): (u16, u16)| {
+                    let step = egui::vec2(f32::from(x) * tile.x, f32::from(y) * tile.y);
+                    Rect::from_min_size(origin + step, tile)
+                };
+                self.tile_marks(ui, look, &rules, &at);
                 ui.painter().rect_stroke(
-                    Rect::from_min_size(at, tile),
+                    at(brush),
                     egui::CornerRadius::ZERO,
                     egui::Stroke::new(2.0, color(p.accent_default)),
                     egui::StrokeKind::Inside,

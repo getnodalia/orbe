@@ -4,6 +4,7 @@
 
 use super::thumbs::Thumbs;
 use super::*;
+use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime};
 
 /// The most entries a folder shows; a folder with more says so.
@@ -18,6 +19,12 @@ pub(crate) enum Kind {
     Scene,
     Model,
     Image,
+    Sound,
+    Font,
+    /// A surface written as an `orbe_paint`.
+    Paint,
+    /// What the controls look like.
+    Theme,
     Other,
 }
 
@@ -42,17 +49,25 @@ impl Kind {
             }
             Some("tscn" | "scn") => Kind::Scene,
             Some("png" | "jpg" | "jpeg" | "webp" | "svg") => Kind::Image,
+            Some("wav" | "ogg" | "mp3") => Kind::Sound,
+            Some("ttf" | "otf") => Kind::Font,
+            Some(orbe_paint::EXTENSION) => Kind::Paint,
+            Some(orbe_scene::THEME_EXTENSION) => Kind::Theme,
             _ if crate::models::is_model(path) => Kind::Model,
             _ => Kind::Other,
         }
     }
 
-    fn icon(self) -> &'static str {
+    pub(crate) fn icon(self) -> &'static str {
         match self {
             Kind::Folder => "folder",
             Kind::Scene => "layers",
             Kind::Model => "cube",
             Kind::Image => "image",
+            Kind::Sound => "volume",
+            Kind::Font => "text",
+            Kind::Paint => "palette",
+            Kind::Theme => "brush",
             Kind::Other => "file",
         }
     }
@@ -68,15 +83,63 @@ pub(crate) struct Entry {
     written: Option<SystemTime>,
 }
 
+/// Most files offered to pick one from, and most folders looked in for them.
+const PICTURES: usize = 300;
+
+/// The images of the project at `root` as `res://` paths, in order of their paths.
+pub(crate) fn pictures(root: &Path) -> Vec<String> {
+    of_kind(root, Kind::Image)
+}
+
+/// The files of `kind` of the project at `root` as `res://` paths, in order of their paths.
+fn of_kind(root: &Path, kind: Kind) -> Vec<String> {
+    let mut found: Vec<String> = crate::rename::folders(root)
+        .iter()
+        .take(PICTURES)
+        .flat_map(|folder| list(folder).0)
+        .filter(|entry| entry.kind == kind)
+        .filter_map(|entry| {
+            let below = entry.path.strip_prefix(root).ok()?;
+            let parts: Option<Vec<&str>> = below.iter().map(|part| part.to_str()).collect();
+            Some(format!("res://{}", parts?.join("/")))
+        })
+        .take(PICTURES)
+        .collect();
+    found.sort();
+    found
+}
+
 /// Where the panel is looking.
 #[derive(Default)]
 pub(crate) struct Files {
     /// The folder on show, below the project's root.
     below: PathBuf,
-    listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
+    pub(super) listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
     /// The file being given another name, and what has been typed.
     renaming: Option<Naming>,
     thumbs: Thumbs,
+    /// The files last offered to pick from, and when the project was looked through for them.
+    offered: Option<(Kind, PathBuf, Instant, Rc<[String]>)>,
+}
+
+impl Files {
+    /// The files of `kind` of the project at `root` as `res://` paths, looked for now and then.
+    pub(crate) fn offer(&mut self, root: &Path, kind: Kind) -> Rc<[String]> {
+        if let Some((of, at, when, found)) = &self.offered {
+            if *of == kind && at == root && when.elapsed() < FRESH {
+                return found.clone();
+            }
+        }
+        let found: Rc<[String]> = of_kind(root, kind).into();
+        self.offered = Some((kind, root.to_path_buf(), Instant::now(), found.clone()));
+        found
+    }
+
+    /// The small picture of the image at `path`, once it is made.
+    pub(crate) fn thumbnail(&mut self, ctx: &egui::Context, path: &Path) -> Option<TextureHandle> {
+        let written = std::fs::metadata(path).ok()?.modified().ok()?;
+        self.thumbs.get(ctx, path, written)
+    }
 }
 
 /// A name being typed for a file.
@@ -246,10 +309,11 @@ impl Studio {
                     }
                     let row = match entry.kind {
                         Kind::Scene => row.on_hover_text(tr("Double-click to open")),
-                        Kind::Model | Kind::Image => {
+                        Kind::Model | Kind::Image | Kind::Sound => {
                             row.on_hover_text(tr("Double-click to add to the scene"))
                         }
-                        Kind::Folder | Kind::Other => row,
+                        Kind::Paint | Kind::Theme => row.on_hover_text(tr("Double-click to open")),
+                        Kind::Folder | Kind::Font | Kind::Other => row,
                     };
                     row.context_menu(|ui| {
                         if entry.kind == Kind::Scene
@@ -300,11 +364,20 @@ impl Studio {
                         Kind::Scene if row.double_clicked() => {
                             actions.push(Action::OpenFile(entry.path.clone()));
                         }
+                        Kind::Paint if row.double_clicked() => {
+                            actions.push(Action::OpenPaint(entry.path.clone()));
+                        }
+                        Kind::Theme if row.double_clicked() => {
+                            actions.push(Action::OpenTheme(entry.path.clone()));
+                        }
                         Kind::Model if row.double_clicked() => {
                             actions.push(Action::AddModel(entry.path.clone()));
                         }
                         Kind::Image if row.double_clicked() => {
                             actions.push(Action::AddImage(entry.path.clone()));
+                        }
+                        Kind::Sound if row.double_clicked() => {
+                            actions.push(Action::AddSound(entry.path.clone()));
                         }
                         _ => {}
                     }
@@ -358,6 +431,12 @@ impl Studio {
         self.files.listed = None;
         match done {
             Ok(done) => {
+                self.move_marks(file, &done.to);
+                if let Some(paint) = &mut self.paint.open {
+                    paint.moved(file, &done.to);
+                }
+                self.themes.hurry();
+                self.theme_moved(file, &done.to);
                 let now = open
                     .strip_prefix(file)
                     .map(|rest| {
@@ -379,6 +458,16 @@ impl Studio {
 
     /// Adds a sprite that shows the picture in `file`.
     pub(super) fn add_image(&mut self, file: &Path) {
+        self.add_with(file, "Sprite2D", "texture");
+    }
+
+    /// Adds a player of the sound in `file`.
+    pub(super) fn add_sound(&mut self, file: &Path) {
+        self.add_with(file, "AudioStreamPlayer", "stream");
+    }
+
+    /// Adds a node of `kind`, named after `file`, whose property `key` names the file.
+    pub(super) fn add_with(&mut self, file: &Path, kind: &'static str, key: &str) {
         let value = match self.assets.root() {
             Some(root) => crate::models::bring(root, file),
             None => Err(tr("Save the scene to see its project's files")),
@@ -387,17 +476,14 @@ impl Studio {
             .editor
             .selection()
             .unwrap_or_else(|| self.editor.tree().root());
-        let base = file
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Sprite");
+        let base = file.file_stem().and_then(|s| s.to_str()).unwrap_or(kind);
         let added = value.and_then(|value| {
             let node = self
                 .editor
-                .add_named(parent, "Sprite2D", base)
+                .add_named(parent, kind, base)
                 .map_err(|e| e.to_string())?;
             self.editor
-                .begin_with(node, "texture", Variant::Str(value.clone()))
+                .begin_with(node, key, Variant::Str(value.clone()))
                 .map_err(|e| e.to_string())?;
             Ok(value)
         });
@@ -437,6 +523,34 @@ impl Studio {
         }
     }
 
+    /// Puts four wheels on the vehicle `body`, and leaves it picked.
+    pub(super) fn add_wheels(&mut self, body: Handle<Node>) {
+        let added = crate::vehicle::wheels(self.editor.tree(), body)
+            .map_err(Into::into)
+            .and_then(|set| self.editor.add_branches(body, &set));
+        self.editor.select(Some(body));
+        if let Err(e) = added {
+            self.status = Some((e.to_string(), true));
+        }
+    }
+
+    /// Adds what stands the feet of the model `h` on the ground.
+    pub(super) fn stand_up(&mut self, h: Handle<Node>) {
+        let file = match self.editor.tree().property(h, "mesh") {
+            Some(Variant::Str(file)) => file.as_str(),
+            _ => "",
+        };
+        let model = self.assets.models().get(file);
+        let feet = model.map_or_else(Vec::new, |m| m.rig.feet());
+        let added = crate::reach::feet(&feet)
+            .map_err(Into::into)
+            .and_then(|set| self.editor.add_branches(h, &set));
+        self.editor.select(Some(h));
+        if let Err(e) = added {
+            self.status = Some((e.to_string(), true));
+        }
+    }
+
     /// Makes a scene that takes after `base` and opens it, unless that would lose unsaved work.
     pub(super) fn derive_scene(&mut self, base: &Path) {
         if self.editor.is_modified() {
@@ -463,7 +577,7 @@ impl Studio {
         let file = row.dnd_hover_payload::<PathBuf>()?;
         if !matches!(
             Kind::of(&file, file.is_dir()),
-            Kind::Scene | Kind::Model | Kind::Image
+            Kind::Scene | Kind::Model | Kind::Image | Kind::Sound | Kind::Paint
         ) {
             return None;
         }
@@ -489,7 +603,7 @@ fn movable(file: &Path, folder: &Path, project: &Path) -> bool {
 }
 
 /// Marks the row a dragged thing would go into.
-pub(super) fn outline(ui: &Ui, look: &Look, rect: Rect) {
+pub(crate) fn outline(ui: &Ui, look: &Look, rect: Rect) {
     ui.painter().rect_stroke(
         rect.shrink(1.0),
         egui::CornerRadius::same(layout::CONTROL_RADIUS),
@@ -528,13 +642,13 @@ fn carried(ctx: &egui::Context, look: &Look, file: &Path) {
 }
 
 /// One file: its icon, then its name, filled softly under the pointer.
-fn file_row(
+pub(crate) fn file_row(
     ui: &mut Ui,
     look: &Look,
     icon: &str,
     name: &str,
     usable: bool,
-    thumb: Option<egui::TextureHandle>,
+    thumb: Option<TextureHandle>,
 ) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(

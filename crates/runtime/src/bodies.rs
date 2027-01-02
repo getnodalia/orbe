@@ -17,6 +17,9 @@
 //! `constant_force`, `constant_torque`, `lock_rotation`, and `freeze` to hold it still. With
 //! `contact_monitor` its script gets `_entered(path)` and `_exited(path)` when it starts and stops
 //! touching something, `touching` lists the paths and `contact_count` says how many there are.
+//! One that has come to rest falls asleep, with `sleeping` set, and costs next to nothing until
+//! something touches it, pushes it or changes it; a script may set `sleeping` too, and with
+//! `can_sleep` off it never does by itself.
 //! A static or animatable body with `constant_linear_velocity` or
 //! `constant_angular_velocity` carries what is on it along, like a conveyor belt.
 //!
@@ -59,6 +62,8 @@ struct Linked<S: Space> {
     seen: Option<S::Pose>,
     velocity: S::Vector,
     spin: S::Spin,
+    /// Whether it and its node last agreed that it rests.
+    asleep: bool,
     /// Whether `move_and_slide` moved it since the last step.
     walked: bool,
     /// What it touches, when it watches.
@@ -237,6 +242,11 @@ impl<S: Space> Bodies<S> {
                     self.world.set_spin(id, spin);
                 }
                 (l.velocity, l.spin) = (velocity, spin);
+                let asleep = motion == Motion::Dynamic && flag(tree, h, "sleeping", false);
+                if asleep != l.asleep {
+                    self.world.rest(id, asleep);
+                    l.asleep = asleep;
+                }
             }
         }
         l.seen = at;
@@ -269,6 +279,11 @@ impl<S: Space> Bodies<S> {
                 None
             }
         };
+        // A new one starts asleep when its node says so; one made anew has changed and wakes.
+        let asleep = motion == Motion::Dynamic && flag(tree, h, "sleeping", false);
+        if let Some(id) = body.filter(|_| asleep && old.is_none()) {
+            self.world.rest(id, true);
+        }
         let touching = self
             .linked
             .remove(&h)
@@ -283,6 +298,7 @@ impl<S: Space> Bodies<S> {
                 seen: at,
                 velocity,
                 spin,
+                asleep,
                 walked: false,
                 touching,
             },
@@ -410,9 +426,18 @@ impl<S: Space> Bodies<S> {
             if l.motion != Motion::Dynamic {
                 continue;
             }
-            let Some(now) = l.body.and_then(|b| self.world.speeds(b)) else {
+            let Some((id, now)) = l.body.and_then(|b| Some((b, self.world.speeds(b)?))) else {
                 continue;
             };
+            let asleep = self.world.rests(id);
+            if asleep && l.asleep {
+                // Nothing about it has changed.
+                continue;
+            }
+            if asleep != l.asleep {
+                let _ = tree.set_property(h, "sleeping", Variant::Bool(asleep));
+                l.asleep = asleep;
+            }
             (l.velocity, l.spin) = now;
             write_speeds(tree, h, l);
             self.show(tree, h, false);

@@ -33,7 +33,7 @@ pub struct Light {
     pub to_local: Transform2D,
     /// Half the width and height of what it lights, in its own pixels.
     pub half: Vec2,
-    /// Colour times energy, in linear light.
+    /// Colour times energy, in linear light; below zero for a light that takes light away.
     pub color: [f32; 3],
     /// The picture that shapes it; without one it fades evenly from the middle.
     pub texture: Option<Arc<Texture>>,
@@ -70,9 +70,14 @@ fn shine(tree: &SceneTree, h: Handle<Node>) -> Option<[f32; 3]> {
         _ => Color::new(1.0, 1.0, 1.0, 1.0),
     };
     let energy = number(tree, h, "energy", 1.0).clamp(0.0, 16.0);
+    let sign = if matches!(tree.property(h, "blend_mode"), Some(Variant::Int(1))) {
+        -1.0
+    } else {
+        1.0
+    };
     let part = |v: f32| {
         if v.is_finite() {
-            v.max(0.0) * energy * c.a.clamp(0.0, 1.0)
+            sign * v.max(0.0) * energy * c.a.clamp(0.0, 1.0)
         } else {
             0.0
         }
@@ -177,19 +182,12 @@ impl Lighting {
     /// What multiplies the colour of each pixel of a `width` by `height` image, rows from the top,
     /// seen through `camera`.
     pub(crate) fn map(&self, camera: Option<Camera>, width: u32, height: u32) -> Vec<[f32; 3]> {
-        let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
-        let view = camera.map(|c| (c.eye(width, height), c.zoom));
+        let view = camera.map(|c| c.view(width, height));
         let mut map = Vec::with_capacity(width as usize * height as usize);
         for y in 0..height {
             for x in 0..width {
                 let p = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
-                let world = match view {
-                    Some((centre, zoom)) => Vec2::new(
-                        (p.x - half.x) / zoom.x + centre.x,
-                        (p.y - half.y) / zoom.y + centre.y,
-                    ),
-                    None => p,
-                };
+                let world = view.map_or(p, |v| v.under(p));
                 let mut sum = self.ambient;
                 for light in &self.lights {
                     let Some(added) = light.at(world) else {
@@ -205,7 +203,7 @@ impl Lighting {
                         *s += a;
                     }
                 }
-                map.push(sum);
+                map.push(sum.map(|s| s.max(0.0)));
             }
         }
         map

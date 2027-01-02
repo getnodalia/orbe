@@ -39,11 +39,12 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         if matches!(kind, "Path2D" | "Path3D") {
             let curve = node.properties().get("curve");
             let flat = kind == "Path2D";
-            if let Some(points) = curve
+            if let Some((points, handles)) = curve
                 .and_then(|v| used(v, resources))
                 .and_then(|c| curves::points(c, flat))
             {
                 set.push(("points", points));
+                set.extend(handles.map(|handles| ("handles", handles)));
                 gone.push("curve");
             }
         }
@@ -57,6 +58,14 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
             if let Some(pitch) = given.get("pitch_scale").and_then(number) {
                 set.push(("pitch", Variant::Float(pitch)));
                 gone.push("pitch_scale");
+            }
+            // One at a time unless it says otherwise; Orbe has no limit of its own.
+            if !given.contains_key("max_polyphony") {
+                set.push(("max_polyphony", Variant::Int(1)));
+            }
+            if matches!(given.get("doppler_tracking"), Some(Variant::Int(1..))) {
+                set.push(("doppler", Variant::Float(1.0)));
+                gone.push("doppler_tracking");
             }
         }
         if kind == "AnimatedSprite2D" || kind == "AnimatedSprite3D" {
@@ -82,6 +91,35 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 let resource = used(given.get(key)?, resources)?;
                 Some((key, ramps::read(resource, resources)?))
             }));
+        }
+        // What it leaves unsaid there is not what it is here.
+        if kind == "Label3D" {
+            let given = node.properties();
+            let usual = [
+                ("font_size", Variant::Int(32)),
+                ("pixel_size", Variant::Float(0.005)),
+                ("outline_size", Variant::Int(12)),
+            ];
+            set.extend(
+                usual
+                    .into_iter()
+                    .filter(|(key, _)| !given.contains_key(*key)),
+            );
+        }
+        if kind == "Line2D" {
+            let given = node.properties();
+            set.extend(["gradient", "width_curve"].into_iter().filter_map(|key| {
+                let resource = used(given.get(key)?, resources)?;
+                Some((key, ramps::read(resource, resources)?))
+            }));
+            // Its corners are sharp unless the file says otherwise, and Orbe's are round.
+            if !given.contains_key("joint_mode") {
+                set.push(("joint_mode", Variant::Int(0)));
+            }
+            if let Some(color) = given.get("default_color") {
+                set.push(("color", color.clone()));
+                gone.push("default_color");
+            }
         }
         if kind == "TileMapLayer" {
             let given = node.properties();
@@ -155,6 +193,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
             tree.remove_property(h, key);
         }
     }
+    space::link_emitters(tree);
     // An animation looks at the nodes it moves, so these come once all of them are as Orbe has them.
     for h in tree.subtree(tree.root()) {
         match tree.node(h).map(|n| n.kind()) {
@@ -261,8 +300,14 @@ mod tests {
              [node name=\"Root\" type=\"Node\"]\n\
              [node name=\"Boom\" type=\"AudioStreamPlayer\" parent=\".\"]\n\
              volume_db = -20.0\n\
-             pitch_scale = 2.0\n",
+             pitch_scale = 2.0\n\
+             [node name=\"Car\" type=\"AudioStreamPlayer3D\" parent=\".\"]\n\
+             doppler_tracking = 2\n\
+             max_polyphony = 4\n",
         );
+        assert_eq!(read(&t, "Boom", "max_polyphony"), Some(&Variant::Int(1)));
+        assert_eq!(read(&t, "Car", "max_polyphony"), Some(&Variant::Int(4)));
+        assert_eq!(read(&t, "Car", "doppler"), Some(&Variant::Float(1.0)));
         assert_eq!(read(&t, "Boom", "volume"), Some(&Variant::Float(0.1)));
         assert_eq!(read(&t, "Boom", "pitch"), Some(&Variant::Float(2.0)));
         assert_eq!(read(&t, "Boom", "volume_db"), None);

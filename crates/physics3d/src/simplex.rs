@@ -2,16 +2,88 @@
 //! The distance between two convex shapes that are apart.
 
 use orbe_math::Vec3;
+use std::ops::{Add, Mul, Sub};
 
 /// Most rounds of getting closer.
 const ROUNDS: usize = 48;
 
+/// Three numbers with twice the digits: the ground of a race track is thousands of times longer
+/// than the gap under a wheel, and the short ones lose the gap.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Wide {
+    x: f64,
+    y: f64,
+    z: f64,
+}
+
+impl Wide {
+    const ZERO: Wide = Wide {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+    };
+
+    fn of(v: Vec3) -> Wide {
+        let [x, y, z] = [v.x, v.y, v.z].map(f64::from);
+        Wide { x, y, z }
+    }
+
+    fn short(self) -> Vec3 {
+        Vec3::new(self.x as f32, self.y as f32, self.z as f32)
+    }
+
+    fn dot(self, o: Wide) -> f64 {
+        self.x * o.x + self.y * o.y + self.z * o.z
+    }
+
+    fn cross(self, o: Wide) -> Wide {
+        Wide {
+            x: self.y * o.z - self.z * o.y,
+            y: self.z * o.x - self.x * o.z,
+            z: self.x * o.y - self.y * o.x,
+        }
+    }
+
+    fn length_squared(self) -> f64 {
+        self.dot(self)
+    }
+}
+
+impl Add for Wide {
+    type Output = Wide;
+    fn add(self, o: Wide) -> Wide {
+        Wide {
+            x: self.x + o.x,
+            y: self.y + o.y,
+            z: self.z + o.z,
+        }
+    }
+}
+
+impl Sub for Wide {
+    type Output = Wide;
+    fn sub(self, o: Wide) -> Wide {
+        self + o * -1.0
+    }
+}
+
+impl Mul<f64> for Wide {
+    type Output = Wide;
+    fn mul(self, by: f64) -> Wide {
+        Wide {
+            x: self.x * by,
+            y: self.y * by,
+            z: self.z * by,
+        }
+    }
+}
+
 /// A point of the difference of two shapes, and the points it comes from.
 #[derive(Clone, Copy, Debug)]
 struct Corner {
-    apart: Vec3,
-    a: Vec3,
-    b: Vec3,
+    apart: Wide,
+    a: Wide,
+    b: Wide,
 }
 
 /// The point that lies furthest `way`.
@@ -26,10 +98,22 @@ pub(crate) fn furthest(points: &[Vec3], way: Vec3) -> Option<Vec3> {
     best.map(|(_, p)| p)
 }
 
+/// The same, for a way with more digits.
+fn furthest_wide(points: &[Vec3], way: Wide) -> Option<Wide> {
+    let mut best: Option<(f64, Wide)> = None;
+    for p in points.iter().map(|p| Wide::of(*p)) {
+        let d = p.dot(way);
+        if best.is_none_or(|(most, _)| d > most) {
+            best = Some((d, p));
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
 /// How much of each corner makes the point of them that is closest to zero, when that point is
 /// between them and not on the rim.
-fn shares(of: &[Corner]) -> Option<[f32; 3]> {
-    let inside = |v: f32| v >= 0.0;
+fn shares(of: &[Corner]) -> Option<[f64; 3]> {
+    let inside = |v: f64| v >= 0.0;
     match of {
         [_] => Some([1.0, 0.0, 0.0]),
         [p, q] => {
@@ -51,7 +135,7 @@ fn shares(of: &[Corner]) -> Option<[f32; 3]> {
 
 /// Whether zero is inside the four corners.
 fn encloses([p, q, r, s]: [Corner; 4]) -> bool {
-    let side = |a: Vec3, b: Vec3, c: Vec3, d: Vec3| {
+    let side = |a: Wide, b: Wide, c: Wide, d: Wide| {
         let n = (b - a).cross(c - a);
         let (zero, other) = (-n.dot(a), n.dot(d - a));
         zero * other >= 0.0 && other != 0.0
@@ -62,7 +146,7 @@ fn encloses([p, q, r, s]: [Corner; 4]) -> bool {
 
 /// The closest points of the smallest convex solids around `a` and `b`; `None` when they meet.
 pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
-    let (first, second) = (*a.first()?, *b.first()?);
+    let (first, second) = (Wide::of(*a.first()?), Wide::of(*b.first()?));
     let mut simplex = vec![Corner {
         apart: second - first,
         a: first,
@@ -75,7 +159,7 @@ pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
         if long <= 0.0 || !long.is_finite() {
             return None;
         }
-        let (pa, pb) = (furthest(a, way)?, furthest(b, -way)?);
+        let (pa, pb) = (furthest_wide(a, way)?, furthest_wide(b, way * -1.0)?);
         let new = Corner {
             apart: pb - pa,
             a: pa,
@@ -83,7 +167,7 @@ pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
         };
         // Nothing is closer than what is already known, as far as numbers go.
         let known = simplex.iter().any(|c| c.a == pa && c.b == pb);
-        if known || long - new.apart.dot(way) <= long * 1e-6 {
+        if known || long - new.apart.dot(way) <= long * 1e-9 {
             break;
         }
         simplex.push(new);
@@ -94,7 +178,7 @@ pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
         }
         // The closest point is on one of the parts the new corner belongs to.
         let last = simplex.len() - 1;
-        let mut found: Option<(Vec3, Vec3, Vec3, Vec<Corner>)> = None;
+        let mut found: Option<(Wide, Wide, Wide, Vec<Corner>)> = None;
         for parts in 0_u32..1 << last {
             let part: Vec<Corner> = simplex
                 .iter()
@@ -103,12 +187,12 @@ pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
                 .map(|(_, c)| *c)
                 .collect();
             let Some(share) = shares(&part) else { continue };
-            let sum = |of: fn(&Corner) -> Vec3| {
+            let sum = |of: fn(&Corner) -> Wide| {
                 let each = part.iter().zip(share);
-                each.fold(Vec3::ZERO, |sum, (c, s)| sum + of(c) * s)
+                each.fold(Wide::ZERO, |sum, (c, s)| sum + of(c) * s)
             };
             let at = sum(|c| c.apart);
-            let closer = |to: Vec3| at.length_squared() < to.length_squared();
+            let closer = |to: Wide| at.length_squared() < to.length_squared();
             if found.as_ref().is_none_or(|f| closer(f.0)) {
                 found = Some((at, sum(|c| c.a), sum(|c| c.b), part));
             }
@@ -120,7 +204,7 @@ pub(crate) fn closest(a: &[Vec3], b: &[Vec3]) -> Option<(Vec3, Vec3)> {
         best = (at, pa, pb);
         simplex = part;
     }
-    Some((best.1, best.2))
+    Some((best.1.short(), best.2.short()))
 }
 
 #[cfg(test)]
@@ -157,6 +241,25 @@ mod tests {
         assert!(far(&[v(0.1, 0.2, 0.3)]).is_none());
         assert!(far(&cube(v(1.5, 1.5, 1.5), 1.0)).is_none());
         assert!(closest(&a, &[]).is_none());
+    }
+
+    #[test]
+    fn a_huge_floor_is_as_exact_as_a_small_one() {
+        let half = v(200.0, 0.5, 2000.0);
+        let floor: Vec<Vec3> = cube(Vec3::ZERO, 1.0)
+            .iter()
+            .map(|p| v(p.x * half.x, p.y * half.y - 0.5, p.z * half.z))
+            .collect();
+        for i in 0..400 {
+            let at = v(
+                (i as f32 * 0.37).sin() * 150.0,
+                0.02 + 0.01 * (i % 90) as f32,
+                (i as f32 * 0.71).cos() * 1900.0,
+            );
+            let (p, q) = closest(&floor, &[at]).unwrap();
+            assert!((q - p).length() - at.y < 1e-3, "{at:?} {p:?}");
+            assert!((p - v(at.x, 0.0, at.z)).length() < 1e-2, "{at:?} {p:?}");
+        }
     }
 
     #[test]

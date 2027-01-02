@@ -3,7 +3,7 @@
 //! sheet in a tile set resource; Orbe's layers hold both as properties.
 
 use crate::animations::Notes;
-use crate::bodies::{used, Resources, Values};
+use crate::bodies::{number, used, Resources, Values};
 use crate::import::SubResource;
 use orbe_core::{base64, Variant};
 use orbe_math::Vec2;
@@ -65,7 +65,134 @@ fn size(resource: &SubResource, key: &str) -> Vec2 {
     }
 }
 
-/// The `cells`, `texture`, `tile_size` and `solid` of a layer, from its `tile_map_data` and its
+/// The sides a land may go on by, in the order `orbe-tiles` keeps them.
+const SIDES: [&str; 8] = [
+    "top_side",
+    "top_right_corner",
+    "right_side",
+    "bottom_right_corner",
+    "bottom_side",
+    "bottom_left_corner",
+    "left_side",
+    "top_left_corner",
+];
+/// Most lands of one sheet.
+const LANDS: i64 = 8;
+
+/// What each tile of a sheet does, as `orbe-tiles` keeps it, and whether some of them block.
+fn rules(atlas: &SubResource, tile: Vec2, notes: &mut Notes) -> (BTreeMap<String, Variant>, bool) {
+    // The properties of each tile, by its place in the sheet: `3:1/animation_columns` and,
+    // of its first variant, `3:1/0/terrain`.
+    let mut tiles: BTreeMap<(u16, u16), BTreeMap<&str, &Variant>> = BTreeMap::new();
+    for (key, value) in &atlas.properties {
+        let Some((place, rest)) = key.split_once('/') else {
+            continue;
+        };
+        let place = place.split_once(':');
+        let Some((Ok(x), Ok(y))) = place.map(|(x, y)| (x.parse(), y.parse())) else {
+            continue;
+        };
+        if tiles.len() < MOST || tiles.contains_key(&(x, y)) {
+            let rest = rest.strip_prefix("0/").unwrap_or(rest);
+            tiles.entry((x, y)).or_default().insert(rest, value);
+        }
+    }
+    let is_shape = |key: &str| key.starts_with("physics_layer_") && key.ends_with("/points");
+    let solid = tiles.values().flat_map(|t| t.keys()).any(|k| is_shape(k));
+    let int = |v: Option<&&Variant>| v.and_then(|v| number(v)).map(|n| n as i64);
+    let mut out = BTreeMap::new();
+    for ((x, y), told) in &tiles {
+        let mut rule = BTreeMap::new();
+        let shapes: Vec<(&str, Vec<Vec2>)> = told
+            .iter()
+            .filter(|(key, _)| is_shape(key))
+            .map(|(key, value)| (key.trim_end_matches("points"), corners(value)))
+            .filter(|(_, corners)| corners.len() >= 3)
+            .collect();
+        if shapes.len() > 1 {
+            notes.say("a tile with several shapes blocks with the first one".into());
+        }
+        match shapes.first() {
+            Some((of, corners)) => {
+                let share = |v: f32, whole: f32| f64::from((v / whole + 0.5).clamp(0.0, 1.0));
+                let flat: Vec<f64> = corners
+                    .iter()
+                    .flat_map(|p| [share(p.x, tile.x), share(p.y, tile.y)])
+                    .collect();
+                if !whole(&flat) {
+                    let flat = flat.into_iter().map(Variant::Float).collect();
+                    rule.insert("blocks", Variant::Array(flat));
+                }
+                if told.get(format!("{of}one_way").as_str()) == Some(&&Variant::Bool(true)) {
+                    rule.insert("one_way", Variant::Bool(true));
+                }
+            }
+            None if solid => {
+                rule.insert("blocks", Variant::Bool(false));
+            }
+            None => {}
+        }
+        let frames = int(told.get("animation_frames_count")).unwrap_or(1);
+        if frames > 1 {
+            let columns = int(told.get("animation_columns")).unwrap_or(0);
+            if (columns != 0 && columns < frames) || told.contains_key("animation_separation") {
+                notes.say("a moving tile takes its pictures from one row, side by side".into());
+            }
+            let real = |key: &str| told.get(key).and_then(|v| number(v)).filter(|n| *n > 0.0);
+            let speed = real("animation_speed").unwrap_or(1.0);
+            let each = real("animation_frame_0/duration").unwrap_or(1.0);
+            rule.insert("frames", Variant::Int(frames));
+            rule.insert("rate", Variant::Float(speed / each));
+        }
+        let set = int(told.get("terrain_set")).unwrap_or(-1);
+        let terrain = int(told.get("terrain")).unwrap_or(-1);
+        if terrain >= 0 && set == 0 && terrain < LANDS {
+            rule.insert("land", Variant::Int(terrain + 1));
+            let joins = SIDES
+                .iter()
+                .enumerate()
+                .filter(|(_, side)| {
+                    int(told.get(format!("terrains_peering_bit/{side}").as_str())) == Some(terrain)
+                })
+                .fold(0, |all, (i, _)| all | 1i64 << i);
+            rule.insert("joins", Variant::Int(joins));
+        } else if terrain >= 0 {
+            notes.say("only the first eight terrains of a sheet's first set are kept".into());
+        }
+        if !rule.is_empty() {
+            let rule = rule.into_iter().map(|(k, v)| (k.to_string(), v)).collect();
+            out.insert(format!("{x},{y}"), Variant::Dict(rule));
+        }
+    }
+    (out, solid)
+}
+
+/// The corners of a shape, from the middle of its tile.
+fn corners(value: &Variant) -> Vec<Vec2> {
+    let Variant::Array(items) = value else {
+        return Vec::new();
+    };
+    let corner = |v: &Variant| match v {
+        Variant::Vec2(p) if p.is_finite() => Some(*p),
+        _ => None,
+    };
+    items
+        .iter()
+        .map(corner)
+        .collect::<Option<_>>()
+        .unwrap_or_default()
+}
+
+/// Whether these corners, across and down, are those of the whole tile.
+fn whole(flat: &[f64]) -> bool {
+    let pairs = flat.as_chunks::<2>().0;
+    pairs.len() == 4
+        && [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+            .iter()
+            .all(|c| pairs.contains(c))
+}
+
+/// The `cells`, `texture`, `tile_size`, `tile_rules` and `solid` of a layer, from its `tile_map_data` and its
 /// tile set. What cannot be kept is told to `notes`.
 pub(crate) fn layer(
     data: &Variant,
@@ -126,14 +253,12 @@ pub(crate) fn layer(
         {
             notes.say("a tile sheet with margins, gaps or its own region size may look off".into());
         }
-        if atlas
-            .properties
-            .keys()
-            .any(|k| k.contains("/physics_layer_") && k.ends_with("/points"))
-        {
-            // Orbe has no shapes per tile: every tile of the layer blocks.
+        let (rules, solid) = rules(atlas, tile, notes);
+        if !rules.is_empty() {
+            out.push(("tile_rules", Variant::Dict(rules)));
+        }
+        if solid {
             out.push(("solid", Variant::Bool(true)));
-            notes.say("tiles with their own shapes make the whole layer solid".into());
         }
     }
     Some(out)
@@ -163,7 +288,18 @@ mod tests {
              [sub_resource type=\"TileSetAtlasSource\" id=\"a\"]\n\
              texture = ExtResource(\"1\")\n\
              texture_region_size = Vector2i(8, 8)\n\
-             0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(0, 0, 8, 0, 8, 8)\n\
+             0:0/0 = 0\n\
+             0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, 4, 4, -4, 4, 4)\n\
+             0:0/0/physics_layer_0/polygon_0/one_way = true\n\
+             1:0/0 = 0\n\
+             1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)\n\
+             3:1/animation_frames_count = 4\n\
+             3:1/animation_speed = 5.0\n\
+             3:1/0 = 0\n\
+             3:1/0/terrain_set = 0\n\
+             3:1/0/terrain = 1\n\
+             3:1/0/terrains_peering_bit/right_side = 1\n\
+             3:1/0/terrains_peering_bit/bottom_side = 0\n\
              [sub_resource type=\"TileSet\" id=\"t\"]\n\
              tile_size = Vector2i(8, 8)\n\
              sources/0 = SubResource(\"a\")\n\
@@ -186,9 +322,39 @@ mod tests {
         assert_eq!(read("tile_size"), Some(&Variant::Vec2(Vec2::new(8.0, 8.0))));
         assert_eq!(read("texture"), Some(&Variant::from("res://sheet.png")));
         assert_eq!(read("solid"), Some(&Variant::Bool(true)));
+        let rule = |items: &[(&str, Variant)]| {
+            Variant::Dict(
+                items
+                    .iter()
+                    .map(|(k, v)| (k.to_string(), v.clone()))
+                    .collect(),
+            )
+        };
+        let ramp = [0.0, 1.0, 1.0, 0.0, 1.0, 1.0].map(Variant::Float).to_vec();
+        // The tile at 1, 0 blocks whole, as a plain one does.
+        let rules = rule(&[
+            (
+                "0,0",
+                rule(&[
+                    ("blocks", Variant::Array(ramp)),
+                    ("one_way", Variant::Bool(true)),
+                ]),
+            ),
+            (
+                "3,1",
+                rule(&[
+                    ("blocks", Variant::Bool(false)),
+                    ("frames", Variant::Int(4)),
+                    ("rate", Variant::Float(5.0)),
+                    ("land", Variant::Int(2)),
+                    ("joins", Variant::Int(4)),
+                ]),
+            ),
+        ]);
+        assert_eq!(read("tile_rules"), Some(&rules));
         assert_eq!(read("tile_map_data"), None);
         assert_eq!(read("tile_set"), None);
-        assert_eq!(notes.len(), 1, "{notes:?}");
+        assert!(notes.is_empty(), "{notes:?}");
     }
 
     #[test]

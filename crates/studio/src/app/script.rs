@@ -8,6 +8,7 @@ use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{Color32, FontId, TextFormat};
 use orbe_scene::SceneTree;
 use orbe_script::{Script, ScriptError};
+use std::collections::BTreeMap;
 
 /// The property a node's script is kept in.
 pub(crate) const SCRIPT_KEY: &str = "script";
@@ -16,11 +17,19 @@ pub(crate) const SCRIPT_KEY: &str = "script";
 pub(crate) const NEW_SCRIPT: &str =
     "# Runs once, when the game starts.\nfn _ready() {\n}\n\n# Runs every frame.\nfn _process(delta) {\n}\n";
 
+/// What the first script of a node of `kind` starts with.
+pub(crate) fn starter(kind: &str) -> &'static str {
+    match kind {
+        crate::vehicle::BODY => crate::vehicle::SCRIPT,
+        _ => NEW_SCRIPT,
+    }
+}
+
 /// Above this many bytes the code is drawn in one colour, to keep typing quick.
 const COLOURED_UP_TO: usize = 100_000;
 
 /// The size of the code, in points.
-const CODE_SIZE: f32 = 13.5;
+pub(crate) const CODE_SIZE: f32 = 13.5;
 
 /// Functions the engine calls on a script, with when it does.
 pub(crate) const CALLBACKS: &[(&str, &str)] = &[
@@ -31,6 +40,10 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
     ("_exited(path)", "A body or area leaves this area"),
     ("_timeout()", "This timer runs out"),
     ("_pressed()", "This button is pressed"),
+    ("_mouse_entered()", "The pointer comes over this control"),
+    ("_mouse_exited()", "The pointer leaves this control"),
+    ("_focus_entered()", "This control takes the keyboard"),
+    ("_focus_exited()", "This control loses the keyboard"),
     ("_toggled(on)", "This button is switched"),
     ("_value_changed(value)", "This slider or bar changes"),
     ("_text_changed(text)", "The text of this field changes"),
@@ -77,6 +90,24 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "A direction from four actions",
     ),
     ("mouse()", "Where the pointer is"),
+    (
+        "screen_ray(place)",
+        "What the camera looks at through a place of the screen",
+    ),
+    (
+        "on_screen(place)",
+        "Where on the screen a place of the scene is seen",
+    ),
+    ("mouse_moved()", "How far the mouse has gone"),
+    (
+        "mouse_mode(mode)",
+        "Show, hide, capture or confine the pointer",
+    ),
+    ("mouse_over()", "The control under the pointer"),
+    ("set_cursor(shape)", "Change the shape of the pointer"),
+    ("focus(path)", "Give the keyboard to a control"),
+    ("focused()", "The control with the keyboard"),
+    ("screen_size()", "How big the screen of the game is"),
     ("move_and_slide()", "Move a character, sliding along walls"),
     ("move_and_collide(by)", "Move until something is hit"),
     ("is_on_floor()", "Whether a character stands on the floor"),
@@ -96,12 +127,61 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("disconnect(path, signal, function)", "Stop listening to it"),
     ("set_cell(path, cell, tile)", "Put a tile in a layer"),
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
+    (
+        "set_cell(path, vec3, piece, turns)",
+        "Put a piece in a cell of a 3D grid",
+    ),
+    ("get_cell(path, cell)", "What is in a cell"),
+    ("cell_name(path, cell)", "The name of the tile in a cell"),
+    ("cell_at(path, place)", "The cell a place is in"),
+    ("set_land(path, cell, terrain)", "Put a terrain in a cell"),
+    ("path_length(path)", "How long a path is"),
+    (
+        "path_point(path, distance)",
+        "The place that far along a path",
+    ),
+    (
+        "path_nearest(path, place)",
+        "How far along a path the nearest place is",
+    ),
+    (
+        "ground_height(path, place)",
+        "How high the ground of a terrain is there",
+    ),
+    (
+        "ground_layer(path, place)",
+        "The layer of a terrain there, from 1 to 4",
+    ),
+    ("water_height(place)", "How high the water is there"),
+    (
+        "shape_ground(path, place, radius, metres)",
+        "Raise the ground of a terrain, or dig",
+    ),
+    (
+        "paint_ground(path, place, radius, layer)",
+        "Lay a layer over a terrain",
+    ),
+    (
+        "open_ground(path, place, radius)",
+        "Open a hole in a terrain",
+    ),
+    (
+        "close_ground(path, place, radius)",
+        "Close the holes of a terrain",
+    ),
     ("time()", "Seconds since the game began"),
+    ("play_sound(path, seconds)", "Start a sound, fading in"),
+    ("stop_sound(path, seconds)", "Stop a sound, fading out"),
+    ("sound_playing(path)", "Whether a sound is heard"),
     (
         "set_bus_volume(bus, volume)",
         "How loud the sounds of a bus are",
     ),
     ("bus_volume(bus)", "The volume of a bus"),
+    (
+        "set_paint(path, setting, value)",
+        "Change a setting of the custom material of a node",
+    ),
     ("tr(key)", "The words of a key in the game's language"),
     (
         "tr_n(key, count)",
@@ -112,12 +192,24 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("pause(on)", "Pause or resume the game"),
     ("paused()", "Whether the game is paused"),
     (
+        "time_scale(speed)",
+        "How fast the game goes, as in slow motion",
+    ),
+    ("fullscreen(on)", "Fill the screen with the game, or stop"),
+    ("quit()", "Close the game"),
+    (
         "request(path, url, body)",
         "Ask a web server from an HTTPRequest",
     ),
     (
         "set_bus_effect(bus, effect, value)",
-        "A filter, echo or reverb on a bus",
+        "An effect on a bus, and its numbers",
+    ),
+    ("set_bus_into(bus, into)", "The bus another one goes into"),
+    ("bus_level(bus)", "How loud a bus is right now"),
+    (
+        "vibrate(strong, weak, seconds, pad)",
+        "Shake the gamepads, or one of them",
     ),
     (
         "save(name, value)",
@@ -187,6 +279,25 @@ const LANGUAGE: &[&str] = &[
     "normalized",
     "distance",
     "dot",
+    "format",
+    "pad_zeros",
+    "repeat",
+    "color",
+    "hsv",
+    "cross",
+    "exp",
+    "log",
+    "asin",
+    "acos",
+    "atan",
+    "deg_to_rad",
+    "rad_to_deg",
+    "pi",
+    "move_toward",
+    "snapped",
+    "wrap",
+    "smoothstep",
+    "lerp_angle",
 ];
 
 /// What the language's own names take.
@@ -237,11 +348,30 @@ const TAKES: &[&str] = &[
     "normalized(vector)",
     "distance(a, b)",
     "dot(a, b)",
+    "format(text, list)",
+    "pad_zeros(number, digits)",
+    "repeat(text, times)",
+    "color(red, green, blue, alpha)",
+    "hsv(hue, saturation, value)",
+    "cross(a, b)",
+    "exp(x)",
+    "log(x)",
+    "asin(x)",
+    "acos(x)",
+    "atan(x)",
+    "deg_to_rad(degrees)",
+    "rad_to_deg(radians)",
+    "pi()",
+    "move_toward(from, to, step)",
+    "snapped(x, step)",
+    "wrap(x, low, high)",
+    "smoothstep(from, to, x)",
+    "lerp_angle(a, b, t)",
 ];
 
 /// The call the cursor is writing the arguments of: the function's name and which argument,
 /// counted from zero. `cursor` counts characters.
-fn call_at(code: &str, cursor: usize) -> Option<(String, usize)> {
+pub(super) fn call_at(code: &str, cursor: usize) -> Option<(String, usize)> {
     let mut open: Vec<(char, String, usize)> = Vec::new();
     let mut word = String::new();
     let (mut string, mut comment, mut escaped) = (false, false, false);
@@ -305,7 +435,7 @@ fn signature(code: &str, name: &str) -> Option<(String, Option<&'static str>)> {
 }
 
 /// The signature of the call being written, with the argument it is on picked out.
-fn hint(
+pub(super) fn hint(
     ctx: &egui::Context,
     look: &Look,
     at: egui::Pos2,
@@ -441,6 +571,33 @@ pub(crate) enum Part {
 /// The code cut in stretches that follow one another and cover all of it. It never fails: what
 /// does not make sense stays plain.
 pub(crate) fn parts(code: &str) -> Vec<(std::ops::Range<usize>, Part)> {
+    parts_by(code, &|word, called| {
+        let engine = || {
+            FUNCTIONS
+                .iter()
+                .any(|(f, _)| f.split('(').next() == Some(word))
+                || LANGUAGE.contains(&word)
+                || ["strength", "floor_normal", "is_on_wall", "is_on_ceiling"].contains(&word)
+                || ["get_cell", "apply_torque_impulse"].contains(&word)
+        };
+        if KEYWORDS.contains(&word) {
+            Part::Keyword
+        } else if word.starts_with('_') && called {
+            Part::Callback
+        } else if called && engine() {
+            Part::Builtin
+        } else {
+            Part::Plain
+        }
+    })
+}
+
+/// The code cut as [`parts`] does, with each word being what `of` says of it and of whether it is
+/// called.
+pub(super) fn parts_by(
+    code: &str,
+    of: &dyn Fn(&str, bool) -> Part,
+) -> Vec<(std::ops::Range<usize>, Part)> {
     let mut out: Vec<(std::ops::Range<usize>, Part)> = Vec::new();
     let mut chars = code.char_indices().peekable();
     while let Some((start, c)) = chars.next() {
@@ -484,23 +641,7 @@ pub(crate) fn parts(code: &str) -> Vec<(std::ops::Range<usize>, Part)> {
             let called = code
                 .get(end..)
                 .is_some_and(|rest| rest.trim_start_matches(' ').starts_with('('));
-            let engine = |name: &str| {
-                FUNCTIONS
-                    .iter()
-                    .any(|(f, _)| f.split('(').next() == Some(name))
-                    || LANGUAGE.contains(&name)
-                    || ["strength", "floor_normal", "is_on_wall", "is_on_ceiling"].contains(&name)
-                    || ["get_cell", "apply_torque_impulse"].contains(&name)
-            };
-            if KEYWORDS.contains(&word) {
-                Part::Keyword
-            } else if word.starts_with('_') && called {
-                Part::Callback
-            } else if called && engine(word) {
-                Part::Builtin
-            } else {
-                Part::Plain
-            }
+            of(word, called)
         } else {
             Part::Plain
         };
@@ -586,6 +727,9 @@ const NODES: usize = 512;
 /// The calls whose first argument is the path of a node.
 const TAKE_PATHS: &[&str] = &[
     "apply_impulse",
+    "cell_at",
+    "cell_name",
+    "close_ground",
     "connect",
     "destroy",
     "disconnect",
@@ -593,9 +737,18 @@ const TAKE_PATHS: &[&str] = &[
     "exists",
     "get",
     "get_cell",
+    "ground_height",
+    "ground_layer",
+    "open_ground",
+    "paint_ground",
+    "path_length",
+    "path_nearest",
+    "path_point",
     "send",
     "set",
     "set_cell",
+    "set_land",
+    "shape_ground",
     "tween",
 ];
 
@@ -893,6 +1046,15 @@ pub(crate) fn replace_all(code: &str, what: &str, with: &str) -> (String, usize)
     (out, count)
 }
 
+/// What went wrong, with its line, in the editor's language.
+pub(crate) fn told(error: &ScriptError) -> String {
+    let what = describe(&error.message);
+    match error.line {
+        0 => what,
+        line => format!("{}: {what}", tr_with("Line {}", &line.to_string())),
+    }
+}
+
 /// The parser's message in the editor's language.
 pub(crate) fn describe(message: &str) -> String {
     if let Some(what) = message.strip_prefix("expected ") {
@@ -906,10 +1068,213 @@ pub(crate) fn describe(message: &str) -> String {
     {
         return tr_with("The function {} is written twice", name);
     }
+    if let Some(name) = message.strip_prefix("unknown function ") {
+        return tr_with("There is no function {}", name);
+    }
+    let undefined = [" is not defined", " is not defined (use `let`)"];
+    if let Some(name) = undefined.iter().find_map(|end| message.strip_suffix(end)) {
+        return tr_with("{} is not defined", name);
+    }
     if let Some(c) = message.strip_prefix("unexpected character ") {
         return tr_with("Unexpected character {}", c);
     }
     tr(message)
+}
+
+/// Where the lines to stop at are once `before` was written over with `after`: they follow their
+/// text when lines come or go above them.
+fn moved(lines: &BTreeMap<u32, String>, before: &str, after: &str) -> BTreeMap<u32, String> {
+    let (old, new): (Vec<_>, Vec<_>) = (before.split('\n').collect(), after.split('\n').collect());
+    if old.len() == new.len() {
+        return lines.clone();
+    }
+    let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+    let room = old.len().min(new.len()) - same;
+    let ends = old.iter().rev().zip(new.iter().rev());
+    let end = ends.take(room).take_while(|(a, b)| a == b).count();
+    let mut out = BTreeMap::new();
+    for (line, when) in lines {
+        let at = *line as usize;
+        let to = if at <= same {
+            at
+        } else if at > old.len() - end {
+            at + new.len() - old.len()
+        } else {
+            // Among what changed: at the same place while there is one.
+            at.min(new.len() - end)
+        };
+        // One that was taken away with its line leaves the ones around it alone.
+        if at <= same || to > same {
+            out.insert(to as u32, when.clone());
+        }
+    }
+    out
+}
+
+/// A piece of code and what it is.
+pub(super) type Stretch = (std::ops::Range<usize>, Part);
+
+/// The code coloured and laid out, without breaking its lines.
+pub(super) fn laid_out(ui: &Ui, look: &Look, code: &str) -> std::sync::Arc<egui::Galley> {
+    laid_out_by(ui, look, code, &parts)
+}
+
+/// The code laid out with the colours of the stretches `cut` makes of it.
+pub(super) fn laid_out_by(
+    ui: &Ui,
+    look: &Look,
+    code: &str,
+    cut: &dyn Fn(&str) -> Vec<Stretch>,
+) -> std::sync::Arc<egui::Galley> {
+    let p = &look.palette;
+    let inks = [
+        color(p.text_primary),
+        color(p.text_tertiary),
+        color(p.status_success_fg),
+        color(p.status_warning_fg),
+        color(p.accent_text),
+        color(p.status_info_fg),
+        color(p.accent_text),
+    ];
+    let format = |ink: Color32| TextFormat::simple(FontId::monospace(CODE_SIZE), ink);
+    let mut job = LayoutJob::default();
+    job.wrap.max_width = f32::INFINITY;
+    if code.len() > COLOURED_UP_TO {
+        job.append(code, 0.0, format(inks[0]));
+    } else {
+        for (range, part) in cut(code) {
+            let ink = inks.get(part as usize).copied().unwrap_or(inks[0]);
+            job.append(code.get(range).unwrap_or(""), 0.0, format(ink));
+        }
+    }
+    ui.fonts_mut(|f| f.layout_job(job))
+}
+
+/// The name at a character of the code with what it is a part of, such as `hero.life` for
+/// `life`; none in comments, texts and the like.
+pub(super) fn word_at(code: &str, at: usize) -> Option<String> {
+    let byte = code.char_indices().nth(at)?.0;
+    let part = parts(code).into_iter().find(|(r, _)| r.contains(&byte))?.1;
+    if part != Part::Plain {
+        return None;
+    }
+    let named = |c: char| c.is_alphanumeric() || c == '_';
+    let (before, after) = (code.get(..byte)?, code.get(byte..)?);
+    let end = after.find(|c| !named(c)).unwrap_or(after.len());
+    let whole = |c: char| named(c) || c == '.';
+    let start = before.trim_end_matches(whole).len();
+    let word = code.get(start..byte + end)?;
+    (after.starts_with(named) && !word.starts_with(|c: char| c == '.' || c.is_ascii_digit()))
+        .then(|| word.to_string())
+}
+
+/// The numbers of the lines of `galley` down `margin`, and the marks of the lines the game stops
+/// at in the script of a node. A click there sets or takes away one, and the secondary button
+/// asks what has to hold for it.
+pub(super) fn line_marks(
+    ui: &mut Ui,
+    look: &Look,
+    response: &egui::Response,
+    margin: Rect,
+    galley: &egui::Galley,
+    of: Option<(&str, &mut orbe_runtime::Breakpoints)>,
+    strong: Option<u32>,
+) {
+    let p = &look.palette;
+    let font = FontId::monospace(CODE_SIZE);
+    for (i, row) in galley.rows.iter().enumerate() {
+        let ink = if strong == Some(i as u32 + 1) {
+            p.text_primary
+        } else {
+            p.text_tertiary
+        };
+        let at = pos2(margin.right() - 10.0, margin.top() + row.rect().center().y);
+        let number = (i + 1).to_string();
+        ui.painter().text(
+            at,
+            egui::Align2::RIGHT_CENTER,
+            number,
+            font.clone(),
+            color(ink),
+        );
+    }
+    let Some((node, breakpoints)) = of else {
+        return;
+    };
+    let pressed = response.interact_pointer_pos().and_then(|pos| {
+        let on = |r: &&egui::epaint::text::PlacedRow| {
+            (r.rect().top()..r.rect().bottom()).contains(&(pos.y - margin.top()))
+        };
+        let row = galley.rows.iter().position(|r| on(&r))?;
+        (pos.x <= margin.right()).then_some(row as u32 + 1)
+    });
+    let asked = response.id.with("breakpoint");
+    if let Some(line) = pressed {
+        let lines = breakpoints.entry(node.to_string()).or_default();
+        if response.clicked() && lines.remove(&line).is_none() {
+            lines.insert(line, String::new());
+        }
+        if response.secondary_clicked() {
+            lines.entry(line).or_default();
+            ui.data_mut(|d| d.insert_temp(asked, line));
+        }
+    }
+    let Some(lines) = breakpoints.get_mut(node) else {
+        return;
+    };
+    for (line, when) in lines.iter() {
+        let Some(row) = galley.rows.get((*line as usize).saturating_sub(1)) else {
+            continue;
+        };
+        let at = pos2(margin.left() + 5.0, margin.top() + row.rect().center().y);
+        let ink = color(p.status_danger_fg);
+        if when.trim().is_empty() {
+            ui.painter().circle_filled(at, 4.0, ink);
+        } else {
+            // One that waits for something is a ring.
+            ui.painter()
+                .circle_stroke(at, 3.5, egui::Stroke::new(1.8, ink));
+        }
+    }
+    let line: Option<u32> = ui.data(|d| d.get_temp(asked));
+    let Some((line, when)) = line.and_then(|l| Some((l, lines.get_mut(&l)?))) else {
+        return;
+    };
+    if response.secondary_clicked() && pressed.is_none() {
+        return;
+    }
+    egui::Popup::context_menu(response)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_width(260.0);
+            ui.label(
+                RichText::new(tr_with("Line {}", &line.to_string()))
+                    .font(FontId::new(13.0, look.strong.clone())),
+            );
+            ui.add_space(4.0);
+            ui.label(RichText::new(tr("Stop only when")).color(color(p.text_secondary)));
+            let field = ui.add(
+                TextEdit::singleline(when)
+                    .hint_text("life < 10")
+                    .margin(Margin::symmetric(10, 6))
+                    .font(FontId::monospace(13.0))
+                    .align(egui::Align2::LEFT_CENTER)
+                    .desired_width(f32::INFINITY),
+            );
+            // It is there to be written in as soon as it opens.
+            if response.secondary_clicked() {
+                field.request_focus();
+            }
+            if field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                ui.close();
+            }
+            let wrong = Script::check_expression(when);
+            let (text, ink) = match &wrong {
+                Some(e) => (describe(&e.message), p.status_danger_fg),
+                None => (tr("Left empty, it always stops there"), p.text_tertiary),
+            };
+            ui.label(RichText::new(text).size(12.0).color(color(ink)));
+        });
 }
 
 /// The id of the code box of a node: its own, so one node's typing history never reaches another.
@@ -947,7 +1312,7 @@ impl Studio {
                 }
                 ui.add_space(6.0);
                 if glyph::button(ui, look, "plus", &tr("New script"), "", true, true).clicked() {
-                    actions.push(Action::SetScript(h, NEW_SCRIPT.to_string()));
+                    actions.push(Action::SetScript(h, starter(node.kind()).to_string()));
                 }
                 return;
             }
@@ -1020,8 +1385,7 @@ impl Studio {
             self.search_button(ui, look, id);
             match &problem {
                 Some(e) => {
-                    let line = tr_with("Line {}", &e.line.to_string());
-                    let mut message = format!("{line}: {}", describe(&e.message));
+                    let mut message = told(e);
                     if played {
                         message = tr_with("While playing, {}", &message);
                     }
@@ -1061,6 +1425,9 @@ impl Studio {
             path.as_deref(),
         );
         if text != code {
+            if let Some(lines) = path.and_then(|p| self.script.breakpoints.get_mut(&p)) {
+                *lines = moved(lines, &code, &text);
+            }
             actions.push(Action::SetScript(h, text));
         }
     }
@@ -1160,33 +1527,12 @@ impl Studio {
     ) {
         let p = &look.palette;
         let font = FontId::monospace(CODE_SIZE);
-        let inks = [
-            color(p.text_primary),
-            color(p.text_tertiary),
-            color(p.status_success_fg),
-            color(p.status_warning_fg),
-            color(p.accent_text),
-            color(p.status_info_fg),
-            color(p.accent_text),
-        ];
         let lines = text.split('\n').count();
         let digits = lines.max(10).to_string().len();
         let digit = ui.fonts_mut(|f| f.glyph_width(&font, '0'));
-        let gutter = digit * digits as f32 + 18.0;
-        let format = |ink: Color32| TextFormat::simple(font.clone(), ink);
+        let gutter = digit * digits as f32 + 24.0;
         let mut layouter = |ui: &Ui, buffer: &dyn egui::TextBuffer, _wrap: f32| {
-            let code = buffer.as_str();
-            let mut job = LayoutJob::default();
-            job.wrap.max_width = f32::INFINITY;
-            if code.len() > COLOURED_UP_TO {
-                job.append(code, 0.0, format(inks[0]));
-            } else {
-                for (range, part) in parts(code) {
-                    let ink = inks.get(part as usize).copied().unwrap_or(inks[0]);
-                    job.append(code.get(range).unwrap_or(""), 0.0, format(ink));
-                }
-            }
-            ui.fonts_mut(|f| f.layout_job(job))
+            laid_out(ui, look, buffer.as_str())
         };
         // The keys that work the offered names, before the code box takes them.
         let mut accept = None;
@@ -1244,9 +1590,6 @@ impl Studio {
                                 egui::vec2(gutter, room.y),
                                 egui::Sense::click(),
                             );
-                            let clicked = gutter_click
-                                .interact_pointer_pos()
-                                .filter(|_| gutter_click.clicked());
                             // Under the text, so filled in once the line is known.
                             let mark = ui.painter().add(egui::Shape::Noop);
                             let match_mark = ui.painter().add(egui::Shape::Noop);
@@ -1268,7 +1611,6 @@ impl Studio {
                             let top = output.galley_pos.y;
                             for (i, row) in output.galley.rows.iter().enumerate() {
                                 let wrong = problem_line.is_some_and(|l| l as usize == i + 1);
-                                let y = top + row.rect().center().y;
                                 if wrong {
                                     let band = Rect::from_min_max(
                                         pos2(margin.left(), top + row.rect().top()),
@@ -1278,40 +1620,18 @@ impl Studio {
                                     ui.painter()
                                         .set(mark, egui::Shape::rect_filled(band, 4.0, fill));
                                 }
-                                let line = i as u32 + 1;
-                                if let Some(node) = node {
-                                    let band = top + row.rect().top()..top + row.rect().bottom();
-                                    if clicked.is_some_and(|c| band.contains(&c.y)) {
-                                        let lines = self
-                                            .script
-                                            .breakpoints
-                                            .entry(node.to_string())
-                                            .or_default();
-                                        if !lines.remove(&line) {
-                                            lines.insert(line);
-                                        }
-                                    }
-                                    let held = self.script.breakpoints.get(node);
-                                    if held.is_some_and(|l| l.contains(&line)) {
-                                        ui.painter().circle_filled(
-                                            pos2(margin.left() + 5.0, y),
-                                            4.0,
-                                            color(p.status_danger_fg),
-                                        );
-                                    }
-                                }
-                                ui.painter().text(
-                                    pos2(margin.right() - 10.0, y),
-                                    egui::Align2::RIGHT_CENTER,
-                                    (i + 1).to_string(),
-                                    font.clone(),
-                                    color(if wrong {
-                                        p.status_danger_fg
-                                    } else {
-                                        p.text_tertiary
-                                    }),
-                                );
                             }
+                            let of = node.map(|n| (n, &mut self.script.breakpoints));
+                            let margin = margin.with_min_y(top);
+                            line_marks(
+                                ui,
+                                look,
+                                &gutter_click,
+                                margin,
+                                &output.galley,
+                                of,
+                                problem_line,
+                            );
                             if let Some((from, to)) = self.script.found {
                                 let spot = |i| {
                                     let at = output.galley.pos_from_cursor(CCursor::new(i));
@@ -1374,7 +1694,7 @@ impl Studio {
 }
 
 /// Selects the characters from `from` to `to` in the code box `id`.
-fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
+pub(super) fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
     let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
     state.cursor.set_char_range(Some(CCursorRange::two(
         CCursor::new(from),
@@ -1384,7 +1704,13 @@ fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
 }
 
 /// The offered names, under the cursor.
-fn offered_list(ctx: &egui::Context, look: &Look, at: egui::Pos2, offer: &Offer, picked: usize) {
+pub(super) fn offered_list(
+    ctx: &egui::Context,
+    look: &Look,
+    at: egui::Pos2,
+    offer: &Offer,
+    picked: usize,
+) {
     let p = &look.palette;
     egui::Area::new(egui::Id::unique("script-offer"))
         .order(egui::Order::Foreground)
@@ -1413,6 +1739,33 @@ fn offered_list(ctx: &egui::Context, look: &Look, at: egui::Pos2, offer: &Offer,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn breakpoints_follow_their_lines() {
+        let at = |lines: &[u32], before: &str, after: &str| -> Vec<u32> {
+            let lines = lines.iter().map(|l| (*l, String::new())).collect();
+            moved(&lines, before, after).into_keys().collect()
+        };
+        // A line written above, below and in between.
+        assert_eq!(at(&[1, 3], "a\nb\nc", "a\nb\nx\nc"), [1, 4]);
+        assert_eq!(at(&[1, 3], "a\nb\nc", "a\nb\nc\nx"), [1, 3]);
+        assert_eq!(at(&[2], "a\nb\nc", "a\n\nb\nc"), [3]);
+        // Lines taken away.
+        assert_eq!(at(&[2, 4], "a\nb\nc\nd", "a\nc\nd"), [3]);
+        assert_eq!(at(&[2], "a\nb", "a\nbb"), [2]);
+        assert_eq!(at(&[1, 2, 3], "a\nb\nc", ""), [1]);
+    }
+
+    #[test]
+    fn the_name_under_the_pointer_comes_with_what_it_is_part_of() {
+        let code = "let a = hero.life + 2.5 # hero\nprint(\"hero\")";
+        assert_eq!(word_at(code, 9).as_deref(), Some("hero"));
+        assert_eq!(word_at(code, 14).as_deref(), Some("hero.life"));
+        assert_eq!(word_at(code, 4).as_deref(), Some("a"));
+        for at in [0, 7, 18, 20, 27, 40, 500] {
+            assert_eq!(word_at(code, at), None, "{at}");
+        }
+    }
     use crate::i18n::is_translated;
 
     fn kinds(code: &str) -> Vec<(&str, Part)> {
@@ -1613,6 +1966,7 @@ mod tests {
             assert!(is_translated(what), "{signature}: {what}");
         }
         assert!(Script::parse(NEW_SCRIPT).is_ok());
+        assert!(Script::parse(starter("VehicleBody3D")).is_ok());
         for (signature, _) in CALLBACKS {
             assert!(Script::parse(&format!("fn {signature} {{\n}}\n")).is_ok());
         }

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Triangles for GPU backends: the same shapes the CPU rasteriser draws, in the same order.
 
+use crate::coat::{Coat, Worn};
 use crate::draw::{DrawItem, DrawList, Shape};
-use crate::raster::screen_polygon;
+use crate::faces::{Corner, Faces};
+use crate::raster::{screen_polygon, seen_at};
 use crate::texture::{Filter, Texture};
 use orbe_math::Vec2;
 use std::sync::Arc;
@@ -30,6 +32,34 @@ pub struct TexVertex {
     pub color: [f32; 4],
 }
 
+/// How little two edges turn, as a sine, to count as one.
+const STRAIGHT: f32 = 1.0e-6;
+
+/// One corner of a triangle that wears a paint.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CoatVertex {
+    /// Position in image pixels, origin at the top-left corner.
+    pub position: [f32; 2],
+    /// Texture coordinates, `0..=1` across the texture.
+    pub own: [f32; 2],
+    /// Linear RGBA tint: what multiplies the texel, and how much of the surface is left.
+    pub color: [f32; 4],
+    /// Where it is in its node.
+    pub place: [f32; 2],
+    /// Where it is in the world.
+    pub world: [f32; 2],
+    /// Where its node is in the world.
+    pub origin: [f32; 2],
+    /// Where it is across all its node draws.
+    pub uv: [f32; 2],
+    /// How a step along `u` and one along `v` go in the texture.
+    pub slope: [f32; 4],
+    /// The part of the texture that is shown: the lower ends, then the higher.
+    pub shown: [f32; 4],
+    /// How much of `uv` one pixel of the texture takes.
+    pub pixel: [f32; 2],
+}
+
 /// A run of triangles painted the same way. Batches come in painting order.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Batch {
@@ -51,6 +81,237 @@ pub enum Batch {
         /// The triangles.
         vertices: Vec<TexVertex>,
     },
+    /// Triangles that wear a paint of the game.
+    Painted {
+        /// The paint.
+        coat: Arc<Coat>,
+        /// The image under it; none is white.
+        texture: Option<Arc<Texture>>,
+        /// How texels are sampled.
+        filter: Filter,
+        /// Whether the lights of the scene reach it.
+        lit: bool,
+        /// The triangles.
+        vertices: Vec<CoatVertex>,
+    },
+}
+
+/// Longest side, in pixels, of the triangles of something that its paint moves.
+const MOVED_SIDE: f32 = 12.0;
+/// Most parts each side of a triangle is split in for that.
+const MOVED_PARTS: usize = 32;
+/// Most triangles one item is split in for that.
+const MOVED_TRIANGLES: usize = 8192;
+
+/// A corner of a painted item: where it is drawn, before its paint moves it, and where it is
+/// seen in the image.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct PaintedCorner {
+    pub drawn: Vec2,
+    pub seen: Vec2,
+    /// Its own place in the picture, when it has one.
+    pub own: Option<Vec2>,
+    /// What multiplies the colour of the item there.
+    pub color: [f32; 4],
+}
+
+/// The colour of a corner, within what can be shown.
+pub(crate) fn corner_color(c: &Corner) -> [f32; 4] {
+    [c.color.r, c.color.g, c.color.b, c.color.a].map(|v| {
+        if v.is_finite() {
+            v.clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    })
+}
+
+/// The triangles of some faces as they are seen: where each corner is, its place in the picture
+/// and its colour once multiplied by `tint`.
+pub(crate) fn seen_faces<'a>(
+    faces: &'a Faces,
+    tint: [f32; 4],
+    seen: impl Fn(Vec2) -> Vec2 + 'a,
+) -> impl Iterator<Item = [(Vec2, Vec2, [f32; 4]); 3]> + 'a {
+    let [r, g, b, a] = tint;
+    faces.triangles.iter().filter_map(move |t| {
+        let corners = t.map(|c| {
+            let [cr, cg, cb, ca] = corner_color(&c);
+            (seen(c.at), c.uv, [cr * r, cg * g, cb * b, ca * a])
+        });
+        let fine = corners
+            .iter()
+            .all(|(p, uv, _)| p.is_finite() && uv.is_finite());
+        fine.then_some(corners)
+    })
+}
+
+/// The triangles of an item that wears a paint, in an image of `size`. When the paint moves it
+/// they are small. `None` when it cannot be split into triangles.
+pub(crate) fn painted_triangles(
+    list: &DrawList,
+    item: &DrawItem,
+    worn: &Worn,
+    size: (u32, u32),
+) -> Option<Vec<[PaintedCorner; 3]>> {
+    let seen_at = seen_at(list, item, size.0, size.1);
+    let corners: Vec<PaintedCorner> = item
+        .shape
+        .corners()
+        .iter()
+        .map(|&p| {
+            let drawn = item.world.apply(p);
+            PaintedCorner {
+                drawn,
+                seen: seen_at(drawn),
+                own: None,
+                color: [1.0; 4],
+            }
+        })
+        .collect();
+    let seen: Vec<Vec2> = corners.iter().map(|c| c.seen).collect();
+    if is_flat(&seen) {
+        return Some(Vec::new());
+    }
+    let whole: Vec<[PaintedCorner; 3]> = match &item.shape {
+        Shape::Faces(faces) => {
+            let corner = |c: Corner| {
+                let drawn = item.world.apply(c.at);
+                PaintedCorner {
+                    drawn,
+                    seen: seen_at(drawn),
+                    own: Some(c.uv),
+                    color: corner_color(&c),
+                }
+            };
+            faces.triangles.iter().map(|t| t.map(corner)).collect()
+        }
+        _ => triangulate(&seen)?
+            .iter()
+            .filter_map(|[a, b, c]| Some([*corners.get(*a)?, *corners.get(*b)?, *corners.get(*c)?]))
+            .collect(),
+    };
+    if !worn.coat.moves() {
+        return Some(whole);
+    }
+    let longest = whole
+        .iter()
+        .flat_map(|[a, b, c]| [b.seen - a.seen, c.seen - b.seen, a.seen - c.seen])
+        .fold(0.0f32, |long, side| long.max(side.length()));
+    let most = ((MOVED_TRIANGLES / whole.len().max(1)) as f32).sqrt() as usize;
+    let parts = ((longest / MOVED_SIDE).ceil() as usize).clamp(1, MOVED_PARTS.min(most).max(1));
+    let corner = |[a, b, c]: &[PaintedCorner; 3], i: usize, j: usize| {
+        let (v, w) = (i as f32 / parts as f32, j as f32 / parts as f32);
+        let drawn = a.drawn + (b.drawn - a.drawn) * v + (c.drawn - a.drawn) * w;
+        let mut told = worn.told(drawn);
+        let own = match (a.own, b.own, c.own) {
+            (Some(a), Some(b), Some(c)) => Some(a + (b - a) * v + (c - a) * w),
+            _ => None,
+        };
+        told.own = own.unwrap_or(told.own);
+        let gone = worn.moved(&told, list.time);
+        let mut color = a.color;
+        for ((to, b), c) in color.iter_mut().zip(b.color).zip(c.color) {
+            *to += (b - *to) * v + (c - *to) * w;
+        }
+        PaintedCorner {
+            drawn,
+            seen: seen_at(drawn + gone),
+            own,
+            color,
+        }
+    };
+    let mut out = Vec::with_capacity(whole.len() * parts * parts);
+    for t in &whole {
+        for i in 0..parts {
+            for j in 0..parts - i {
+                let (b, c) = (corner(t, i + 1, j), corner(t, i, j + 1));
+                out.push([corner(t, i, j), b, c]);
+                if i + j + 2 <= parts {
+                    out.push([b, corner(t, i + 1, j + 1), c]);
+                }
+            }
+        }
+    }
+    out.iter()
+        .flatten()
+        .all(|c| c.seen.is_finite())
+        .then_some(out)
+}
+
+/// The corners of an item that wears a paint, as a GPU draws them.
+fn painted_corners(
+    list: &DrawList,
+    item: &DrawItem,
+    worn: &Worn,
+    size: (u32, u32),
+    color: [f32; 4],
+) -> Option<Vec<CoatVertex>> {
+    let triangles = painted_triangles(list, item, worn, size)?;
+    let pair = |v: Vec2| [v.x, v.y];
+    let [u, v] = worn.slope();
+    let made = triangles.iter().flatten().map(|c| {
+        let told = worn.told(c.drawn);
+        let mut dyed = color;
+        for (to, by) in dyed.iter_mut().zip(c.color) {
+            *to *= by;
+        }
+        CoatVertex {
+            position: pair(c.seen),
+            own: pair(c.own.unwrap_or(told.own)),
+            color: dyed,
+            place: pair(told.place),
+            world: pair(told.world),
+            origin: pair(worn.origin),
+            uv: pair(told.uv),
+            slope: [u.x, u.y, v.x, v.y],
+            shown: worn.shown,
+            pixel: worn.pixel,
+        }
+    });
+    Some(made.collect())
+}
+
+/// Adds a painted item after what is there, with the last batch when it is drawn like it.
+fn add_painted(
+    out: &mut Vec<Batch>,
+    item: &DrawItem,
+    worn: &Worn,
+    shone: bool,
+    corners: Vec<CoatVertex>,
+) {
+    let (picture, sampling) = match &item.shape {
+        Shape::Sprite {
+            texture, filter, ..
+        } => (Some(texture), *filter),
+        Shape::Faces(faces) => match &faces.texture {
+            Some((texture, filter)) => (Some(texture), *filter),
+            None => (None, Filter::Nearest),
+        },
+        _ => (None, Filter::Nearest),
+    };
+    if let Some(Batch::Painted {
+        coat,
+        texture,
+        filter,
+        lit,
+        vertices,
+    }) = out.last_mut()
+    {
+        let same = Arc::ptr_eq(coat, &worn.coat)
+            && texture.as_ref().map(Arc::as_ptr) == picture.map(Arc::as_ptr);
+        if same && !coat.sees_behind() && *filter == sampling && *lit == shone {
+            vertices.extend(corners);
+            return;
+        }
+    }
+    out.push(Batch::Painted {
+        coat: Arc::clone(&worn.coat),
+        texture: picture.cloned(),
+        filter: sampling,
+        lit: shone,
+        vertices: corners,
+    });
 }
 
 /// Whether every corner of `poly` turns the same way and it goes round only once.
@@ -148,7 +409,7 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
     let mut out = Vec::with_capacity(n - 2);
     while idx.len() > 3 {
         let m = idx.len();
-        let mut clipped = false;
+        let mut cut = None;
         for k in 0..m {
             let (ia, ib, ic) = (
                 *idx.get((k + m - 1) % m)?,
@@ -156,29 +417,29 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
                 *idx.get((k + 1) % m)?,
             );
             let (a, b, c) = (*poly.get(ia)?, *poly.get(ib)?, *poly.get(ic)?);
-            if (b - a).cross(c - b) * sign <= 0.0 {
+            let turn = (b - a).cross(c - b) * sign;
+            // A corner that adds nothing goes away: two in one place, or one along a line.
+            if turn.abs() <= (b - a).length() * (c - b).length() * STRAIGHT {
+                cut = Some((k, None));
+                break;
+            }
+            if turn < 0.0 {
                 continue;
             }
+            let (a2, b2, c2) = if sign > 0.0 { (a, b, c) } else { (c, b, a) };
             let blocked = idx.iter().any(|&j| {
-                j != ia
-                    && j != ib
-                    && j != ic
-                    && poly.get(j).is_some_and(|&p| {
-                        let (a2, b2, c2) = if sign > 0.0 { (a, b, c) } else { (c, b, a) };
-                        in_triangle(p, a2, b2, c2)
-                    })
+                // An outline that goes in to a hole and back passes twice by the same corners.
+                poly.get(j)
+                    .is_some_and(|&p| ![a, b, c].contains(&p) && in_triangle(p, a2, b2, c2))
             });
-            if blocked {
-                continue;
+            if !blocked {
+                cut = Some((k, Some([ia, ib, ic])));
+                break;
             }
-            out.push([ia, ib, ic]);
-            idx.remove(k);
-            clipped = true;
-            break;
         }
-        if !clipped {
-            return None;
-        }
+        let (k, triangle) = cut?;
+        out.extend(triangle);
+        idx.remove(k);
     }
     if let [a, b, c] = idx[..] {
         out.push([a, b, c]);
@@ -187,7 +448,7 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
 }
 
 /// The item's colour as clamped linear RGBA, or `None` when it is invisible or not finite.
-fn tint(item: &DrawItem) -> Option<[f32; 4]> {
+pub(crate) fn tint(item: &DrawItem) -> Option<[f32; 4]> {
     let c = item.color;
     if ![c.r, c.g, c.b, c.a].iter().all(|v| v.is_finite()) || c.a <= 0.0 {
         return None;
@@ -201,7 +462,7 @@ fn tint(item: &DrawItem) -> Option<[f32; 4]> {
 }
 
 /// The triangles of every item in `list` for an image of `width` x `height`, back to front.
-/// Sprites are left out; see [`build_batches`].
+/// What shows a picture is left out; see [`build_batches`].
 pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
     let mut out = Vec::new();
     for item in &list.items {
@@ -209,6 +470,12 @@ pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
             continue;
         }
         let Some(color) = tint(item) else { continue };
+        if let Shape::Faces(faces) = &item.shape {
+            if faces.texture.is_none() {
+                out.extend(plain_faces(list, item, faces, color, (width, height)));
+            }
+            continue;
+        }
         let Some(pts) = screen_polygon(list, item, width, height) else {
             continue;
         };
@@ -229,6 +496,61 @@ pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
     out
 }
 
+/// The corners of faces without a picture.
+fn plain_faces<'a>(
+    list: &'a DrawList,
+    item: &'a DrawItem,
+    faces: &'a Faces,
+    tint: [f32; 4],
+    (width, height): (u32, u32),
+) -> impl Iterator<Item = Vertex> + 'a {
+    let seen = seen_at(list, item, width, height);
+    let seen = seen_faces(faces, tint, move |p| seen(item.world.apply(p)));
+    seen.flatten().map(|(p, _, color)| Vertex {
+        position: [p.x, p.y],
+        color,
+    })
+}
+
+/// Adds triangles of one colour each corner after what is there, with the last batch when that is
+/// of the same kind.
+fn add_colored(out: &mut Vec<Batch>, shone: bool, corners: impl Iterator<Item = Vertex>) {
+    match out.last_mut() {
+        Some(Batch::Colored { lit, vertices }) if *lit == shone => vertices.extend(corners),
+        _ => out.push(Batch::Colored {
+            lit: shone,
+            vertices: corners.collect(),
+        }),
+    }
+}
+
+/// The same for triangles with a picture.
+fn add_textured(
+    out: &mut Vec<Batch>,
+    shone: bool,
+    (image, sampling): (&Arc<Texture>, Filter),
+    corners: impl Iterator<Item = TexVertex>,
+) {
+    if let Some(Batch::Textured {
+        texture,
+        filter,
+        lit,
+        vertices,
+    }) = out.last_mut()
+    {
+        if Arc::ptr_eq(texture, image) && *filter == sampling && *lit == shone {
+            vertices.extend(corners);
+            return;
+        }
+    }
+    out.push(Batch::Textured {
+        texture: Arc::clone(image),
+        filter: sampling,
+        lit: shone,
+        vertices: corners.collect(),
+    });
+}
+
 /// Like [`build_mesh`], but sprites are included: the items become batches in painting order,
 /// with neighbouring items of the same kind (and texture) merged. Sprites whose quad is
 /// degenerate are skipped, as the CPU rasteriser does, and so is what is wholly out of the image.
@@ -241,10 +563,37 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Option<Vec<Bat
         let Some(pts) = screen_polygon(list, item, width, height) else {
             continue;
         };
+        let shone = list.lighting.is_some() && !item.fixed;
+        if let Some(worn) = &item.coat {
+            let corners = painted_corners(list, item, worn, (width, height), color)?;
+            let seen: Vec<Vec2> = corners
+                .iter()
+                .map(|c| Vec2::new(c.position[0], c.position[1]))
+                .collect();
+            if !out_of_image(&seen, width, height) {
+                add_painted(&mut out, item, worn, shone, corners);
+            }
+            continue;
+        }
         if out_of_image(&pts, width, height) {
             continue;
         }
-        let shone = list.lighting.is_some() && !item.fixed;
+        if let Shape::Faces(faces) = &item.shape {
+            let Some((texture, filter)) = &faces.texture else {
+                let corners = plain_faces(list, item, faces, color, (width, height));
+                add_colored(&mut out, shone, corners);
+                continue;
+            };
+            let seen = seen_at(list, item, width, height);
+            let seen = seen_faces(faces, color, |p| seen(item.world.apply(p)));
+            let corners = seen.flatten().map(|(p, uv, color)| TexVertex {
+                position: [p.x, p.y],
+                uv: [uv.x, uv.y],
+                color,
+            });
+            add_textured(&mut out, shone, (texture, *filter), corners);
+            continue;
+        }
         if let Shape::Sprite {
             texture,
             filter,
@@ -274,24 +623,7 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Option<Vec<Bat
                 corner(p2, uv[2], uv[3]),
                 corner(p3, uv[0], uv[3]),
             ];
-            if let Some(Batch::Textured {
-                texture: t,
-                filter: f,
-                lit,
-                vertices,
-            }) = out.last_mut()
-            {
-                if Arc::ptr_eq(t, texture) && f == filter && *lit == shone {
-                    vertices.extend(quad);
-                    continue;
-                }
-            }
-            out.push(Batch::Textured {
-                texture: Arc::clone(texture),
-                filter: *filter,
-                lit: shone,
-                vertices: quad.to_vec(),
-            });
+            add_textured(&mut out, shone, (texture, *filter), quad.into_iter());
             continue;
         }
         let Some(tris) = triangulate(&pts) else {
@@ -311,13 +643,7 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Option<Vec<Bat
                 }
             }
         }
-        match out.last_mut() {
-            Some(Batch::Colored { lit, vertices }) if *lit == shone => vertices.extend(verts),
-            _ => out.push(Batch::Colored {
-                lit: shone,
-                vertices: verts,
-            }),
-        }
+        add_colored(&mut out, shone, verts.into_iter());
     }
     Some(out)
 }
@@ -393,11 +719,13 @@ mod tests {
             shape: Shape::Rect(v(2.0, 2.0)),
             color: Color::new(1.0, 0.0, 0.0, a),
             fixed: false,
+            coat: None,
         };
         let list = DrawList {
             items: vec![item(0.0, 1.0), item(5.0, 0.0), item(8.0, 0.5)],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let m = build_mesh(&list, 16, 16);
         assert_eq!(m.len(), 12);
@@ -416,6 +744,7 @@ mod tests {
             shape: Shape::Rect(v(2.0, 2.0)),
             color: Color::new(1.0, 0.0, 0.0, 1.0),
             fixed: false,
+            coat: None,
         };
         let sprite = |x: f32, t: &Arc<Texture>| DrawItem {
             world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(x, 0.0)),
@@ -428,6 +757,7 @@ mod tests {
             },
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             fixed: false,
+            coat: None,
         };
         let other = Arc::new(Texture::from_rgba8(1, 1, &[0, 0, 0, 255]).unwrap());
         let list = DrawList {
@@ -441,6 +771,7 @@ mod tests {
             ],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let b = build_batches(&list, 32, 32).unwrap();
         assert_eq!(b.len(), 4);
@@ -469,9 +800,11 @@ mod tests {
                 },
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
                 fixed: false,
+                coat: None,
             }],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         assert!(build_batches(&list, 8, 8).unwrap().is_empty());
     }
@@ -485,9 +818,11 @@ mod tests {
                 shape: Shape::Polygon(points),
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
                 fixed: false,
+                coat: None,
             }],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let bow = vec![v(0.0, 0.0), v(6.0, 6.0), v(6.0, 0.0), v(0.0, 6.0)];
         assert!(build_batches(&list(bow), 8, 8).is_none());

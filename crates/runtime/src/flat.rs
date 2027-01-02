@@ -9,9 +9,7 @@ use orbe_collision::{
 };
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
-use orbe_physics::{
-    gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Piece, Placed, Shape, World,
-};
+use orbe_physics::{gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Placed, World};
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -50,32 +48,15 @@ impl Region {
     }
 }
 
-/// Whether `h` is a tile layer that blocks bodies.
-fn solid(tree: &SceneTree, h: Handle<Node>) -> bool {
-    tree.node(h).is_some_and(|n| orbe_tiles::is_layer(n.kind()))
-        && matches!(tree.property(h, "solid"), Some(Variant::Bool(true)))
-}
-
-/// Where `h` is in the scene's space: the sum of `position` up the tree.
-fn origin(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
-    let mut at = Some(h);
-    let mut sum = Vec2::ZERO;
-    for _ in 0..1024 {
-        let Some(n) = at else { break };
-        if let Some(p) = vector(tree, n, "position").filter(|p| p.is_finite()) {
-            sum = sum + p;
-        }
-        at = tree.node(n).and_then(Node::parent);
-    }
-    sum
-}
-
 readers!(orbe_physics, Vec2, Vec2::new(0.0, -1.0));
 
 fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> BodyDef {
     let mut def = BodyDef::of(kind, pieces(tree, h), at.position);
     def.angle = at.angle;
     def.upright = flag(tree, h, "lock_rotation", false);
+    if number(tree, h, "center_of_mass_mode") == Some(1.0) {
+        def.middle = vector(tree, h, "center_of_mass");
+    }
     def
 }
 
@@ -134,7 +115,13 @@ impl Space for World {
     type Extra = Vec<Tiles>;
 
     const ENDING: &'static str = "2D";
-    const MADE_FROM: &'static [&'static str] = &["mass", "density", "lock_rotation"];
+    const MADE_FROM: &'static [&'static str] = &[
+        "mass",
+        "density",
+        "center_of_mass",
+        "center_of_mass_mode",
+        "lock_rotation",
+    ];
 
     fn spin(tree: &SceneTree, h: Handle<Node>, key: &str) -> f32 {
         number(tree, h, key)
@@ -170,24 +157,29 @@ impl Space for World {
             }
         };
         tiles.retain(|t| {
-            let alive = solid(tree, t.node);
+            let alive = orbe_tiles::is_solid(tree, t.node);
             if !alive {
                 clear(&t.bodies);
             }
             alive
         });
         for &h in nodes {
-            if !solid(tree, h) {
+            if !orbe_tiles::is_solid(tree, h) {
                 continue;
             }
             let size = orbe_tiles::tile_size(tree, h);
-            let origin = origin(tree, h);
+            let origin = orbe_tiles::origin(tree, h);
             let cells = orbe_tiles::cells(tree, h);
             let mut hasher = DefaultHasher::new();
             for v in [size.x, size.y, origin.x, origin.y] {
                 v.to_bits().hash(&mut hasher);
             }
-            cells.keys().for_each(|c| c.hash(&mut hasher));
+            digest(tree.property(h, orbe_tiles::rules::RULES), &mut hasher);
+            let ruled = tree.property(h, orbe_tiles::rules::RULES).is_some();
+            for (cell, tile) in &cells {
+                // Which tile it is only matters when tiles differ.
+                (cell, ruled.then_some(tile)).hash(&mut hasher);
+            }
             let traits = traits(tree, h);
             (traits.layer, traits.mask).hash(&mut hasher);
             let key = hasher.finish();
@@ -202,13 +194,8 @@ impl Space for World {
                 }
             }
             let mut bodies = Vec::new();
-            for block in orbe_tiles::blocks(&cells) {
-                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
-                let centre = Vec2::new(
-                    origin.x + block.x as f32 * size.x + half.x,
-                    origin.y + block.y as f32 * size.y + half.y,
-                );
-                let mut def = BodyDef::new(BodyKind::Static, Shape::Box { half }, centre);
+            for (piece, at) in orbe_tiles::rules::solids(tree, h) {
+                let mut def = BodyDef::of(BodyKind::Static, vec![piece], at);
                 def.traits.layer = traits.layer;
                 def.traits.mask = traits.mask;
                 match self.add_body(def) {
@@ -285,21 +272,12 @@ impl Space for World {
     }
 
     fn solid_region(tree: &SceneTree, h: Handle<Node>) -> Option<Region> {
-        if !solid(tree, h) {
+        if !orbe_tiles::is_solid(tree, h) {
             return None;
         }
-        let size = orbe_tiles::tile_size(tree, h);
-        let origin = origin(tree, h);
-        let shapes = orbe_tiles::blocks(&orbe_tiles::cells(tree, h))
-            .iter()
-            .map(|block| {
-                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
-                let centre = Vec2::new(
-                    origin.x + block.x as f32 * size.x + half.x,
-                    origin.y + block.y as f32 * size.y + half.y,
-                );
-                Placed::new(&Piece::from(Shape::Box { half }), centre, 0.0)
-            })
+        let shapes = orbe_tiles::rules::solids(tree, h)
+            .into_iter()
+            .map(|(piece, at)| Placed::new(&piece, at, 0.0))
             .collect();
         Region::around(shapes)
     }
@@ -327,6 +305,16 @@ impl Space for World {
         let world = world_transform(tree, h);
         let target = vector(tree, h, "target_position").unwrap_or(Vec2::new(0.0, 50.0));
         if !shape {
+            if orbe_collision::flag(tree, h, "hit_from_inside", false) {
+                if let Some(body) = self.around(world.origin, mask, skip) {
+                    return Some(Found {
+                        body,
+                        fraction: 0.0,
+                        point: world.origin,
+                        normal: Self::ZERO,
+                    });
+                }
+            }
             return Space::ray(self, world.origin, world.apply(target), mask, skip);
         }
         let at = Pose::of(world)?;

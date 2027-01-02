@@ -56,9 +56,11 @@ fn an_autoload_lives_on_across_scenes_with_what_it_holds() {
         vec![("keeper", keeper), ("two", two)],
         &[("State", "keeper")],
     );
+    let first = g.scene_number();
     for _ in 0..4 {
         g.update(0.1);
     }
+    assert_ne!(g.scene_number(), first);
     assert!(g.failures().is_empty(), "{:?}", g.failures());
     // Ready once, its count goes on, and the timer keeps the time it had.
     assert_eq!(g.log(), ["keeper", "one", "1", "two", "2", "beat"]);
@@ -101,4 +103,31 @@ fn a_class_of_an_autoload_serves_every_script() {
     g.update(0.02);
     assert!(g.failures().is_empty(), "{:?}", g.failures());
     assert_eq!(g.log(), ["10"]);
+}
+
+#[test]
+fn a_breakpoint_waits_for_its_condition_and_a_failure_is_told_too() {
+    let main = format!(
+        "node \"Main\" \"Node2D\"\nposition = vec2(1, 2)\n{}",
+        script(
+            "let n = 0\nfn _process(dt) {\n    n += 1\n    position.x += n\n\
+             \x20   if n == 5 { oops() }\n}"
+        )
+    );
+    let mut g = game(&main, vec![], &[]);
+    let lines = [(4, "n == 3".to_string())].into();
+    g.set_breakpoints([(".".to_string(), lines)].into());
+    let mut stops = Vec::new();
+    for turn in 1..=7 {
+        g.update(0.1);
+        stops.extend(g.take_stop().map(|(node, stop)| (turn, node, stop)));
+    }
+    let [(3, node, asked), (5, _, failed)] = &stops[..] else {
+        panic!("{stops:?}")
+    };
+    assert_eq!((node.as_str(), asked.line(), &asked.error), (".", 4, &None));
+    let place = asked.steps[0].evaluate(0, "position.x");
+    assert_eq!(place, Ok(Variant::Float(4.0)));
+    assert_eq!(failed.line(), 5);
+    assert!(failed.error.as_ref().unwrap().contains("oops"));
 }

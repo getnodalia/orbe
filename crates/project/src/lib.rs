@@ -7,10 +7,18 @@
 //! main_scene = "res://level.orb"
 //! deadzone = 0.3
 //!
+//! icon = "res://icon.png"
 //! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
+//! theme = "res://ui/night.theme"  # what every control looks like
+//!
+//! [screen]
+//! width = 1152
+//! height = 648
+//! grows = expand  # or fit, or free
 //!
 //! [buses]
-//! Music = 0.8
+//! Music = 0.8; echo 0.3 0.4 0.5; compressor -30 8 10 400 0 by Voices
+//! Voices = 1; into Game
 //!
 //! [autoload]
 //! Music = "res://music.orb"
@@ -21,11 +29,18 @@
 //! ```
 //!
 //! The folder holding the file is what `res://` means. `name`, `main_scene` and `deadzone` are
-//! optional; `[autoload]` lists scenes kept in the game whatever scene is
-//! showing, each under its name; `[input]` lists each action with the inputs that trigger it, written as
+//! optional; `[screen]` is the size the game is made for and what it does in a window of another
+//! size ([`Grows`]); `[autoload]` lists scenes kept in the game whatever scene is
+//! showing, each under its name; `[buses]` lists the sound buses as [`orbe_audio::Bus::to_text`]
+//! writes them; `[input]` lists each action with the inputs that trigger it, written as
 //! [`orbe_input::Input::to_text`] does. Blank lines and lines starting with `#` are ignored.
 //! Nothing here panics: a bad file is a [`ProjectError`] naming the line.
 
+mod screen;
+
+pub use screen::{Fitted, Grows, Screen, SCREEN_SIDES};
+
+use orbe_audio::Bus;
 use orbe_core::{ResPath, Scheme, Variant};
 use orbe_input::{Input, InputMap};
 use std::fmt;
@@ -61,23 +76,16 @@ pub const MAX_NAME_CHARS: usize = 128;
 pub const MAX_ACTION_LEN: usize = 128;
 /// Most sound buses a project names.
 pub const MAX_BUSES: usize = 32;
-/// The loudest a bus starts, four times as loud as its sounds.
-pub const MAX_BUS_VOLUME: f32 = 4.0;
 
-fn add_bus(buses: &mut Vec<(String, f32)>, name: &str, volume: f32) -> Result<(), String> {
-    if name.is_empty() || name.contains(['=', '[', '\n', '\r']) || name.starts_with('#') {
-        return Err(format!("`{name}` is not a bus name"));
-    }
-    if !(0.0..=MAX_BUS_VOLUME).contains(&volume) {
-        return Err(format!("{name}: a volume is from 0 to {MAX_BUS_VOLUME}"));
-    }
-    if buses.iter().any(|(n, _)| n == name) {
-        return Err(format!("the bus `{name}` is there twice"));
+fn add_bus(buses: &mut Vec<Bus>, bus: Bus) -> Result<(), String> {
+    bus.check()?;
+    if buses.iter().any(|b| b.name == bus.name) {
+        return Err(format!("the bus `{}` is there twice", bus.name));
     }
     if buses.len() >= MAX_BUSES {
         return Err(format!("there are {MAX_BUSES} buses at most"));
     }
-    buses.push((name.to_string(), volume));
+    buses.push(bus);
     Ok(())
 }
 
@@ -125,8 +133,14 @@ pub struct Project {
     pub autoload: Vec<(String, String)>,
     /// The CSV file with the game's words in several languages, as a `res://` path.
     pub translations: Option<String>,
-    /// The volume each sound bus starts at (`[buses]`), from 0 to [`MAX_BUS_VOLUME`].
-    pub buses: Vec<(String, f32)>,
+    /// The theme file every control takes when nothing nearer says otherwise, a `res://` path.
+    pub theme: Option<String>,
+    /// The picture the game is known by, a `res://` path.
+    pub icon: Option<String>,
+    /// The sound buses as a game starts with them (`[buses]`).
+    pub buses: Vec<Bus>,
+    /// The screen the game is made for (`[screen]`).
+    pub screen: Screen,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -170,7 +184,10 @@ impl Default for Project {
             input: default_input(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
+            icon: None,
             buses: Vec::new(),
+            screen: Screen::default(),
         }
     }
 }
@@ -190,9 +207,21 @@ impl Project {
                 Variant::from(scene.as_str()).to_text()
             ));
         }
+        if let Some(file) = &self.icon {
+            out.push_str(&format!(
+                "icon = {}\n",
+                Variant::from(file.as_str()).to_text()
+            ));
+        }
         if let Some(file) = &self.translations {
             out.push_str(&format!(
                 "translations = {}\n",
+                Variant::from(file.as_str()).to_text()
+            ));
+        }
+        if let Some(file) = &self.theme {
+            out.push_str(&format!(
+                "theme = {}\n",
                 Variant::from(file.as_str()).to_text()
             ));
         }
@@ -208,10 +237,11 @@ impl Project {
         }
         if !self.buses.is_empty() {
             out.push_str("\n[buses]\n");
-            for (name, volume) in &self.buses {
-                out.push_str(&format!("{name} = {volume}\n"));
+            for bus in &self.buses {
+                out.push_str(&format!("{} = {}\n", bus.name, bus.to_text()));
             }
         }
+        out.push_str(&self.screen.to_text());
         out.push_str("\n[input]\n");
         for action in self.input.actions() {
             let inputs: Vec<String> = self
@@ -252,7 +282,10 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
+            icon: None,
             buses: Vec::new(),
+            screen: Screen::unsaid(),
         };
         for (global, path) in autoload {
             add_autoload(&mut project.autoload, global.trim(), path.trim())
@@ -285,14 +318,43 @@ impl Project {
         Ok(())
     }
 
-    /// Sets the volume each sound bus starts at. A name is not blank, has no `=`, `[` or line
-    /// break and is given once; a volume is from 0 to [`MAX_BUS_VOLUME`].
-    pub fn set_buses(&mut self, buses: &[(String, f32)]) -> Result<(), ProjectError> {
+    /// Names the theme every control takes when nothing nearer says otherwise, or none when `file`
+    /// is blank.
+    pub fn set_theme(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_theme(file).map_err(|m| err(0, m))?;
+        }
+        self.theme = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Names the picture the game is known by, or none when `file` is blank.
+    pub fn set_icon(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_icon(file).map_err(|m| err(0, m))?;
+        }
+        self.icon = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Sets the sound buses. Each name is given once and [`Bus::check`] finds nothing wrong.
+    pub fn set_buses(&mut self, buses: &[Bus]) -> Result<(), ProjectError> {
         let mut kept = Vec::new();
-        for (name, volume) in buses {
-            add_bus(&mut kept, name.trim(), *volume).map_err(|m| err(0, m))?;
+        for bus in buses {
+            let mut bus = bus.clone();
+            bus.name = bus.name.trim().to_string();
+            add_bus(&mut kept, bus).map_err(|m| err(0, m))?;
         }
         self.buses = kept;
+        Ok(())
+    }
+
+    /// Sets the screen the game is made for.
+    pub fn set_screen(&mut self, screen: Screen) -> Result<(), ProjectError> {
+        screen.check().map_err(|m| err(0, m))?;
+        self.screen = screen;
         Ok(())
     }
 
@@ -330,16 +392,21 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
+            icon: None,
             buses: Vec::new(),
+            screen: Screen::unsaid(),
         };
         let mut in_input = false;
         let mut in_autoload = false;
         let mut in_buses = false;
+        let mut in_screen = false;
         for (ln, line) in lines {
-            if matches!(line, "[input]" | "[autoload]" | "[buses]") {
+            if matches!(line, "[input]" | "[autoload]" | "[buses]" | "[screen]") {
                 in_input = line == "[input]";
                 in_autoload = line == "[autoload]";
                 in_buses = line == "[buses]";
+                in_screen = line == "[screen]";
                 continue;
             }
             if line.starts_with('[') {
@@ -355,10 +422,12 @@ impl Project {
                 continue;
             }
             if in_buses {
-                let volume: f32 = value
-                    .parse()
-                    .map_err(|_| err(ln, "a volume must be a number"))?;
-                add_bus(&mut project.buses, key, volume).map_err(|m| err(ln, m))?;
+                let bus = Bus::parse(key, value).map_err(|m| err(ln, m))?;
+                add_bus(&mut project.buses, bus).map_err(|m| err(ln, m))?;
+                continue;
+            }
+            if in_screen {
+                project.screen.read(key, value).map_err(|m| err(ln, m))?;
                 continue;
             }
             if in_input {
@@ -391,6 +460,16 @@ impl Project {
                     let file = string(value, ln)?;
                     check_translations(&file).map_err(|m| err(ln, m))?;
                     project.translations = Some(file);
+                }
+                "theme" => {
+                    let file = string(value, ln)?;
+                    check_theme(&file).map_err(|m| err(ln, m))?;
+                    project.theme = Some(file);
+                }
+                "icon" => {
+                    let file = string(value, ln)?;
+                    check_icon(&file).map_err(|m| err(ln, m))?;
+                    project.icon = Some(file);
                 }
                 "deadzone" => {
                     let v: f32 = value
@@ -497,6 +576,34 @@ fn check_translations(value: &str) -> Result<(), &'static str> {
     }
 }
 
+fn check_theme(file: &str) -> Result<(), &'static str> {
+    match ResPath::parse(file) {
+        Ok(path)
+            if path.scheme() == Scheme::Res && path.extension().as_deref() == Some("theme") =>
+        {
+            Ok(())
+        }
+        _ => Err("theme must be a `res://` path to a .theme file"),
+    }
+}
+
+/// What an icon's file can end in.
+pub const ICON_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "svg"];
+
+fn check_icon(file: &str) -> Result<(), &'static str> {
+    let ends = |path: &ResPath| {
+        path.extension().is_some_and(|e| {
+            ICON_EXTENSIONS
+                .iter()
+                .any(|known| e.eq_ignore_ascii_case(known))
+        })
+    };
+    match ResPath::parse(file) {
+        Ok(path) if path.scheme() == Scheme::Res && ends(&path) => Ok(()),
+        _ => Err("icon must be a `res://` path to a PNG, JPEG, WebP or SVG picture"),
+    }
+}
+
 fn check_deadzone(v: f32) -> Result<(), &'static str> {
     if (0.0..1.0).contains(&v) {
         Ok(())
@@ -524,21 +631,41 @@ mod tests {
         assert!(check_translations("res://a.csv, res://es.po").is_err());
         assert!(check_translations("es.po").is_err());
         assert!(check_translations(" , ").is_err());
+        assert!(check_theme("res://ui/a.theme").is_ok());
+        assert!(check_theme("ui/a.theme").is_err());
+        assert!(check_theme("res://a.png").is_err());
     }
 
     #[test]
     fn the_buses_come_back_and_a_bad_one_is_refused() {
         let mut p = Project::default();
-        p.set_buses(&[("Music".into(), 0.5), ("Effects".into(), 1.0)])
-            .unwrap();
+        let bus = |name: &str, text| Bus {
+            name: name.into(),
+            ..Bus::parse("a", text).unwrap()
+        };
+        let music = bus("Music", "0.5; into The game; echo 0.25 0.5 1; off reverb");
+        p.set_buses(&[music, bus("The game", "1")]).unwrap();
         assert_eq!(Project::from_text(&p.to_text()), Ok(p.clone()));
-        for bad in [("", 1.0), ("a=b", 1.0), ("Loud", 9.0), ("Odd", f32::NAN)] {
-            assert!(p.set_buses(&[(bad.0.into(), bad.1)]).is_err(), "{bad:?}");
+        for bad in ["", "a=b", "a;b", "a\nb"] {
+            assert!(p.set_buses(&[bus(bad, "1")]).is_err(), "{bad:?}");
         }
-        assert!(p
-            .set_buses(&[("A".into(), 1.0), (" A ".into(), 1.0)])
-            .is_err());
+        assert!(p.set_buses(&[bus("A", "1"), bus(" A ", "1")]).is_err());
+        assert!(Project::from_text("orbe_project 1\n[buses]\nA = 1; hum\n").is_err());
         assert_eq!(p.buses.len(), 2);
+    }
+
+    #[test]
+    fn an_icon_is_a_picture_of_the_project() {
+        let mut p = Project::default();
+        for bad in ["icon.png", "res://icon.ico", "user://a.png", "res://"] {
+            assert!(p.set_icon(bad).is_err(), "{bad}");
+            let text = format!("orbe_project 1\nicon = \"{bad}\"\n");
+            assert!(Project::from_text(&text).is_err(), "{bad}");
+        }
+        p.set_icon(" res://a/Icon.PNG ").unwrap();
+        assert_eq!(p.icon.as_deref(), Some("res://a/Icon.PNG"));
+        p.set_icon("").unwrap();
+        assert_eq!(p.icon, None);
     }
 
     #[test]
@@ -547,6 +674,8 @@ mod tests {
             name: "Mi \"juego\" ñ".into(),
             main_scene: Some("res://levels/one.orbe".into()),
             translations: Some("res://words.csv".to_string()),
+            theme: Some("res://ui/night.theme".to_string()),
+            icon: Some("res://art/icon.png".to_string()),
             ..Project::default()
         };
         p.input.set_deadzone(0.35);

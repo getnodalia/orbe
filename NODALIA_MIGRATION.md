@@ -9,6 +9,8 @@ What is done and what is left to make Orbe a Nodalia app like the others.
 - Identity: name, binary `orbe`, app id `dev.danielmiguelt.Orbe`, desktop entry, website
   <https://getnodalia.com/orbe>, John von Neumann as the icon.
 - Its own engine and editor in Rust (ADR 0001); the C++ tree was removed.
+- Creator Home on a plain launch, recent scenes, separate preference pages and integrated
+  desktop controls. Native desktop validation is pending.
 - NDL interface: islands, hamburger menu, shared About, NDL window controls on Linux only, light
   and dark, the menus over D-Bus on Linux.
 - Packages for Linux, macOS and Windows built by CI; Nodalia Launcher and the website carry Orbe.

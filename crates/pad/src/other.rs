@@ -153,6 +153,15 @@ impl Board {
         }
     }
 
+    /// The numbers the system gives the pad in this place, or every pad that has said something.
+    pub(crate) fn of_pad(&self, pad: Option<u8>) -> Vec<usize> {
+        self.pads
+            .iter()
+            .filter(|(_, held)| pad.is_none_or(|p| p == held.slot))
+            .map(|(id, _)| *id)
+            .collect()
+    }
+
     /// The pad `id` is gone: everything it held is let go.
     pub(crate) fn remove(&mut self, id: usize, out: &mut Vec<Event>) {
         let Some(held) = self.pads.remove(&id) else {
@@ -220,6 +229,12 @@ mod tests {
         let mut board = Board::default();
         said(&mut board, 3, Report::Key(Key::South, true));
         said(&mut board, 3, Report::Move(Move::RightTrigger, 0.5));
+        said(&mut board, 1, Report::Key(Key::South, true));
+        assert_eq!(board.of_pad(Some(1)), [3]);
+        assert_eq!(board.of_pad(Some(2)), [1]);
+        assert_eq!(board.of_pad(None), [1, 3]);
+        assert!(board.of_pad(Some(3)).is_empty());
+        board.remove(1, &mut Vec::new());
         let mut out = Vec::new();
         board.remove(3, &mut out);
         assert_eq!(out.first(), Some(&button(32, false)));

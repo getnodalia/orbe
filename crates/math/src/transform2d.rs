@@ -37,6 +37,25 @@ impl Transform2D {
         }
     }
 
+    /// The same, leaning by `skew` radians: how much further than the X axis the Y axis turns.
+    pub fn from_rotation_scale_skew_origin(
+        rotation: f32,
+        scale: Vec2,
+        skew: f32,
+        origin: Vec2,
+    ) -> Self {
+        let (s, c) = (rotation + skew).sin_cos();
+        Transform2D {
+            y: Vec2::new(-s * scale.y, c * scale.y),
+            ..Self::from_rotation_scale_origin(rotation, scale, origin)
+        }
+    }
+
+    /// How far its X axis is turned, in radians.
+    pub fn angle(self) -> f32 {
+        self.x.y.atan2(self.x.x)
+    }
+
     /// Transforms a point (applies translation).
     pub fn apply(self, p: Vec2) -> Vec2 {
         self.x * p.x + self.y * p.y + self.origin
@@ -93,6 +112,22 @@ mod tests {
         let p = Vec2::new(1.5, 2.5);
         let q = inv.apply(t.apply(p));
         assert!(approx_eq(q.x, p.x) && approx_eq(q.y, p.y));
+    }
+
+    #[test]
+    fn a_skew_leans_the_second_axis_only() {
+        let t = Transform2D::from_rotation_scale_skew_origin(
+            0.3,
+            Vec2::new(2.0, 3.0),
+            0.5,
+            Vec2::new(1.0, 1.0),
+        );
+        let straight =
+            Transform2D::from_rotation_scale_origin(0.3, Vec2::new(2.0, 3.0), Vec2::new(1.0, 1.0));
+        assert_eq!((t.x, t.origin), (straight.x, straight.origin));
+        assert!(approx_eq(t.y.x, -0.8_f32.sin() * 3.0));
+        assert!(approx_eq(t.y.y, 0.8_f32.cos() * 3.0));
+        assert!(approx_eq(t.angle(), 0.3));
     }
 
     #[test]

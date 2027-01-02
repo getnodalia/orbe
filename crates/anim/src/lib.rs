@@ -12,9 +12,9 @@ mod edit;
 mod events;
 mod pose;
 
-pub use edit::{Clip, Happening, Lane, MIN_LENGTH};
+pub use edit::{Bend, Clip, Happening, Lane, MIN_LENGTH};
 pub use events::{Event, What};
-pub use pose::{shares, Pose};
+pub use pose::{numbers, shares, with_number, Pose};
 
 use orbe_core::{Handle, Variant};
 use orbe_scene::{valid_property, Node, SceneTree};
@@ -69,7 +69,8 @@ pub enum Interpolation {
     Jump,
     /// Blend linearly where the values allow it, otherwise hold.
     Linear,
-    /// Go through the keys in a smooth curve where the values allow it, otherwise hold.
+    /// Go through the keys in a smooth curve, or as steep as each key says, where the values allow
+    /// it, otherwise hold.
     Cubic,
 }
 
@@ -82,6 +83,15 @@ pub struct Key {
     pub value: Variant,
 }
 
+/// A side of a key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    /// The one the curve comes in by.
+    Into,
+    /// The one it goes out by.
+    Out,
+}
+
 /// The keys of one property of one node.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Track {
@@ -91,6 +101,8 @@ pub struct Track {
     keys: Vec<Key>,
     /// How the way that starts at each key is eased; a key without one goes evenly.
     eases: Vec<f32>,
+    /// How steep a curve comes into and goes out of each key, where that was set by hand.
+    slopes: Vec<[Option<Variant>; 2]>,
 }
 
 /// How far along something is after `part` of its time: above 1 it starts slowly, between 0 and 1
@@ -139,6 +151,7 @@ impl Track {
             interpolation,
             keys,
             eases: Vec::new(),
+            slopes: Vec::new(),
         })
     }
 
@@ -150,6 +163,16 @@ impl Track {
             .into_iter()
             .map(|e| if e.is_finite() { e } else { 1.0 })
             .collect();
+        self
+    }
+
+    /// The same track with how much its value changes in a second as the curve comes into and goes
+    /// out of each key, in the order of the keys. What is left out follows the keys around it, and
+    /// so does what is not made of finite numbers. Only a [`Interpolation::Cubic`] track uses them.
+    #[must_use]
+    pub fn with_slopes(mut self, slopes: Vec<[Option<Variant>; 2]>) -> Track {
+        let fit = |s: Option<Variant>| s.filter(|v| pose::numbers(v).is_some());
+        self.slopes = slopes.into_iter().map(|s| s.map(fit)).collect();
         self
     }
 
@@ -205,31 +228,86 @@ impl Track {
         Some(a.value.clone())
     }
 
-    /// The point `part` of the way from the key before `after` to that key, on the Catmull-Rom curve
-    /// through the four keys around it, spaced as their times are: straight lines through each pair
-    /// of keys, and mixes of those, by the pyramid of Barry and Goldman.
-    /// At the ends, where there is no key to come from or to go to, it starts and stops gently.
+    /// The point `part` of the way from the key before `after` to that key, on the curve that
+    /// leaves the one and reaches the other as steep as [`Track::slope`] says.
     fn curve(&self, after: usize, part: f64) -> Option<Variant> {
         let from = after.checked_sub(1)?;
         let (a, b) = (self.keys.get(from)?, self.keys.get(after)?);
-        let before = from.checked_sub(1).and_then(|i| self.keys.get(i));
-        let before = before.unwrap_or(a);
-        let next = self.keys.get(after + 1).unwrap_or(b);
-        let gap = |from: &Key, to: &Key| f64::from(to.time) - f64::from(from.time);
-        let (early, span, late) = (gap(before, a), gap(a, b), gap(b, next));
-        let t = part * span;
-        // How far along each line is. Without a neighbour there is no line, only its key.
-        let first = if early > 0.0 { t / early } else { 0.0 };
-        let last = if late > 0.0 { (t - span) / late } else { 0.0 };
-        let low = (1.0 - part) * (1.0 - (t + early) / (span + early));
-        let high = part * t / (span + late);
-        let middle = 1.0 - low - high;
-        pose::sum(&[
-            (&before.value, -first * low),
-            (&a.value, (1.0 + first) * low + (1.0 - part) * middle),
-            (&b.value, part * middle + (1.0 - last) * high),
-            (&next.value, last * high),
-        ])
+        let span = f64::from(b.time) - f64::from(a.time);
+        let left = 1.0 - part;
+        let near = left * left * (1.0 + 2.0 * part);
+        let mut all = vec![(&a.value, near), (&b.value, 1.0 - near)];
+        // A slope counts as a sum of values, so that whole numbers stay whole.
+        let ways = [
+            (from, Side::Out, left * left * part * span),
+            (after, Side::Into, -part * part * left * span),
+        ];
+        for (i, side, share) in ways {
+            match self.own_slope(i, side) {
+                Some(steep) => all.push((steep, share)),
+                None => all.extend(self.along(i).into_iter().map(|(v, s)| (v, s * share))),
+            }
+        }
+        let whole = matches!((&a.value, &b.value), (Variant::Int(_), Variant::Int(_)));
+        match pose::sum(&all)? {
+            Variant::Float(f) if whole => Some(Variant::Int(f.round() as i64)),
+            other => Some(other),
+        }
+    }
+
+    fn own_slope(&self, i: usize, side: Side) -> Option<&Variant> {
+        let [into, out] = self.slopes.get(i)?;
+        match side {
+            Side::Into => into.as_ref(),
+            Side::Out => out.as_ref(),
+        }
+    }
+
+    /// How steep a smooth curve is at key `i`, as shares of the values of the keys around it: that
+    /// of the parabola through the three (a Catmull-Rom curve). Level at either end.
+    fn along(&self, i: usize) -> Vec<(&Variant, f64)> {
+        let three = || {
+            let (a, b) = (self.keys.get(i.checked_sub(1)?)?, self.keys.get(i)?);
+            let c = self.keys.get(i + 1)?;
+            let early = f64::from(b.time) - f64::from(a.time);
+            let late = f64::from(c.time) - f64::from(b.time);
+            let both = 1.0 / (early + late);
+            Some(vec![
+                (&a.value, both - 1.0 / early),
+                (&b.value, 1.0 / early - 1.0 / late),
+                (&c.value, 1.0 / late - both),
+            ])
+        };
+        three().unwrap_or_default()
+    }
+
+    /// How much the value changes in a second on one side of key `i`: as was set by hand, or as
+    /// the smooth curve or the straight line goes. `None` where nothing is on that side or the
+    /// value does not change little by little.
+    pub fn slope(&self, i: usize, side: Side) -> Option<Variant> {
+        let (from, to) = match side {
+            Side::Into => (i.checked_sub(1)?, i),
+            Side::Out => (i, i + 1),
+        };
+        let (a, b) = (self.keys.get(from)?, self.keys.get(to)?);
+        let float = Variant::Float(0.0);
+        let none = match &a.value {
+            Variant::Int(_) => &float,
+            other => other,
+        };
+        let mut all = vec![(none, 0.0)];
+        match self.interpolation {
+            Interpolation::Cubic => match self.own_slope(i, side) {
+                Some(steep) => return Some(steep.clone()),
+                None => all.extend(self.along(i)),
+            },
+            Interpolation::Linear => {
+                let over = 1.0 / (f64::from(b.time) - f64::from(a.time));
+                all.extend([(&a.value, -over), (&b.value, over)]);
+            }
+            _ => return None,
+        }
+        pose::sum(&all)
     }
 }
 
@@ -650,5 +728,37 @@ mod tests {
         assert!(!looped.advance(f32::NAN) && !looped.advance(-1.0));
         looped.stop();
         assert!(!looped.playing());
+    }
+
+    #[test]
+    fn a_curve_goes_as_steep_as_its_keys_say() {
+        let keys = [(0.0, 0.0), (2.0, 4.0), (3.0, 1.0)]
+            .map(|(time, value)| Key {
+                time,
+                value: Variant::Float(value),
+            })
+            .to_vec();
+        let plain = Track::new(".", "x", Interpolation::Cubic, keys).unwrap();
+        let steep = |v: f64| Some(Variant::Float(v));
+        // What is left out goes as it would by itself, and so does what is no number.
+        let same = plain.clone().with_slopes(vec![
+            [None, None],
+            [steep(f64::NAN), Some(Variant::Str("x".into()))],
+        ]);
+        for i in 0..=30 {
+            let t = i as f32 / 10.0;
+            assert_eq!(plain.sample(t), same.sample(t));
+        }
+        assert_eq!(plain.slope(0, Side::Out), steep(0.0));
+        assert_eq!(plain.slope(0, Side::Into), None);
+        assert_eq!(plain.slope(1, Side::Into), plain.slope(1, Side::Out));
+        let set = plain.with_slopes(vec![[None, steep(6.0)], [steep(-2.0), None]]);
+        // By hand: the Hermite cubic of 0 to 4 over two seconds.
+        assert_eq!(set.sample(1.0), steep(2.0 + 2.0 * (6.0 + 2.0) / 8.0));
+        let Some(Variant::Float(just)) = set.sample(0.001) else {
+            panic!("no number")
+        };
+        assert!((just - 0.006).abs() < 1e-4, "{just}");
+        assert_eq!(set.sample(2.0), steep(4.0));
     }
 }

@@ -6,7 +6,8 @@
 //! standard input of a small system player (`paplay`, which PipeWire's pulse layer also
 //! provides, or `aplay`); on Windows and macOS it feeds the default output device. The game
 //! never waits for the disk, the decoder or the sound card, and an output that blocks only
-//! blocks that thread. A sound is a file on disk or bytes the caller already holds (an exported
+//! blocks that thread. In a web page there are no threads: [`Speaker::pump`] mixes a little ahead
+//! on every frame and hands it to the page's audio context. A sound is a file on disk or bytes the caller already holds (an exported
 //! game keeps its sounds in its pack).
 #![deny(
     clippy::unwrap_used,
@@ -20,17 +21,26 @@
 #[cfg(any(windows, target_os = "macos"))]
 mod device;
 mod feed;
+#[cfg(target_arch = "wasm32")]
+mod page;
 
-pub use orbe_audio::Effect;
-use orbe_audio::{Mixer, Sound};
+pub use orbe_audio::{
+    from_db, meter, to_db, Bus, Effect, Heard, Param, Unit, MASTER, MAX_EFFECTS, MAX_VOLUME,
+};
+use orbe_audio::{Mixer, Sound, VoiceId};
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::io::Write;
 use std::path::PathBuf;
+#[cfg(not(target_arch = "wasm32"))]
 use std::process::{Child, Command as Process, Stdio};
-use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
-use std::sync::Arc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::mpsc::TryRecvError;
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
 
 /// The rate the mixer and the player work at.
+#[cfg(not(target_arch = "wasm32"))]
 const RATE: u32 = 48_000;
 /// Frames mixed and written at a time (about 21 ms).
 const BLOCK: usize = 1024;
@@ -59,14 +69,14 @@ impl Source {
 }
 
 /// How a sound is to be played.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct How {
-    /// Loudness, `1` as recorded.
-    pub volume: f32,
-    /// From `-1` (left) to `1` (right).
-    pub pan: f32,
-    /// How fast, `1` as recorded.
-    pub pitch: f32,
+    /// What [`Speaker::change`], [`Speaker::stop`] and [`Speaker::ended`] know the sound by.
+    pub voice: u64,
+    /// How it is heard as it starts.
+    pub heard: Heard,
+    /// Seconds it takes to be heard in full.
+    pub fade_in: f32,
     /// Whether it repeats.
     pub looping: bool,
     /// The bus it plays on; empty for the master one.
@@ -75,32 +85,48 @@ pub struct How {
     pub tag: String,
 }
 
-impl Default for How {
-    fn default() -> How {
-        How {
-            volume: 1.0,
-            pan: 0.0,
-            pitch: 1.0,
-            looping: false,
-            bus: String::new(),
-            tag: String::new(),
-        }
+/// How loud the left and the right of each bus are.
+pub type Levels = Vec<(String, [f32; 2])>;
+
+/// What a desk tells the speaker.
+#[derive(Clone)]
+struct Back {
+    ended: Sender<u64>,
+    levels: Arc<Mutex<Levels>>,
+}
+
+impl Back {
+    /// A way back with what the speaker reads from it.
+    fn new() -> (Back, Receiver<u64>, Arc<Mutex<Levels>>) {
+        let (over, ended) = channel();
+        let levels = Arc::default();
+        let back = Back {
+            ended: over,
+            levels: Arc::clone(&levels),
+        };
+        (back, ended, levels)
     }
 }
 
 enum Command {
     Play { source: Source, how: How },
-    Bus(String, f32),
-    BusEffect(String, Effect, f32),
+    Bus(Bus),
+    Listen(Vec<String>, Vec<String>),
     Hold(Vec<String>),
+    Change(u64, Heard),
+    Stop(u64, f32),
 }
 
 /// The sound output of a running game.
 pub struct Speaker {
     commands: Sender<Command>,
     problems: Receiver<String>,
+    ended: Receiver<u64>,
+    levels: Arc<Mutex<Levels>>,
     /// What was last asked to be held, so that asking again says nothing.
-    held: std::sync::Mutex<Vec<String>>,
+    held: Mutex<Vec<String>>,
+    #[cfg(target_arch = "wasm32")]
+    page: std::cell::RefCell<page::Page>,
 }
 
 fn load(source: &Source) -> Result<Sound, String> {
@@ -123,7 +149,7 @@ fn load(source: &Source) -> Result<Sound, String> {
 }
 
 /// The programs that can play raw float stereo from their standard input, with their arguments.
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_arch = "wasm32")))]
 fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
         (
@@ -145,17 +171,20 @@ fn players() -> Vec<(&'static str, Vec<&'static str>)> {
 }
 
 /// Where the mixed blocks of stereo frames go.
+#[cfg(not(target_arch = "wasm32"))]
 trait Sink {
     /// Writes a block, waiting while the output is full; `false` once it takes no more.
     fn write(&mut self, block: &[f32]) -> bool;
 }
 
 /// A player program's standard input, stopped with the sink.
+#[cfg(not(target_arch = "wasm32"))]
 struct Pipe {
     child: Child,
     bytes: Vec<u8>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Sink for Pipe {
     fn write(&mut self, block: &[f32]) -> bool {
         self.bytes.clear();
@@ -169,6 +198,7 @@ impl Sink for Pipe {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for Pipe {
     fn drop(&mut self) {
         drop(self.child.stdin.take());
@@ -177,68 +207,146 @@ impl Drop for Pipe {
     }
 }
 
-fn run(
-    commands: Receiver<Command>,
-    problems: Sender<String>,
-    mut mixer: Mixer,
-    out: &mut dyn Sink,
-) {
-    let mut cache: HashMap<String, Arc<Sound>> = HashMap::new();
-    let mut block = vec![0.0f32; BLOCK * 2];
-    let mut play = |mixer: &mut Mixer, command: Command| {
+/// The mixer and the sounds it has already read.
+struct Desk {
+    mixer: Mixer,
+    cache: HashMap<String, Arc<Sound>>,
+    /// The sounds that play, as the game and as the mixer know them.
+    playing: Vec<(u64, VoiceId)>,
+    back: Back,
+}
+
+impl Desk {
+    fn new(rate: u32, back: Back) -> Option<Desk> {
+        Some(Desk {
+            mixer: Mixer::new(rate)?,
+            cache: HashMap::new(),
+            playing: Vec::new(),
+            back,
+        })
+    }
+
+    /// The next stretch of sound, saying which sounds came to their end in it.
+    fn mix(&mut self, block: &mut [f32]) {
+        self.mixer.mix(block);
+        self.settle();
+        let quiet = self.mixer.is_idle();
+        let mut levels = self.back.levels.lock().unwrap_or_else(|e| e.into_inner());
+        levels.clear();
+        // Nothing more is mixed until something plays, so what is told last has to be silence.
+        levels.extend(self.mixer.levels().map(|(name, level)| {
+            let level = if quiet { [0.0; 2] } else { level };
+            (name.to_string(), level)
+        }));
+    }
+
+    /// Lets go of the sounds that no longer play and says so.
+    fn settle(&mut self) {
+        let (mixer, ended) = (&self.mixer, &self.back.ended);
+        self.playing.retain(|(voice, id)| {
+            let on = mixer.is_playing(*id);
+            if !on {
+                let _ = ended.send(*voice);
+            }
+            on
+        });
+    }
+
+    /// How the mixer knows a sound that plays.
+    fn known(&self, voice: u64) -> Option<VoiceId> {
+        let found = self.playing.iter().find(|(v, _)| *v == voice)?;
+        Some(found.1)
+    }
+
+    /// Does what the game asked for; a sound that cannot be read is the error, as `name: why`.
+    fn obey(&mut self, command: Command) -> Result<(), String> {
         let (source, how) = match command {
             Command::Play { source, how } => (source, how),
-            Command::Bus(name, volume) => {
-                mixer.set_bus(&name, volume);
-                return;
+            Command::Change(voice, heard) => {
+                if let Some(id) = self.known(voice) {
+                    self.mixer.change(id, heard);
+                }
+                return Ok(());
             }
-            Command::BusEffect(name, effect, value) => {
-                mixer.set_effect(&name, effect, value);
-                return;
+            Command::Stop(voice, fade) => {
+                if let Some(id) = self.known(voice) {
+                    self.mixer.fade_out(id, fade);
+                    self.settle();
+                }
+                return Ok(());
+            }
+            Command::Bus(bus) => {
+                self.mixer.set_bus(&bus);
+                return Ok(());
+            }
+            Command::Listen(only, muted) => {
+                self.mixer.listen(&only, &muted);
+                return Ok(());
             }
             Command::Hold(tags) => {
-                mixer.hold(&tags);
-                return;
+                self.mixer.hold(&tags);
+                return Ok(());
             }
         };
+        let voice = how.voice;
+        let played = self.play(&source, &how);
+        if !matches!(played, Ok(true)) {
+            let _ = self.back.ended.send(voice);
+        }
+        played.map(|_| ())
+    }
+
+    /// Starts a sound. Whether it plays: too many at once and it does not.
+    fn play(&mut self, source: &Source, how: &How) -> Result<bool, String> {
         let name = source.name();
-        let sound = match cache.get(&name) {
+        let sound = match self.cache.get(&name) {
             Some(sound) => Arc::clone(sound),
-            None => match load(&source) {
-                Ok(sound) => {
-                    let sound = Arc::new(sound);
-                    if cache.len() < MAX_CACHED {
-                        cache.insert(name, Arc::clone(&sound));
-                    }
-                    sound
+            None => {
+                let sound = Arc::new(load(source).map_err(|e| format!("{name}: {e}"))?);
+                if self.cache.len() < MAX_CACHED {
+                    self.cache.insert(name, Arc::clone(&sound));
                 }
-                Err(e) => {
-                    let _ = problems.send(format!("{name}: {e}"));
-                    return;
-                }
-            },
+                sound
+            }
         };
-        if let Some(voice) = mixer.play(sound, how.volume, how.pan, how.pitch, how.looping) {
-            mixer.route(voice, &how.bus);
-            mixer.tag(voice, &how.tag);
+        let mixer = &mut self.mixer;
+        let Some(id) = mixer.play(sound, how.heard, how.looping) else {
+            return Ok(false);
+        };
+        mixer.route(id, &how.bus);
+        mixer.tag(id, &how.tag);
+        if how.fade_in > 0.0 {
+            mixer.fade_in(id, how.fade_in);
+        }
+        self.playing.push((how.voice, id));
+        Ok(true)
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn run(commands: Receiver<Command>, problems: Sender<String>, mut desk: Desk, out: &mut dyn Sink) {
+    let mut block = vec![0.0f32; BLOCK * 2];
+    let obey = |desk: &mut Desk, command: Command| {
+        if let Err(problem) = desk.obey(command) {
+            let _ = problems.send(problem);
         }
     };
     'run: loop {
-        if mixer.is_idle() {
+        if desk.mixer.is_idle() {
             // Nothing to hear: wait for the next request instead of writing silence.
             match commands.recv() {
-                Ok(command) => play(&mut mixer, command),
+                Ok(command) => obey(&mut desk, command),
                 Err(_) => break,
             }
         }
         loop {
             match commands.try_recv() {
-                Ok(command) => play(&mut mixer, command),
+                Ok(command) => obey(&mut desk, command),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => break 'run,
             }
         }
-        mixer.mix(&mut block);
+        desk.mix(&mut block);
         if !out.write(&block) {
             break;
         }
@@ -256,7 +364,7 @@ impl Speaker {
         device::open()
     }
 
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_os = "macos", target_arch = "wasm32")))]
     fn system() -> Result<Speaker, String> {
         if !cfg!(target_os = "linux") {
             return Err("sound is not played on this system yet".into());
@@ -269,7 +377,20 @@ impl Speaker {
         Err("no sound player found (install paplay or aplay)".into())
     }
 
+    #[cfg(target_arch = "wasm32")]
+    fn system() -> Result<Speaker, String> {
+        page::open()
+    }
+
+    /// Keeps the sound going in a web page; to be called once a frame. Elsewhere a thread does it
+    /// and this does nothing.
+    pub fn pump(&self) {
+        #[cfg(target_arch = "wasm32")]
+        self.page.borrow_mut().pump();
+    }
+
     /// Writes the mix to the standard input of `program` run with `args`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn through(program: &str, args: &[&str]) -> Result<Speaker, String> {
         let child = Process::new(program)
             .args(args)
@@ -280,6 +401,7 @@ impl Speaker {
             .map_err(|e| format!("{program}: {e}"))?;
         let (commands, command_rx) = channel();
         let (problem_tx, problems) = channel();
+        let (back, ended, levels) = Back::new();
         std::thread::Builder::new()
             .name("orbe-sound".into())
             .spawn(move || {
@@ -287,15 +409,17 @@ impl Speaker {
                     child,
                     bytes: Vec::with_capacity(BLOCK * 8),
                 };
-                if let Some(mixer) = Mixer::new(RATE) {
-                    run(command_rx, problem_tx, mixer, &mut pipe);
+                if let Some(desk) = Desk::new(RATE, back) {
+                    run(command_rx, problem_tx, desk, &mut pipe);
                 }
             })
             .map_err(|e| e.to_string())?;
         Ok(Speaker {
             commands,
             problems,
-            held: std::sync::Mutex::default(),
+            ended,
+            held: Mutex::default(),
+            levels,
         })
     }
 
@@ -310,18 +434,22 @@ impl Speaker {
         self.send(Source::Bytes(name.to_string(), bytes), how)
     }
 
-    /// Sets the volume of a bus for the sounds on it, those playing too.
-    pub fn set_bus_volume(&self, name: &str, volume: f32) -> bool {
-        self.commands
-            .send(Command::Bus(name.to_string(), volume))
-            .is_ok()
+    /// Sets a bus for the sounds on it, those playing too.
+    pub fn set_bus(&self, bus: Bus) -> bool {
+        self.commands.send(Command::Bus(bus)).is_ok()
     }
 
-    /// Puts an effect on a bus, changes it or, with zero, takes it off.
-    pub fn set_bus_effect(&self, name: &str, effect: Effect, value: f32) -> bool {
-        self.commands
-            .send(Command::BusEffect(name.to_string(), effect, value))
-            .is_ok()
+    /// Lets only some buses be heard, all of them when `only` is empty, and none of `muted`.
+    pub fn listen(&self, only: Vec<String>, muted: Vec<String>) -> bool {
+        self.commands.send(Command::Listen(only, muted)).is_ok()
+    }
+
+    /// How loud the left and the right of each bus are, `1` being full.
+    pub fn levels(&self) -> Levels {
+        self.levels
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     fn send(&self, source: Source, how: How) -> bool {
@@ -335,6 +463,21 @@ impl Speaker {
             *held = tags.to_vec();
             let _ = self.commands.send(Command::Hold(held.clone()));
         }
+    }
+
+    /// Says how a sound that plays is heard from now on.
+    pub fn change(&self, voice: u64, heard: Heard) -> bool {
+        self.commands.send(Command::Change(voice, heard)).is_ok()
+    }
+
+    /// Stops a sound, letting it go quiet over `fade` seconds.
+    pub fn stop(&self, voice: u64, fade: f32) -> bool {
+        self.commands.send(Command::Stop(voice, fade)).is_ok()
+    }
+
+    /// The next sound that is over: it came to its end, was stopped or could not be played.
+    pub fn ended(&self) -> Option<u64> {
+        self.ended.try_recv().ok()
     }
 
     /// The next file that could not be played, as `path: reason`.
@@ -440,6 +583,61 @@ mod tests {
             assert!(Instant::now() < deadline, "the player got no audio");
             std::thread::sleep(Duration::from_millis(20));
         }
+    }
+
+    /// The next sound that ends, waiting for it.
+    fn next_ended(speaker: &Speaker) -> Option<u64> {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            if let Some(voice) = speaker.ended() {
+                return Some(voice);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        None
+    }
+
+    #[test]
+    fn it_is_said_which_sounds_are_over() {
+        // Nothing holds this output back, so a sound lasts as long as its mixing.
+        let speaker = Speaker::through("sh", &["-c", "cat > /dev/null"]).expect("sh starts");
+        let how = |voice, looping| How {
+            voice,
+            looping,
+            ..How::default()
+        };
+        let tone: Arc<[u8]> = wav(4800).into();
+        speaker.play_bytes("tone", Arc::clone(&tone), how(7, false));
+        assert_eq!(next_ended(&speaker), Some(7));
+        speaker.play_bytes("bad", Arc::from(&b"no"[..]), how(8, false));
+        assert_eq!(next_ended(&speaker), Some(8));
+        // One that repeats never ends by itself.
+        speaker.set_bus(Bus::parse("Music", "0.5").unwrap());
+        let on_music = How {
+            bus: "Music".into(),
+            ..how(9, true)
+        };
+        speaker.play_bytes("tone", tone, on_music);
+        std::thread::sleep(Duration::from_millis(100));
+        let levels = speaker.levels();
+        let music = levels.iter().find(|(name, _)| name == "Music").unwrap();
+        assert!((0.1..0.2).contains(&music.1[0]), "{levels:?}");
+        assert_eq!(speaker.ended(), None);
+        speaker.change(
+            9,
+            Heard {
+                volume: 0.5,
+                ..Heard::default()
+            },
+        );
+        speaker.stop(9, 0.1);
+        assert_eq!(next_ended(&speaker), Some(9));
+        // How loud it is now is told, and that is not at all.
+        assert!(speaker.levels().iter().all(|(_, level)| *level == [0.0; 2]));
+        // Nothing by that name plays any more.
+        speaker.stop(9, 0.0);
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(speaker.ended(), None);
     }
 
     #[test]

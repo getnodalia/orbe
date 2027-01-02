@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" kan bara använda uv, time, place, world, origin och normal
+"{}" already means something else	"{}" betyder redan något annat
+"{}" cannot be changed here	"{}" kan inte ändras här
+"{}" is followed by brackets	"{}" följs av parenteser
+"{}" is given something of another kind	"{}" får något av ett annat slag
+"{}" is given too many things or too few	"{}" får för många eller för få saker
+"{}" is new: write "let" before it	"{}" är nytt: skriv "let" framför
+"{}" is not a number	"{}" är inte ett tal
+"{}" is not expected here	"{}" väntas inte här
+-1, 0 or 1	-1, 0 eller 1
+0 before the edge and 1 past it	0 före kanten och 1 efter den
+0 seen from the front, 1 at the edges	0 sett framifrån, 1 vid kanterna
 1 Shadow	1 skugga
 1024 Shadows	1024 skuggor
 16 Shadows	16 skuggor
@@ -18,75 +30,121 @@
 8× (Slowest)	8× (långsammast)
 A body or area comes into this area	En kropp eller ett område kommer in i detta område
 A body or area leaves this area	En kropp eller ett område lämnar detta område
+A character that stands, walks, runs and jumps by itself, by how it moves	En figur som själv står, går, springer och hoppar efter hur den rör sig
+A click writes it in the code	Ett klick skriver det i koden
+A colour	En färg
+A colour from its place in the rainbow	En färg efter sin plats i regnbågen
+A colour that each node has in the inspector	En färg som varje nod har i inspektören
 A direction from four actions	En riktning från fyra åtgärder
-A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
+A material goes on something that is drawn	Ett material ska på något som ritas
+A node	En nod
+A node's shape	En nods form
 A number at random between two	Ett slumpmässigt tal mellan två
+A picture, read with grain(uv)	En bild, läses med grain(uv)
+A program, in a zip	Ett program i en zip
 A scene cannot hold itself	En scen kan inte innehålla sig själv
 A script can call	Ett skript kan anropa
+A setting that each node has in the inspector	En inställning som varje nod har i inspektören
+A single program	Ett enda program
+A slope that goes down	En backe nedåt
+A slope that goes up	En backe uppåt
+A theme goes on a control	Ett tema läggs på en kontroll
 A value arrives from another player	Ett värde kommer från en annan spelare
+A value with a name	Ett värde med ett namn
 ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tillgänglighet
+Across	Vågrätt
 Action	Åtgärd
 Active	Aktiv
 Add	Lägg till
 Add Upward Velocity	Lägg till uppåtriktad hastighet
 Add Velocity	Lägg till hastighet
 Add action	Lägg till åtgärd
+Add animation	Lägg till animation
 Add autoload	Lägg till autoload
 Add bus	Lägg till buss
+Add colours	Lägg till färger
+Add effect	Lägg till effekt
+Add item	Lägg till objekt
 Add key	Lägg till nyckel
 Add node	Lägg till nod
 Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
+Add wheels	Lägg till hjul
 Added {}	Lade till {}
+Adds	Lägger till
+Adds bars	Lägger till band
+Adds how it moves	Lägger till sin rörelse
+Adds its pose	Lägger till sin pose
 Adds light	Lägger till ljus
+Ahead	Framåt
+Air	Luft
+Air drag	Luftmotstånd
 Align	Justera
 Align to Velocity	Justera efter hastighet
+Alignment	Justering
 All	Alla
 All at once	Alla på en gång
+All of it blocks	Hela rutan blockerar
 Alpha	Alfa
 Alpha Edge Blend	Alfakantblandning
 Alpha Edge Clip	Alfakantklippning
 Alpha Hash	Alfa-hash
 Already running (s)	Redan igång (s)
+Also from	Även från
 Always	Alltid
 Always (Slow)	Alltid (långsam)
 Always Show	Visa alltid
+Always the same	Alltid lika
 Ambient light	Omgivningsljus
 Amount	Mängd
+An app, in a zip	En app i en zip
+An effect on a bus, and its numbers	En effekt på en buss och dess tal
+An expression, such as life * 2	Ett uttryck, t.ex. life * 2
 An item of a list of several is picked or left	En post i en flervalslista markeras eller avmarkeras
 An item of this list is chosen	Ett objekt i listan väljs
 Anchors	Ankare
 Angle	Vinkel
 Animating	Animerar
 Animation	Animation
+Animation states	Animationstillstånd
 Another player joins	En annan spelare går med
 Another player leaves	En annan spelare lämnar
 Another scene…	En annan scen…
+Another seed	Ett annat frö
 Another tab is shown	En annan flik visas
 Any	Någon
+Any state	Vilket tillstånd som helst
 Appearance	Utseende
 Application Menu	Programmeny
 Arbitrary	Godtycklig
 Area	Område
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-kluster
+Around	Omgivning
 Arrow	Pil
+As in life	Som på riktigt
+As it comes	Som den är
 Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
 Assistant	Assistent
+At its end	Vid slutet
+At most	Högst
+At once	På en gång
 At rest	I vila
 At the end	I slutet
 At the end and expand	I slutet och expandera
 At the start	I början
+Attack	Attack
 Attenuation	Dämpning
 Audio buses	Ljudbussar
 Auto	Auto
 Autoloads	Autoloads
 Automatic	Automatiskt
+Automatic edges	Autokanter
 Autoplay	Automatisk uppspelning
 Autostart	Starta automatiskt
 Back	Bakåt
@@ -94,19 +152,36 @@ Base colour	Basfärg
 Based on Application Locale	Enligt programmets språk
 Based on System Locale	Enligt systemets språk
 Basis	Bas
+Bass	Bas
 Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
+Behaviour	Beteende
+Behind parent	Bakom förälder
+Behind walls	Bakom väggar
+Below	Nedanför
+Bend	Böj
+Bends light	Bryter ljuset
+Bends towards	Böjs mot
+Beside	Bredvid
 Bevel	Fas
 Bilinear (Fastest)	Bilinjär (snabbast)
 Bilinear (Left and Right)	Bilinjär (vänster och höger)
 Bilinear (Top and Bottom)	Bilinjär (upp och ner)
 Billboard	Billboard
+Blending	Blandning
 Block	Block
 Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
+Body roll	Krängning
+Bone	Ben
+Bones that turn	Ben som vrids
+Border	Kant
+Border colour	Kantfärg
+Born from	Föds ur
 Born in	Föds i
+Born when	Föds när
 Both	Båda
 Both sides	Båda sidor
 Bottom	Nederst
@@ -118,16 +193,25 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marginal
 Bottom to Top	Nedifrån och upp
 Bounce	Studs
+Bounced light	Studsat ljus
+Bounced off a surface	Studsad mot en yta
 Bounces	Studsar
 Boundary	Gräns
 Boundless ground	Obegränsad mark
 Box	Låda
 Box (Local)	Låda (lokal)
+Boxes	Rutor
+Brake	Broms
 Braking	Bromsning
 Braking over life	Bromsning under livet
+Bringing the player: {} %	Hämtar spelaren: {} %
+Bushes	Buskar
 Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
+By	Efter
+By chance from 0 to 1, the same between whole numbers	Slumpmässigt från 0 till 1, lika mellan heltal
+By hand	För hand
 Call a function	Anropa en funktion
 Call a function later	Anropa en funktion senare
 Call a function of another script	Anropa en funktion i ett annat skript
@@ -137,11 +221,16 @@ Can Drop	Kan släppas
 Can be seen	Kan ses
 Cancel	Avbryt
 Cancel button	Avbryt-knapp
+Candy	Karamell
 Cannot find the editor's folder	Kan inte hitta redigerarens mapp
 Canvas Items	Canvasobjekt
 Capsule	Kapsel
+Caret	Textmarkör
+Carried by	Förs av
 Cast Ray	Kasta stråle
 Cast Shape	Kasta form
+Ceiling	Tak
+Cell size	Cellstorlek
 Center	Mitten
 Center Bottom	Mitten nederst
 Center Left	Mitten vänster
@@ -156,30 +245,51 @@ Centered	Centrerad
 Centred	Centrerad
 Centred and expand	Centrerad och expandera
 Change a property of a node	Ändra en egenskap hos en nod
+Change a setting of the custom material of a node	Ändra en inställning i en nods eget material
 Change the game's language	Byt spelets språk
+Change the shape of the pointer	Ändrar pekarens form
+Changes	Växlar
+Changes (1/s)	Ändringar (1/s)
 Character	Karaktär
 Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
+Choose an image of the project	Välj en bild från projektet
+Chorus	Chorus
+Chosen row	Vald rad
+Chosen tab	Vald flik
 Circ	Circ
 Circle	Cirkel
 Clamp to Border	Fäst vid kant
 Clamp to Edge	Fäst vid kant
+Clear button	Rensa-knapp
+Clear up to	Klart till
 Click	Klick
 Clip + Draw	Klipp + rita
 Clip Only	Endast klipp
+Clip contents	Beskär innehåll
+Clip the text	Klipp texten
 Clockwise	Medsols
 Clockwise and Counter Clockwise	Medsols och motsols
 Close	Stäng
+Close the game	Stäng spelet
+Close the holes of a terrain	Stänger hålen i en terräng
 Closed	Stängd
+Cloud	Moln
+Clouds	Moln
 Collision	Kollision
 Colour	Färg
 Colour and size	Färg och storlek
 Colour at the end	Färg vid slutet
+Colours	Färger
 Colours at birth	Färger vid födseln
 Colours over life	Färger under livstiden
 Columns	Kolumner
 Combine	Kombinera
 Combine-Replace	Kombinera-ersätt
+Coming back, it goes on with the state it was last in.	När den kommer tillbaka fortsätter den i sitt senaste tillstånd.
+Compressor	Kompressor
+Condition	Villkor
+Cone	Kon
 Cone (Local)	Kon (lokal)
 ConeJoint	ConeJoint
 Conform to controller	Anpassa till kontrollen
@@ -193,38 +303,56 @@ Continue	Fortsätt
 Convex solid	Konvext fast ämne
 Conveyor	Transportband
 Copy	Kopiera
+Corner	Hörn
+Corner colours	Hörnfärger
+Corners	Hörn
 Corridorfunnel	Corridorfunnel
 Could not start the export	Det gick inte att starta exporten
 Counter Clockwise	Motsols
 Cover	Täck
+Covers colour	Täcker färgen
+Create	Skapa
 Create an animation to move the nodes beside this player	Skapa en animation som flyttar noderna bredvid den här spelaren
+Create landscape	Skapa landskap
+Crests	Kammar
 Cross	Kors
 Cross-fade (s)	Övertoning (s)
 Cube	Kub
 Cubic	Kubisk
+Current	Ström
+Cursor	Pekare
 Curve graph	Kurvdiagram
+Curves	Kurvor
 Custom	Anpassad
 Custom Color	Anpassad färg
 Custom Sky	Anpassad himmel
+Custom material	Eget material
 Cut	Klipp ut
 Cut below	Klipp under
 Cut out	Utklippt
 Cylinder	Cylinder
 Cylinder (Local)	Cylinder (lokal)
 Damping	Dämpning
+Damps going in	Dämpning in
+Damps going out	Dämpning ut
 Dark	Mörk
 Darken corners	Gör hörn mörkare
 Dead zone	Dödzon
+Decal	Dekal
 Decal Atlas	Dekalatlas
 Decal Cluster	Dekalkluster
+Deep	Djupt
 Default	Standard
 Deferred	Uppskjuten
 Delete	Ta bort
 Delete animation	Ta bort animation
+Delete arrow	Ta bort pil
 Delete key	Ta bort nyckel
+Delete state	Ta bort tillstånd
 Dependencies	Beroenden
 Depth	Djup
 Desktop	Skrivbord
+Detail	Detalj
 Dialog	Dialog
 Directed Points	Riktade punkter
 Direction	Riktning
@@ -234,33 +362,51 @@ Disable Mesh LOD	Inaktivera nät-LOD
 Disabled	Inaktiverad
 Disabled (Fastest)	Inaktiverad (snabbast)
 Discard	Kassera
+Dissolve	Upplösning
 Distance	Avstånd
+Distortion	Distorsion
 Do Nothing	Gör ingenting
 Dominant	Dominerande
+Doppler	Doppler
 Dots	Punkter
 Double-Sided	Dubbelsidig
+Double-click an edge to add a corner	Dubbelklicka på en kant för att lägga till ett hörn
 Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
 Double-click to open	Dubbelklicka för att öppna
 Drag	Dra
 Drag Center	Dra från mitten
-Drag to turn, Shift-drag to slide, scroll to zoom	Dra för att vrida, Skift + dra för att skjuta, rulla för att zooma
+Drag states here	Dra tillstånd hit
+Drag to move, right-click to remove	Dra för att flytta, högerklicka för att ta bort
+Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra för att vrida, rulla för att zooma
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
+Draw order	Ritordning
+Drawing	Teckning
+Drive	Överstyrning
+Driven	Drivande
 Dual Paraboloid	Dubbel paraboloid
+Dunes	Dyner
 Duplicate	Duplicera
 Dynamic	Dynamisk
+Each foot goes to the ground under it, on stairs and slopes	Varje fot går till marken under den, i trappor och sluttningar
+Eases at edges	Bromsar vid kanten
+Echo	Eko
 Edge fade	Kantutjämning
 Edgecentered	Edgecentered
 Edges	Kanter
 Edit	Redigera
 Edit script	Redigera skript
+Editable	Redigerbar
 Elastic	Elastisk
 Ellipsis	Ellips
 Ellipsis (6+ Characters)	Ellips (från 6 tecken)
 Ellipsis (Always)	Ellips (alltid)
+Ellipsoid	Ellipsoid
 Ellipsoid (Local)	Ellipsoid (lokal)
 Email	E-post
 Emitting	Sänder ut
+Empty	Tom
 Empty a cell of a layer	Töm en cell i ett lager
 Empty scene	Tom scen
 Enabled	Aktiverad
@@ -268,14 +414,23 @@ End	Slut
 End to Begin	Slut till början
 Ends slowly	Slutar långsamt
 Energy	Energi
+Engine	Motor
+Engine and gears	Motor och växlar
 Enter is pressed in this field	Enter trycks i detta fält
 Environment	Miljö
+Equalizer	Equalizer
+Eraser (X)	Suddgummi (X)
 Even	Jämna
+Every control	Alla kontroller
 Every frame	Varje bildruta
+Everywhere	Överallt
 Exclusive Fullscreen	Exklusiv helskärm
 Expand	Expandera
 Expected {}	Förväntade {}
 Expo	Exponentiell
+Exponential	Exponentiell
+Export	Exportera
+Export for {}	Exportera för {}
 Export game	Exportera spel
 Export the model as a .glb file, or move it into the project	Exportera modellen som en .glb-fil eller flytta den till projektet
 Exported {}	Exporterade {}
@@ -284,8 +439,14 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (snabb)
 FSR 2.2 (Slow)	FSR 2.2 (långsam)
 FXAA (Fast)	FXAA (snabb)
+Fade in and out	In- och uttoning
+Fades	Tonar ut
+Fades downwards	Tonar nedåt
+Fades from	Tonar från
+Fades upwards	Tonar uppåt
 Fades with distance	Avtar med avståndet
 Far	Avlägsen
+Feet on the ground	Fötterna på marken
 Field of view	Synfält
 File	Fil
 File System	Filsystem
@@ -293,8 +454,16 @@ Files	Filer
 Fill	Fyll
 Fill (F)	Fyll (F)
 Fill and expand	Fyll och expandera
+Fill the screen with the game, or stop	Fyll skärmen med spelet, eller sluta
+Fills the air	Fyller luften
 Filmic	Filmisk
 Filter	Filter
+Final drive	Slutväxel
+Fine	Fin
+Finer	Finare
+Finest	Finast
+Firmness	Fasthet
+Firs	Granar
 First frame	Första bildrutan
 Fit	Passa
 Fit Height	Passa höjd
@@ -303,28 +472,53 @@ Fit Width	Passa bredd
 Fit Width Proportional	Passa bredd proportionellt
 Fit to LineEdit	Passa till LineEdit
 Fit to Text	Passa till text
+Fits the walls	Följer väggar
 Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
+Fixed edges	Fasta kanter
+Flash	Blixt
+Flat	Platt
+Flatten (F)	Platta till (F)
+Flies outwards	Flyger utåt
 Flip horizontally	Vänd horisontellt
 Flip vertically	Vänd vertikalt
 Floating	Flytande
 Floats	Flyter
 Floor hold	Håll kvar på marken
+Floor {}	Våning {}
+Flowers	Blommor
+Foam	Skum
+Focus	Fokus
 Following	Följer
 Following a path	Följer en väg
+Follows	Följer
 Follows smoothly	Följer mjukt
 Font	Typsnitt
+For scripts	För skript
+For the whole game	För hela spelet
 Forbidden	Förbjudet
 Force Continuous	Tvinga kontinuerlig
 Force Hide	Tvinga dold
 Force Show	Tvinga synlig
+Four numbers	Fyra tal
 Fractional	Bråkdel
 Frame	Bildruta
 Frames	Bildrutor
 Frames per second	Bildrutor per sekund
+Free of its parent	Fri från föräldern
+Frequency	Frekvens
 Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
+From 0 to 1 as x goes from one to the other, gently	Mjukt från 0 till 1 medan x går från den ena till den andra
+From a picture…	Från en bild…
+From height	Från höjd
+From inside	Inifrån
+From one to the other	Från den ena till den andra
+From the bone	Från benet
+From, to	Från, till
+Front	Framifrån
+Front axis	Frontaxel
 Frozen	Fryst
 Frustum	Stympad pyramid
 Full	Full
@@ -333,54 +527,124 @@ Fullscreen	Helskärm
 Function	Funktion
 Function name	Funktionsnamn
 Functions	Funktioner
+Functions under way	Funktioner som pågår
+Further	Längre bort
+Gain	Förstärkning
 Game	Spel
 Game view	Spelvy
+Gap	Avstånd
+Gap across	Vågrätt avstånd
+Gap down	Lodrätt avstånd
+Gears	Växlar
 General	Allmänt
+Give the keyboard to a control	Ger tangentbordet till en kontroll
 Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
 Give the signal and the function a name	Ge signalen och funktionen ett namn
+Gives every point handles to shape the curve with; a double click does it with one	Ger varje punkt handtag för att forma kurvan; ett dubbelklick gör det för en
+Glass	Glas
+Glow map	Glödkarta
 Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
+Go nearer or further	Gå närmare eller längre bort
 Go to another scene	Gå till en annan scen
+Goes by	Följer
+Goes into	Går in i
+Goes to	Går till
+Goes to…	Går till…
+Gone in	Borta på
+Gradient	Toning
+Grass	Gräs
 Gravity	Gravitation
 Green	Grön
+Grid	Rutnät
+Grip	Väggrepp
 Grounded	På marken
+Group	Grupp
 Group name	Gruppnamn
 Groups	Grupper
+Grows	Växer
 HCenter Wide	Mitten horisontellt, bred
+Hair or tail	Hår eller svans
+Half a turn	Ett halvt varv
 Half size	Halv storlek
+Hand or foot	Hand eller fot
+Handle	Handtag
 Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
+Height seen	Synlig höjd
+Held by	Hålls i
 Help	Hjälp
 Help Menu	Hjälpmeny
 Hidden	Dold
 Hidden and Collapsed	Dold och ihopfälld
 Hide	Dölj
 High	Hög
+High pass	Högpass
+Highlights	Högdagrar
+Hills	Kullar
 HingeJoint	HingeJoint
+Hint	Ledtext
+Hologram	Hologram
+Horizontal	Vågrätt
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
+Horizontal growth	Växer på bredden
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
+Hot air	Het luft
+How big the screen of the game is	Hur stor spelets skärm är
+How far along a path the nearest place is	Hur långt längs en bana den närmaste platsen är
+How far behind this point what is drawn there is	Hur långt bakom den här punkten det som är ritat där ligger
+How far from the eye it is	Hur långt det är från ögat
+How far from zero	Hur långt från noll
+How far one is from the other	Hur långt den ena är från den andra
+How far the mouse has gone	Hur långt musen har rört sig
+How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
+How far the surface goes from its place	Hur långt ytan går från sin plats
+How fast the game goes, as in slow motion	Hur fort spelet går, som i slow motion
+How high the ground of a terrain is there	Hur hög terrängens mark är där
+How high the water is there	Hur högt vattnet står där
+How long a path is	Hur lång en bana är
+How long it is	Hur lång den är
+How loud a bus is right now	Hur högt en buss låter just nu
+How many pixels the screen has	Hur många pixlar skärmen har
+How much both go the same way	Hur mycket båda pekar åt samma håll
+How much of a metal it is, from 0 to 1	Hur mycket metall det är, från 0 till 1
+How much of it	Hur mycket
+How much of it there is, from 0 to 1	Hur mycket det finns av den, från 0 till 1
+How rough it is, from 0 to 1	Hur sträv den är, från 0 till 1
 Hue turn	Nyansvridning
 Humanoid	Humanoid
 I-Beam	Textmarkör
+Icon	Ikon
+Icon alignment	Ikonens sida
+Icon fills	Ikonen fyller
 Idle	Vilande
+Idle rpm	Tomgångsvarv
 Ignore	Ignorera
 Ignore Size	Ignorera storlek
+Ignores it	Struntar i den
 Ignores the light	Ignorerar ljuset
 Image	Bild
 Image offset	Förskjutning av bild
+Image size	Bildstorlek
 Image tiling	Upprepning av bild
 Immediate	Omedelbar
 Imported {}	Importerade {}
 In	In
+In groups	I grupper
+In its container	I sin behållare
+In layers	I lagren
+In other windows	I andra fönster
+In the fog	I dimman
 InOut	InOut
 Index	Index
 Inherit	Ärv
 Inherited	Ärvd
 Inner radius	Inre radie
 Inputs	Indata
+Inside	Inuti
 Inspector	Inspektor
 Integer	Heltal
 Interface	Gränssnitt
@@ -389,7 +653,18 @@ Intersection	Snitt
 Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Är på
+Is pointed at	Känner pekaren
+Island	Ö
 It cannot be moved there	Det går inte att flytta dit
+It ends	Den slutar
+It flies	Den flyger
+It goes quieter while that bus sounds.	Den blir tystare medan den bussen låter.
+It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
+Its colour	Dess färg
+Its place is	Dess plats är
+Its real size	Den verkliga storleken
+Its shapes	Dess former
+Itself	Sig själv
 Join the game of a host	Gå med i en värds spel
 Joining the host did not work	Det gick inte att ansluta till värden
 Joint	Led
@@ -405,86 +680,155 @@ Keep Size	Behåll storlek
 Keep Width	Behåll bredd
 Keep the banner on screen	Håll bannern på skärmen
 KeepActive	KeepActive
+Keeps in edges	Håller kanterna
+Keeps it in	Håller inne
+Keeps its size	Behåller sin storlek
+Keeps shape	Håller formen
+Keeps step	Håller takten
+Keeps the drag	Följer draget
+Kept between two; between 0 and 1 when they are not given	Hålls mellan två; mellan 0 och 1 när de inte anges
+Keyboard focus	Tangentbordsfokus
 Keyboard shortcuts	Kortkommandon
 Kind	Typ
 Kinematic	Kinematisk
+Lake	Sjö
 Landscape	Liggande
 Last frame	Sista bildrutan
+Lava	Lava
+Lay a layer over a terrain	Lägger ett lager över en terräng
 Layer	Lager
+Layer 1	Lager 1
+Layer 2	Lager 2
+Layer 3	Lager 3
+Layers	Lager
+Layout	Layout
+Lean	Lutning
 Leave the network game	Lämna nätverksspelet
 Leaves a trail	Lämnar ett spår
+Leaves in the wind	Löv i vinden
 Left	Vänster
 Left Hand	Vänster hand
 Left Wide	Vänster, bred
 Left edge	Vänster kant
+Left empty, it always stops there	Tomt stannar alltid där
 Left margin	Vänster marginal
 Left to Right	Vänster till höger
 Left-to-Right	Vänster-till-höger
 Length	Längd
+Let a held game go on	Låt ett stoppat spel fortsätta
+Let it rain	Låt det regna
+Lets it through	Släpper igenom den
+Letter size	Bokstavsstorlek
+Level	Vågrät
+Lies on layers	På lager
 Lifetime	Livslängd
+Lifts	Lyfter
 Light	Ljus
 Light Only	Endast ljus
 Light and Sky	Ljus och himmel
 Light from the sky	Ljus från himlen
+Light kind	Ljustyp
 Lighting	Belysning
+Lights layers	Belyser lagren
 Limited	Begränsad
+Limiter	Limiter
 Line	Linje
+Line numbers	Radnummer
+Line spacing	Radavstånd
 Line {}	Rad {}
 Linear	Linjär
 Linear Mipmap	Linjär mipmap
 Linear Mipmap Anisotropic	Linjär anisotrop mipmap
 Lines	Linjer
 List	Lista
+Listen	Lyssna
 Listen to a signal of a node	Lyssna på en signal från en nod
+Little by little	Lite i taget
 Loading banner	Laddningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Longest text	Längsta text
+Look	Blick
+Look at what is picked	Titta på det valda
+Look from the front, the right or above	Titta framifrån, från höger eller ovanifrån
+Look from the other side	Titta från andra sidan
+Looks	Ser
 Looks at	Tittar på
+Looks from	Ser från
 Loop	Slinga
 Low	Låg
+Low pass	Lågpass
 Made of	Gjord av
 Main Diagonal Resize	Storleksändra längs huvuddiagonalen
 Main Thread	Huvudtråd
 Main menu	Huvudmeny
 Main scene	Huvudscen
 Make Static	Gör statisk
+Make states from its animations	Skapa tillstånd av animationerna
+Makes a terrain of three by three tiles from this one	Gör en terräng av tre gånger tre rutor från denna
+Map of animations	Karta över animationer
 Margin	Marginal
+Margin far	Marginal långt
+Margin near	Marginal nära
+Marked text	Markerad text
+Masks its children	Mask för barnen
 Mass	Massa
 Material	Material
 Maximize	Maximera
 Maximize First	Maximera först
 Maximized	Maximerad
+Maximum	Högst
+Measured by	Mäts efter
 Medium	Medel
+Meets areas	Träffar områden
+Meets bodies	Träffar kroppar
 Mesh	Mesh
 Message	Meddelande
 MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
 MetalFX (Temporal - Slow)	MetalFX (tidsmässigt – långsam)
 Metallic	Metallisk
 Middle	Mitten
+Middle tones	Mellanregister
 Minimize	Minimera
 Minimized	Minimerad
+Minimum	Minst
+Minimum size	Minsta storlek
 Mirror	Spegel
 Mirror Clamp to Edge	Spegel med kant-klämning
+Mirror the scene	Spegla scenen
 Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
+Mix of {n}	Blandning av {n}
+Mixed with	Blandad med
+Mixer	Mixer
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
+Most at once	Högst samtidigt
+Most lines	Flest rader
 Motion Vectors	Rörelsevektorer
 Motor	Motor
+Mountains	Berg
+Mouse	Mus
 Move	Flytta
 Move (V)	Flytta (V)
 Move a character, sliding along walls	Flytta en karaktär och glid längs väggar
 Move a tile layer	Flytta ett kakellager
+Move down	Flytta ned
+Move the 2D view	Flytta 2D-vyn
 Move to	Flytta till
 Move until something is hit	Flytta tills något träffas
+Move up	Flytta upp
 Moved; {} scenes updated	Flyttade; {} scener uppdaterade
 Movement	Rörelse
 Moves	Flyttar
 Moves with the emitter	Rör sig med källan
+Muffling	Dämpning
 Multi	Flera
 Multiline	Flerrad
+Mute	Tysta
 Name	Namn
 Near	Nära
+Nearer	Närmare
 Nearest	Närmaste
 Nearest (Fastest)	Närmaste (snabbast)
 Nearest Mipmap	Närmaste mipmap
@@ -493,18 +837,30 @@ Never	Aldrig
 Never Show	Visa aldrig
 New	Ny
 New action	Ny åtgärd
+New piece	Ny bit
 New scene based on this one	Ny scen baserad på den här
 New script	Nytt skript
+Next	Nästa
 Next Frame	Nästa bildruta
+Night	Natt
+No animation	Ingen animation
+No end	Utan slut
 No errors	Inga fel
 No node matches	Ingen nod matchar
 No variables here	Inga variabler här
 Nodalia	Nodalia
 Node	Nod
+Noise with finer noise in it, from 0 to 1	Brus med finare brus i, från 0 till 1
 None	Ingen
 None (Fast)	Ingen (snabb)
+None of its animations fit this model’s bones	Ingen av dess animationer passar den här modellens ben
 None set	Ingen angiven
+Normal	Normal
 Normal Buffer	Normalbuffer
+Not at all	Inte alls
+Not ticked	Ej ikryssad
+Nothing	Inget
+Nothing blocks	Inget blockerar
 Nothing closes this space in	Inget stänger det här utrymmet i
 Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
 Nothing is selected	Inget är markerat
@@ -512,17 +868,37 @@ Number	Tal
 OK button	OK-knapp
 Occlusion Culling Buffer	Ocklusionsbuffer
 Off	Av
+Off centre	Förskjuten
 Offset	Förskjutning
+Offsets	Förskjutningar
 OmniLight3D Cluster	OmniLight3D-kluster
 On	På
+On 100 m²	Per 100 m²
 On Hover	Vid hovring
 On contact	Vid kontakt
+On its own	För sig
+On layers	På lagren
+On the floor	På marken
+On those below	På dem under
+On top	Ovanpå
 Once	En gång
 Once (Fast)	En gång (snabb)
 One	En
+One floor down (Page Down)	En våning ned (Page Down)
+One floor up (Page Up)	En våning upp (Page Up)
+One for each side	En för varje sida
+One of a script…	Ett värde från ett skript…
+One page for any browser	En sida för alla webbläsare
+One pixel of what is drawn, as a part of uv	En pixel av det ritade, som en del av uv
+One raised to the other	Den ena upphöjd till den andra
 One shot	Engångs
 One way	Enkelriktad
+Only facing	Bara framifrån
+Only from above	Bara uppifrån
+Only rows of numbers have curves	Bara rader med tal har kurvor
 Only the view	Endast vyn
+Only this one	Bara denna
+Opacity	Opacitet
 Opaque	Ogenomskinlig
 Opaque Pre-Pass	Opak förpass
 Open	Öppna
@@ -530,51 +906,84 @@ Open Any	Öppna valfri
 Open File	Öppna fil
 Open Files	Öppna filer
 Open Folder	Öppna mapp
+Open a hole in a terrain	Öppnar ett hål i en terräng
+Open holes, or close them with Ctrl (H)	Öppna hål, eller stäng dem med Ctrl (H)
+Open the mixer	Öppna mixern
 Opened {}	Öppnade {}
+Orbe cannot read that picture	Orbe kan inte läsa den bilden
 Orbe scene	Orbe-scen
 Orbit (turns/s)	Omlopp (varv/s)
+Order	Ordning
 Oriented	Orienterad
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (snabb)
+Other tabs	Andra flikar
 Out	Ut
 OutIn	OutIn
 Outer radius	Yttre radie
+Outline	Kontur
+Outline colour	Konturfärg
+Outline width	Konturbredd
 Output	Utdata
 Overdraw	Överritning
+Overflow	Överflöd
 Overlay	Överlägg
+Own tint	Egen nyans
 PCF13 (Slow)	PCF13 (långsam)
 PCF5 (Average)	PCF5 (medel)
 PSSM 2 Splits (Average)	PSSM 2 delningar (medel)
 PSSM 4 Splits (Slow)	PSSM 4 delningar (långsam)
+Page	Sida
 Paint (B)	Måla (B)
+Paint the layer (P)	Måla lagret (P)
 Paint tiles	Måla kakel
 Painting with the layer's colour	Målar med lagrets färg
 Panorama	Panorama
+Paper	Papper
 Parent	Förälder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Part of the way	Del av vägen
 Particle attractor	Partikelattraktor
 Particle obstacle	Partikelhinder
 Particles	Partiklar
 Pass (Propagate Up)	Passera (förmedla uppåt)
 Pass through	Passera igenom
+Passes by	Går igenom
 Password	Lösenord
+Password character	Lösenordstecken
+Past the maximum	Över högsta
 Paste inside	Klistra in i
 Path	Sökväg
 Pausable	Kan pausas
 Pause or resume the game	Pausa eller återuppta spelet
+Pause the movement	Pausa rörelsen
+Paused	Pausad
 Performance	Prestanda
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Välj ett tillstånd eller en pil. Dra från punkten på ett tillstånd till ett annat för att koppla ihop dem.
+Pick one more	Välj en till
+Pick with a box in 3D	Välj med en ram i 3D
+Picture	Bild
+Picture shift	Bildförskjutning
+Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
+Pivot	Vridpunkt
 Pixels	Pixlar
+Place	Plats
+Placed at	Placerad vid
+Placeholder	Platshållare
 Plane	Plan
+Plant	Växt
+Plants	Växter
 Play	Spela
 Play a sound	Spela upp ett ljud
 Play on start	Spela vid start
 Play or stop	Spela eller stoppa
+Play the movement	Spela upp rörelsen
 Playing	Spelar
 Plays	Spelar
 Point	Punkt
@@ -583,28 +992,45 @@ Points	Punkter
 Points where it goes	Pekar dit den går
 Polite	Artig
 Polygon	Polygon
+Pool	Bassäng
 Position	Position
+Precision	Precision
 Preferences	Inställningar
+Prefix	Prefix
+Preset	Förval
+Pressed	Nedtryckt
 Pressed by sliding in	Trycks när fingret glider in
 Pressed texture	Nedtryckt textur
+Pressure	Tryck
+Previous	Föregående
+Prism	Prisma
 Project	Projekt
 Project name	Projektnamn
 Project settings	Projektinställningar
+Projects	Projicerar
 Properties	Egenskaper
+Property name	Egenskapens namn
 Pulled by attractors	Dras av attraktorer
 Push a rigid body	Knuffa en stel kropp
 Push ahead	Knuff framåt
 Push outwards	Knuff utåt
 Push sideways	Knuff åt sidan
+Put a piece in a cell of a 3D grid	Lägg en bit i en cell i ett 3D-rutnät
 Put a scene in the game	Lägg en scen i spelet
+Put a terrain in a cell	Lägg en terräng i en cell
 Put a tile in a layer	Lägg en kakel i ett lager
 Put it in the open scene	Lägg den i den öppna scenen
 Quad	Fyrhörning
 Quart	Kvart
 Quaternion	Kvaternion
+Quickly	Snabbt
 Quint	Kvint
 Radius	Radie
+Raise the ground of a terrain, or dig	Höjer terrängens mark, eller gräver
+Raise, or dig with Ctrl (B)	Höj, eller gräv med Ctrl (B)
 Range	Intervall
+Rate	Hastighet
+Ratio	Förhållande
 Ray	Stråle
 Reaches	Når
 Read a property of a node	Läs en egenskap hos en nod
@@ -615,22 +1041,35 @@ Rectangle (R)	Rektangel (R)
 Red	Röd
 Redo	Gör om
 ReflectionProbe Cluster	ReflectionProbe-kluster
+Reflections	Reflektioner
 Reinhard	Reinhard
+Relative layer	Relativt lager
+Relative pivot	Relativ vridpunkt
+Release	Utklingning
+Remembers	Minns
 Remove	Ta bort
 Remove a point	Ta bort en punkt
+Remove bus	Ta bort bussen
+Remove colour	Ta bort färg
+Remove condition	Ta bort villkor
 Rename	Byt namn
 Renamed; {} scenes updated	Bytt namn; {} scener uppdaterade
 Repeat	Upprepa
 Repeats	Upprepas
+Repetitions	Upprepningar
 Replace	Ersätt
 Replace all	Ersätt alla
 Replace with	Ersätt med
 Replace-Combine	Ersätt-kombinera
 Reserve	Reservera
 Reset	Återställ
+Resonance	Resonans
 Resources	Resurser
 Restore	Återställ
+Reverb	Efterklang
+Reverse	Back
 Reverse Lifetime	Omvänd livslängd
+Ridge	Nock
 Right	Höger
 Right Hand	Höger hand
 Right Wide	Höger, bred
@@ -640,15 +1079,25 @@ Right margin	Höger marginal
 Right to Left	Höger till vänster
 Right-to-Left	Höger-till-vänster
 Ring	Ring
+Ripples	Krusningar
+River	Flod
+Rock	Klippa
+Rock from	Klippa från
+Rolling drag	Rullmotstånd
+Room inside	Utrymme inuti
 Rotation	Rotation
 Rotation Only	Endast rotation
+Roughen (N)	Gör ojämn (N)
 Roughness	Råhet
 Round	Rund
+Roundness	Rundhet
 Row	Rad
 Rows	Rader
+Runs	Körs
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-sonder
 SMAA (Average)	SMAA (medel)
+Same size far	Fast storlek
 Sample	Sampel
 Save	Spara
 Save as	Spara som
@@ -659,6 +1108,7 @@ Save the scene before renaming files	Spara scenen innan du byter namn på filer
 Save the scene before renaming or moving files	Spara scenen innan du byter namn på eller flyttar filer
 Save the scene first, so the model has a project to go in	Spara scenen först, så att modellen får ett projekt att hamna i
 Save the scene to see its project's files	Spara scenen för att se projektets filer
+Saved	Sparat
 Saved {}	Sparade {}
 Scale	Skala
 Scene	Scen
@@ -668,33 +1118,62 @@ Scene file	Scenfil
 Scene inside	Scen inuti
 Scene settings	Sceninställningar
 Scenes to import	Scener att importera
+Screen	Skärm
+Screen filter	Skärmfilter
 Script	Skript
 Scroll Pans	Rullning panorerar
 Scroll Zooms	Rullning zoomar
+Sea	Hav
 Search	Sök
 Search (Ctrl+F)	Sök (Ctrl+F)
 Search nodes	Sök noder
+Second colour	Andra färgen
 Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
+Seconds	Sekunder
 Seconds since the game began	Sekunder sedan spelet startade
 See-through	Genomskinlig
+Seed	Frö
+Seen from	Syns från
+Seen up to	Syns till
+Sees layers	Ser lagren
+Sees up to	Ser till
 Segment	Segment
 Segments	Segment
 Select a node beside the player to key it	Välj en nod bredvid spelaren för att sätta en nyckel
 Select a node to write its script	Välj en nod för att skriva dess skript
 Select a node, put the playhead on a moment and press Add key	Välj en nod, placera uppspelningshuvudet på ett ögonblick och tryck på Lägg till nyckel
+Select on focus	Markera vid fokus
+Selectable	Markerbar
+Selected	Vald
 Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
+Several, over two values	Flera, efter två värden
+Shades layers	Kastar skugga
+Shadow	Skugga
 Shadow Atlas	Skuggatlas
+Shadow colour	Skuggfärg
+Shadow moved	Förskjuten skugga
 Shadow softness	Skuggans mjukhet
+Shadow strength	Skuggstyrka
+Shadow up to	Skugga till
 Shadows	Skuggor
 Shadows Only	Endast skuggor
+Shake the gamepads, or one of them	Får handkontrollerna, eller en av dem, att vibrera
+Shallow	Grunt
 Shape	Form
 Shape keys	Formnycklar
+Share of room	Andel av utrymmet
 Sharp	Skarp
+Sharp up to	Spetsig upp till
+Shift time	Växlingstid
 Show	Visa
 Show Active Only	Visa endast aktiva
 Show Always	Visa alltid
 Show Never	Visa aldrig
+Show, hide, capture or confine the pointer	Visar, döljer, fångar eller stänger in pekaren
+Shows more	Visar mer
+Shrinks	Krymper
+Side	Sida
 Signal	Signal
 Signals	Signaler
 Sine	Sinus
@@ -702,167 +1181,326 @@ Single	Enkel
 Size	Storlek
 Size at the end	Storlek i slutet
 Size over life	Storlek under livstiden
+Skew	Skevhet
+Skid marks	Bromsspår
 Skip parent	Hoppa över förälder
+Skipped lines	Överhoppade rader
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
+Slope up to	Sluttning till
 Slow at both ends	Långsam i båda ändar
+Slowly	Långsamt
+Slows	Bromsar
 Smart	Smart
 Smooth	Jämn
+Smooth (M)	Jämna ut (M)
 Smooth curve	Mjuk kurva
 Snap to the grid while dragging	Fäst vid rutnätet vid dragning
+Soft body	Mjuk kropp
+Soft chance, from 0 to 1	Mjuk slump, från 0 till 1
+Soft contact	Mjuk kontakt
+Soft edges	Mjuka kanter
 Softness	Mjukhet
 Solid	Fast
 Solids	Fasta ämnen
+Sort by height	Sortera efter höjd
 Sound	Ljud
 Sound file	Ljudfil
 Source code	Källkod
+Space	Blanksteg
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed ahead	Fart framåt
+Speed it keeps	Behållen fart
+Speed over the ground	Fart längs marken
+Speed to the right	Fart åt höger
+Speed upwards	Fart uppåt
 Sphere	Sfär
 Sphere Surface	Sfärisk yta
 Spin	Snurra
 Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation under livet
+Splashes	Stänker
 SpotLight3D Cluster	SpotLight3D-kluster
 Spread	Spridning
+Spread evenly	Fördela jämnt
+Spreads light	Fördelar ljuset
 Spring	Fjäder
 Sprite	Sprite
+Square	Fyrkantig
 Start	Start
+Start a sound, fading in	Starta ett ljud som tonar in
+Start from the beginning	Börja om från början
+Start here	Börja här
 Starting…	Startar…
 Starts at	Börjar vid
+Starts in	Börjar i
 Starts slowly	Startar långsamt
+State	Tillstånd
 Static	Statisk
+Stays upright	Förblir upprätt
 Steepest	Brantast
+Steering	Styrning
+Steers	Svänger
+Step	Steg
+Step into	Gå in i funktionen
+Step out	Gå ut ur funktionen
+Step over	Hoppa över anropet
 Steps	Steg
 Stereo	Stereo
 Stiffness	Styvhet
+Stirred air	Orolig luft
+Stones	Stenar
 Stop	Stopp
+Stop a sound, fading out	Stoppa ett ljud som tonar ut
 Stop listening to it	Sluta lyssna på den
+Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
+Stops the mouse	Stoppar musen
+Storm	Storm
 Straight	Rak
+Straighten	Räta ut
 Stream	Ström
 Strength	Styrka
+Strength and brightness	Mättnad och ljusstyrka
 Stretch	Töj ut
 Sub Thread	Underordnad tråd
 Subdivide	Dela upp
 Subtract	Subtrahera
 Subtraction	Subtraktion
+Suffix	Suffix
 Surface	Yta
+Surface map	Ytkarta
 Surround	Omgivning
+Suspension	Fjädring
+Swamp	Träsk
 Swap the docks	Byt plats på panelerna
+Swells and fades	Växer och tonar ut
 Swing	Gunga
+Swirl size	Virvelstorlek
 System	System
 Tab to write it	Tabb för att skriva den
 Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
+Take it off the map	Ta bort från kartan
+Takes away	Drar ifrån
+Takes its colour	Tar dess färg
+Takes light	Tar emot ljus
+Takes light away	Tar bort ljus
+Takes the handles of every point away	Tar bort handtagen på alla punkter
+Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
+Terminal	Terminal
+Terrain	Terräng
 Text	Text
 Texture	Textur
 That file is not in the project	Den filen finns inte i projektet
 That name cannot be used	Det namnet kan inte användas
+The angle of a direction	Vinkeln för en riktning
+The angle that has this cosine	Vinkeln med denna cosinus
+The angle that has this sine	Vinkeln med denna sinus
+The bus another one goes into	Bussen som en annan går in i
+The cell a place is in	Cellen som en plats är i
+The control under the pointer	Kontrollen under pekaren
+The control with the keyboard	Kontrollen med tangentbordet
+The cosine	Cosinus
 The engine calls	Motorn anropar
+The exponential	Exponentialfunktionen
 The export stopped	Exporten stoppades
+The first game for another system downloads what it needs.	Det första spelet för ett annat system hämtar det som behövs.
 The first thing between two points	Det första mellan två punkter
+The first when it holds, else the second	Den första när det stämmer, annars den andra
 The function {} is written twice	Funktionen {} är skriven två gånger
 The game's language	Spelets språk
+The greater	Den större
+The grid holds no more pieces	Rutnätet rymmer inte fler bitar
+The ground	Marken
 The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
+The layer of a terrain there, from 1 to 4	Terrängens lager där, från 1 till 4
+The lesser	Den mindre
+The light it gives off	Ljuset den avger
+The light of what is drawn behind, at a place of the screen	Ljuset från det som är ritat bakom, på en plats på skärmen
+The lower half blocks	Nedre halvan blockerar
 The main scene is outside the project	Huvudscenen ligger utanför projektet
+The material’s own	Materialets egen
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
+The name of the tile in a cell	Namnet på rutan i en cell
+The natural logarithm	Den naturliga logaritmen
 The navigation agent arrives	Navigeringsagenten anländer
+The nearest whole number	Det närmaste heltalet
 The nodes inside a node	Noderna inuti en nod
 The nodes of a group	Noderna i en grupp
 The numbers of the other players	De andra spelarnas nummer
+The picked nodes differ here	De valda noderna skiljer sig här
+The place in the mesh	Platsen i nätet
+The place in the pictures	Platsen i bilderna
+The place in the world	Platsen i världen
+The place on the screen, from 0 to 1 from the top left	Platsen på skärmen, från 0 till 1 från övre vänstra hörnet
+The place that far along a path	Platsen så långt längs en bana
+The player could not be downloaded: {}	Spelaren kunde inte hämtas: {}
 The player is missing: {}	Spelaren saknas: {}
+The player that arrived is damaged; try again	Spelaren kom fram skadad; försök igen
+The pointer comes over this control	Pekaren kommer in över kontrollen
+The pointer leaves this control	Pekaren lämnar kontrollen
 The project file keeps its name	Projektfilen behåller sitt namn
 The project file stays where it is	Projektfilen ligger kvar där den är
+The project has no files of this kind	Projektet har inga filer av det här slaget
+The same way, of length one	Samma riktning med längden ett
 The scene	Scenen
+The sine	Sinus
+The square root	Kvadratroten
+The tangent	Tangens
 The text of this field changes	Den här fältets text ändras
 The tile sheet is not loaded	Kakelbladet är inte laddat
 The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
 The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The upper half blocks	Övre halvan blockerar
+The water opens gullies and fills the valleys	Vattnet öppnar raviner och fyller dalarna
+The way it faces	Åt vilket håll den vetter
+The whole game goes in one file; nobody needs Orbe to play it.	Hela spelet ryms i en fil; ingen behöver Orbe för att spela det.
+The whole number above	Heltalet ovanför
+The whole number below	Heltalet nedanför
+The whole screen	Hela skärmen
 The words of a key for a number of things	En nyckels ord för ett antal
 The words of a key in the game's language	Orden för en nyckel på spelets språk
 Theme	Tema
+There are no images in the project	Det finns inga bilder i projektet
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
+There is no folder to keep the player in	Det finns ingen mapp att ha spelaren i
+There is no function {}	Funktionen {} finns inte
 There is no node to paste	Det finns ingen nod att klistra in
+Thickness	Tjocklek
+Thins upwards	Tunnare uppåt
 This button is pressed	Den här knappen är nedtryckt
 This button is switched	Den här knappen är påslagen
+This control loses the keyboard	Kontrollen förlorar tangentbordet
+This control takes the keyboard	Kontrollen får tangentbordet
 This folder has more files than are shown	Den här mappen har fler filer än som visas
 This folder has no project with a main scene	Den här mappen har inget projekt med en huvudscen
 This game has joined the host	Det här spelet har anslutit till värden
+This mesh has nothing to make solid	Det här nätet har inget att göra solitt
+This mesh is too detailed to make solid	Det här nätet är för detaljerat för att göras solitt
 This node	Den här noden
 This node is in no group	Den här noden ingår i ingen grupp
-This platform has no player to export with	Den här plattformen har ingen spelare att exportera med
 This player's number	Den här spelarens nummer
 This script comes from another engine and does not run here	Det här skriptet kommer från en annan motor och körs inte här
 This slider or bar changes	Det här reglaget eller stapeln ändras
 This timer runs out	Den här timern går ut
+This version of Orbe has no player for that system	Den här versionen av Orbe har ingen spelare för det systemet
+Three numbers	Tre tal
+Through walls	Genom väggar
 Thumbnails	Miniatyrer
+Tick	Bock
+Ticked	Ikryssad
 Tile	Kakel
 Tile Fit	Anpassa kakel
 Tile size	Kakelstorlek
 Tiles	Kakel
+Time	Tid
 Timeline	Tidslinje
 Timer	Timer
 Tint	Nyans
 Title	Titel
+Title when folded	Rubrik när den är hopfälld
 To	Till
+To the left	Åt vänster
+To the right	Åt höger
+To the sides	Åt sidorna
 Toggle	Växla
 Tone curve	Tonkurva
+Tooltip	Verktygstips
 Top	Topp
 Top Left	Övre vänster
 Top Right	Övre höger
 Top Wide	Topp, bred
 Top and Left	Topp och vänster
+Top corners	Övre hörn
 Top edge	Övre kant
 Top margin	Övre marginal
 Top radius	Övre radie
+Top rpm	Högsta varvtal
 Top to Bottom	Uppifrån och ned
+Torque	Vridmoment
 Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
+Towards lights	Mot ljuset
+Towards the eye	Mot ögat
 Trail	Spår
 Trail time (s)	Spårets tid (s)
 Trails	Spår
 Transform	Transformera
+Translate	Översätt
 Translations	Översättningar
 Transparency	Genomskinlighet
+Travel	Slaglängd
+Tread	Däckbredd
+Treble	Diskant
+Trees	Träd
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
+Turbulence	Turbulens
 Turn a node to face a point	Vrid en nod mot en punkt
+Turn round	Vänd
+Turn the piece (T)	Vrid biten (T)
 Turned (°)	Vriden (°)
+Turned about the origin	Vriden runt origo
+Turning speed	Vridhastighet
 Turns from	Vänder från
+Turns it too	Vrider också
+Turns like it	Vrider sig som den
+Turns smoothly	Vrids mjukt
 Turns to	Vänder till
 Turns with the path	Vänder med vägen
 Twist	Vrid
+Two numbers	Två tal
 Uncontrolled	Okontrollerad
+Under the minimum	Under minsta
+Under the pointer	Under pekaren
 Undo	Ångra
 Unexpected character {}	Oväntat tecken {}
+Unfolds	Vecklar ut sig
+Ungroup	Dela upp grupp
 Union	Union
+Unique name	Unikt namn
 Unobstructed	Ohindrad
 Unsaved changes	Osparade ändringar
 Unshaded	Oskuggad
 Until ready	Tills klar
 Untitled	Namnlös
 Untitled scene	Namnlös scen
+Up	Uppåt
+Up to	Upp till
+Up to height	Till höjd
+Uppercase	Versaler
 Upright	Upprätt
+Upwards	Lodrätt
 Use Add node to start building your game.	Använd Lägg till nod för att börja bygga ditt spel.
 User Data	Användardata
 VCenter Wide	Mitten vertikalt, bred
 Value	Värde
 Vanishes	Försvinner
+Variables	Variabler
+Variation	Variant
+Variety	Variation
+Vehicle	Fordon
 Velocity	Hastighet
 Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Storleksändra vertikalt
 Vertical Split	Vertikal delning
+Vertical growth	Växer på höjden
+Very fine	Mycket fin
 View	Visa
 View Depth	Visningsdjup
 Viewport	Visningsfönster
 Visible	Synlig
+Visible letters	Synliga bokstäver
+Visible part	Synlig del
 Volume	Volym
+Volumetric fog	Volymetrisk dimma
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting
@@ -870,34 +1508,67 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vänta
 Wait time	Väntetid
 Walks	Går
+Warmth (K)	Värme (K)
+Watched	Bevakade
+Water	Vatten
+Waves	Vågor
 Way out	Utväg
+Web	Webb
+Web page	Webbsida
 Website	Webbplats
+Weight centre	Tyngdpunkt
+What floats	Det som flyter
+What is done	Det som är klart
+What is drawn there without the paint, with how much of it there is	Vad som ritas där utan materialet, och hur mycket det finns av det
+What is in a cell	Vad som finns i en cell
+What is over the whole number	Det som är över heltalet
+What is square to both	Det som är vinkelrätt mot båda
+What it knows	Vad det känner till
+What it sets	Vad det ställer in
+What the camera looks at through a place of the screen	Vad kameran ser på genom en plats på skärmen
 What the game prints appears here	Det spelet skriver ut visas här
+Wheel	Hjul
 When Moved (Fast)	Vid flyttning (snabb)
 When Parent Visible	När föräldern är synlig
 When Paused	När pausad
 When Touched	När den vidrörs
 When Visible	När synlig
 When the node enters the game	När noden kommer in i spelet
+Where on the screen a place of the scene is seen	Var på skärmen en plats i scenen syns
+Where the node is	Var noden är
 Where the pointer is	Där pekaren är
+Where they grow	Var de växer
 Whether a character stands on the floor	Om en karaktär står på golvet
+Whether a sound is heard	Om ett ljud hörs
 Whether an action is held	Om en åtgärd hålls nedtryckt
 Whether an action was just pressed	Om en åtgärd just trycktes ned
 Whether an action was just released	Om en åtgärd just släpptes
 Whether the game is paused	Om spelet är pausat
+Whether the terrain goes on there	Om terrängen fortsätter där
 Whether there is a node there	Om det finns en nod där
+Which node	Vilken nod
+Which way the surface faces	Åt vilket håll ytan vetter
 While playing, {}	Under uppspelning, {}
+Whole numbers	Heltal
 Width	Bredd
 Width Controls Height	Bredd styr höjd
+Width curve	Breddkurva
+Width limit	Maxbredd
+Wind	Vind
 Window Menu	Fönstermeny
 Window controls	Fönsterkontroller
 Windowed	Fönsterläge
 Wireframe	Tråd
+With or without perspective	Med eller utan perspektiv
+With the keyboard	Med tangentbordet
+Without effect yet	Ännu utan verkan
+Without sky	Utan himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ellips efter ord
 Word Ellipsis (6+ Characters)	Ellips efter ord (från 6 tecken)
 Word Ellipsis (Always)	Ellips efter ord (alltid)
+Word wrap	Radbrytning
 Words	Ord
 World (Global)	Världen (global)
 Wrap	Radbrytning
@@ -909,30 +1580,69 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-axel
 Zero	Noll
 Zoom	Zoom
+a "{}" is missing	det saknas ett "{}"
+a colour is written like color("{}")	en färg skrivs som color("{}")
 a function name	ett funktionsnamn
 a loop variable	en loopvariabel
 a name after `.`	ett namn efter `.`
 a node that is gone	en nod som inte längre finns
+a paint begins with "{}"	ett material börjar med "{}"
+a paint has {} pictures at most	ett material har högst {} bilder
+a paint has {} settings at most	ett material har högst {} inställningar
 a parameter name	ett parameternamn
+a picture is named between quotes	en bild anges inom citattecken
+a range goes from less to more	ett intervall går från mindre till mer
+a setting begins with a value that is the same everywhere	en inställning börjar med ett värde som är lika överallt
 a variable name	ett variabelnamn
 animation	animation
 bad number	ogiltigt tal
+calls are nested too deeply	Anropen är för djupt nästlade
 cannot assign to this	kan inte tilldelas här
+click	klick
+division by zero	Division med noll
+drag	dra
 expected `,` or a closing bracket	förväntade `,` eller en avslutande parentes
 expected an expression	förväntade ett uttryck
 expected the end of the statement	förväntade slutet på satsen
 files	filer
 functions can only be defined at the top level	funktioner kan bara definieras på översta nivån
 game	spel
+index out of range	Index utanför intervallet
 integer is too large	heltalet är för stort
 missing `}`	saknar `}`
 nested too deeply	nästlat för djupt
+no	nej
 nodes	noder
 notes	anteckningar
+nothing is called "{}"	inget heter "{}"
+over	över
+per second	per sekund
 script is too large	skriptet är för stort
+script ran too long	Skriptet körde för länge
 string literal is too long	strängliteralen är för lång
+the line ends too soon	raden slutar för tidigt
+the paint does too much	materialet gör för mycket
+the paint is too long	materialet är för långt
+there is no ".{}" in this	det finns ingen ".{}" i detta
+there is no function called "{}"	ingen funktion heter "{}"
+these have a different count of numbers: {}	dessa har olika antal tal: {}
+this goes too deep	detta går för djupt
+this needs a yes or a no and not numbers	här behövs ett ja eller nej och inte tal
+this needs numbers and not a yes or a no	här behövs tal och inte ett ja eller nej
+this paint is for a newer version of Orbe	det här materialet är för en nyare version av Orbe
+this takes one number	detta tar ett tal
+this takes three numbers	detta tar tre tal
+this text is not closed	den här texten är inte avslutad
+under	under
 unknown escape	okänd escape-sekvens
 unterminated string	oavslutad sträng
+wrong arguments	Fel argument
+yes	ja
+yes, once	ja, en gång
+{} animations	{} animationer
 {} has no script yet	{} har inget skript än
-{} nodes picked: changes go to those of this class	{} noder valda: ändringarna gäller de av den här klassen
+{} is not defined	{} är inte definierat
+{} is not in the project	{} finns inte i projektet
+{} items	{} objekt
+{} nodes picked: a change reaches all that have it	{} noder valda: en ändring når alla som har egenskapen
 {}: the file is too large	{}: filen är för stor

@@ -13,6 +13,7 @@
     clippy::unreachable
 )]
 
+mod heights;
 mod inflate;
 mod jpeg;
 mod png;
@@ -21,6 +22,7 @@ mod svg_shape;
 mod webp;
 mod xml;
 
+pub use heights::{decode_heights, Heights};
 pub use inflate::{inflate, zlib_decompress};
 pub use jpeg::decode_jpeg;
 pub use png::decode_png;

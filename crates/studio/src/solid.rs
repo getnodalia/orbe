@@ -4,6 +4,7 @@
 
 use crate::inspector::{spec, Field, Section, Spec};
 use crate::physical::{angle, body, layers, number, reach, signed, surface, switch, titled};
+use crate::vehicle;
 use orbe_collision::{flag, space};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec3;
@@ -76,6 +77,66 @@ pub fn has_body(tree: &SceneTree, h: Handle<Node>) -> bool {
     })
 }
 
+/// What a cloth or a jelly is like.
+pub fn soft() -> Vec<Section> {
+    const HELD: &[(&str, &str)] = &[
+        ("none", "Nothing"),
+        ("top", "Top edge"),
+        ("left", "Left edge"),
+        ("right", "Right edge"),
+        ("top_corners", "Top corners"),
+        ("corners", "Corners"),
+        ("border", "Border"),
+    ];
+    let share = |key, label, value| number(key, label, 1.0, 0.005, value);
+    let fine = Field::Enum("Automatic,As it comes,Fine,Finer,Very fine,Finest");
+    vec![
+        titled(
+            "Soft body",
+            vec![
+                spec(
+                    "pins",
+                    "Held by",
+                    Field::Pick(HELD),
+                    Variant::Str("none".into()),
+                ),
+                spec("detail", "Detail", fine, Variant::Int(0)),
+                number("total_mass", "Mass", 1.0e6, 0.05, 1.0),
+                signed("gravity_scale", "Gravity", 0.01, 1.0),
+                share("linear_stiffness", "Firmness", 0.5),
+                share("bending_stiffness", "Unfolds", 0.1),
+                share("shape_stiffness", "Keeps shape", 0.3),
+                number("pressure_coefficient", "Pressure", 100.0, 0.01, 1.0),
+                number("shrinking_factor", "Shrinks", 0.95, 0.005, 0.0),
+                share("damping_coefficient", "Damping", 0.01),
+                spec(
+                    "simulation_precision",
+                    "Precision",
+                    Field::Int,
+                    Variant::Int(5),
+                ),
+            ],
+        ),
+        titled(
+            "Air",
+            vec![
+                place("wind", "Wind", Vec3::ZERO),
+                number("drag_coefficient", "Air drag", 1.0e3, 0.01, 0.0),
+            ],
+        ),
+        titled(
+            "Collision",
+            vec![
+                layers("collision_layer", "Is on"),
+                layers("collision_mask", "Looks at"),
+                body("parent_collision_ignore", "Passes by"),
+                number("friction", "Friction", 10.0, 0.01, 0.5),
+                number("thickness", "Thickness", 1.0e3, 0.001, 0.0),
+            ],
+        ),
+    ]
+}
+
 /// The sections of a node the 3D physics reads; none for any other kind.
 pub fn sections(kind: &str) -> Vec<Section> {
     match kind {
@@ -102,9 +163,12 @@ pub fn sections(kind: &str) -> Vec<Section> {
             let mut specs = vec![
                 number("mass", "Mass", 1.0e6, 0.05, 1.0),
                 signed("gravity_scale", "Gravity", 0.01, 1.0),
+                number("buoyancy", "Floats", 100.0, 0.01, 1.0),
             ];
             specs.extend(surface());
             specs.extend([
+                crate::physical::weight(),
+                place("center_of_mass", "Placed at", Vec3::ZERO),
                 place("velocity", "Velocity", Vec3::ZERO),
                 spec(
                     "angular_velocity",
@@ -115,8 +179,13 @@ pub fn sections(kind: &str) -> Vec<Section> {
                 switch("lock_rotation", "Upright", false),
                 switch("freeze", "Frozen", false),
             ]);
-            vec![shape(), titled("Physics", specs), reach()]
+            let driven = (kind == vehicle::BODY).then(vehicle::driving);
+            let mut all = vec![shape()];
+            all.extend(driven.into_iter().flatten());
+            all.extend([titled("Physics", specs), reach()]);
+            all
         }
+        vehicle::WHEEL => vehicle::wheel(),
         "StaticBody3D" | "AnimatableBody3D" => {
             let mut specs = Vec::from(surface());
             specs.push(place("constant_linear_velocity", "Conveyor", Vec3::ZERO));
@@ -140,6 +209,9 @@ pub fn sections(kind: &str) -> Vec<Section> {
                     place("target_position", "Reaches", -Vec3::Y),
                     switch("exclude_parent", "Skip parent", true),
                     layers("collision_mask", "Looks at"),
+                    switch("collide_with_bodies", "Meets bodies", true),
+                    switch("collide_with_areas", "Meets areas", false),
+                    switch("hit_from_inside", "From inside", false),
                 ],
             );
             let shaped = (kind == "ShapeCast3D").then(shape);
@@ -176,6 +248,9 @@ pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         "motor/target_velocity" | "motor/max_impulse" => {
             return flag(tree, h, "motor/enable", false)
+        }
+        "center_of_mass" => {
+            return orbe_collision::number(tree, h, "center_of_mass_mode") == Some(1.0)
         }
         "floor_max_angle" | "floor_snap_length" => {
             return orbe_collision::number(tree, h, "motion_mode") != Some(1.0)
@@ -245,6 +320,7 @@ mod tests {
         for kind in orbe_editor::NODE_KINDS {
             let physical = space::has_shapes(kind)
                 || space::is_shape(kind)
+                || *kind == vehicle::WHEEL
                 || kind.ends_with("Cast3D")
                 || kind.ends_with("Joint3D");
             assert_eq!(!sections(kind).is_empty(), physical, "{kind}");

@@ -21,6 +21,31 @@ fn parts(v: &Variant) -> Option<[f64; 4]> {
     })
 }
 
+/// The numbers a value is made of, one for a number and four for a colour. `None` for a value that is
+/// not made of numbers, or of ones that are not finite.
+pub fn numbers(v: &Variant) -> Option<Vec<f64>> {
+    let count = match v {
+        Variant::Float(_) | Variant::Int(_) => 1,
+        Variant::Vec2(_) => 2,
+        Variant::Vec3(_) => 3,
+        _ => 4,
+    };
+    let all = parts(v)?;
+    all.iter()
+        .all(|n| n.is_finite())
+        .then(|| all.into_iter().take(count).collect())
+}
+
+/// `v` with its number `which` changed to `to`; as it is when it has no such number.
+pub fn with_number(v: &Variant, which: usize, to: f64) -> Variant {
+    let changed = || {
+        let mut all = parts(v)?;
+        *all.get_mut(which)? = to;
+        whole(v, all)
+    };
+    changed().unwrap_or_else(|| v.clone())
+}
+
 /// The value of the kind of `like` made of `parts`.
 fn whole(like: &Variant, [x, y, z, w]: [f64; 4]) -> Option<Variant> {
     let f = |v: f64| v as f32;

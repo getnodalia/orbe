@@ -141,14 +141,7 @@ pub fn rebase(tree: &mut SceneTree, folder: &str) {
             .iter()
             .filter(|(key, _)| names_a_file(key))
             .filter_map(|(key, value)| match value {
-                Variant::Str(s) if s.contains('.') && !s.contains("://") && !s.starts_with('/') => {
-                    let full = if folder.is_empty() {
-                        format!("res://{s}")
-                    } else {
-                        format!("res://{folder}/{s}")
-                    };
-                    Some((key.clone(), full))
-                }
+                Variant::Str(s) => rebase_path(s, folder).map(|full| (key.clone(), full)),
                 _ => None,
             })
             .collect();
@@ -158,10 +151,31 @@ pub fn rebase(tree: &mut SceneTree, folder: &str) {
     }
 }
 
+/// The `res://` path of the plain path of a file beside another in `folder`, empty for the
+/// project's root. `None` when it is whole already, or names no file.
+pub fn rebase_path(path: &str, folder: &str) -> Option<String> {
+    if !path.contains('.') || path.contains("://") || path.starts_with('/') {
+        return None;
+    }
+    Some(if folder.is_empty() {
+        format!("res://{path}")
+    } else {
+        format!("res://{folder}/{path}")
+    })
+}
+
 fn names_a_file(key: &str) -> bool {
     matches!(
         key,
-        INSTANCE_KEY | "mesh" | "stream" | "font" | "normal_map"
+        INSTANCE_KEY
+            | "mesh"
+            | "stream"
+            | "font"
+            | "normal_map"
+            | "sky_panorama"
+            | "light_projector"
+            | "theme"
+            | "theme_override_fonts/font"
     ) || key.starts_with("texture")
 }
 

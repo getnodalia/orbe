@@ -14,7 +14,8 @@
 //! | `points` | Points of a convex solid, which is the smallest around them |
 //! | `faces` | The corners of the triangles of a concave surface, three points for each, anticlockwise as seen from outside |
 //! | `backface_collision` | Whether a concave surface also stops what comes from behind |
-//! | `map_width`, `map_data` | How many points a landscape has for each row along x, and their heights, one unit apart |
+//! | `map_width`, `map_data` | How many points a landscape has for each row along x, and their heights |
+//! | `map_step` | How far apart those points are (1) |
 //! | `normal`, `distance` | The way out of a boundary, which is solid without end, and how far along it the surface is |
 //! | `disabled` | Whether it is left out |
 //!
@@ -122,11 +123,15 @@ pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
 /// scene's.
 pub fn parent_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
     let mut world = Mat4::IDENTITY;
-    let mut at = tree.node(h).and_then(Node::parent);
+    let over = |h| {
+        let free = tree.is_top_level(h);
+        tree.node(h).and_then(Node::parent).filter(|_| !free)
+    };
+    let mut at = over(h);
     for _ in 0..MAX_DEPTH {
         let Some(n) = at else { break };
         world = local_transform(tree, n) * world;
-        at = tree.node(n).and_then(Node::parent);
+        at = over(n);
     }
     world
 }
@@ -298,8 +303,11 @@ fn landscape(tree: &SceneTree, h: Handle<Node>) -> Vec<[Vec3; 3]> {
     }
     let heights: Vec<f32> = data.iter().map(|v| plain(v).unwrap_or(f32::NAN)).collect();
     let across = number(tree, h, "map_width").unwrap_or(2.0).max(0.0) as usize;
+    let step = number(tree, h, "map_step").filter(|s| *s > 0.0);
+    let step = step.unwrap_or(1.0);
+    let wide = |p: Vec3| Vec3::new(p.x * step, p.y, p.z * step);
     Mesh::heights(across, &heights)
-        .map(|m| m.triangles().collect())
+        .map(|m| m.triangles().map(|t| t.map(wide)).collect())
         .unwrap_or_default()
 }
 
@@ -529,7 +537,7 @@ pub fn pieces(tree: &SceneTree, h: Handle<Node>) -> Vec<Piece> {
 
 /// A number that changes when what `h` is made of does, and stays while it only moves.
 pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
-    const SHAPE: [&str; 17] = [
+    const SHAPE: [&str; 18] = [
         "shape",
         "size",
         "radius",
@@ -539,6 +547,7 @@ pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
         "backface_collision",
         "map_width",
         "map_data",
+        "map_step",
         "normal",
         "distance",
         "polygon",
@@ -570,6 +579,32 @@ pub fn fingerprint(tree: &SceneTree, h: Handle<Node>) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_free_of_its_parent_is_placed_in_the_scene() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let a = t.add_child(root, "A", "Node3D").unwrap();
+        let b = t.add_child(a, "B", "Node3D").unwrap();
+        let c = t.add_child(b, "C", "Node3D").unwrap();
+        for h in [a, b, c] {
+            t.set_property(h, "position", Variant::Vec3(Vec3::X))
+                .unwrap();
+        }
+        assert_eq!(world_transform(&t, c).transform_point(Vec3::ZERO).x, 3.0);
+        t.set_property(b, "top_level", Variant::Bool(true)).unwrap();
+        assert_eq!(world_transform(&t, b).transform_point(Vec3::ZERO).x, 1.0);
+        assert_eq!(world_transform(&t, c).transform_point(Vec3::ZERO).x, 2.0);
+        let pose = Pose {
+            position: Vec3::new(5.0, 0.0, 0.0),
+            rotation: Quat::IDENTITY,
+        };
+        put(&mut t, b, pose);
+        assert_eq!(
+            t.property(b, "position"),
+            Some(&Variant::Vec3(pose.position))
+        );
+    }
     use orbe_physics3d::Volume;
 
     fn v(x: f32, y: f32, z: f32) -> Vec3 {

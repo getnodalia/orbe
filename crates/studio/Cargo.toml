@@ -13,16 +13,24 @@ name = "orbe-studio"
 path = "src/main.rs"
 
 [dependencies]
+nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 orbe-anim = { path = "../anim" }
 # The AI assistant's chat, providers and MCP door, shared by the Nodalia apps.
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
 png = "0.18"
+# The players of other systems, brought from the release (players.rs).
+ureq = "3"
+sha2 = "0.11"
+flate2 = "1"
 serde_json = "1"
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
+orbe-land = { path = "../land" }
 orbe-math = { path = "../math" }
+orbe-paint = { path = "../paint" }
 orbe-particles = { path = "../particles" }
+orbe-physics = { path = "../physics" }
 orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }
 orbe-classes = { path = "../classes" }

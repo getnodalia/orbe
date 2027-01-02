@@ -29,6 +29,7 @@ use orbe_scene::{Node, SceneTree};
 use std::f32::consts::{PI, TAU};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+pub mod route;
 pub mod space;
 
 /// Deepest a node may be for its place to be worked out.
@@ -115,9 +116,10 @@ pub fn points(tree: &SceneTree, h: Handle<Node>, key: &str) -> Vec<Vec2> {
 
 /// The transform from the node's own space to its parent's.
 pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
-    Transform2D::from_rotation_scale_origin(
+    Transform2D::from_rotation_scale_skew_origin(
         number(tree, h, "rotation").unwrap_or(0.0),
         vector(tree, h, "scale").unwrap_or(Vec2::ONE),
+        number(tree, h, "skew").unwrap_or(0.0),
         vector(tree, h, "position").unwrap_or(Vec2::ZERO),
     )
 }
@@ -125,11 +127,11 @@ pub fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
 /// The transform from the node's own space to the scene's.
 pub fn world_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
     let mut world = local_transform(tree, h);
-    let mut at = tree.node(h).and_then(Node::parent);
+    let mut at = tree.measured_from(h);
     for _ in 0..MAX_DEPTH {
         let Some(n) = at else { break };
         world = local_transform(tree, n).then(world);
-        at = tree.node(n).and_then(Node::parent);
+        at = tree.measured_from(n);
     }
     world
 }
@@ -173,8 +175,7 @@ pub fn nearest_turn(angle: f32, near: f32) -> f32 {
 /// when the node's parent is squashed flat.
 pub fn put(tree: &mut SceneTree, h: Handle<Node>, pose: Pose) {
     let parent = tree
-        .node(h)
-        .and_then(Node::parent)
+        .measured_from(h)
         .map_or(Transform2D::IDENTITY, |p| world_transform(tree, p));
     let Some(back) = parent.inverse() else { return };
     let (s, c) = pose.angle.sin_cos();

@@ -6,6 +6,8 @@
 #   $DIST/orbe-<version>-linux-x86_64.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
 #   $DIST/orbe-<version>-linux-x86_64.rpm       Fedora, openSUSE, RHEL, ...
 #   $DIST/orbe-<version>-linux-x86_64.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/orbe-<version>-player-linux-x86_64.gz the player alone, which the editor brings on the
+#                                               other systems to export games for this one
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
@@ -24,7 +26,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --skip-build) SKIP_BUILD=1; shift ;;
     --formats) FORMATS="$2"; shift 2 ;;
-    -h | --help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -42,11 +44,15 @@ echo "==> Orbe $VERSION for Linux $ARCH ($FORMATS)"
 # The editor is installed as `orbe`, with the player that exported games carry beside it.
 BIN="$ROOT/target/release/orbe-studio"
 PLAYER="$ROOT/target/release/orbe-player"
+# The player as a web page, for games exported for the web.
+PAGE="$ROOT/target/release/orbe-player.html"
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player)
+  (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player &&
+    cargo run --locked -p orbe-page -- "$PAGE")
 fi
-test -x "$BIN" || { echo "error: $BIN is missing" >&2; exit 1; }
-test -x "$PLAYER" || { echo "error: $PLAYER is missing" >&2; exit 1; }
+[[ -x "$BIN" ]] || { echo "error: $BIN is missing" >&2; exit 1; }
+[[ -x "$PLAYER" ]] || { echo "error: $PLAYER is missing" >&2; exit 1; }
+[[ -s "$PAGE" ]] || { echo "error: $PAGE is missing" >&2; exit 1; }
 
 WORK="$ROOT/dist-work/linux-package"
 STAGE="$WORK/root"
@@ -55,6 +61,7 @@ rm -rf "$WORK"
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN" "$STAGE/usr/bin/orbe"
 install -Dm755 "$PLAYER" "$STAGE/usr/bin/orbe-player"
+install -Dm644 "$PAGE" "$STAGE/usr/share/orbe/orbe-player.html"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"
@@ -133,6 +140,9 @@ if has appimage; then
     warn "zsyncmake not found, so $OUT.zsync was not written; AppImage delta updates need it"
   fi
 fi
+
+# The name crates/studio/src/players.rs asks for.
+gzip -9 -n -c "$PLAYER" >"$DIST/orbe-$VERSION-player-linux-$ARCH.gz"
 
 "$STAGE/usr/bin/orbe" --version
 echo "==> done"

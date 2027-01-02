@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	a "move" csak ezeket használhatja: uv, time, place, world, origin és normal
+"{}" already means something else	a "{}" már mást jelent
+"{}" cannot be changed here	a "{}" itt nem módosítható
+"{}" is followed by brackets	a "{}" után zárójel jön
+"{}" is given something of another kind	a "{}" más fajtájú dolgot kap
+"{}" is given too many things or too few	a "{}" túl sok vagy túl kevés dolgot kap
+"{}" is new: write "let" before it	a "{}" új: írjon elé "let" szót
+"{}" is not a number	a "{}" nem szám
+"{}" is not expected here	a "{}" itt nem várt
+-1, 0 or 1	-1, 0 vagy 1
+0 before the edge and 1 past it	0 a határ előtt és 1 utána
+0 seen from the front, 1 at the edges	0 szemből nézve, 1 a széleken
 1 Shadow	1 árnyék
 1024 Shadows	1024 árnyék
 16 Shadows	16 árnyék
@@ -18,75 +30,121 @@
 8× (Slowest)	8× (leglassabb)
 A body or area comes into this area	Egy test vagy terület belép ebbe a területbe
 A body or area leaves this area	Egy test vagy terület kilép ebből a területből
+A character that stands, walks, runs and jumps by itself, by how it moves	Egy szereplő, amely magától áll, jár, fut és ugrik aszerint, hogyan mozog
+A click writes it in the code	Egy kattintás beírja a kódba
+A colour	Egy szín
+A colour from its place in the rainbow	Egy szín a szivárványban elfoglalt helye szerint
+A colour that each node has in the inspector	Szín, amely minden csomópontnál ott van a vizsgálóban
 A direction from four actions	Irány négy műveletből
-A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
+A material goes on something that is drawn	Anyag olyasmire kerül, ami kirajzolódik
+A node	Egy csomópont
+A node's shape	Egy csomópont alakja
 A number at random between two	Véletlen szám két érték között
+A picture, read with grain(uv)	Kép, a grain(uv) olvassa
+A program, in a zip	Egy program zipben
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
+A setting that each node has in the inspector	Beállítás, amely minden csomópontnál ott van a vizsgálóban
+A single program	Egyetlen program
+A slope that goes down	Ereszkedő lejtő
+A slope that goes up	Emelkedő lejtő
+A theme goes on a control	A téma egy vezérlőre kerül
 A value arrives from another player	Érték érkezik egy másik játékostól
+A value with a name	Érték névvel
 ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
+Across	Vízszintesen
 Action	Művelet
 Active	Aktív
 Add	Hozzáadás
 Add Upward Velocity	Felfelé irányuló sebesség hozzáadása
 Add Velocity	Sebesség hozzáadása
 Add action	Művelet hozzáadása
+Add animation	Animáció hozzáadása
 Add autoload	Automatikus betöltés hozzáadása
 Add bus	Busz hozzáadása
+Add colours	Színek hozzáadása
+Add effect	Effekt hozzáadása
+Add item	Elem hozzáadása
 Add key	Kulcs hozzáadása
 Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
+Add wheels	Kerekek hozzáadása
 Added {}	Hozzáadva: {}
+Adds	Hozzáad
+Adds bars	Sávokat ad hozzá
+Adds how it moves	Hozzáadja a mozgását
+Adds its pose	Hozzáadja a testtartását
 Adds light	Fényt ad hozzá
+Ahead	Előre
+Air	Levegő
+Air drag	Légellenállás
 Align	Igazítás
 Align to Velocity	Igazítás a sebességhez
+Alignment	Igazítás
 All	Mind
 All at once	Mind egyszerre
+All of it blocks	Az egész akadály
 Alpha	Alfa
 Alpha Edge Blend	Alfa élkeverés
 Alpha Edge Clip	Alfa élvágás
 Alpha Hash	Alfa-hash
 Already running (s)	Már fut (s)
+Also from	Innen is
 Always	Mindig
 Always (Slow)	Mindig (lassú)
 Always Show	Mindig mutat
+Always the same	Mindig azonos
 Ambient light	Környezeti fény
 Amount	Mennyiség
+An app, in a zip	Egy alkalmazás zipben
+An effect on a bus, and its numbers	Egy busz effektje és számai
+An expression, such as life * 2	Egy kifejezés, például life * 2
 An item of a list of several is picked or left	Egy többválasztós lista eleme kijelölődik vagy megszűnik a kijelölése
 An item of this list is chosen	A lista egyik eleme kiválasztódik
 Anchors	Horgonyok
 Angle	Szög
 Animating	Animálás
 Animation	Animáció
+Animation states	Animációs állapotok
 Another player joins	Csatlakozik egy másik játékos
 Another player leaves	Egy másik játékos kilép
 Another scene…	Másik jelenet…
+Another seed	Másik mag
 Another tab is shown	Egy másik lap látszik
 Any	Bármelyik
+Any state	Bármely állapot
 Appearance	Megjelenés
 Application Menu	Alkalmazásmenü
 Arbitrary	Tetszőleges
 Area	Terület
 AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
+Around	Környezet
 Arrow	Nyíl
+As in life	Mint a valóságban
+As it comes	Ahogy van
 Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
 Assistant	Asszisztens
+At its end	A végén
+At most	Legfeljebb
+At once	Egyszerre
 At rest	Nyugalomban
 At the end	A végén
 At the end and expand	A végén és kibontva
 At the start	Az elején
+Attack	Felfutás
 Attenuation	Csillapítás
 Audio buses	Hangbuszok
 Auto	Automatikus
 Autoloads	Automatikus betöltések
 Automatic	Automatikus
+Automatic edges	Auto. szélek
 Autoplay	Automatikus lejátszás
 Autostart	Automatikus indítás
 Back	Vissza
@@ -94,19 +152,36 @@ Base colour	Alapszín
 Based on Application Locale	Az alkalmazás nyelve alapján
 Based on System Locale	A rendszer nyelve alapján
 Basis	Alap
+Bass	Mély
 Before every physics step	Minden fizikai lépés előtt
 Begin	Kezdet
 Begin to End	Kezdettől a végéig
+Behaviour	Viselkedés
+Behind parent	A szülő mögött
+Behind walls	Falak mögött
+Below	Alatta
+Bend	Hajlítás
+Bends light	Fénytörés
+Bends towards	Erre hajlik
+Beside	Mellette
 Bevel	Letörés
 Bilinear (Fastest)	Bilineáris (leggyorsabb)
 Bilinear (Left and Right)	Bilineáris (bal és jobb)
 Bilinear (Top and Bottom)	Bilineáris (felül és alul)
 Billboard	Billboard
+Blending	Keverés
 Block	Blokk
 Blue	Kék
 Body A	A test
 Body B	B test
+Body roll	Dőlés
+Bone	Csont
+Bones that turn	Forduló csontok
+Border	Szegély
+Border colour	Szegélyszín
+Born from	Ebből születik
 Born in	Születés helye
+Born when	Akkor születik
 Both	Mindkettő
 Both sides	Mindkét oldal
 Bottom	Lent
@@ -118,16 +193,25 @@ Bottom edge	Alsó szegély
 Bottom margin	Alsó margó
 Bottom to Top	Alulról felfelé
 Bounce	Visszapattanás
+Bounced light	Visszavert fény
+Bounced off a surface	Egy felületről visszaverődve
 Bounces	Visszapattan
 Boundary	Határ
 Boundless ground	Határtalan talaj
 Box	Doboz
 Box (Local)	Doboz (helyi)
+Boxes	Dobozok
+Brake	Fék
 Braking	Fékezés
 Braking over life	Fékezés az élettartam során
+Bringing the player: {} %	A lejátszó letöltése: {} %
+Bushes	Bokrok
 Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
+By	Aszerint
+By chance from 0 to 1, the same between whole numbers	Véletlen 0 és 1 között, egész számok között azonos
+By hand	Kézzel
 Call a function	Függvény hívása
 Call a function later	Függvény hívása később
 Call a function of another script	Egy másik szkript függvényének hívása
@@ -137,11 +221,16 @@ Can Drop	Ejthető
 Can be seen	Látható
 Cancel	Mégse
 Cancel button	Mégse gomb
+Candy	Cukorka
 Cannot find the editor's folder	A szerkesztő mappája nem található
 Canvas Items	Vászonelemek
 Capsule	Kapszula
+Caret	Kurzor
+Carried by	Ez viszi
 Cast Ray	Sugár kilövése
 Cast Shape	Alakzat kilövése
+Ceiling	Plafon
+Cell size	Cella mérete
 Center	Középre
 Center Bottom	Középen lent
 Center Left	Középen balra
@@ -156,30 +245,51 @@ Centered	Középre igazítva
 Centred	Középre igazítva
 Centred and expand	Középre igazítva és kibontva
 Change a property of a node	Csomópont tulajdonságának módosítása
+Change a setting of the custom material of a node	Egy csomópont egyéni anyagának beállítását módosítja
 Change the game's language	A játék nyelvének váltása
+Change the shape of the pointer	Megváltoztatja a mutató alakját
+Changes	Váltás
+Changes (1/s)	Változás (1/s)
 Character	Karakter
 Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
+Choose an image of the project	Kép választása a projektből
+Chorus	Kórus
+Chosen row	Kiválasztott sor
+Chosen tab	Kiválasztott lap
 Circ	Körszerű
 Circle	Kör
 Clamp to Border	Szorítás a szegélyre
 Clamp to Edge	Szorítás a szélre
+Clear button	Törlés gomb
+Clear up to	Tiszta eddig
 Click	Kattintás
 Clip + Draw	Vágás + rajzolás
 Clip Only	Csak vágás
+Clip contents	Tartalom levágása
+Clip the text	Szöveg levágása
 Clockwise	Óramutató járásával megegyező
 Clockwise and Counter Clockwise	Óramutató járásával megegyező és ellentétes
 Close	Bezárás
+Close the game	A játék bezárása
+Close the holes of a terrain	Bezárja a terep lyukait
 Closed	Zárva
+Cloud	Felhő
+Clouds	Felhők
 Collision	Ütközés
 Colour	Szín
 Colour and size	Szín és méret
 Colour at the end	Szín a végén
+Colours	Színek
 Colours at birth	Színek születéskor
 Colours over life	Színek az élettartam alatt
 Columns	Oszlopok
 Combine	Egyesítés
 Combine-Replace	Egyesítés-csere
+Coming back, it goes on with the state it was last in.	Visszatéréskor a legutóbbi állapotával folytatja.
+Compressor	Kompresszor
+Condition	Feltétel
+Cone	Kúp
 Cone (Local)	Kúp (helyi)
 ConeJoint	ConeJoint
 Conform to controller	Illesztés a vezérlőhöz
@@ -193,38 +303,56 @@ Continue	Folytatás
 Convex solid	Konvex test
 Conveyor	Szállítószalag
 Copy	Másolás
+Corner	Sarok
+Corner colours	Sarkok színei
+Corners	Sarkok
 Corridorfunnel	Corridorfunnel
 Could not start the export	Az exportálás nem indítható el
 Counter Clockwise	Óramutató járásával ellentétes
 Cover	Fedés
+Covers colour	Fedi a színt
+Create	Létrehozás
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
+Create landscape	Táj létrehozása
+Crests	Tarajok
 Cross	Kereszt
 Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
 Cubic	Köbös
+Current	Áramlat
+Cursor	Mutató
 Curve graph	Görbe grafikonja
+Curves	Görbék
 Custom	Egyéni
 Custom Color	Egyéni szín
 Custom Sky	Egyéni égbolt
+Custom material	Egyéni anyag
 Cut	Kivágás
 Cut below	Kivágás ez alatt
 Cut out	Kivágott
 Cylinder	Henger
 Cylinder (Local)	Henger (helyi)
 Damping	Csillapítás
+Damps going in	Csillapítás befelé
+Damps going out	Csillapítás kifelé
 Dark	Sötét
 Darken corners	Sarkok sötétítése
 Dead zone	Holt zóna
+Decal	Matrica
 Decal Atlas	Matricaatlasz
 Decal Cluster	Matricaklaszter
+Deep	Mély
 Default	Alapértelmezett
 Deferred	Késleltetett
 Delete	Törlés
 Delete animation	Animáció törlése
+Delete arrow	Nyíl törlése
 Delete key	Kulcs törlése
+Delete state	Állapot törlése
 Dependencies	Függőségek
 Depth	Mélység
 Desktop	Asztal
+Detail	Részletesség
 Dialog	Párbeszédablak
 Directed Points	Irányított pontok
 Direction	Irány
@@ -234,33 +362,51 @@ Disable Mesh LOD	Háló LOD letiltása
 Disabled	Letiltva
 Disabled (Fastest)	Letiltva (leggyorsabb)
 Discard	Elvetés
+Dissolve	Feloldódás
 Distance	Távolság
+Distortion	Torzítás
 Do Nothing	Nincs teendő
 Dominant	Domináns
+Doppler	Doppler
 Dots	Pontok
 Double-Sided	Kétoldalú
+Double-click an edge to add a corner	Dupla kattintás egy élre új sarkot ad
 Double-click to add to the scene	Dupla kattintás a jelenethez adáshoz
 Double-click to open	Dupla kattintás a megnyitáshoz
 Drag	Húzás
 Drag Center	Középpont húzása
-Drag to turn, Shift-drag to slide, scroll to zoom	Húzás a forgatáshoz, Shift + húzás a csúsztatáshoz, görgetés a nagyításhoz
+Drag states here	Húzzon ide állapotokat
+Drag to move, right-click to remove	Húzással mozgatható, jobb kattintással törölhető
+Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gombbal a forgatáshoz, görgetés a nagyításhoz
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
+Draw order	Rajzolási sorrend
+Drawing	Rajz
+Drive	Túlvezérlés
+Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
+Dunes	Dűnék
 Duplicate	Duplikálás
 Dynamic	Dinamikus
+Each foot goes to the ground under it, on stairs and slopes	Mindkét láb az alatta lévő talajra megy, lépcsőn és lejtőn
+Eases at edges	Lassít a széleken
+Echo	Visszhang
 Edge fade	Szél elhalványítása
 Edgecentered	Szélre központosítva
 Edges	Élek
 Edit	Szerkesztés
 Edit script	Szkript szerkesztése
+Editable	Szerkeszthető
 Elastic	Rugalmas
 Ellipsis	Három pont
 Ellipsis (6+ Characters)	Három pont (6+ karakter)
 Ellipsis (Always)	Három pont (mindig)
+Ellipsoid	Ellipszoid
 Ellipsoid (Local)	Ellipszoid (helyi)
 Email	E-mail
 Emitting	Sugároz
+Empty	Üres
 Empty a cell of a layer	Réteg egy cellájának ürítése
 Empty scene	Üres jelenet
 Enabled	Engedélyezve
@@ -268,14 +414,23 @@ End	Vég
 End to Begin	A végétől az elejéig
 Ends slowly	Lassan ér véget
 Energy	Energia
+Engine	Motor
+Engine and gears	Motor és fokozatok
 Enter is pressed in this field	Az Enter le lett nyomva ebben a mezőben
 Environment	Környezet
+Equalizer	Hangszínszabályzó
+Eraser (X)	Radír (X)
 Even	Páros
+Every control	Minden vezérlő
 Every frame	Minden képkocka
+Everywhere	Mindenhol
 Exclusive Fullscreen	Kizárólagos teljes képernyő
 Expand	Kibontás
 Expected {}	Várt: {}
 Expo	Exponenciális
+Exponential	Exponenciális
+Export	Exportálás
+Export for {}	Exportálás ide: {}
 Export game	Játék exportálása
 Export the model as a .glb file, or move it into the project	Exportáld a modellt .glb fájlként, vagy helyezd át a projektbe
 Exported {}	Exportálva: {}
@@ -284,8 +439,14 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (gyors)
 FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
+Fade in and out	Be- és kiúszás
+Fades	Elhalványul
+Fades downwards	Lefelé halványul
+Fades from	Halványul ettől
+Fades upwards	Felfelé halványul
 Fades with distance	Távolsággal gyengül
 Far	Távoli
+Feet on the ground	Lábak a talajon
 Field of view	Látómező
 File	Fájl
 File System	Fájlrendszer
@@ -293,8 +454,16 @@ Files	Fájlok
 Fill	Kitöltés
 Fill (F)	Kitöltés (F)
 Fill and expand	Kitöltés és kibontás
+Fill the screen with the game, or stop	A képernyő kitöltése a játékkal, vagy a vége
+Fills the air	Kitölti a levegőt
 Filmic	Filmes
 Filter	Szűrő
+Final drive	Végáttétel
+Fine	Finom
+Finer	Finomabb
+Finest	Legfinomabb
+Firmness	Feszesség
+Firs	Fenyők
 First frame	Első képkocka
 Fit	Illesztés
 Fit Height	Illesztés magassághoz
@@ -303,28 +472,53 @@ Fit Width	Illesztés szélességhez
 Fit Width Proportional	Illesztés szélességhez arányosan
 Fit to LineEdit	Illesztés LineEdit-hez
 Fit to Text	Illesztés szöveghez
+Fits the walls	Falakhoz igazul
 Fixed	Rögzített
 Fixed Top Left	Rögzített bal felső
+Fixed edges	Rögzített szélek
+Flash	Villanás
+Flat	Lapos
+Flatten (F)	Egyengetés (F)
+Flies outwards	Kifelé repül
 Flip horizontally	Vízszintes tükrözés
 Flip vertically	Függőleges tükrözés
 Floating	Lebegő
 Floats	Lebegőpontos számok
 Floor hold	Földön tartás
+Floor {}	{}. szint
+Flowers	Virágok
+Foam	Hab
+Focus	Fókusz
 Following	Követés
 Following a path	Útvonal követése
+Follows	Követi
 Follows smoothly	Simán követ
 Font	Betűtípus
+For scripts	Szkripteknek
+For the whole game	Az egész játékhoz
 Forbidden	Tilos
 Force Continuous	Folyamatos kényszerítése
 Force Hide	Elrejtés kényszerítése
 Force Show	Megjelenítés kényszerítése
+Four numbers	Négy szám
 Fractional	Törtrész
 Frame	Képkocka
 Frames	Képkockák
 Frames per second	Képkocka másodpercenként
+Free of its parent	Független a szülőtől
+Frequency	Frekvencia
 Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
+From 0 to 1 as x goes from one to the other, gently	0-ról 1-re lágyan, ahogy x egyikből a másikba megy
+From a picture…	Képből…
+From height	Magasságtól
+From inside	Belülről
+From one to the other	Egyikből a másikba
+From the bone	Ettől a csonttól
+From, to	Ettől, eddig
+Front	Elöl
+Front axis	Elülső tengely
 Frozen	Befagyasztva
 Frustum	Csonka gúla
 Full	Teljes
@@ -333,54 +527,124 @@ Fullscreen	Teljes képernyő
 Function	Függvény
 Function name	Függvény neve
 Functions	Függvények
+Functions under way	Futó függvények
+Further	Távolabb
+Gain	Erősítés
 Game	Játék
 Game view	Játéknézet
+Gap	Térköz
+Gap across	Vízszintes térköz
+Gap down	Függőleges térköz
+Gears	Fokozatok
 General	Általános
+Give the keyboard to a control	Egy vezérlőnek adja a billentyűzetet
 Give the layer a texture or a colour in the inspector	Adj a rétegnek textúrát vagy színt a vizsgálóban
 Give the signal and the function a name	Nevezd el a jelet és a függvényt
+Gives every point handles to shape the curve with; a double click does it with one	Minden pontnak fogantyút ad a görbe formázásához; dupla kattintással csak egynek
+Glass	Üveg
+Glow map	Ragyogástérkép
 Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
+Go nearer or further	Közelítés vagy távolítás
 Go to another scene	Ugrás másik jelenetre
+Goes by	Ehhez igazodik
+Goes into	Ide megy
+Goes to	Ide megy
+Goes to…	Átmegy ide…
+Gone in	Eltűnik ennyi alatt
+Gradient	Színátmenet
+Grass	Fű
 Gravity	Gravitáció
 Green	Zöld
+Grid	Rács
+Grip	Tapadás
 Grounded	A földön
+Group	Csoport
 Group name	Csoport neve
 Groups	Csoportok
+Grows	Növekszik
 HCenter Wide	Vízszintesen középre, szélesen
+Hair or tail	Haj vagy farok
+Half a turn	Fél fordulat
 Half size	Fél méret
+Hand or foot	Kéz vagy láb
+Handle	Fogantyú
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
+Height seen	Látható magasság
+Held by	Rögzítve
 Help	Súgó
 Help Menu	Súgó menü
 Hidden	Rejtett
 Hidden and Collapsed	Rejtett és összecsukott
 Hide	Elrejtés
 High	Magas
+High pass	Felüláteresztő
+Highlights	Csillanás
+Hills	Dombok
 HingeJoint	HingeJoint
+Hint	Súgószöveg
+Hologram	Hologram
+Horizontal	Vízszintes
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
+Horizontal growth	Szélességi növekedés
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+Hot air	Forró levegő
+How big the screen of the game is	Mekkora a játék képernyője
+How far along a path the nearest place is	Milyen messze van az útvonalon a legközelebbi hely
+How far behind this point what is drawn there is	Milyen messze van e pont mögött az, ami oda van rajzolva
+How far from the eye it is	Milyen messze van a szemtől
+How far from zero	Milyen messze van a nullától
+How far one is from the other	Milyen messze van egyik a másiktól
+How far the mouse has gone	Mennyit mozdult az egér
+How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
+How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
+How fast the game goes, as in slow motion	Milyen gyorsan megy a játék, például lassítva
+How high the ground of a terrain is there	Milyen magas ott a terep talaja
+How high the water is there	Milyen magasan van ott a víz
+How long a path is	Milyen hosszú egy útvonal
+How long it is	Milyen hosszú
+How loud a bus is right now	Milyen hangos most egy busz
+How many pixels the screen has	Hány képpontos a képernyő
+How much both go the same way	Mennyire mutatnak egy irányba
+How much of a metal it is, from 0 to 1	Mennyire fém, 0 és 1 között
+How much of it	Mennyi
+How much of it there is, from 0 to 1	Mennyi van belőle, 0 és 1 között
+How rough it is, from 0 to 1	Mennyire érdes, 0 és 1 között
 Hue turn	Árnyalat elforgatása
 Humanoid	Humanoid
 I-Beam	I-nyaláb
+Icon	Ikon
+Icon alignment	Ikon oldala
+Icon fills	Az ikon kitölt
 Idle	Tétlen
+Idle rpm	Alapjárat
 Ignore	Figyelmen kívül hagyás
 Ignore Size	Méret figyelmen kívül hagyása
+Ignores it	Nem törődik vele
 Ignores the light	Figyelmen kívül hagyja a fényt
 Image	Kép
 Image offset	Kép eltolása
+Image size	Kép mérete
 Image tiling	Kép ismétlése
 Immediate	Azonnali
 Imported {}	Importálva: {}
 In	Be
+In groups	Csoportokban
+In its container	A tárolójában
+In layers	Rétegeken
+In other windows	Más ablakokban
+In the fog	A ködben
 InOut	Be és ki
 Index	Index
 Inherit	Öröklés
 Inherited	Örökölt
 Inner radius	Belső sugár
 Inputs	Bemenetek
+Inside	Ebben
 Inspector	Vizsgáló
 Integer	Egész szám
 Interface	Felület
@@ -389,7 +653,18 @@ Intersection	Metszet
 Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
+Is pointed at	Érzi a mutatót
+Island	Sziget
 It cannot be moved there	Oda nem lehet áthelyezni
+It ends	Véget ér
+It flies	Repül
+It goes quieter while that bus sounds.	Lehalkul, amíg az a busz szól.
+It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
+Its colour	A színe
+Its place is	A helye
+Its real size	Valódi méret
+Its shapes	Az alakjai
+Itself	Önmagából
 Join the game of a host	Csatlakozás egy gazda játékához
 Joining the host did not work	Nem sikerült csatlakozni a gazdához
 Joint	Csukló
@@ -405,86 +680,155 @@ Keep Size	Méret megtartása
 Keep Width	Szélesség megtartása
 Keep the banner on screen	A banner maradjon a képernyőn
 KeepActive	KeepActive
+Keeps in edges	Széleken belül
+Keeps it in	Bent tartja
+Keeps its size	Megtartja a méretét
+Keeps shape	Alaktartó
+Keeps step	Tartja a lépést
+Keeps the drag	Követi a húzást
+Kept between two; between 0 and 1 when they are not given	Két határ között tartva; ha nincs megadva, 0 és 1 között
+Keyboard focus	Billentyűzetfókusz
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
 Kinematic	Kinematikus
+Lake	Tó
 Landscape	Fekvő
 Last frame	Utolsó képkocka
+Lava	Láva
+Lay a layer over a terrain	Réteget terít a terepre
 Layer	Réteg
+Layer 1	1. réteg
+Layer 2	2. réteg
+Layer 3	3. réteg
+Layers	Rétegek
+Layout	Elrendezés
+Lean	Dőlés
 Leave the network game	Kilépés a hálózati játékból
 Leaves a trail	Csóvát hagy
+Leaves in the wind	Levelek a szélben
 Left	Bal
 Left Hand	Bal kéz
 Left Wide	Széles bal
 Left edge	Bal szél
+Left empty, it always stops there	Üresen mindig megáll ott
 Left margin	Bal margó
 Left to Right	Balról jobbra
 Left-to-Right	Balról jobbra
 Length	Hossz
+Let a held game go on	A megállított játék folytatása
+Let it rain	Essen az eső
+Lets it through	Átengedi
+Letter size	Betűméret
+Level	Vízszintes
+Lies on layers	Ezeken a rétegeken
 Lifetime	Élettartam
+Lifts	Emel
 Light	Fény
 Light Only	Csak fény
 Light and Sky	Fény és égbolt
 Light from the sky	Fény az égből
+Light kind	Fény fajtája
 Lighting	Világítás
+Lights layers	Megvilágít
 Limited	Korlátozott
+Limiter	Limiter
 Line	Vonal
+Line numbers	Sorszámok
+Line spacing	Sorköz
 Line {}	{}. sor
 Linear	Lineáris
 Linear Mipmap	Lineáris mipmap
 Linear Mipmap Anisotropic	Lineáris anizotróp mipmap
 Lines	Vonalak
 List	Lista
+Listen	Meghallgatás
 Listen to a signal of a node	Egy csomópont jelére figyelés
+Little by little	Fokozatosan
 Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
 Logarithmic	Logaritmikus
+Longest text	Leghosszabb szöveg
+Look	Tekintet
+Look at what is picked	Ugrás a kijelöltekre
+Look from the front, the right or above	Nézet elölről, jobbról vagy felülről
+Look from the other side	Nézet a másik oldalról
+Looks	Néz
 Looks at	Erre néz
+Looks from	Innen néz
 Loop	Ciklus
 Low	Alacsony
+Low pass	Aluláteresztő
 Made of	Ebből készült
 Main Diagonal Resize	Átméretezés a főátló mentén
 Main Thread	Főszál
 Main menu	Főmenü
 Main scene	Főjelenet
 Make Static	Statikussá tétel
+Make states from its animations	Állapotok készítése az animációkból
+Makes a terrain of three by three tiles from this one	Háromszor három csempéből terepet készít ettől kezdve
+Map of animations	Animációk térképe
 Margin	Margó
+Margin far	Távoli ráhagyás
+Margin near	Közeli ráhagyás
+Marked text	Kijelölt szöveg
+Masks its children	Gyermekek maszkja
 Mass	Tömeg
 Material	Anyag
 Maximize	Maximalizálás
 Maximize First	Először maximalizálás
 Maximized	Maximalizálva
+Maximum	Legnagyobb
+Measured by	Mérés alapja
 Medium	Közepes
+Meets areas	Területeket érint
+Meets bodies	Testeket érint
 Mesh	Háló
 Message	Üzenet
 MetalFX (Spatial - Fast)	MetalFX (térbeli – gyors)
 MetalFX (Temporal - Slow)	MetalFX (időbeli – lassú)
 Metallic	Fémes
 Middle	Közép
+Middle tones	Közép
 Minimize	Minimalizálás
 Minimized	Minimalizálva
+Minimum	Legkisebb
+Minimum size	Legkisebb méret
 Mirror	Tükör
 Mirror Clamp to Edge	Tükör szélre szorítva
+Mirror the scene	Jelenet tükrözése
 Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
+Mix of {n}	{n} keveréke
+Mixed with	Keverve ezzel
+Mixer	Keverő
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
+Most at once	Egyszerre legfeljebb
+Most lines	Legtöbb sor
 Motion Vectors	Mozgásvektorok
 Motor	Motor
+Mountains	Hegyek
+Mouse	Egér
 Move	Mozgatás
 Move (V)	Mozgatás (V)
 Move a character, sliding along walls	Karakter mozgatása, falak mentén csúszva
 Move a tile layer	Csemperéteg mozgatása
+Move down	Mozgatás le
+Move the 2D view	A 2D nézet mozgatása
 Move to	Mozgatás ide
 Move until something is hit	Mozgatás, amíg valamibe nem ütközik
+Move up	Mozgatás fel
 Moved; {} scenes updated	Áthelyezve; {} jelenet frissítve
 Movement	Mozgás
 Moves	Mozog
 Moves with the emitter	A kibocsátóval mozognak
+Muffling	Tompítás
 Multi	Több
 Multiline	Többsoros
+Mute	Némítás
 Name	Név
 Near	Közeli
+Nearer	Közelebb
 Nearest	Legközelebbi
 Nearest (Fastest)	Legközelebbi (leggyorsabb)
 Nearest Mipmap	Legközelebbi mipmap
@@ -493,18 +837,30 @@ Never	Soha
 Never Show	Soha ne mutasd
 New	Új
 New action	Új művelet
+New piece	Új elem
 New scene based on this one	Új jelenet ez alapján
 New script	Új szkript
+Next	Következő
 Next Frame	Következő képkocka
+Night	Éjszaka
+No animation	Nincs animáció
+No end	Nincs vége
 No errors	Nincs hiba
 No node matches	Nincs egyező csomópont
 No variables here	Itt nincsenek változók
 Nodalia	Nodalia
 Node	Csomópont
+Noise with finer noise in it, from 0 to 1	Zaj, benne finomabb zajjal, 0 és 1 között
 None	Nincs
 None (Fast)	Nincs (gyors)
+None of its animations fit this model’s bones	Egyik animációja sem illik ennek a modellnek a csontjaihoz
 None set	Nincs beállítva
+Normal	Normál
 Normal Buffer	Normálpuffer
+Not at all	Egyáltalán nem
+Not ticked	Nincs bejelölve
+Nothing	Semmi
+Nothing blocks	Semmi sem akadály
 Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
 Nothing is selected	Nincs kijelölve semmi
@@ -512,17 +868,37 @@ Number	Szám
 OK button	OK gomb
 Occlusion Culling Buffer	Takarás-kizárási puffer
 Off	Ki
+Off centre	Eltolt
 Offset	Eltolás
+Offsets	Eltolások
 OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
+On 100 m²	100 m²-en
 On Hover	Egérrávitelkor
 On contact	Érintkezéskor
+On its own	Önállóan
+On layers	Rétegeken
+On the floor	A földön
+On those below	Az alatta lévőkre
+On top	Ráadásként
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
 One	Egy
+One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
+One floor up (Page Up)	Egy szinttel feljebb (Page Up)
+One for each side	Oldalanként külön
+One of a script…	Egy szkript értéke…
+One page for any browser	Egy oldal bármely böngészőhöz
+One pixel of what is drawn, as a part of uv	A rajzolat egy képpontja az uv részeként
+One raised to the other	Egyik a másik hatványára emelve
 One shot	Egylövetes
 One way	Egyirányú
+Only facing	Csak szemből
+Only from above	Csak felülről
+Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
 Only the view	Csak a nézet
+Only this one	Csak ez
+Opacity	Átlátszatlanság
 Opaque	Átlátszatlan
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
@@ -530,51 +906,84 @@ Open Any	Bármelyik megnyitása
 Open File	Fájl megnyitása
 Open Files	Fájlok megnyitása
 Open Folder	Mappa megnyitása
+Open a hole in a terrain	Lyukat nyit a terepen
+Open holes, or close them with Ctrl (H)	Lyukak nyitása, vagy zárása Ctrl-lal (H)
+Open the mixer	A keverő megnyitása
 Opened {}	Megnyitva: {}
+Orbe cannot read that picture	Az Orbe nem tudja beolvasni ezt a képet
 Orbe scene	Orbe-jelenet
 Orbit (turns/s)	Keringés (fordulat/s)
+Order	Sorrend
 Oriented	Irányított
 Orthogonal	Ortogonális
 Orthogonal (Fast)	Ortogonális (gyors)
+Other tabs	Többi lap
 Out	Ki
 OutIn	Ki, majd be
 Outer radius	Külső sugár
+Outline	Körvonal
+Outline colour	Körvonal színe
+Outline width	Körvonal vastagsága
 Output	Kimenet
 Overdraw	Túlrajzolás
+Overflow	Túlcsordulás
 Overlay	Átfedés
+Own tint	Saját árnyalat
 PCF13 (Slow)	PCF13 (lassú)
 PCF5 (Average)	PCF5 (közepes)
 PSSM 2 Splits (Average)	PSSM 2 felosztás (közepes)
 PSSM 4 Splits (Slow)	PSSM 4 felosztás (lassú)
+Page	Oldal
 Paint (B)	Festés (B)
+Paint the layer (P)	Réteg festése (P)
 Paint tiles	Csempék festése
 Painting with the layer's colour	Festés a réteg színével
 Panorama	Panoráma
+Paper	Papír
 Parent	Szülő
 Part of Nodalia · Creator	A Nodalia · Creator része
+Part of the way	Az út része
 Particle attractor	Részecskevonzó
 Particle obstacle	Részecskeakadály
 Particles	Részecskék
 Pass (Propagate Up)	Átengedés (felfelé terjesztés)
 Pass through	Átmenő
+Passes by	Áthalad rajta
 Password	Jelszó
+Password character	Jelszókarakter
+Past the maximum	A legnagyobb fölé
 Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
 Pause or resume the game	A játék szüneteltetése vagy folytatása
+Pause the movement	Mozgás szüneteltetése
+Paused	Szünetel
 Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy a nézetben
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Válassz egy állapotot vagy nyilat. Húzd az egyik állapot pontját a másikra az összekötéshez.
+Pick one more	Még egy kijelölése
+Pick with a box in 3D	Kijelölés kerettel 3D-ben
+Picture	Kép
+Picture shift	Kép eltolása
+Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
+Pivot	Forgáspont
 Pixels	Pixelek
+Place	Hely
+Placed at	Helye
+Placeholder	Helykitöltő
 Plane	Sík
+Plant	Növény
+Plants	Növények
 Play	Lejátszás
 Play a sound	Hang lejátszása
 Play on start	Lejátszás indításkor
 Play or stop	Lejátszás vagy leállítás
+Play the movement	Mozgás lejátszása
 Playing	Lejátszás folyamatban
 Plays	Lejátszik
 Point	Pont
@@ -583,28 +992,45 @@ Points	Pontok
 Points where it goes	Arra mutat, amerre halad
 Polite	Udvarias
 Polygon	Sokszög
+Pool	Medence
 Position	Pozíció
+Precision	Pontosság
 Preferences	Beállítások
+Prefix	Előtag
+Preset	Kész beállítás
+Pressed	Lenyomva
 Pressed by sliding in	Rácsúsztatásra is lenyomódik
 Pressed texture	Lenyomott textúra
+Pressure	Nyomás
+Previous	Előző
+Prism	Hasáb
 Project	Projekt
 Project name	Projekt neve
 Project settings	Projektbeállítások
+Projects	Vetít
 Properties	Tulajdonságok
+Property name	A tulajdonság neve
 Pulled by attractors	Vonzók mozgatják
 Push a rigid body	Merev test meglökése
 Push ahead	Tolás előre
 Push outwards	Tolás kifelé
 Push sideways	Tolás oldalra
+Put a piece in a cell of a 3D grid	Elem elhelyezése egy 3D rács cellájában
 Put a scene in the game	Jelenet elhelyezése a játékban
+Put a terrain in a cell	Terep egy cellába
 Put a tile in a layer	Csempe elhelyezése rétegben
 Put it in the open scene	Helyezd a megnyitott jelenetbe
 Quad	Négyszög
 Quart	Negyedik
 Quaternion	Kvaternió
+Quickly	Gyorsan
 Quint	Ötödik
 Radius	Sugár
+Raise the ground of a terrain, or dig	Megemeli a terep talajt vagy ás
+Raise, or dig with Ctrl (B)	Emelés, vagy ásás Ctrl-lal (B)
 Range	Tartomány
+Rate	Sebesség
+Ratio	Arány
 Ray	Sugár
 Reaches	Elér
 Read a property of a node	Csomópont tulajdonságának olvasása
@@ -615,22 +1041,35 @@ Rectangle (R)	Téglalap (R)
 Red	Piros
 Redo	Újra
 ReflectionProbe Cluster	ReflectionProbe-klaszter
+Reflections	Tükröződések
 Reinhard	Reinhard
+Relative layer	Relatív réteg
+Relative pivot	Relatív forgáspont
+Release	Lecsengés
+Remembers	Emlékszik
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
+Remove bus	Busz eltávolítása
+Remove colour	Szín eltávolítása
+Remove condition	Feltétel eltávolítása
 Rename	Átnevezés
 Renamed; {} scenes updated	Átnevezve; {} jelenet frissítve
 Repeat	Ismétlés
 Repeats	Ismétlődik
+Repetitions	Ismétlések
 Replace	Csere
 Replace all	Összes cseréje
 Replace with	Csere erre
 Replace-Combine	Csere-egyesítés
 Reserve	Foglalás
 Reset	Visszaállítás
+Resonance	Rezonancia
 Resources	Erőforrások
 Restore	Visszaállítás
+Reverb	Zengetés
+Reverse	Hátramenet
 Reverse Lifetime	Fordított élettartam
+Ridge	Gerinc
 Right	Jobb
 Right Hand	Jobb kéz
 Right Wide	Széles jobb
@@ -640,15 +1079,25 @@ Right margin	Jobb margó
 Right to Left	Jobbról balra
 Right-to-Left	Jobbról balra
 Ring	Gyűrű
+Ripples	Fodrok
+River	Folyó
+Rock	Szikla
+Rock from	Szikla ettől
+Rolling drag	Gördülési ellenállás
+Room inside	Belső hely
 Rotation	Forgatás
 Rotation Only	Csak forgatás
+Roughen (N)	Érdesítés (N)
 Roughness	Érdesség
 Round	Lekerekített
+Roundness	Kerekség
 Row	Sor
 Rows	Sorok
+Runs	Fut
 SDFGI Cascades	SDFGI-kaszkádok
 SDFGI Probes	SDFGI-szondák
 SMAA (Average)	SMAA (közepes)
+Same size far	Állandó méret
 Sample	Minta
 Save	Mentés
 Save as	Mentés másként
@@ -659,6 +1108,7 @@ Save the scene before renaming files	Mentsd a jelenetet fájlok átnevezése el�
 Save the scene before renaming or moving files	Mentsd a jelenetet fájlok átnevezése vagy áthelyezése előtt
 Save the scene first, so the model has a project to go in	Először mentsd a jelenetet, hogy a modellnek legyen projektje, ahová tartozik
 Save the scene to see its project's files	Mentsd a jelenetet, hogy lásd a projekt fájljait
+Saved	Mentve
 Saved {}	Mentve: {}
 Scale	Méretarány
 Scene	Jelenet
@@ -668,33 +1118,62 @@ Scene file	Jelenetfájl
 Scene inside	Jelenet belül
 Scene settings	Jelenetbeállítások
 Scenes to import	Importálandó jelenetek
+Screen	Képernyő
+Screen filter	Képernyőszűrő
 Script	Szkript
 Scroll Pans	A görgetés mozgatja a nézetet
 Scroll Zooms	A görgetés nagyít
+Sea	Tenger
 Search	Keresés
 Search (Ctrl+F)	Keresés (Ctrl+F)
 Search nodes	Csomópontok keresése
+Second colour	Második szín
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
+Seconds	Másodpercek
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
+Seed	Mag
+Seen from	Látszik ettől
+Seen up to	Látszik eddig
+Sees layers	Látott rétegek
+Sees up to	Eddig lát
 Segment	Szakasz
 Segments	Szakaszok
 Select a node beside the player to key it	Válassz egy csomópontot a lejátszó mellett a kulcs létrehozásához
 Select a node to write its script	Válassz egy csomópontot a szkriptje megírásához
 Select a node, put the playhead on a moment and press Add key	Válassz csomópontot, állítsd a lejátszófejet egy pillanatra, és nyomd meg a Kulcs hozzáadása gombot
+Select on focus	Kijelölés fókuszkor
+Selectable	Kijelölhető
+Selected	Kiválasztva
 Self	Önmaga
 Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
+Several, over two values	Több, két érték szerint
+Shades layers	Árnyékot vet
+Shadow	Árnyék
 Shadow Atlas	Árnyék-atlasz
+Shadow colour	Árnyékszín
+Shadow moved	Árnyék eltolása
 Shadow softness	Árnyék lágysága
+Shadow strength	Árnyék ereje
+Shadow up to	Árnyék eddig
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
+Shake the gamepads, or one of them	Megrezegteti a kontrollereket vagy az egyiket
+Shallow	Sekély
 Shape	Alakzat
 Shape keys	Alakkulcsok
+Share of room	Rész a helyből
 Sharp	Éles
+Sharp up to	Legélesebb csúcs
+Shift time	Váltási idő
 Show	Megjelenítés
 Show Active Only	Csak az aktívak megjelenítése
 Show Always	Mindig mutat
 Show Never	Soha ne mutasd
+Show, hide, capture or confine the pointer	Mutatja, elrejti, elfogja vagy bezárja a mutatót
+Shows more	Többet mutat
+Shrinks	Zsugorodik
+Side	Oldal
 Signal	Jel
 Signals	Jelek
 Sine	Szinusz
@@ -702,167 +1181,326 @@ Single	Egyszerű
 Size	Méret
 Size at the end	Méret a végén
 Size over life	Méret az élettartam alatt
+Skew	Dőlés
+Skid marks	Féknyomok
 Skip parent	Szülő kihagyása
+Skipped lines	Kihagyott sorok
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint
+Slope up to	Lejtő eddig
 Slow at both ends	Lassú mindkét végén
+Slowly	Lassan
+Slows	Lassít
 Smart	Okos
 Smooth	Sima
+Smooth (M)	Simítás (M)
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
+Soft body	Lágy test
+Soft chance, from 0 to 1	Lágy véletlen, 0 és 1 között
+Soft contact	Lágy érintkezés
+Soft edges	Lágy szélek
 Softness	Lágyság
 Solid	Tömör
 Solids	Tömör testek
+Sort by height	Rendezés magasságra
 Sound	Hang
 Sound file	Hangfájl
 Source code	Forráskód
+Space	Szóköz
 SpecificBone	SpecificBone
 Speed	Sebesség
+Speed ahead	Sebesség előre
+Speed it keeps	Megtartott sebesség
+Speed over the ground	Sebesség a földön
+Speed to the right	Sebesség jobbra
+Speed upwards	Sebesség felfelé
 Sphere	Gömb
 Sphere Surface	Gömbfelület
 Spin	Pörgetés
 Spin (°/s)	Forgás (°/s)
 Spin over life	Forgás az élettartam során
+Splashes	Fröccsen
 SpotLight3D Cluster	SpotLight3D-klaszter
 Spread	Szóródás
+Spread evenly	Egyenletes elosztás
+Spreads light	Elosztja a fényt
 Spring	Rugó
 Sprite	Sprite
+Square	Szögletes
 Start	Kezdés
+Start a sound, fading in	Hang indítása felúsztatással
+Start from the beginning	Indítás elölről
+Start here	Kezdés itt
 Starting…	Indítás…
 Starts at	Kezdődik ekkor
+Starts in	Kezdete
 Starts slowly	Lassan indul
+State	Állapot
 Static	Statikus
+Stays upright	Egyenes marad
 Steepest	Legmeredekebb
+Steering	Kormányzás
+Steers	Kormányzott
+Step	Lépés
+Step into	Belépés a függvénybe
+Step out	Kilépés a függvényből
+Step over	Hívás átlépése
 Steps	Lépések
 Stereo	Sztereó
 Stiffness	Merevség
+Stirred air	Felkavart levegő
+Stones	Kövek
 Stop	Leállítás
+Stop a sound, fading out	Hang leállítása elhalkítással
 Stop listening to it	Hallgatás leállítása
+Stop only when	Csak akkor álljon meg, ha
 Stopped at line {}	Megállt a(z) {}. sornál
+Stops the mouse	Megállítja az egeret
+Storm	Vihar
 Straight	Egyenes
+Straighten	Kiegyenesítés
 Stream	Folyam
 Strength	Erő
+Strength and brightness	Telítettség és fényerő
 Stretch	Nyújtás
 Sub Thread	Alszál
 Subdivide	Felosztás
 Subtract	Kivonás
 Subtraction	Kivonás
+Suffix	Utótag
 Surface	Felület
+Surface map	Felülettérkép
 Surround	Körülvétel
+Suspension	Felfüggesztés
+Swamp	Mocsár
 Swap the docks	Panelek felcserélése
+Swells and fades	Nő, majd elhalványul
 Swing	Lendítés
+Swirl size	Örvény mérete
 System	Rendszer
 Tab to write it	Tab a beírásához
 Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
+Take it off the map	Levétel a térképről
+Takes away	Elvesz
+Takes its colour	Átveszi a színét
+Takes light	Fényt kap
+Takes light away	Fényt vesz el
+Takes the handles of every point away	Eltávolítja minden pont fogantyúit
+Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
+Terminal	Terminál
+Terrain	Terep
 Text	Szöveg
 Texture	Textúra
 That file is not in the project	Ez a fájl nincs a projektben
 That name cannot be used	Ez a név nem használható
+The angle of a direction	Egy irány szöge
+The angle that has this cosine	A szög, amelynek ez a koszinusza
+The angle that has this sine	A szög, amelynek ez a szinusza
+The bus another one goes into	A busz, amelybe egy másik megy
+The cell a place is in	A cella, amelyben egy hely van
+The control under the pointer	A mutató alatti vezérlő
+The control with the keyboard	A billentyűzetet birtokló vezérlő
+The cosine	A koszinusz
 The engine calls	A motor meghívja
+The exponential	Az exponenciális
 The export stopped	Az exportálás leállt
+The first game for another system downloads what it needs.	Az első játék egy másik rendszerre letölti, amire szüksége van.
 The first thing between two points	Az első dolog két pont között
+The first when it holds, else the second	Az első, ha teljesül, különben a második
 The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
+The greater	A nagyobb
+The grid holds no more pieces	A rácsba nem fér több elem
+The ground	A talaj
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
+The layer of a terrain there, from 1 to 4	A terep rétege ott, 1-től 4-ig
+The lesser	A kisebb
+The light it gives off	A fény, amelyet kibocsát
+The light of what is drawn behind, at a place of the screen	A mögötte rajzoltak fénye a képernyő egy helyén
+The lower half blocks	Az alsó fele akadály
 The main scene is outside the project	A fő jelenet a projekten kívül van
+The material’s own	Az anyag sajátja
 The model's name cannot be used in a project	A modell neve nem használható projektben
+The name of the tile in a cell	A cella csempéjének neve
+The natural logarithm	A természetes logaritmus
 The navigation agent arrives	A navigációs ügynök megérkezik
+The nearest whole number	A legközelebbi egész szám
 The nodes inside a node	Egy csomóponton belüli csomópontok
 The nodes of a group	Egy csoport csomópontjai
 The numbers of the other players	A többi játékos száma
+The picked nodes differ here	A kijelölt csomópontok itt eltérnek
+The place in the mesh	A hely a hálóban
+The place in the pictures	A hely a képeken
+The place in the world	A hely a világban
+The place on the screen, from 0 to 1 from the top left	A hely a képernyőn, 0-tól 1-ig a bal felső saroktól
+The place that far along a path	A hely ennyire az útvonal mentén
+The player could not be downloaded: {}	A lejátszó nem tölthető le: {}
 The player is missing: {}	Hiányzik a lejátszó: {}
+The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra
+The pointer comes over this control	A mutató erre a vezérlőre ér
+The pointer leaves this control	A mutató elhagyja ezt a vezérlőt
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
+The project has no files of this kind	A projektben nincs ilyen fájl
+The same way, of length one	Ugyanaz az irány, egységnyi hosszal
 The scene	A jelenet
+The sine	A szinusz
+The square root	A négyzetgyök
+The tangent	A tangens
 The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The upper half blocks	A felső fele akadály
+The water opens gullies and fills the valleys	A víz árkokat váj és feltölti a völgyeket
+The way it faces	Merre néz
+The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
+The whole number above	A fölötte lévő egész szám
+The whole number below	Az alatta lévő egész szám
+The whole screen	A teljes képernyő
 The words of a key for a number of things	Egy kulcs szövege a darabszám szerint
 The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
+There are no images in the project	Nincsenek képek a projektben
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
+There is no folder to keep the player in	Nincs mappa a lejátszó tárolására
+There is no function {}	Nincs {} függvény
 There is no node to paste	Nincs beillesztendő csomópont
+Thickness	Vastagság
+Thins upwards	Felfelé ritkul
 This button is pressed	Ez a gomb le van nyomva
 This button is switched	Ez a gomb be van kapcsolva
+This control loses the keyboard	Ez a vezérlő elveszti a billentyűzetet
+This control takes the keyboard	Ez a vezérlő megkapja a billentyűzetet
 This folder has more files than are shown	Ebben a mappában több fájl van, mint amennyi látszik
 This folder has no project with a main scene	Ebben a mappában nincs fő jelenettel rendelkező projekt
 This game has joined the host	Ez a játék csatlakozott a gazdához
+This mesh has nothing to make solid	Ebben a hálóban nincs mit szilárddá tenni
+This mesh is too detailed to make solid	Ez a háló túl részletes ahhoz, hogy szilárd legyen
 This node	Ez a csomópont
 This node is in no group	Ez a csomópont nincs csoportban
-This platform has no player to export with	Ez a platform nem rendelkezik exportáláshoz használható lejátszóval
 This player's number	E játékos száma
 This script comes from another engine and does not run here	Ez a szkript másik motorból származik, és itt nem fut
 This slider or bar changes	Ez a csúszka vagy sáv változik
 This timer runs out	Ez az időzítő lejár
+This version of Orbe has no player for that system	Az Orbe e verziójának nincs lejátszója ehhez a rendszerhez
+Three numbers	Három szám
+Through walls	Falakon át
 Thumbnails	Bélyegképek
+Tick	Pipa
+Ticked	Bejelölve
 Tile	Csempe
 Tile Fit	Csempe-illesztés
 Tile size	Csempeméret
 Tiles	Csempék
+Time	Idő
 Timeline	Idővonal
 Timer	Időzítő
 Tint	Árnyalat
 Title	Cím
+Title when folded	Cím összecsukva
 To	Ide
+To the left	Balra
+To the right	Jobbra
+To the sides	Oldalra
 Toggle	Kapcsoló
 Tone curve	Tónusgörbe
+Tooltip	Buboréksúgó
 Top	Felül
 Top Left	Bal felül
 Top Right	Jobb felül
 Top Wide	Széles felül
 Top and Left	Felül és bal
+Top corners	Felső sarkok
 Top edge	Felső szegély
 Top margin	Felső margó
 Top radius	Felső sugár
+Top rpm	Max. fordulat
 Top to Bottom	Fentről lefelé
+Torque	Nyomaték
 Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
+Towards lights	A fény felé
+Towards the eye	A szem felé
 Trail	Csóva
 Trail time (s)	Csóva ideje (s)
 Trails	Nyomok
 Transform	Transzformáció
+Translate	Fordítás
 Translations	Fordítások
 Transparency	Átlátszóság
+Travel	Rugóút
+Tread	Gumi szélessége
+Treble	Magas
+Trees	Fák
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
+Turbulence	Turbulencia
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
+Turn round	Megfordítás
+Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
+Turned about the origin	Az origó körül elforgatva
+Turning speed	Fordulási sebesség
 Turns from	Innen fordul el
+Turns it too	Forgatja is
+Turns like it	Vele fordul
+Turns smoothly	Lágyan fordul
 Turns to	Ide fordul el
 Turns with the path	Az útvonallal fordul
 Twist	Csavarás
+Two numbers	Két szám
 Uncontrolled	Ellenőrizetlen
+Under the minimum	A legkisebb alá
+Under the pointer	A mutató alatt
 Undo	Visszavonás
 Unexpected character {}	Váratlan karakter: {}
+Unfolds	Kisimul
+Ungroup	Csoport felbontása
 Union	Unió
+Unique name	Egyedi név
 Unobstructed	Akadálytalan
 Unsaved changes	Mentetlen módosítások
 Unshaded	Árnyékolatlan
 Until ready	Amíg kész nem lesz
 Untitled	Névtelen
 Untitled scene	Névtelen jelenet
+Up	Fel
+Up to	Eddig
+Up to height	Magasságig
+Uppercase	Nagybetűk
 Upright	Függőleges
+Upwards	Függőlegesen
 Use Add node to start building your game.	Kezdd a játékod építését a Csomópont hozzáadása gombbal.
 User Data	Felhasználói adatok
 VCenter Wide	Függőlegesen középre igazítva, szélesen
 Value	Érték
 Vanishes	Eltűnik
+Variables	Változók
+Variation	Változat
+Variety	Változatosság
+Vehicle	Jármű
 Velocity	Sebesség
 Version {}	{}. verzió
 Vertical	Függőleges
 Vertical Resize	Függőleges átméretezés
 Vertical Split	Függőleges felosztás
+Vertical growth	Magassági növekedés
+Very fine	Nagyon finom
 View	Nézet
 View Depth	Nézet mélysége
 Viewport	Nézetablak
 Visible	Látható
+Visible letters	Látható betűk
+Visible part	Látható rész
 Volume	Hangerő
+Volumetric fog	Térfogati köd
 VoxelGI Albedo	VoxelGI albedó
 VoxelGI Emission	VoxelGI emisszió
 VoxelGI Lighting	VoxelGI világítás
@@ -870,34 +1508,67 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI puffer
 Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
+Warmth (K)	Színhő (K)
+Watched	Figyelt
+Water	Víz
+Waves	Hullámok
 Way out	Kijárat
+Web	Web
+Web page	Weboldal
 Website	Weboldal
+Weight centre	Súlypont
+What floats	Ami úszik
+What is done	A kész rész
+What is drawn there without the paint, with how much of it there is	Amit az anyag nélkül oda rajzol, és hogy mennyi van belőle
+What is in a cell	Mi van egy cellában
+What is over the whole number	Ami az egész számon felül marad
+What is square to both	Ami mindkettőre merőleges
+What it knows	Amit ismer
+What it sets	Amit beállít
+What the camera looks at through a place of the screen	Mit néz a kamera a képernyő egy pontján át
 What the game prints appears here	Ide kerül, amit a játék kiír
+Wheel	Kerék
 When Moved (Fast)	Mozgatáskor (gyors)
 When Parent Visible	Ha a szülő látható
 When Paused	Szüneteltetéskor
 When Touched	Érintéskor
 When Visible	Ha látható
 When the node enters the game	Amikor a csomópont belép a játékba
+Where on the screen a place of the scene is seen	Hol látszik a képernyőn a jelenet egy pontja
+Where the node is	Hol van a csomópont
 Where the pointer is	Ahol a mutató van
+Where they grow	Hol nőnek
 Whether a character stands on the floor	Áll-e a karakter a földön
+Whether a sound is heard	Hallható-e egy hang
 Whether an action is held	Tartva van-e a művelet
 Whether an action was just pressed	Éppen lenyomták-e a műveletet
 Whether an action was just released	Éppen elengedték-e a műveletet
 Whether the game is paused	Szünetel-e a játék
+Whether the terrain goes on there	Folytatódik-e arra a terep
 Whether there is a node there	Van-e ott csomópont
+Which node	Melyik csomópont
+Which way the surface faces	Merre néz a felület
 While playing, {}	Lejátszás közben, {}
+Whole numbers	Egész számok
 Width	Szélesség
 Width Controls Height	A szélesség határozza meg a magasságot
+Width curve	Szélességgörbe
+Width limit	Max. szélesség
+Wind	Szél
 Window Menu	Ablak menü
 Window controls	Ablakvezérlők
 Windowed	Ablakban
 Wireframe	Drótváz
+With or without perspective	Perspektívával vagy anélkül
+With the keyboard	Billentyűzettel
+Without effect yet	Még hatástalan
+Without sky	Égbolt nélkül
 Word	Szó
 Word (Smart)	Szó (okos)
 Word Ellipsis	Szó három pontja
 Word Ellipsis (6+ Characters)	Szó három pontja (6+ karakter)
 Word Ellipsis (Always)	Szó három pontja (mindig)
+Word wrap	Sortörés
 Words	Szavak
 World (Global)	Világ (globális)
 Wrap	Sortörés
@@ -909,30 +1580,69 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-tengely
 Zero	Nulla
 Zoom	Nagyítás
+a "{}" is missing	hiányzik egy "{}"
+a colour is written like color("{}")	egy szín így írható: color("{}")
 a function name	egy függvénynév
 a loop variable	egy ciklusváltozó
 a name after `.`	egy név a `.` után
 a node that is gone	egy csomópont, amely már nincs
+a paint begins with "{}"	egy anyag így kezdődik: "{}"
+a paint has {} pictures at most	egy anyagnak legfeljebb {} képe lehet
+a paint has {} settings at most	egy anyagnak legfeljebb {} beállítása lehet
 a parameter name	egy paraméternév
+a picture is named between quotes	a kép neve idézőjelbe kerül
+a range goes from less to more	a tartomány kisebbtől nagyobbig megy
+a setting begins with a value that is the same everywhere	a beállítás mindenhol azonos értékkel kezdődik
 a variable name	egy változónév
 animation	animáció
 bad number	hibás szám
+calls are nested too deeply	A hívások túl mélyen vannak egymásba ágyazva
 cannot assign to this	ide nem lehet értéket adni
+click	kattintás
+division by zero	Osztás nullával
+drag	húzás
 expected `,` or a closing bracket	`,` vagy záró zárójel várt
 expected an expression	kifejezés várt
 expected the end of the statement	utasítás vége várt
 files	fájlok
 functions can only be defined at the top level	függvényeket csak a legfelső szinten lehet definiálni
 game	játék
+index out of range	Az index kívül esik a tartományon
 integer is too large	az egész szám túl nagy
 missing `}`	hiányzik a `}`
 nested too deeply	túl mélyen egymásba ágyazott
+no	nem
 nodes	csomópont
 notes	jegyzetek
+nothing is called "{}"	semminek sem "{}" a neve
+over	több mint
+per second	másodpercenként
 script is too large	a szkript túl nagy
+script ran too long	A szkript túl sokáig futott
 string literal is too long	a szövegliterál túl hosszú
+the line ends too soon	a sor túl korán ér véget
+the paint does too much	az anyag túl sokat csinál
+the paint is too long	az anyag túl hosszú
+there is no ".{}" in this	ebben nincs ".{}"
+there is no function called "{}"	nincs "{}" nevű függvény
+these have a different count of numbers: {}	ezekben eltérő számú szám van: {}
+this goes too deep	ez túl mélyre megy
+this needs a yes or a no and not numbers	ide igen vagy nem kell, nem számok
+this needs numbers and not a yes or a no	ide számok kellenek, nem igen vagy nem
+this paint is for a newer version of Orbe	ez az anyag az Orbe újabb verziójához való
+this takes one number	ez egy számot kap
+this takes three numbers	ez három számot kap
+this text is not closed	ez a szöveg nincs lezárva
+under	kevesebb mint
 unknown escape	ismeretlen escape-szekvencia
 unterminated string	le nem zárt szöveg
+wrong arguments	Hibás argumentumok
+yes	igen
+yes, once	igen, egyszer
+{} animations	{} animáció
 {} has no script yet	{}-nak még nincs szkriptje
-{} nodes picked: changes go to those of this class	{} csomópont kijelölve: a módosítások az ilyen osztályúakra vonatkoznak
+{} is not defined	{} nincs definiálva
+{} is not in the project	{} nincs a projektben
+{} items	{} elem
+{} nodes picked: a change reaches all that have it	{} csomópont kijelölve: a változás mindet eléri, amelyikben megvan
 {}: the file is too large	{}: a fájl túl nagy

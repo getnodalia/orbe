@@ -56,7 +56,8 @@ fn advances(
     text: &str,
 ) -> (Vec<f32>, bool) {
     let fs = orbe_ui::font_size(tree, h);
-    let real = orbe_ui::font(tree, h).and_then(|path| textures.text_metrics(path, text, fs));
+    let path = orbe_ui::font(tree, h).unwrap_or_default();
+    let real = textures.text_metrics(path, text, fs);
     let known = real.is_some();
     let widths: HashMap<char, f32> = real.map(|r| r.0.into_iter().collect()).unwrap_or_default();
     let advances = text
@@ -66,12 +67,18 @@ fn advances(
     (advances, known)
 }
 
-/// The outline of a `w` by `h` box with rounded corners.
-fn rounded(w: f32, h: f32, radius: f32) -> Vec<Vec2> {
-    let r = radius.min(w / 2.0).min(h / 2.0).max(0.0);
-    let centres = [(w - r, r), (w - r, h - r), (r, h - r), (r, r)];
+/// The outline of a `w` by `h` box with its corners rounded: the radii of the top left, the top
+/// right, the bottom right and the bottom left.
+fn rounded(w: f32, h: f32, radii: [f32; 4]) -> Vec<Vec2> {
+    let [tl, tr, br, bl] = radii.map(|r| r.min(w / 2.0).min(h / 2.0).max(0.0));
+    let centres = [
+        (tr, w - tr, tr),
+        (br, w - br, h - br),
+        (bl, bl, h - bl),
+        (tl, tl, tl),
+    ];
     let mut points = Vec::with_capacity(4 * (CORNER_STEPS + 1));
-    for (corner, (x, y)) in centres.into_iter().enumerate() {
+    for (corner, (r, x, y)) in centres.into_iter().enumerate() {
         for step in 0..=CORNER_STEPS {
             let turn = corner as f32 - 1.0 + step as f32 / CORNER_STEPS as f32;
             let (sin, cos) = (turn * std::f32::consts::FRAC_PI_2).sin_cos();
@@ -80,6 +87,36 @@ fn rounded(w: f32, h: f32, radius: f32) -> Vec<Vec2> {
     }
     points
 }
+
+/// The outline of the box of a control that is drawn as one, in its own space; `None` for what is
+/// drawn otherwise, such as a picture, a text or what is not a control.
+pub(crate) fn outline(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Option<Vec<Vec2>> {
+    let kind = tree.node(h)?.kind();
+    let name = match kind {
+        "Panel" | "PanelContainer" => "panel",
+        "Button" | "LineEdit" | "TextEdit" => "normal",
+        "ProgressBar" => "background",
+        "ColorRect" | "Label" | "RichTextLabel" | "TextureRect" | "NinePatchRect"
+        | "TextureButton" | "TextureProgressBar" => return None,
+        _ => "",
+    };
+    let size = layout.get(h)?.size;
+    let radii = orbe_ui::theme_style(tree, h, None, name).map_or([0.0; 4], |s| s.radii);
+    Some(rounded(size.x, size.y, radii))
+}
+
+/// What is between the outline `outer` and `inner`, inside it: round the outside, and back round
+/// the inside.
+fn ring(outer: &[Vec2], inner: &[Vec2]) -> Vec<Vec2> {
+    let mut out = outer.to_vec();
+    out.extend(outer.first());
+    out.extend(inner.first());
+    out.extend(inner.iter().rev());
+    out
+}
+
+/// Most steps a shadow fades in.
+const MAX_SHADOW_STEPS: f32 = 12.0;
 
 /// Most marks a slider draws.
 const MAX_TICKS: i64 = 256;
@@ -147,7 +184,7 @@ fn moved(world: Transform2D, x: f32, y: f32) -> Transform2D {
     ))
 }
 
-impl Painter<'_> {
+impl<'a> Painter<'a> {
     fn on(&self, key: &str) -> bool {
         matches!(
             self.tree.property(self.at.node, key),
@@ -187,6 +224,7 @@ impl Painter<'_> {
             shape,
             color: multiply(c, self.at.modulate),
             fixed: false,
+            coat: None,
         });
         self.nodes.push(self.at.node);
     }
@@ -204,7 +242,7 @@ impl Painter<'_> {
 
     /// The box a theme gives to `name`. The control's own `color` goes before a theme, and an
     /// override of the control goes before both.
-    fn style(&self, name: &str) -> Option<Style> {
+    fn style(&self, name: &str) -> Option<Style<'a>> {
         let (tree, h) = (self.tree, self.at.node);
         let own = || {
             tree.property(h, &format!("theme_override_styles/{name}"))
@@ -217,7 +255,7 @@ impl Painter<'_> {
     }
 
     /// A flat box, unless a theme says otherwise.
-    fn boxed(&mut self, style: Option<Style>, [x, y, w, h]: [f32; 4], face: Color) {
+    fn boxed(&mut self, style: Option<Style<'_>>, [x, y, w, h]: [f32; 4], face: Color) {
         match style {
             Some(style) => self.styled([x, y, w, h], &style),
             None => self.rect(x, y, w, h, face),
@@ -231,31 +269,40 @@ impl Painter<'_> {
         if let Some(style) = self.style(name) {
             self.styled(all, &style);
             if focused {
-                self.focus(all, style.radius);
+                self.focus(all, style.radii);
             }
         } else {
-            self.framed(all, if focused { FILL } else { EDGE }, face);
+            let marked = self.marks_focus();
+            self.framed(all, if focused && !marked { FILL } else { EDGE }, face);
+            if marked {
+                self.focus(all, [0.0; 4]);
+            }
         }
     }
 
+    /// Whether it has the keyboard and a theme says how that is shown.
+    fn marks_focus(&self) -> bool {
+        self.on("focused") && self.style("focus").is_some()
+    }
+
     /// What a themed control shows when it has the keyboard.
-    fn focus(&mut self, all: [f32; 4], radius: f32) {
-        let style = self.style("focus").unwrap_or(Style {
-            face: None,
-            edge: FILL,
-            edge_width: 2.0,
-            radius,
-        });
+    fn focus(&mut self, all: [f32; 4], radii: [f32; 4]) {
+        let style = self
+            .style("focus")
+            .unwrap_or(Style::outline(FILL, 2.0, radii));
         self.styled(all, &style);
     }
 
-    fn styled(&mut self, [x, y, w, h]: [f32; 4], s: &Style) {
+    fn styled(&mut self, [x, y, w, h]: [f32; 4], s: &Style<'_>) {
         let line = s.edge_width.min(w / 2.0).min(h / 2.0);
         let (iw, ih) = (w - line * 2.0, h - line * 2.0);
         if w <= 0.0 || h <= 0.0 {
             return;
         }
-        if s.radius <= 0.0 {
+        if let Some(shadow) = &s.shadow {
+            self.shadow([x, y, w, h], s.radii, shadow);
+        }
+        if s.radii == [0.0; 4] {
             if line > 0.0 {
                 self.rect(x, y, w, line, s.edge);
                 self.rect(x, y + h - line, w, line, s.edge);
@@ -265,10 +312,11 @@ impl Painter<'_> {
             if let Some(face) = s.face {
                 self.rect(x + line, y + line, iw, ih, face);
             }
+            self.box_picture([x, y, w, h], s);
             return;
         }
-        let outer = rounded(w, h, s.radius);
-        let inner: Vec<Vec2> = rounded(iw, ih, (s.radius - line).max(0.0))
+        let outer = rounded(w, h, s.radii);
+        let inner: Vec<Vec2> = rounded(iw, ih, s.radii.map(|r| (r - line).max(0.0)))
             .into_iter()
             .map(|p| Vec2::new(p.x + line, p.y + line))
             .collect();
@@ -276,14 +324,8 @@ impl Painter<'_> {
             if s.face.is_some_and(|f| f.a >= 1.0) {
                 self.shape(x, y, Shape::Polygon(outer), s.edge);
             } else {
-                // Only the line, so that what is behind shows through the middle: round the
-                // outside, and back round the inside.
-                let ends = |p: &[Vec2]| p.first().copied();
-                let mut ring = outer.clone();
-                ring.extend(ends(&outer));
-                ring.extend(ends(&inner));
-                ring.extend(inner.iter().rev().copied());
-                self.shape(x, y, Shape::Polygon(ring), s.edge);
+                // Only the line, so that what is behind shows through the middle.
+                self.shape(x, y, Shape::Polygon(ring(&outer, &inner)), s.edge);
             }
         }
         if let Some(face) = s.face {
@@ -291,6 +333,44 @@ impl Painter<'_> {
                 self.shape(x, y, Shape::Polygon(inner), face);
             }
         }
+        self.box_picture([x, y, w, h], s);
+    }
+
+    /// The shadow of a box: as dark as it gets under it, and lighter and lighter around.
+    fn shadow(&mut self, [x, y, w, h]: [f32; 4], radii: [f32; 4], s: &orbe_ui::Shadow) {
+        let (x, y) = (x + s.offset.x, y + s.offset.y);
+        let grown = |by: f32| -> Vec<Vec2> {
+            // A sharp corner gets round as the shadow goes away from it.
+            rounded(w + by * 2.0, h + by * 2.0, radii.map(|r| r + by))
+                .into_iter()
+                .map(|p| Vec2::new(p.x - by, p.y - by))
+                .collect()
+        };
+        let mut inner = grown(0.0);
+        self.shape(x, y, Shape::Polygon(inner.clone()), s.color);
+        let steps = (s.size / 2.0).ceil().clamp(0.0, MAX_SHADOW_STEPS) as usize;
+        for step in 1..=steps {
+            let part = step as f32 / steps as f32;
+            let outer = grown(s.size * part);
+            let left = 1.0 - (step as f32 - 0.5) / steps as f32;
+            let c = Color::new(s.color.r, s.color.g, s.color.b, s.color.a * left * left);
+            self.shape(x, y, Shape::Polygon(ring(&outer, &inner)), c);
+            inner = outer;
+        }
+    }
+
+    /// The picture a box is made of, its corners at their own size.
+    fn box_picture(&mut self, [x, y, w, h]: [f32; 4], s: &Style<'_>) {
+        let Some(texture) = s.picture.and_then(|path| self.textures.get(path)) else {
+            return;
+        };
+        let full = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let mut pieces = nine(full, Vec2::new(w, h), s.picture_margins, true, [0, 0]);
+        for p in &mut pieces {
+            p.to[0] += x;
+            p.to[1] += y;
+        }
+        self.tinted(&texture, pieces, s.picture_color);
     }
 
     /// The border of a `ReferenceRect`, for the game only when `editor_only` is off: the editor
@@ -342,9 +422,10 @@ impl Painter<'_> {
     /// [`Self::text_in`] with letters that lean right by `lean` of their height, as italics do.
     fn text_leaning(&mut self, x: f32, top: f32, band: f32, text: &str, c: Color, lean: f32) {
         let fs = self.font_size();
-        let (_, real) = self.advances(text);
+        let path = orbe_ui::font(self.tree, self.at.node).unwrap_or_default();
         // A real font's picture has room above and below its letters; the built-in one does not.
-        let height = if real { fs * 1.25 } else { fs * 0.875 };
+        let line = self.textures.text_metrics(path, "", fs);
+        let height = line.map_or(fs * 0.875, |(_, line)| line);
         let world = moved(self.at.world, x, top + (band - height) / 2.0).then(Transform2D {
             x: Vec2::new(1.0, 0.0),
             y: Vec2::new(-lean, 1.0),
@@ -367,11 +448,16 @@ impl Painter<'_> {
 
     /// `text` in the middle of the control.
     fn centred(&mut self, text: &str, c: Color) {
+        self.centred_in(text, 0.0, c);
+    }
+
+    /// The text in the middle, moved `by` to the right.
+    fn centred_in(&mut self, text: &str, by: f32, c: Color) {
         let (advances, real) = self.advances(text);
         // The built-in letters end with an empty column.
         let last = if real { 0.0 } else { self.font_size() * 0.125 };
         let width = advances.iter().sum::<f32>() - last;
-        self.text((self.at.size.x - width) / 2.0, text, c);
+        self.text((self.at.size.x - width) / 2.0 + by, text, c);
     }
 
     /// A `RichTextLabel`: its text, wrapped to its width, with the looks its BBCode gives.
@@ -443,10 +529,16 @@ impl Painter<'_> {
         let face = color(self.tree, self.at.node, "color").unwrap_or(PANEL);
         self.boxed(self.style("panel"), [0.0, 0.0, size.x, size.y], face);
         let bar = orbe_ui::DIALOG_TITLE;
-        self.rect(0.0, 0.0, size.x, bar, TRACK);
+        self.boxed(self.style("title_panel"), [0.0, 0.0, size.x, bar], TRACK);
         let ink = self.ink("font_color", WHITE);
         let title = self.words("title");
-        self.text_in(FIELD_PADDING * 2.0, 0.0, bar, &title, ink);
+        self.text_in(
+            FIELD_PADDING * 2.0,
+            0.0,
+            bar,
+            &title,
+            self.ink("title_color", ink),
+        );
         let text = self.words("dialog_text");
         let room = (size.x - FIELD_PADDING * 4.0).max(0.0);
         let (advances, _) = self.advances(&text);
@@ -476,7 +568,12 @@ impl Painter<'_> {
             } else {
                 BUTTON
             };
-            self.rect(x, y, w, h, face);
+            // They look like the buttons of the game.
+            let (tree, node) = (self.tree, self.at.node);
+            let style = |name| orbe_ui::theme_style(tree, node, Some("Button"), name);
+            let hover = (hovered == number).then(|| style("hover")).flatten();
+            self.boxed(hover.or_else(|| style("normal")), [x, y, w, h], face);
+            let ink = orbe_ui::theme_color(tree, node, Some("Button"), "font_color").unwrap_or(ink);
             let label = match self.string(key) {
                 "" => unset,
                 own => own,
@@ -515,7 +612,7 @@ impl Painter<'_> {
         }
         if self.on("focused") {
             let size = self.at.size;
-            self.focus([0.0, 0.0, size.x, size.y], 0.0);
+            self.focus([0.0, 0.0, size.x, size.y], [0.0; 4]);
         }
     }
 
@@ -527,7 +624,10 @@ impl Painter<'_> {
             .to_string();
         let ink = self.button_ink();
         let Some(texture) = self.image("icon") else {
-            self.centred(&text, ink);
+            // In the middle of the room its box leaves.
+            let [left, _, right, _] =
+                orbe_ui::padding(self.tree, self.at.node, "normal").unwrap_or_default();
+            self.centred_in(&text, (left - right) / 2.0, ink);
             return;
         };
         self.icon_and_text(&texture, &text, ink);
@@ -612,17 +712,25 @@ impl Painter<'_> {
         } else {
             "normal"
         };
+        // A flat button is only its text and icon until it is used.
+        if state == "normal" && self.on("flat") {
+            if self.on("focused") {
+                self.focus([0.0, 0.0, size.x, size.y], [0.0; 4]);
+            }
+            return;
+        }
         if let Some(style) = self.style(state).or_else(|| self.style("normal")) {
             let all = [0.0, 0.0, size.x, size.y];
             self.styled(all, &style);
             if self.on("focused") {
-                self.focus(all, style.radius);
+                self.focus(all, style.radii);
             }
             return;
         }
+        let marked = self.marks_focus();
         let face = if self.on("button_pressed") {
             FACE_PRESSED
-        } else if self.on("focused") {
+        } else if self.on("focused") && !marked {
             FACE_FOCUSED
         } else if self.on("hovered") && !self.on("disabled") {
             BUTTON_HOVERED
@@ -631,6 +739,9 @@ impl Painter<'_> {
         };
         let face = color(self.tree, self.at.node, "color").unwrap_or(face);
         self.rect(0.0, 0.0, size.x, size.y, face);
+        if marked {
+            self.focus([0.0, 0.0, size.x, size.y], [0.0; 4]);
+        }
     }
 
     /// A small triangle around (`x`, `y`) pointing up or down.
@@ -789,6 +900,42 @@ impl Painter<'_> {
         }
     }
 
+    /// The hint of the control, with letters of its own height.
+    fn hint(&mut self, tip: &orbe_ui::Tip) {
+        let h = self.at.node;
+        let panel = orbe_ui::theme_style(self.tree, h, Some("TooltipPanel"), "panel");
+        let ink = orbe_ui::theme_color(self.tree, h, Some("TooltipLabel"), "font_color");
+        let frame = [tip.at.x, tip.at.y, tip.size.x, tip.size.y];
+        match panel {
+            Some(style) => self.styled(frame, &style),
+            None => self.framed(frame, EDGE, FACE),
+        }
+        let scale = tip.letters / self.font_size();
+        let world = moved(
+            self.at.world,
+            tip.at.x + tip.padding.x,
+            tip.at.y + tip.padding.y,
+        )
+        .then(Transform2D::from_rotation_scale_origin(
+            0.0,
+            Vec2::new(scale, scale),
+            Vec2::ZERO,
+        ));
+        let at = Place { world, ..*self.at };
+        let mut text = Painter {
+            layout: self.layout,
+            tree: self.tree,
+            textures: self.textures,
+            at: &at,
+            list: &mut *self.list,
+            nodes: &mut *self.nodes,
+        };
+        let line = tip.line / scale;
+        for (i, words) in tip.lines.iter().enumerate() {
+            text.text_in(0.0, i as f32 * line, line, words, ink.unwrap_or(WHITE));
+        }
+    }
+
     fn menu(&mut self, menu: &orbe_ui::Menu) {
         // The drop-down says how all of them look.
         let h = self.at.node;
@@ -854,7 +1001,7 @@ impl Painter<'_> {
             Some(style) => self.styled(frame, &style),
             None => self.framed(frame, EDGE, FACE),
         }
-        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+        for item in rows.into_iter().flat_map(|i| clip.apply(i)) {
             self.list.items.push(item);
             self.nodes.push(h);
         }
@@ -892,7 +1039,8 @@ impl Painter<'_> {
         let side = self.font_size();
         let y = (self.at.size.y - side) / 2.0;
         let accent = color(self.tree, self.at.node, "color").unwrap_or(FILL);
-        let edge = if self.on("focused") {
+        let marked = self.marks_focus();
+        let edge = if self.on("focused") && !marked {
             WHITE
         } else if on {
             accent
@@ -901,13 +1049,34 @@ impl Painter<'_> {
         };
         let face = if on { accent } else { FACE };
         let width = if switch { side * 2.0 } else { side };
-        self.framed([0.0, y, width, side], edge, face);
+        let ink = self.ink("check_color", WHITE);
+        let whole = [0.0, y, width, side];
+        match self.style(if on { "checked" } else { "unchecked" }) {
+            Some(style) => {
+                self.styled(whole, &style);
+                if self.on("focused") {
+                    self.focus(whole, style.radii);
+                }
+            }
+            None => {
+                self.framed(whole, edge, face);
+                if marked {
+                    self.focus(whole, [0.0; 4]);
+                }
+            }
+        }
         if switch {
             let knob = side - 6.0;
             let x = if on { width - knob - 3.0 } else { 3.0 };
-            self.rect(x, y + 3.0, knob, knob, WHITE);
+            // As round as the box it moves in.
+            let radii = self.style("unchecked").map_or([0.0; 4], |s| s.radii);
+            let round = Style {
+                face: Some(ink),
+                ..Style::outline(ink, 0.0, radii)
+            };
+            self.styled([x, y + 3.0, knob, knob], &round);
         } else if on {
-            self.mark(0.0, y, side, orbe_ui::Mark::Tick, WHITE);
+            self.mark(0.0, y, side, orbe_ui::Mark::Tick, ink);
         }
         let text = self
             .tree
@@ -956,6 +1125,10 @@ impl Painter<'_> {
         self.ticks(vertical);
         let edge = if self.on("focused") { fill } else { EDGE };
         let knob = if self.off("editable") { HINT } else { WHITE };
+        if let Some(style) = self.style("grabber") {
+            self.styled([g.x, g.y, GRABBER, GRABBER], &style);
+            return;
+        }
         self.rect(g.x, g.y, GRABBER, GRABBER, edge);
         self.rect(g.x + 2.0, g.y + 2.0, GRABBER - 4.0, GRABBER - 4.0, knob);
     }
@@ -995,6 +1168,10 @@ impl Painter<'_> {
         let fraction = Range::read(self.tree, self.at.node).fraction();
         let back = orbe_ui::theme_style(self.tree, self.at.node, None, "background");
         self.boxed(back, [0.0, 0.0, size.x, size.y], FACE);
+        if self.on("indeterminate") {
+            self.busy(fill);
+            return;
+        }
         let (w, h) = (size.x * fraction, size.y * fraction);
         let done = match self.tree.property(self.at.node, "fill_mode") {
             Some(Variant::Int(1)) => [size.x - w, 0.0, w, size.y],
@@ -1007,6 +1184,34 @@ impl Painter<'_> {
             let text = format!("{}%", (fraction * 100.0).floor() as i64);
             self.centred(&text, self.ink("font_color", WHITE));
         }
+    }
+
+    /// A bar that cannot say how much is left: a piece that goes from one end to the other.
+    fn busy(&mut self, fill: Color) {
+        let size = self.at.size;
+        let mode = self.int("fill_mode", 0);
+        let part = match self.tree.property(self.at.node, "busy_at") {
+            Some(Variant::Float(f)) if f.is_finite() => (*f as f32).clamp(0.0, 1.0),
+            _ => 0.5,
+        };
+        let part = if matches!(mode, 1 | 3) {
+            1.0 - part
+        } else {
+            part
+        };
+        // It comes in from before the start and leaves past the end.
+        let long = 0.35;
+        let start = part * (1.0 + long) - long;
+        let (from, to) = (start.max(0.0), (start + long).min(1.0));
+        if to <= from {
+            return;
+        }
+        let piece = if matches!(mode, 2 | 3) {
+            [0.0, size.y * from, size.x, size.y * (to - from)]
+        } else {
+            [size.x * from, 0.0, size.x * (to - from), size.y]
+        };
+        self.boxed(self.style("fill"), piece, fill);
     }
 
     /// A `TextureProgressBar`: the under picture, as much of the progress one as the value
@@ -1076,17 +1281,21 @@ impl Painter<'_> {
     /// The bars of a scrolled view.
     fn bars(&mut self, s: &Scroll) {
         let thin = BAR - 4.0;
+        // Those of every control look the same.
+        let (tree, h) = (self.tree, self.at.node);
+        let style = |name| orbe_ui::theme_style(tree, h, Some("ScrollBar"), name);
+        let (track, grabber) = (style("scroll"), style("grabber"));
         if s.bars.1 {
             let (start, length) = s.thumb(true);
             let x = s.view.x + 2.0;
-            self.rect(x, 0.0, thin, s.view.y, TRACK);
-            self.rect(x, start, thin, length, HINT);
+            self.boxed(track, [x, 0.0, thin, s.view.y], TRACK);
+            self.boxed(grabber, [x, start, thin, length], HINT);
         }
         if s.bars.0 {
             let (start, length) = s.thumb(false);
             let y = s.view.y + 2.0;
-            self.rect(0.0, y, s.view.x, thin, TRACK);
-            self.rect(start, y, length, thin, HINT);
+            self.boxed(track, [0.0, y, s.view.x, thin], TRACK);
+            self.boxed(grabber, [start, y, length, thin], HINT);
         }
     }
 
@@ -1119,7 +1328,7 @@ impl Painter<'_> {
                 let all = [tab.left, strip, tab.width, height];
                 self.styled(all, &style);
                 if on && self.on("focused") {
-                    self.focus(all, style.radius);
+                    self.focus(all, style.radii);
                 }
             } else if on {
                 self.rect(tab.left, strip, tab.width, height, FACE);
@@ -1166,7 +1375,7 @@ impl Painter<'_> {
         let all = [0.0, title_top, size.x, height];
         self.boxed(bar, all, FACE_PRESSED);
         if self.on("focused") {
-            self.focus(all, 0.0);
+            self.focus(all, [0.0; 4]);
         }
         let middle = title_top + height / 2.0;
         self.fold_mark(FIELD_PADDING + 6.0, middle, folded);
@@ -1222,7 +1431,7 @@ impl Painter<'_> {
         let rows = self.list.items.split_off(first_item);
         self.nodes.truncate(first_item);
         self.whole(name, size, face);
-        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+        for item in rows.into_iter().flat_map(|i| clip.apply(i)) {
             self.list.items.push(item);
             self.nodes.push(h);
         }
@@ -1518,24 +1727,72 @@ impl Painter<'_> {
             let value = Range::read(self.tree, self.at.node).text();
             format!("{}{value}{}", self.string("prefix"), self.string("suffix"))
         };
-        self.field_of(Vec2::new((size.x - ARROWS).max(0.0), size.y), &shown);
-        let edge = if focused { FILL } else { EDGE };
+        let room = Vec2::new((size.x - ARROWS).max(0.0), size.y);
+        let face = color(self.tree, self.at.node, "color").unwrap_or(FACE);
         let x = size.x - ARROWS;
-        self.framed([x - 1.0, 0.0, ARROWS + 1.0, size.y], edge, BUTTON);
-        let ink = if self.off("editable") { HINT } else { WHITE };
+        // With a theme it is one box, arrows and all.
+        if self.style("normal").is_some() {
+            self.whole("normal", size, face);
+        } else {
+            self.whole("normal", room, face);
+            let edge = if focused { FILL } else { EDGE };
+            self.framed([x - 1.0, 0.0, ARROWS + 1.0, size.y], edge, BUTTON);
+        }
+        self.typed_in(room, &shown);
+        let ink = if self.off("editable") {
+            self.ink("font_placeholder_color", HINT)
+        } else {
+            self.ink("font_color", WHITE)
+        };
         self.arrow(x + ARROWS / 2.0, size.y * 0.28, true, ink);
         self.arrow(x + ARROWS / 2.0, size.y * 0.72, false, ink);
     }
 
     fn field(&mut self) {
         let text = self.string("text").to_string();
-        self.field_of(self.at.size, &text);
+        let face = color(self.tree, self.at.node, "color").unwrap_or(FACE);
+        self.whole("normal", self.at.size, face);
+        let size = self.at.size;
+        let cross = orbe_ui::clear_width(self.tree, self.at.node, size);
+        self.typed_in(Vec2::new(size.x - cross, size.y), &text);
+        if cross > 0.0 {
+            let ink = self.ink("clear_button_color", HINT);
+            let y = (size.y - cross) / 2.0;
+            self.x_mark(size.x - cross - FIELD_PADDING / 2.0, y, cross, ink);
+        }
     }
 
-    fn field_of(&mut self, size: Vec2, text: &str) {
+    /// Two strokes that cross in a square of `side`.
+    fn x_mark(&mut self, x: f32, y: f32, side: f32, c: Color) {
+        let p = |x: f32, y: f32| Vec2::new(x * side, y * side);
+        let (low, high, wide) = (0.28, 0.72, 0.045);
+        // Whole from corner to corner, and the other way in two halves, so they never overlap.
+        let whole = [
+            p(low - wide, low + wide),
+            p(low + wide, low - wide),
+            p(high + wide, high - wide),
+            p(high - wide, high + wide),
+        ];
+        let first = [
+            p(high - wide, low - wide),
+            p(high + wide, low + wide),
+            p(0.5 + wide * 2.0, 0.5),
+            p(0.5, 0.5 - wide * 2.0),
+        ];
+        let second = [
+            p(0.5 - wide * 2.0, 0.5),
+            p(0.5, 0.5 + wide * 2.0),
+            p(low + wide, high + wide),
+            p(low - wide, high - wide),
+        ];
+        for stroke in [whole, first, second] {
+            self.shape(x, y, Shape::Polygon(stroke.to_vec()), c);
+        }
+    }
+
+    /// What a text field holds, with its caret and what is marked in it.
+    fn typed_in(&mut self, size: Vec2, text: &str) {
         let focused = self.on("focused");
-        let face = color(self.tree, self.at.node, "color").unwrap_or(FACE);
-        self.whole("normal", size, face);
         let mut text: Vec<char> = text.chars().collect();
         let hint = text.is_empty();
         if hint {
@@ -1583,6 +1840,31 @@ impl Painter<'_> {
             self.rect(x, y, CARET_WIDTH, h, self.ink("caret_color", WHITE));
         }
     }
+}
+
+/// Paints the hint of a control, which covers everything else.
+pub(crate) fn draw_hint(
+    tree: &SceneTree,
+    layout: &Layout,
+    textures: &Textures,
+    (at, tip): (&Place, &orbe_ui::Tip),
+    list: &mut DrawList,
+    nodes: &mut Vec<Handle<Node>>,
+) {
+    // Where it goes is said in the scene, not in the control.
+    let at = &Place {
+        world: Transform2D::IDENTITY,
+        ..*at
+    };
+    Painter {
+        layout,
+        tree,
+        textures,
+        at,
+        list,
+        nodes,
+    }
+    .hint(tip);
 }
 
 /// Paints the rows of an open drop-down, which cover everything else.
@@ -1687,6 +1969,18 @@ mod tests {
             }
         }
         n
+    }
+
+    #[test]
+    fn a_flat_button_has_no_box_until_it_is_used() {
+        let lit = |props: &[(&str, Variant)]| {
+            let p = picture("Button", 80, 40, props);
+            p.pixel(4, 20) != picture("Control", 80, 40, &[]).pixel(4, 20)
+        };
+        let flat = ("flat", Variant::Bool(true));
+        assert!(lit(&[]) && !lit(std::slice::from_ref(&flat)));
+        assert!(lit(&[flat.clone(), ("hovered", Variant::Bool(true))]));
+        assert!(lit(&[flat, ("button_pressed", Variant::Bool(true))]));
     }
 
     #[test]
@@ -2105,6 +2399,32 @@ mod tests {
     }
 
     #[test]
+    fn a_bar_without_an_end_moves_a_piece_and_says_no_number() {
+        let bar = |mode: i64, at: f64| {
+            let props = [
+                ("indeterminate", Variant::Bool(true)),
+                ("value", float(100.0)),
+                ("fill_mode", int(mode)),
+                ("busy_at", float(at)),
+            ];
+            picture("ProgressBar", 100, 40, &props)
+        };
+        for (mode, early, late) in [
+            (0, (10, 20), (90, 20)),
+            (1, (90, 20), (10, 20)),
+            (2, (50, 5), (50, 35)),
+            (3, (50, 35), (50, 5)),
+        ] {
+            for (at, on, off) in [(0.25, early, late), (0.8, late, early)] {
+                let p = bar(mode, at);
+                assert!(blue(p.pixel(on.0, on.1)), "mode {mode} at {at}");
+                assert!(!blue(p.pixel(off.0, off.1)), "mode {mode} at {at}");
+                assert_eq!(white(&p, 0..100), 0);
+            }
+        }
+    }
+
+    #[test]
     fn a_progress_bar_fills_from_the_side_it_is_told() {
         let quarter = ("value", float(25.0));
         let plain = ("show_percentage", Variant::Bool(false));
@@ -2296,6 +2616,52 @@ mod tests {
     }
 
     #[test]
+    fn a_box_has_a_shadow_a_corner_of_its_own_and_a_picture() {
+        use crate::{build_draw_list_with, Texture, Textures};
+        let list = |v: [i64; 4]| Variant::Array(v.map(Variant::Int).to_vec());
+        let card = dict(&[
+            ("bg_color", Variant::Color(RED)),
+            ("corner_radius", list([12, 0, 0, 0])),
+            ("shadow_color", Variant::Color(BLUE)),
+            ("shadow_size", Variant::Int(8)),
+            ("shadow_offset", Variant::Vec2(Vec2::new(0.0, 4.0))),
+            ("picture", Variant::from("mark.png")),
+            ("picture_margins", list([4, 4, 4, 4])),
+        ]);
+        let mut t = SceneTree::new("Root", "Control").unwrap();
+        let root = t.root();
+        let panel = t.add_child(root, "Panel", "Panel").unwrap();
+        for (key, value) in [
+            ("position", Variant::Vec2(Vec2::new(20.0, 20.0))),
+            ("size", Variant::Vec2(Vec2::new(40.0, 40.0))),
+            ("theme_override_styles/panel", card),
+        ] {
+            t.set_property(panel, key, value).unwrap();
+        }
+        assert!(crate::picture_paths(&t, panel).contains(&"mark.png"));
+        // Green in its first four pixels, and nothing in the rest.
+        let dots = (0..12 * 12).flat_map(|i| {
+            let on = i % 12 < 4 && i / 12 < 4;
+            [0, 255, 0, if on { 255 } else { 0 }]
+        });
+        let mut textures = Textures::default();
+        textures.insert(
+            "mark.png",
+            Texture::from_rgba8(12, 12, &dots.collect::<Vec<u8>>()).unwrap(),
+        );
+        let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+        let p = render(&build_draw_list_with(&t, &textures), 80, 80, clear).unwrap();
+        assert_eq!(rgb(&p, 40, 40), [255, 0, 0]);
+        assert_eq!(rgb(&p, 21, 21), [0, 255, 0], "the corner of the picture");
+        assert_eq!(rgb(&p, 58, 21), [255, 0, 0], "a sharp corner");
+        // Lower down than the box, and fainter away from it.
+        let blue = |y: u32| rgb(&p, 40, y)[2];
+        assert!(blue(61) > 200 && blue(66) < blue(61), "{}", blue(66));
+        assert!(blue(66) > blue(70) && blue(75) == 0);
+        assert_eq!(blue(14), 0);
+    }
+
+    #[test]
     fn a_theme_paints_each_state_of_a_button() {
         let theme = dict(&[
             ("Button/styles/normal", flat(RED, 12)),
@@ -2318,6 +2684,74 @@ mod tests {
         let p = picture("Button", 60, 40, &[("theme", theme), ("focused", yes)]);
         assert_ne!(rgb(&p, 30, 0), [255, 0, 0]);
         assert_eq!(rgb(&p, 30, 20), [255, 0, 0]);
+    }
+
+    /// Lines and shadows of round boxes are for the graphics card, whatever their size, their place
+    /// and how they are turned.
+    #[test]
+    fn every_ring_of_a_round_box_can_be_split() {
+        let area = |p: &[Vec2]| {
+            let next = p.iter().skip(1).chain(p.first());
+            (p.iter().zip(next).map(|(a, b)| a.cross(*b)).sum::<f32>() / 2.0).abs()
+        };
+        let mut wrong = Vec::new();
+        for (w, h) in [
+            (40.0, 31.2),
+            (163.7, 31.2),
+            (31.2, 31.2),
+            (200.0, 48.0),
+            (16.0, 90.3),
+        ] {
+            for radius in [0.5, 4.0, 15.6, 16.0, 400.0] {
+                for line in [0.3, 1.0, 2.0, 6.0] {
+                    for turn in [0.0, 0.5, 1.2] {
+                        let outer = super::rounded(w, h, [radius; 4]);
+                        let (iw, ih) = (w - line * 2.0, h - line * 2.0);
+                        let inner = super::rounded(iw, ih, [(radius - line).max(0.0); 4]);
+                        let inner = inner.into_iter().map(|p| p + Vec2::new(line, line));
+                        let inner: Vec<Vec2> = inner.collect();
+                        let (sin, cos) = f32::sin_cos(turn);
+                        let ring: Vec<Vec2> = super::ring(&outer, &inner)
+                            .iter()
+                            .map(|p| {
+                                Vec2::new(
+                                    p.x * cos - p.y * sin + 391.27,
+                                    p.x * sin + p.y * cos + 183.61,
+                                )
+                            })
+                            .collect();
+                        let cut = crate::triangulate(&ring).unwrap_or_default();
+                        let sum: f32 = cut.iter().map(|t| area(&t.map(|i| ring[i]))).sum();
+                        let whole = area(&outer) - area(&inner);
+                        if (sum - whole).abs() > whole * 0.02 {
+                            wrong.push((w, h, radius, line, turn, sum, whole));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{} {wrong:?}", wrong.len());
+    }
+
+    #[test]
+    fn a_number_wears_the_look_of_text_fields_arrows_and_all() {
+        let mut look = vec![
+            ("LineEdit/styles/normal", flat(RED, 0)),
+            ("LineEdit/colors/font_color", Variant::Color(BLUE)),
+        ];
+        let p = picture("SpinBox", 100, 30, &[("theme", dict(&look))]);
+        assert_eq!(rgb(&p, 50, 15), [255, 0, 0]);
+        assert_eq!(rgb(&p, 98, 15), [255, 0, 0], "under the arrows");
+        let blue = |xs: std::ops::Range<u32>| {
+            xs.flat_map(|x| (0..30).map(move |y| (x, y)))
+                .filter(|(x, y)| rgb(&p, *x, *y)[2] > 200)
+                .count()
+        };
+        assert!(blue(0..40) > 5 && blue(75..100) > 5, "{}", blue(75..100));
+        // One said for it alone goes first.
+        look.push(("SpinBox/styles/normal", flat(GREEN, 0)));
+        let p = picture("SpinBox", 100, 30, &[("theme", dict(&look))]);
+        assert_eq!(rgb(&p, 50, 15), [0, 255, 0]);
     }
 
     #[test]

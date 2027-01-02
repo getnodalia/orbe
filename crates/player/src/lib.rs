@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! What a game needs to run, read from its pack: the project, the first scene and the images the
-//! scene names. Nothing here opens a window, so it is tested without one.
+//! scene names. Nothing of that opens a window, so it is tested without one; [`play`] is the window
+//! it runs in and `web` the page.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -10,13 +11,18 @@
     clippy::unreachable
 )]
 
+pub mod pace;
+pub mod play;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
+
 use orbe_core::{ResPath, Scheme};
 use orbe_export::Pack;
 use orbe_project::Project;
 use orbe_render::{Font, Texture, Textures, MAX_FONTS};
 use orbe_render3d::{model_paths, Model3d, Models};
 use orbe_runtime::{Game, Translations};
-use orbe_scene::SceneTree;
+use orbe_scene::{SceneTree, Themes};
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -26,6 +32,9 @@ pub const MAX_IMAGES: usize = 1024;
 pub const MAX_MODELS: usize = 256;
 /// Most scenes one game may hold.
 pub const MAX_SCENES: usize = 4096;
+
+/// Most theme files read.
+const MAX_THEMES: usize = 512;
 
 /// A game ready to run.
 pub struct Content {
@@ -47,6 +56,8 @@ pub struct Content {
     scenes: Rc<BTreeMap<String, SceneTree>>,
     /// The folders the first scene sits in, where a plain path starts.
     folder: Vec<String>,
+    /// The theme files of the game.
+    themes: std::sync::Arc<Themes>,
     /// What could not be loaded, as `what: why`; the game still runs without it.
     pub problems: Vec<String>,
 }
@@ -68,7 +79,14 @@ pub fn key_for(scene_folder: &[String], value: &str) -> Option<String> {
     Some(path.segments().join("/"))
 }
 
+/// The browser's language, such as `es-ES`.
+#[cfg(target_arch = "wasm32")]
+fn system_locale() -> String {
+    web::language()
+}
+
 /// The system's language, as `LC_ALL`, `LC_MESSAGES` or `LANG` name it.
+#[cfg(not(target_arch = "wasm32"))]
 fn system_locale() -> String {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
@@ -97,12 +115,17 @@ impl Content {
             .ok_or_else(|| format!("the main scene {main} is not in the game"))?;
         let scene_text =
             std::str::from_utf8(scene_bytes).map_err(|_| format!("{main} is not text"))?;
-        let tree = SceneTree::from_text(scene_text).map_err(|e| format!("{main}: {e}"))?;
+        let mut tree = SceneTree::from_text(scene_text).map_err(|e| format!("{main}: {e}"))?;
         let folder = scene_folder(&main);
-        let mut textures = Textures::new();
+        let mut textures = orbe_screen::textures();
         let mut images = 0;
         let mut problems = Vec::new();
-        let scenes = read_scenes(pack, &folder, &mut problems);
+        let mut scenes = read_scenes(pack, &folder, &mut problems);
+        // What a control looks like says which pictures and fonts it needs.
+        let themes = read_themes(pack, &project, &mut problems);
+        for tree in std::iter::once(&mut tree).chain(scenes.values_mut()) {
+            tree.set_themes(themes.clone());
+        }
         // Held and spawned scenes need their files too.
         let all: Vec<&SceneTree> = std::iter::once(&tree).chain(scenes.values()).collect();
         let wanted: BTreeSet<&str> = all
@@ -112,6 +135,7 @@ impl Content {
                     .into_iter()
                     .flat_map(move |h| orbe_render::picture_paths(tree, h))
             })
+            .chain(themes.pictures())
             .collect();
         for (n, value) in wanted.into_iter().enumerate() {
             if n >= MAX_IMAGES {
@@ -156,11 +180,14 @@ impl Content {
             match load_model(pack, &folder, value) {
                 Ok(model) => {
                     problems.extend(model.warnings.iter().map(|w| format!("{value}: {w}")));
+                    model.lend_flat(value, &mut textures);
                     models.insert(value, model);
                 }
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        models.set_fonts(textures.fonts());
+        models.lend(all.iter().copied());
         let words = project.translations.as_ref().and_then(|value| {
             let read = orbe_project::translation_files(value)
                 .map(|file| {
@@ -193,8 +220,26 @@ impl Content {
             pack: pack.clone(),
             scenes: Rc::new(scenes),
             folder,
+            themes,
             problems,
         })
+    }
+
+    /// The scripts of every scene that cannot be read, as `scene: node: why`.
+    pub fn script_problems(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for (path, tree) in self.scenes.iter() {
+            for h in tree.subtree(tree.root()) {
+                let Some(orbe_core::Variant::Str(code)) = tree.property(h, "script") else {
+                    continue;
+                };
+                if let Err(e) = orbe_script::Script::parse(code) {
+                    let node = tree.path_of(h).unwrap_or_default();
+                    out.push(format!("{path}: {node}: {e}"));
+                }
+            }
+        }
+        out
     }
 
     /// A new game from the first scene, able to read the others.
@@ -213,8 +258,12 @@ impl Content {
             }),
             &self.project.autoload,
         );
-        game.set_model_clips(self.models.clip_lengths());
+        game.set_model_clips(orbe_runtime::ModelClips {
+            lengths: self.models.clip_lengths(),
+            carrier: Some(std::sync::Arc::new(self.models.carrier())),
+        });
         game.set_buses(&self.project.buses);
+        game.set_themes(self.themes.clone());
         for (path, width, height) in self.textures.sizes() {
             game.set_picture_size(path, width as f32, height as f32);
         }
@@ -271,6 +320,36 @@ fn read_scenes(
         }
     }
     scenes
+}
+
+/// The theme files of the pack. One that cannot be read is a problem and is left out.
+fn read_themes(
+    pack: &Pack,
+    project: &Project,
+    problems: &mut Vec<String>,
+) -> std::sync::Arc<Themes> {
+    let mut files = BTreeMap::new();
+    let named = pack.paths().filter(|p| {
+        p.rsplit_once('.')
+            .is_some_and(|(_, e)| e == orbe_scene::THEME_EXTENSION)
+    });
+    for path in named.take(MAX_THEMES) {
+        let folder = scene_folder(&format!("res://{path}")).join("/");
+        let text = pack.get(path).and_then(|b| std::str::from_utf8(b).ok());
+        match text.map(|text| orbe_scene::read_theme(text, &folder)) {
+            Some(Ok(theme)) => {
+                files.insert(format!("res://{path}"), theme);
+            }
+            Some(Err(e)) => problems.push(format!("{path}: {e}")),
+            None => problems.push(format!("{path}: not text")),
+        }
+    }
+    if let Some(common) = &project.theme {
+        if !files.contains_key(common) {
+            problems.push(format!("{common}: the theme is not in the game"));
+        }
+    }
+    std::sync::Arc::new(Themes::new(files, project.theme.clone()))
 }
 
 /// Reads the model file `value` names, and the files it names beside itself.
@@ -372,6 +451,47 @@ mod tests {
     }
 
     #[test]
+    fn the_theme_files_come_with_the_game_and_what_they_name() {
+        let mut p = game("orbe_scene 1\n\nnode \"B\" \"Button\"\n");
+        p.insert(
+            "project.orb",
+            b"orbe_project 1\nmain_scene = \"res://levels/one.orb\"\ntheme = \"res://art/night.theme\"\n"
+                .to_vec(),
+        )
+        .unwrap();
+        let night = "orbe_theme 1\n[Button]\nfont_sizes/font_size = 31\n\
+                     styles/normal = {\"picture\": \"a.png\"}\n";
+        p.insert("art/night.theme", night.into()).unwrap();
+        p.insert("art/bad.theme", b"what?".to_vec()).unwrap();
+        let c = Content::from_pack(&p).unwrap();
+        assert_eq!(c.problems.len(), 1, "{:?}", c.problems);
+        assert!(c.problems.iter().all(|e| e.starts_with("art/bad.theme: ")));
+        assert!(c.textures.get("res://art/a.png").is_some());
+        assert_eq!(orbe_ui::font_size(&c.tree, c.tree.root()), 31.0);
+        let game = c.game();
+        assert_eq!(orbe_ui::font_size(game.tree(), game.tree().root()), 31.0);
+    }
+
+    #[test]
+    fn a_script_that_cannot_be_read_is_told_with_its_scene_and_node() {
+        let scene = |code: &str| {
+            let mut t = SceneTree::new("Main", "Node2D").unwrap();
+            let hero = t.add_child(t.root(), "Hero", "Node2D").unwrap();
+            t.set_property(hero, "script", Variant::from(code)).unwrap();
+            t.to_text()
+        };
+        let good = Content::from_pack(&game(&scene("let t = 0.0"))).unwrap();
+        assert!(good.script_problems().is_empty());
+        let bad = Content::from_pack(&game(&scene("var t = 0.0"))).unwrap();
+        let told = bad.script_problems();
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert!(
+            told[0].contains("Hero") && told[0].contains("line 1"),
+            "{told:?}"
+        );
+    }
+
+    #[test]
     fn a_game_is_read_with_its_images_found_from_the_root_and_from_the_scene() {
         let pack = game(&scene_with(&["res://art/a.png", "b.png", "./b.png"]));
         let c = Content::from_pack(&pack).unwrap();
@@ -463,6 +583,43 @@ mod tests {
     }
 
     #[test]
+    fn a_model_does_the_animations_of_another_file_of_the_pack() {
+        let file = |clip: &str| {
+            let text = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],
+                "nodes":[{"name":"body","mesh":0,"children":[1]},{"name":"hand"}],
+                "buffers":[{"uri":"t.bin","byteLength":68}],
+                "bufferViews":[{"buffer":0,"byteLength":36},
+                {"buffer":0,"byteOffset":36,"byteLength":8},
+                {"buffer":0,"byteOffset":44,"byteLength":24}],
+                "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},
+                {"bufferView":1,"componentType":5126,"count":2,"type":"SCALAR"},
+                {"bufferView":2,"componentType":5126,"count":2,"type":"VEC3"}],
+                "animations":[{"name":"CLIP","samplers":[{"input":1,"output":2}],
+                "channels":[{"sampler":0,"target":{"node":1,"path":"translation"}}]}],
+                "meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}"#;
+            text.replace("CLIP", clip).into_bytes()
+        };
+        let mut bin = Vec::new();
+        for v in [0.0f32, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 2.0] {
+            bin.extend(v.to_le_bytes());
+        }
+        bin.extend([0; 24]);
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let n = t.add_child(t.root(), "A", "MeshInstance3D").unwrap();
+        t.set_property(n, "mesh", Variant::from("res://art/a.gltf"))
+            .unwrap();
+        let moves = Variant::Array(vec![Variant::from("res://art/wave.gltf")]);
+        t.set_property(n, "model_clips", moves).unwrap();
+        let mut p = game(&t.to_text());
+        p.insert("art/a.gltf", file("rest")).unwrap();
+        p.insert("art/wave.gltf", file("Take 001")).unwrap();
+        p.insert("art/t.bin", bin).unwrap();
+        let c = Content::from_pack(&p).unwrap();
+        assert!(c.problems.is_empty(), "{:?}", c.problems);
+        assert_eq!(c.models.clip_lengths()["res://art/a.gltf"]["wave"], 2.0);
+    }
+
+    #[test]
     fn keys_never_leave_the_game() {
         let folder = vec!["levels".to_string()];
         assert_eq!(key_for(&folder, "b.png").as_deref(), Some("levels/b.png"));
@@ -485,7 +642,7 @@ mod tests {
         std::fs::write(&player, b"not a real player").unwrap();
         let pack = game(&scene_with(&["res://art/a.png"]));
         let out = dir.join("game");
-        orbe_export::export_executable(&player, &pack, &out).unwrap();
+        orbe_export::export_executable(orbe_export::Target::Linux, &player, &pack, &out).unwrap();
         let carried = orbe_export::embedded_pack(&out).unwrap().unwrap();
         let c = Content::from_pack(&carried).unwrap();
         assert_eq!((c.project.name.as_str(), c.images), ("G", 1));

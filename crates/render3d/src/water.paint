@@ -1,0 +1,131 @@
+orbe_paint 1
+
+# The surface of a Water3D. Its waves are those of orbe_land::Waves, on which things float: a
+# number for each of the eight, in two groups of four.
+param across1 = vec4(0, 0, 0, 0)
+param across2 = vec4(0, 0, 0, 0)
+param along1 = vec4(0, 0, 0, 0)
+param along2 = vec4(0, 0, 0, 0)
+param tall1 = vec4(0, 0, 0, 0)
+param tall2 = vec4(0, 0, 0, 0)
+param beat1 = vec4(0, 0, 0, 0)
+param beat2 = vec4(0, 0, 0, 0)
+# The last three things that fell in it: where (x and z), when and how high the ring was.
+param ring1 = vec4(0, 0, 0, 0)
+param ring2 = vec4(0, 0, 0, 0)
+param ring3 = vec4(0, 0, 0, 0)
+# How round waves go, how far water is seen through, how much it bends and how much it ripples.
+param water = vec4(0, 4, 0.4, 0.5)
+# How much foam there is, and where the water goes.
+param more = vec4(0.5, 0, 0, 0)
+# Where the eye is, and 1 when the surface has fewer pieces the farther it is from it.
+param eye = vec4(0, 0, 0, 0)
+param shallow = color("#40938f")
+param deep = color("#0b3b49")
+
+# Where each wave begins, as in orbe_land.
+let begin1 = vec4(0, 2.1, 4.4, 1.3)
+let begin2 = vec4(5.6, 3.2, 0.7, 4.9)
+let many1 = sqrt(across1 * across1 + along1 * along1) + vec4(0.00001, 0.00001, 0.00001, 0.00001)
+let many2 = sqrt(across2 * across2 + along2 * along2) + vec4(0.00001, 0.00001, 0.00001, 0.00001)
+let at1 = across1 * world.x + along1 * world.z - beat1 * time + begin1
+let at2 = across2 * world.x + along2 * world.z - beat2 * time + begin2
+let sin1 = sin(at1)
+let sin2 = sin(at2)
+let cos1 = cos(at1)
+let cos2 = cos(at2)
+
+# Waves too short for the pieces there are left to how the light falls on them.
+let far = distance(world, eye.xyz) * eye.w / (2 * pi)
+let up1 = tall1 * clamp(2 - far * many1 / 6)
+let up2 = tall2 * clamp(2 - far * many2 / 6)
+let aside1 = up1 * sin1 / many1
+let aside2 = up2 * sin2 / many2
+move = vec3(0 - (dot(aside1, across1) + dot(aside2, across2)) * water.x, dot(up1, cos1) + dot(up2, cos2), 0 - (dot(aside1, along1) + dot(aside2, along2)) * water.x)
+
+# From below the surface its other side is seen.
+let below = 1 - step(0, normal.y)
+let side = 1 - below * 2
+
+# What is smaller than a pixel only makes the surface rougher.
+let dot_size = away * 0.0016 / max(abs(view.y), 0.06)
+let seen1 = clamp(2 - dot_size * many1)
+let seen2 = clamp(2 - dot_size * many2)
+let steep1 = tall1 * many1
+let steep2 = tall2 * many2
+let lean1 = tall1 * seen1 * sin1
+let lean2 = tall2 * seen2 * sin2
+let lost = dot(steep1, 1 - seen1) + dot(steep2, 1 - seen2)
+let squeeze = dot(steep1, cos1) + dot(steep2, cos2)
+let wave_x = dot(lean1, across1) + dot(lean2, across2)
+let wave_z = dot(lean1, along1) + dot(lean2, along2)
+
+# Ripples of three sizes, each on its way.
+let gone = vec2(world.x - more.y * time, world.z - more.z * time)
+let p1 = vec3(gone.x * 0.34 - time * 0.16, gone.y * 0.34 + time * 0.07, time * 0.22)
+let p2 = vec3(gone.x * 0.96 - gone.y * 0.55 + time * 0.3, gone.x * 0.55 + gone.y * 0.96 - time * 0.21, time * 0.5)
+let p3 = vec3(gone.x * 2.1 + gone.y * 2.6 - time * 0.5, gone.y * 2.1 - gone.x * 2.6 + time * 0.3, time * 0.9)
+let size1 = clamp(2 - dot_size * 2)
+let size2 = clamp(2 - dot_size * 6)
+let size3 = clamp(2 - dot_size * 18)
+let n1 = noise(p1)
+let n2 = noise(p2)
+let n3 = noise(p3)
+let bump1 = vec2(noise(p1 + vec3(0.2, 0, 0)) - n1, noise(p1 + vec3(0, 0.2, 0)) - n1) * size1
+let bump2 = vec2(noise(p2 + vec3(0.2, 0, 0)) - n2, noise(p2 + vec3(0, 0.2, 0)) - n2) * size2
+let bump3 = vec2(noise(p3 + vec3(0.2, 0, 0)) - n3, noise(p3 + vec3(0, 0.2, 0)) - n3) * size3
+let ripple = (bump1 * 0.45 + bump2 * 0.5 + bump3 * 0.4) * water.w
+
+# Rings that spread from what fell in it, all three at once.
+let ring_x = world.x - vec3(ring1.x, ring2.x, ring3.x)
+let ring_z = world.z - vec3(ring1.y, ring2.y, ring3.y)
+let ring_age = time - vec3(ring1.z, ring2.z, ring3.z)
+let ring_far = sqrt(ring_x * ring_x + ring_z * ring_z) + vec3(0.001, 0.001, 0.001)
+let ring_tall = vec3(ring1.w, ring2.w, ring3.w) * clamp(ring_age * 1000) * clamp(1 - ring_age * 0.2)
+let ring_front = ring_far - ring_age * 1.5
+let ring_wide = ring_front / (ring_age * 0.28 + 0.3)
+let ring_rise = ring_tall * exp(0 - ring_wide * ring_wide - ring_age * 0.45) * clamp(2 - dot_size * 9)
+let ring_lean = ring_rise * sin(ring_front * 8) * 5
+let ring_patch = ring_far / (min(ring_age, vec3(0.7, 0.7, 0.7)) * 1.5 + ring_tall * 1.2 + 0.1)
+let churned = ring_tall * 3.4 * exp(0 - ring_patch * ring_patch) * clamp(1 - ring_age * 0.4) + ring_rise * 1.5 * cos(ring_front * 8)
+let slope_x = wave_x + ripple.x + dot(ring_lean, ring_x / ring_far)
+let slope_z = wave_z + ripple.y + dot(ring_lean, ring_z / ring_far)
+let facing_up = normalize(vec3(slope_x, max(1 - squeeze * water.x, 0.3), slope_z))
+normal = facing_up * side
+
+# What is under it, bent by its slopes. What stands before the surface is not under it.
+let facing = clamp(dot(facing_up * side, view))
+let right = normalize(cross(vec3(0, 1, 0), view) + vec3(0.00001, 0, 0))
+let high = cross(view, right)
+let lean = vec3(slope_x, 0, slope_z)
+let straight = max(gap(screen), 0)
+let bend = water.z * min(straight, 4) * 0.45 / max(away, 1)
+let there = screen + clamp(vec2(dot(lean, right), 0 - dot(lean, high)) * bend, -0.08, 0.08)
+let beyond = gap(there)
+let under = behind(pick(beyond > 0, there, screen))
+let thick = pick(beyond > 0, beyond, straight)
+
+# Water takes the red of the light first, and gives back its own colour.
+let pure = shallow.xyz / max(max(shallow.x, shallow.y), max(shallow.z, 0.001))
+let thickness = thick / water.y
+let left = exp((pure * 2.2 - 4.4) * thickness)
+let edge = 0.02 + 0.98 * pow(1 - facing, 5)
+let crest = clamp(squeeze * 1.6)
+let body = mix(mix(shallow, deep, 1 - exp(0 - thickness * 1.6)), shallow, crest * 0.45)
+
+# Foam where it meets what is solid and on the crests that are about to break.
+let depth = straight * max(abs(view.y), 0.05)
+let grain = noise(vec3(gone.x * 3.1, gone.y * 3.1, time * 0.35)) * 0.6 + noise(vec3(gone.x * 9, gone.y * 9, time * 0.6)) * 0.4
+let shore = 1 - smooth(0, 0.34, depth + sin(time * 0.9 + n1 * 9) * 0.05)
+let broken = smooth(0.1, 0.38, squeeze + (n1 - 0.5) * 0.2) * clamp(1.6 - dot_size * 0.3)
+let wet = max(shore, broken) * (1 - below)
+let froth = clamp(churned.x + churned.y + churned.z) * (1 - below)
+let foam = max(smooth(1 - wet, 1.2 - wet, grain) * clamp(more.x * 2), smooth(1 - froth, 1.45 - froth, grain))
+
+let window = smooth(0.58, 0.72, facing)
+let clear = mix(left * (1 - edge), vec3(1, 1, 1) * window, below)
+color = mix(mix(body * (1 - left), deep * (1 - window), below), vec3(0.82, 0.86, 0.87), foam)
+glow = under * clear * (1 - foam)
+roughness = mix(clamp(0.05 + lost * 0.9 + (3 - size1 - size2 - size3) * 0.03 * water.w, 0.05, 0.6), 0.9, foam)
+metallic = 0
+alpha = max(clamp(depth / 0.06), below)

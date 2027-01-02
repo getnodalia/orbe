@@ -1,21 +1,39 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::coat::{self, paint_paths};
 use crate::csg_scene;
+use crate::decal::Decal;
 use crate::environment::{self, Environment};
-use crate::light::{Light, LightKind, MAX_LIGHTS};
+use crate::land::Land;
+use crate::light::{warmth, FarLight, Light, LightKind};
 use crate::mesh::Mesh;
-use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
+use crate::mist::Cloud;
+use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
+use crate::probe::{self, Probe, MAX_PROBES};
+use crate::projector::Projector;
+use crate::reach;
+use crate::scatter;
 use crate::shape::{laid_out, Shape};
+use crate::soft;
+use crate::terrain;
+use crate::water;
+use crate::words;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Color, Mat4, Vec3};
+use orbe_gltf::{Over, Play, Root, Since};
+use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
+use orbe_tiles::grid;
+use std::collections::BTreeMap;
+use std::f32::consts::FRAC_PI_2;
 use std::sync::Arc;
 
 /// Most objects one scene may draw; later ones are ignored.
 pub const MAX_OBJECTS: usize = 65_536;
+/// How much of the world a flat `Camera3D` shows from bottom to top when it does not say.
+pub const TALL: f32 = 10.0;
 
 /// Metallic/roughness surface parameters.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -53,6 +71,59 @@ pub struct Facing {
     pub along: bool,
     /// How far it is turned in its own plane, in radians.
     pub turn: f32,
+    /// It does not turn at all: it only keeps its size.
+    pub still: bool,
+    /// It is as large in the picture however far it is. How many times its own size it has been
+    /// made for that, or 0 when it is not.
+    pub same: f32,
+}
+
+/// How many layers there are: what lights and cameras pick things by.
+pub const LAYERS: u32 = 20;
+
+/// Every layer.
+pub const ALL_LAYERS: u32 = (1 << LAYERS) - 1;
+
+/// Whether an object is seen and whether it throws a shadow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Casts {
+    /// It throws no shadow.
+    Off,
+    /// It is seen and throws a shadow.
+    #[default]
+    On,
+    /// Only its shadow is seen.
+    Only,
+}
+
+/// Which lights and cameras take an object into account.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Showing {
+    /// The layers it is on, one bit each.
+    pub layers: u32,
+    /// Its shadow.
+    pub casts: Casts,
+}
+
+impl Default for Showing {
+    fn default() -> Self {
+        Showing {
+            layers: 1,
+            casts: Casts::On,
+        }
+    }
+}
+
+impl Showing {
+    /// Whether a camera that sees the layers `mask` sees it.
+    pub fn seen_by(&self, mask: u32) -> bool {
+        self.layers & mask != 0 && self.casts != Casts::Only
+    }
+
+    /// Whether it throws a shadow of a light whose shadows are of the layers `mask`.
+    pub fn shades(&self, mask: u32) -> bool {
+        self.layers & mask != 0 && self.casts != Casts::Off
+    }
 }
 
 /// One mesh placed in the world.
@@ -70,6 +141,8 @@ pub struct Object {
     pub source: Option<Handle<Node>>,
     /// How it turns to the camera, when it does.
     pub facing: Option<Facing>,
+    /// Which lights and cameras take it into account.
+    pub showing: Showing,
 }
 
 impl Object {
@@ -85,19 +158,64 @@ impl Object {
         };
         [at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7)]
     }
+
+    /// The box around all that the object may take, once its paint has moved it as far as it does
+    /// when that is known.
+    pub fn reached_corners(&self) -> [Vec3; 8] {
+        let corners = self.box_corners();
+        let coat = self.skin.coat.as_ref().filter(|c| c.moves());
+        let Some(by) = coat.map(|c| c.reach).filter(|r| *r > 0.0 && r.is_finite()) else {
+            return corners;
+        };
+        let all = corners.iter();
+        let (low, high) = all.fold((corners[0], corners[0]), |(low, high), p| {
+            (
+                Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z)),
+                Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z)),
+            )
+        });
+        let side = |bit: usize, i: usize, low: f32, high: f32| {
+            if i & bit == 0 {
+                low - by
+            } else {
+                high + by
+            }
+        };
+        std::array::from_fn(|i| {
+            Vec3::new(
+                side(1, i, low.x, high.x),
+                side(2, i, low.y, high.y),
+                side(4, i, low.z, high.z),
+            )
+        })
+    }
 }
 
-/// A perspective camera that looks down its own -Z axis.
+/// A camera that looks down its own -Z axis.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera3d {
     /// Camera to world transform.
     pub world: Mat4,
-    /// Vertical field of view in radians.
+    /// Field of view from the bottom of the picture to its top, in radians.
     pub fov_y: f32,
+    /// How much of the world fits from the bottom of the picture to its top, for a camera that
+    /// shows things as large wherever they stand; `fov_y` is then only for the sky.
+    pub tall: Option<f32>,
+    /// Whether `fov_y` and `tall` are measured from side to side instead, so that what is seen to
+    /// the sides stays the same whatever the shape of the picture.
+    pub keep_width: bool,
+    /// How far to the right and up the middle of the picture is from straight ahead, one unit away
+    /// from the camera. Nothing for a flat camera.
+    pub shift: [f32; 2],
+    /// How far a flat camera was drawn back from where it is taken to stand, so that nothing it
+    /// shows is cut. What depends on the distance is measured from there.
+    pub drawn_back: f32,
     /// Distance of the near plane.
     pub near: f32,
     /// Distance of the far plane.
     pub far: f32,
+    /// The layers it sees, one bit each.
+    pub layers: u32,
 }
 
 impl Default for Camera3d {
@@ -105,8 +223,13 @@ impl Default for Camera3d {
         Camera3d {
             world: Mat4::IDENTITY,
             fov_y: 70f32.to_radians(),
+            tall: None,
+            keep_width: false,
+            shift: [0.0; 2],
+            drawn_back: 0.0,
             near: 0.05,
             far: 4000.0,
+            layers: ALL_LAYERS,
         }
     }
 }
@@ -116,8 +239,12 @@ impl Default for Camera3d {
 pub struct Scene3d {
     /// Everything with geometry.
     pub objects: Vec<Object>,
-    /// The lights, of which the first [`MAX_LIGHTS`] shine.
+    /// The lights, of which the first [`crate::MAX_LIGHTS`] shine.
     pub lights: Vec<Light>,
+    /// What is laid on the surfaces, the later ones over the earlier ones.
+    pub decals: Vec<Decal>,
+    /// The clouds, of which the nearest [`crate::MAX_CLOUDS`] show.
+    pub clouds: Vec<Cloud>,
     /// The active camera; without one nothing is drawn.
     pub camera: Option<Camera3d>,
     /// Light that reaches every surface from every direction.
@@ -126,6 +253,11 @@ pub struct Scene3d {
     pub environment: Environment,
     /// An equirectangular picture drawn in place of the sky's colours, when it shows one.
     pub panorama: Option<Arc<Texture>>,
+    /// Where it is looked at from all around, for what shiny things show and the light that
+    /// surfaces throw at one another. They do nothing until [`crate::Probes`] has looked.
+    pub probes: Vec<Probe>,
+    /// How long it has been going, in seconds, for the paints that change by themselves.
+    pub time: f32,
 }
 
 impl Default for Scene3d {
@@ -133,10 +265,14 @@ impl Default for Scene3d {
         Scene3d {
             objects: Vec::new(),
             lights: Vec::new(),
+            decals: Vec::new(),
+            clouds: Vec::new(),
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
             panorama: None,
+            probes: Vec::new(),
+            time: 0.0,
         }
     }
 }
@@ -164,6 +300,9 @@ pub(crate) fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32>
 pub(crate) fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
+
+/// Most lights a scene is read with; [`crate::by_distance`] picks those that shine.
+const MAX_READ_LIGHTS: usize = 8192;
 
 /// All of a picture.
 const WHOLE: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
@@ -198,6 +337,15 @@ fn shape_of(tree: &SceneTree, h: Handle<Node>) -> Option<Shape> {
             let top = float(tree, h, "top_radius").unwrap_or(radius);
             Shape::Cylinder(top, radius, height)
         }
+        "cone" => Shape::Cylinder(0.0, radius, height),
+        "ring" => Shape::Ring(
+            float(tree, h, "inner_radius").unwrap_or(0.5),
+            float(tree, h, "outer_radius").unwrap_or(1.0),
+        ),
+        "prism" => Shape::Prism(
+            vector(tree, h, "size").unwrap_or(Vec3::ONE),
+            float(tree, h, "ridge").unwrap_or(0.5),
+        ),
         _ => return None,
     })
 }
@@ -207,23 +355,77 @@ pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Arc<Mesh>> {
     shape_of(tree, h)?.mesh()
 }
 
+/// How much of the world a `Camera3D` shows from bottom to top when its `projection` is flat (1).
+fn tall_of(tree: &SceneTree, h: Handle<Node>) -> Option<f32> {
+    let flat = float(tree, h, "projection").is_some_and(|p| p == 1.0);
+    let size = float(tree, h, "size").filter(|s| *s > 0.0);
+    flat.then(|| size.unwrap_or(TALL))
+}
+
+/// What a `Camera3D` that stands at `world` sees the scene through.
+pub fn camera_of(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Camera3d {
+    let d = Camera3d::default();
+    let mut fov_y = float(tree, h, "fov")
+        .filter(|f| *f > 1.0 && *f < 179.0)
+        .map_or(d.fov_y, f32::to_radians);
+    let near = float(tree, h, "near")
+        .filter(|n| *n > 0.0)
+        .unwrap_or(d.near);
+    let far = float(tree, h, "far")
+        .filter(|f| *f > near)
+        .unwrap_or(d.far.max(near * 2.0));
+    let mut shift = [0.0; 2];
+    if float(tree, h, "projection") == Some(OFF_CENTRE) {
+        // Both are told as they are on the near plane.
+        if let Some(Variant::Vec2(off)) = tree.property(h, "frustum_offset") {
+            shift = [off.x, off.y].map(|v| if v.is_finite() { v / near } else { 0.0 });
+        }
+        if let Some(size) = float(tree, h, "size").filter(|s| *s > 0.0 && s.is_finite()) {
+            fov_y = (2.0 * (size / near / 2.0).atan()).clamp(0.001, 179f32.to_radians());
+        }
+    }
+    let moved = |key| float(tree, h, key).filter(|v| v.is_finite()).unwrap_or(0.0);
+    let aside = Vec3::new(moved("h_offset"), moved("v_offset"), 0.0);
+    Camera3d {
+        world: world * Mat4::from_translation(aside),
+        fov_y,
+        tall: tall_of(tree, h),
+        keep_width: float(tree, h, "keep_aspect") == Some(0.0),
+        shift,
+        drawn_back: 0.0,
+        near,
+        far,
+        layers: layers(tree, h, "cull_mask", ALL_LAYERS),
+    }
+}
+
+/// The `projection` of a camera whose picture is not straight ahead of it.
+const OFF_CENTRE: f32 = 2.0;
+
 /// The order to draw the objects of a scene in: those that hide what is behind them as they come,
 /// and then the see-through ones, from the farthest to the nearest.
 pub fn drawing_order(scene: &Scene3d) -> Vec<usize> {
-    let (mut first, mut last) = (Vec::new(), Vec::new());
+    let (mut first, mut last, mut small) = (Vec::new(), Vec::new(), Vec::new());
     let eye = scene.camera.as_ref().map(|c| c.world);
     let ahead = eye.map_or(Vec3::Z, |w| w.transform_vector(-Vec3::Z));
     let from = eye.map_or(Vec3::ZERO, |w| w.transform_point(Vec3::ZERO));
     for (i, object) in scene.objects.iter().enumerate() {
         if object.skin.see_through() {
             let [low, .., high] = object.box_corners();
-            last.push((((low + high) * 0.5 - from).dot(ahead), i));
+            let away = ((low + high) * 0.5 - from).dot(ahead);
+            last.push(((object.skin.over, object.skin.turn), away, i));
+        } else if object.skin.passing {
+            let [low, .., high] = object.box_corners();
+            small.push((((low + high) * 0.5 - from).dot(ahead), i));
         } else {
             first.push(i);
         }
     }
-    last.sort_by(|a, b| b.0.total_cmp(&a.0));
-    first.extend(last.into_iter().map(|(_, i)| i));
+    // Plants hide each other and the ground, so the nearest go first and little is drawn in vain.
+    small.sort_by(|a, b| a.0.total_cmp(&b.0));
+    first.splice(0..0, small.into_iter().map(|(_, i)| i));
+    last.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
+    first.extend(last.into_iter().map(|(.., i)| i));
     first
 }
 
@@ -263,21 +465,57 @@ pub(crate) fn alpha_of(tree: &SceneTree, h: Handle<Node>, clear: bool) -> (Blend
     }
 }
 
+/// How far from what is solid the see-through surface of a node begins to fade.
+pub(crate) fn soft_of(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    float(tree, h, "soft_distance").unwrap_or(0.0).max(0.0)
+}
+
+/// The layers a property names, or `usual` when it is not set.
+pub(crate) fn layers(tree: &SceneTree, h: Handle<Node>, key: &str, usual: u32) -> u32 {
+    match tree.property(h, key) {
+        Some(Variant::Int(set)) => (*set & i64::from(ALL_LAYERS)) as u32,
+        _ => usual,
+    }
+}
+
+/// Which lights and cameras take what a node draws into account.
+pub(crate) fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
+    Showing {
+        layers: layers(tree, h, "layers", 1),
+        // Shadows are always of both sides, so 1 and 2 are the same.
+        casts: match tree.property(h, "cast_shadow") {
+            Some(Variant::Int(0)) => Casts::Off,
+            Some(Variant::Int(3)) => Casts::Only,
+            // Words are there to be read: they only throw one when told to.
+            None if tree.node(h).is_some_and(|n| n.kind() == "Label3D") => Casts::Off,
+            _ => Casts::On,
+        },
+    }
+}
+
 /// Fades objects by the `transparency` of their node: 0 as they are, 1 not seen at all.
-fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
+pub(crate) fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
     let left = 1.0
         - float(tree, h, "transparency")
             .unwrap_or(0.0)
             .clamp(0.0, 1.0);
-    if left >= 1.0 {
-        return;
-    }
-    for object in objects {
-        object.material.albedo.a *= left;
-        object.skin.cutoff = object.skin.cutoff.map(|c| c * left);
-        if !object.skin.see_through() {
-            object.skin.blend = Blend::Mix;
+    if left < 1.0 {
+        for object in objects {
+            thin(object, left);
         }
+    }
+}
+
+/// Makes an object see-through, with only `left` of it there.
+pub(crate) fn thin(object: &mut Object, left: f32) {
+    match &mut object.skin.coat {
+        // A paint may say how much there is, so it is faded after it.
+        Some(coat) => Arc::make_mut(coat).left *= left,
+        None => object.material.albedo.a *= left,
+    }
+    object.skin.cutoff = object.skin.cutoff.map(|c| c * left);
+    if !object.skin.see_through() {
+        object.skin.blend = Blend::Mix;
     }
 }
 
@@ -290,9 +528,16 @@ fn inside_csg(tree: &SceneTree, h: Handle<Node>) -> bool {
 }
 
 /// The light a light node shines, along its -Z axis and from its place.
-fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Option<Light> {
+fn light_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    kind: &str,
+    world: &Mat4,
+    models: &Models,
+) -> Option<Light> {
     let z = Vec3::new(world.cols[2][0], world.cols[2][1], world.cols[2][2]);
     let position = world.transform_point(Vec3::ZERO);
+    let side = |v: Vec3| world.transform_point(v) - position;
     let or = |key: &str, d: f32| float(tree, h, key).unwrap_or(d);
     let kind = match kind {
         "OmniLight3D" => LightKind::Point {
@@ -308,19 +553,68 @@ fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Opti
             angle: or("spot_angle", 45.0).to_radians(),
             angle_attenuation: or("spot_angle_attenuation", 1.0),
         },
+        "AreaLight3D" => {
+            let (w, h) = match tree.property(h, "area_size") {
+                Some(Variant::Vec2(v)) if v.is_finite() => (v.x.abs(), v.y.abs()),
+                _ => (1.0, 1.0),
+            };
+            let (right, up) = (side(Vec3::X) * (w * 0.5), side(Vec3::Y) * (h * 0.5));
+            LightKind::Area {
+                position,
+                right,
+                up,
+                range: Some(or("area_range", 5.0)).filter(|r| *r > 0.0)?,
+                attenuation: or("area_attenuation", 1.0),
+            }
+        }
         _ => LightKind::Directional {
             direction: (-z).normalized()?,
         },
     };
+    // A rectangle gives off the same light whatever its size, unless told otherwise.
+    let spread = tree.property(h, "area_normalize_energy") != Some(&Variant::Bool(false));
+    let over = match kind {
+        LightKind::Area { right, up, .. } if spread => {
+            (4.0 * right.length() * up.length()).max(1e-6)
+        }
+        _ => 1.0,
+    };
+    let mut color = color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+    if let Some(kelvin) = float(tree, h, "light_temperature") {
+        let [r, g, b] = warmth(kelvin);
+        color = Color::new(color.r * r, color.g * g, color.b * b, color.a);
+    }
+    let sign = if is_on(tree, h, "light_negative") {
+        -1.0
+    } else {
+        1.0
+    };
     Some(Light {
         kind,
-        color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-        energy: or("energy", 1.0).max(0.0),
+        color,
+        energy: sign * or("energy", 1.0).max(0.0) / over,
+        shine: or("light_specular", 1.0),
+        darkness: or("shadow_opacity", 1.0),
+        mist: or("light_volumetric_fog_energy", 1.0),
         shadows: matches!(
             tree.property(h, "shadow_enabled"),
             Some(Variant::Bool(true))
         ),
         blur: or("shadow_blur", 1.0),
+        layers: layers(tree, h, "light_cull_mask", ALL_LAYERS),
+        casters: layers(tree, h, "shadow_caster_mask", ALL_LAYERS),
+        projector: named(tree, h, "light_projector", models)
+            .and_then(Model3d::picture_slide)
+            .map(|slide| Projector {
+                slide,
+                right: side(Vec3::X),
+                up: side(Vec3::Y),
+            }),
+        far: is_on(tree, h, "distance_fade_enabled").then(|| FarLight {
+            begin: or("distance_fade_begin", 40.0),
+            over: or("distance_fade_length", 10.0),
+            shadow: or("distance_fade_shadow", 50.0),
+        }),
     })
 }
 
@@ -333,7 +627,26 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 }
 
 /// What the node `h` at `world` draws from its `mesh`: a built-in shape, or every part of a model.
-fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec<Object> {
+pub(crate) fn drawn(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    world: Mat4,
+    models: &Models,
+    land: &Land,
+) -> Vec<Object> {
+    let mut out = bare(tree, h, world, models, land);
+    coat::wear(tree, h, models, &mut out);
+    out
+}
+
+/// [`drawn`] without the paint of the node.
+fn bare(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    world: Mat4,
+    models: &Models,
+    land: &Land,
+) -> Vec<Object> {
     let Some(path) = model_of(tree, h) else {
         return shape_of(tree, h)
             .and_then(|shape| shape.tiled(tiling(tree, h)))
@@ -344,13 +657,14 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec
                 skin: pictures(tree, h, models),
                 source: Some(h),
                 facing: None,
+                showing: Showing::default(),
             })
             .into_iter()
             .collect();
     };
     let model = models.get(path);
     let parts = model.map_or(&[][..], |m| &m.parts);
-    let pose = model.and_then(|m| pose_of(tree, h, m));
+    let pose = model.and_then(|m| pose_of(tree, h, (m, models), land));
     parts
         .iter()
         .take(MAX_OBJECTS)
@@ -366,6 +680,7 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec
                 skin: part.skin.clone(),
                 source: Some(h),
                 facing: None,
+                showing: Showing::default(),
             }
         })
         .collect()
@@ -374,7 +689,12 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec
 /// Where a `BoneAttachment3D` sits: on the bone `bone_name` (or node number `bone_idx`) of the
 /// model its parent draws, in the pose the parent is in. `None` for any other node, and when
 /// there is no such bone, so the node keeps its own transform.
-fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4> {
+pub(crate) fn bone_place(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    models: &Models,
+    land: &Land,
+) -> Option<Mat4> {
     let node = tree.node(h)?;
     if node.kind() != "BoneAttachment3D" {
         return None;
@@ -388,35 +708,61 @@ fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4
             _ => return None,
         },
     };
-    let worlds =
-        pose_of(tree, parent, model).map_or_else(|| model.rig.rest_worlds(), |pose| pose.worlds);
+    let worlds = pose_of(tree, parent, (model, models), land)
+        .map_or_else(|| model.rig.rest_worlds(), |pose| pose.worlds);
     worlds.get(bone).copied()
 }
 
-/// The places a node draws its mesh at: the finite `vec3`s of a `MultiMeshInstance3D`'s
-/// `instances`, or the middle of each of a `GridMap`'s `cells` (grid coordinates, in cells of
-/// `cell_size`, 2 by default).
+/// The places a `MultiMeshInstance3D` draws its mesh at: the finite `vec3`s of its `instances`.
 fn places(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = Vec3> + '_ {
-    let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap");
-    let size = vector(tree, h, "cell_size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
-    let list = match tree.property(h, if grid { "cells" } else { "instances" }) {
+    let list = match tree.property(h, "instances") {
         Some(Variant::Array(list)) => list.as_slice(),
         _ => &[],
     };
-    list.iter().filter_map(move |v| {
-        let Variant::Vec3(p) = v else { return None };
-        let at = if grid {
-            let middle = |c: f32, s: f32| (c.floor() + 0.5) * s;
-            Vec3::new(
-                middle(p.x, size.x),
-                middle(p.y, size.y),
-                middle(p.z, size.z),
-            )
-        } else {
-            *p
-        };
-        (at.x.is_finite() && at.y.is_finite() && at.z.is_finite()).then_some(at)
+    list.iter().filter_map(|v| match v {
+        Variant::Vec3(p) if p.is_finite() => Some(*p),
+        _ => None,
     })
+}
+
+/// What `make` gives for the piece of each filled cell of the grid `h`, made once for each piece,
+/// with the place and the turn of the cell. Cells whose piece is not in the scene are left out.
+fn in_cells<'a, T: 'a>(
+    tree: &'a SceneTree,
+    h: Handle<Node>,
+    make: impl Fn(Handle<Node>, Mat4) -> T + 'a,
+) -> impl Iterator<Item = (Mat4, Arc<T>)> + 'a {
+    let size = grid::cell_size(tree, h);
+    let mut made: BTreeMap<&str, Option<Arc<T>>> = BTreeMap::new();
+    grid::filled(tree, h).filter_map(move |(cell, name, turns)| {
+        let piece = made.entry(name).or_insert_with(|| {
+            if name.is_empty() {
+                return Some(Arc::new(make(h, Mat4::IDENTITY)));
+            }
+            let piece = tree
+                .child_named(h, name)
+                .filter(|&c| grid::is_piece(tree, c))?;
+            Some(Arc::new(make(piece, local_transform(tree, piece))))
+        });
+        let place = Mat4::from_translation(grid::middle(cell, size));
+        let turn = match turns {
+            0 => Mat4::IDENTITY,
+            n => Quat::from_axis_angle(Vec3::Y, f32::from(n) * std::f32::consts::FRAC_PI_2)
+                .map_or(Mat4::IDENTITY, Mat4::from_quat),
+        };
+        Some((place * turn, Arc::clone(piece.as_ref()?)))
+    })
+}
+
+/// What `piece` draws at the middle of a cell of its grid, which may be the piece itself: a grid's
+/// own mesh is its first piece.
+pub fn piece_objects(tree: &SceneTree, piece: Handle<Node>, models: &Models) -> Vec<Object> {
+    let place = if grid::is_piece(tree, piece) {
+        local_transform(tree, piece)
+    } else {
+        Mat4::IDENTITY
+    };
+    drawn(tree, piece, place, models, &Land::default())
 }
 
 /// The picture a node shows, if it names one.
@@ -446,12 +792,13 @@ pub(crate) fn named<'m>(
 }
 
 /// What is laid on a built-in shape: its `texture` and its `normal_map`, and how its alpha counts.
-fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
+pub(crate) fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
     let clear = color(tree, h, "albedo").is_some_and(|c| c.a < 1.0);
     let (blend, cutoff) = alpha_of(tree, h, clear);
     Skin {
         blend,
         cutoff,
+        soft: soft_of(tree, h),
         double_sided: is_on(tree, h, "double_sided"),
         texture: named(tree, h, "texture", models)
             .and_then(Model3d::picture_texture)
@@ -475,13 +822,17 @@ fn tiling(tree: &SceneTree, h: Handle<Node>) -> Option<([f32; 2], [f32; 2])> {
 
 /// How the `billboard` of a node turns it: fully (1), or only about the vertical (2).
 pub(crate) fn facing(tree: &SceneTree, h: Handle<Node>) -> Option<Facing> {
-    let upright = match tree.property(h, "billboard") {
-        Some(Variant::Int(1)) => false,
-        Some(Variant::Int(2)) => true,
+    let same = is_on(tree, h, "fixed_size");
+    let (still, upright) = match tree.property(h, "billboard") {
+        Some(Variant::Int(1)) => (false, false),
+        Some(Variant::Int(2)) => (false, true),
+        _ if same => (true, false),
         _ => return None,
     };
     Some(Facing {
         upright,
+        still,
+        same: if same { 1.0 } else { 0.0 },
         ..Facing::default()
     })
 }
@@ -531,6 +882,13 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
     let size = float(tree, node, "pixel_size")
         .filter(|s| *s > 0.0)
         .unwrap_or(0.01);
+    let mesh = laid(tree, node, mesh)?;
+    // Which way its front looks.
+    let world = match tree.property(node, "axis") {
+        Some(Variant::Int(0)) => world * turned(Vec3::Y, FRAC_PI_2),
+        Some(Variant::Int(1)) => world * turned(Vec3::X, -FRAC_PI_2),
+        _ => world,
+    };
     // Its soft edges blend unless it asks to be cut, which `alpha_cut` does with 1 and more.
     let (blend, cutoff) = if float(tree, node, "alpha_cut").is_some_and(|cut| cut >= 1.0) {
         let least = float(tree, node, "alpha_scissor_threshold").unwrap_or(0.5);
@@ -543,66 +901,60 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
         world: world * Mat4::from_scale(Vec3::new(size, size, size)),
         material: Material {
             albedo: color(tree, node, "modulate").unwrap_or(part.material.albedo),
+            unlit: !is_on(tree, node, "shaded"),
             ..part.material
         },
-        skin: Skin {
-            blend,
-            cutoff,
-            ..part.skin.clone()
-        },
+        skin: words::over(
+            tree,
+            node,
+            Skin {
+                blend,
+                cutoff,
+                soft: soft_of(tree, node),
+                double_sided: !matches!(
+                    tree.property(node, "double_sided"),
+                    Some(Variant::Bool(false))
+                ),
+                ..part.skin.clone()
+            },
+        ),
         source: Some(node),
         facing: facing(tree, node),
+        showing: Showing::default(),
     })
 }
 
-/// The words a `Label3D` shows in the built-in pixel font, centred, as one small rectangle per
-/// lit run of pixels.
-fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
-    let Some(Variant::Str(text)) = tree.property(h, "text") else {
-        return None;
+fn turned(axis: Vec3, by: f32) -> Mat4 {
+    Quat::from_axis_angle(axis, by).map_or(Mat4::IDENTITY, Mat4::from_quat)
+}
+
+/// The rectangle of a sprite turned over (`flip_h`, `flip_v`) and moved (`offset`, `centered`) as
+/// its node says.
+fn laid(tree: &SceneTree, h: Handle<Node>, mesh: Arc<Mesh>) -> Option<Arc<Mesh>> {
+    let (across, down) = (is_on(tree, h, "flip_h"), is_on(tree, h, "flip_v"));
+    let mut by = match tree.property(h, "offset") {
+        Some(Variant::Vec2(v)) if v.is_finite() => Vec3::new(v.x, v.y, 0.0),
+        _ => Vec3::ZERO,
     };
-    let size = float(tree, h, "pixel_size")
-        .filter(|s| *s > 0.0)
-        .unwrap_or(0.05);
-    let bounds = orbe_render::measure_text(text);
-    let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
-    for (x, y, wide) in orbe_render::text_runs(text) {
-        let left = (x as f32 - bounds.x / 2.0) * size;
-        let right = left + wide as f32 * size;
-        let top = (bounds.y / 2.0 - y as f32) * size;
-        let bottom = top - size;
-        let first = u32::try_from(positions.len()).ok()?;
-        positions.extend([
-            Vec3::new(left, bottom, 0.0),
-            Vec3::new(right, bottom, 0.0),
-            Vec3::new(right, top, 0.0),
-            Vec3::new(left, top, 0.0),
-        ]);
-        normals.extend([Vec3::new(0.0, 0.0, 1.0); 4]);
-        indices.extend([0, 1, 2, 0, 2, 3].map(|i| first + i));
+    if matches!(tree.property(h, "centered"), Some(Variant::Bool(false))) {
+        by = by - mesh.bounds().0;
     }
-    let mesh = Mesh::new(positions, normals, indices).ok()?;
-    Some(Object {
-        mesh: Arc::new(mesh),
-        world,
-        material: Material {
-            albedo: color(tree, h, "modulate").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-            unlit: true,
-            ..Material::default()
-        },
-        skin: Skin {
-            double_sided: true,
-            blend: alpha_of(
-                tree,
-                h,
-                color(tree, h, "modulate").is_some_and(|c| c.a < 1.0),
-            )
-            .0,
-            ..Skin::default()
-        },
-        source: Some(h),
-        facing: facing(tree, h),
-    })
+    if !across && !down && by == Vec3::ZERO {
+        return Some(mesh);
+    }
+    let (low, high) = (mesh.uvs().iter()).fold(([f32::MAX; 2], [f32::MIN; 2]), |(l, h), uv| {
+        let [u, v] = *uv;
+        ([l[0].min(u), l[1].min(v)], [h[0].max(u), h[1].max(v)])
+    });
+    let uvs = mesh.uvs().iter().map(|&[u, v]| {
+        let u = if across { low[0] + high[0] - u } else { u };
+        [u, if down { low[1] + high[1] - v } else { v }]
+    });
+    let moved = mesh.positions().iter().map(|p| *p + by).collect();
+    Mesh::new(moved, mesh.normals().to_vec(), mesh.indices().to_vec())
+        .and_then(|m| m.with_uvs(uvs.collect()))
+        .ok()
+        .map(Arc::new)
 }
 
 /// What a mesh gives off: its `emission` colour times `emission_energy`.
@@ -670,34 +1022,60 @@ impl Pose {
 }
 
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
-/// `model_loop` (on by default) whether it starts again. `shape_weights` sets the shape keys,
-/// with or without a clip.
-fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
+/// `model_loop` (on by default) whether it starts again. `model_mix` is mixed into it by
+/// `model_mix_amount`, or several are as the list `model_mixes` says, and `model_over` moves what hangs from the bone `model_over_from` on top.
+/// The way `model_root` goes over the ground is left out, as it is the node that goes it.
+/// `shape_weights` sets the shape keys, with or without a clip.
+/// The nodes under it that move its bones have the last word.
+fn pose_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    (model, models): (&Model3d, &Models),
+    land: &Land,
+) -> Option<Pose> {
     let set = shape_weights(tree, h);
-    let clip = match tree.property(h, "model_animation") {
-        Some(Variant::Str(name)) => {
-            let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
-            let time = float(tree, h, "model_time").unwrap_or(0.0);
-            let fade = float(tree, h, "model_fade").unwrap_or(1.0);
-            let worlds = match tree.property(h, "model_from") {
-                Some(Variant::Str(from)) if fade < 1.0 => {
-                    let before = float(tree, h, "model_from_time").unwrap_or(0.0);
-                    model
-                        .rig
-                        .worlds_between((from, before, looping), (name, time, looping), fade)
-                }
-                _ => model.rig.worlds_at(name, time, looping),
-            };
-            worlds.map(|worlds| {
-                let moved = model.rig.moved_from(worlds.clone());
-                (worlds, moved, model.rig.weights_at(name, time, looping))
-            })
-        }
-        _ => None,
+    let text = |key: &str| string_of(tree, h, key).unwrap_or("");
+    let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
+    let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+    let mixes = |list: &str, one: &str, amount: &str| match tree.property(h, list) {
+        Some(Variant::Array(all)) if !all.is_empty() => mixes_of(all),
+        _ => vec![(text(one), number(amount, 0.0))],
     };
-    let (worlds, moved, weights) = match clip {
-        Some(clip) => clip,
-        None if set.is_some() => (model.rig.rest_worlds(), Vec::new(), Vec::new()),
+    let mixed = mixes("model_mixes", "model_mix", "model_mix_amount");
+    let mixed_before = mixes("model_from_mixes", "model_from_mix", "model_from_amount");
+    let now = Play {
+        name: text("model_animation"),
+        time: number("model_time", 0.0),
+        looping,
+        with: &mixed,
+    };
+    let before = Play {
+        name: text("model_from"),
+        time: number("model_from_time", 0.0),
+        looping,
+        with: &mixed_before,
+    };
+    let fade = number("model_fade", 1.0);
+    let over = over_of(tree, h, model);
+    let root = string_of(tree, h, "model_root").map(|name| Root {
+        name,
+        turns: matches!(
+            tree.property(h, "model_root_turns"),
+            Some(Variant::Bool(true))
+        ),
+    });
+    let before = (fade < 1.0).then_some((&before, fade));
+    let look = model.rig.look(&now, before, over.as_ref(), root.as_ref());
+    let (animated, weights) = match look {
+        Some(look) => (Some(look.worlds), look.weights),
+        None => (None, Vec::new()),
+    };
+    let reached = reach::pose(tree, h, (model, models), land, || {
+        animated.clone().unwrap_or_else(|| model.rig.rest_worlds())
+    });
+    let (worlds, moved) = match reached.or(animated) {
+        Some(worlds) => (worlds.clone(), model.rig.moved_from(worlds)),
+        None if set.is_some() => (model.rig.rest_worlds(), Vec::new()),
         None => return None,
     };
     Some(Pose {
@@ -705,6 +1083,58 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
         moved,
         weights,
         set,
+    })
+}
+
+/// The most animations that are mixed into another.
+const MAX_MIXES: usize = 64;
+
+/// The animations a list says are mixed in, each `[name, share]`.
+fn mixes_of(all: &[Variant]) -> Vec<(&str, f32)> {
+    all.iter()
+        .take(MAX_MIXES)
+        .filter_map(|v| match v {
+            Variant::Array(pair) => match pair.as_slice() {
+                [Variant::Str(name), Variant::Float(share)] => Some((name.as_str(), *share as f32)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+/// The clip a node plays on top, coming in and, when it does not repeat, going out over
+/// `model_over_fade` seconds.
+fn over_of<'a>(tree: &'a SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Over<'a>> {
+    let name = string_of(tree, h, "model_over")?;
+    let clip = model.rig.clip(name)?;
+    let looping = matches!(
+        tree.property(h, "model_over_loop"),
+        Some(Variant::Bool(true))
+    );
+    let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
+    let time = number("model_over_time", 0.0);
+    let fade = number("model_over_fade", 0.15);
+    let mut weight = number("model_over_amount", 1.0);
+    if fade > 0.0 {
+        let left = if looping {
+            f32::MAX
+        } else {
+            clip.duration - time
+        };
+        weight *= (time.min(left) / fade).clamp(0.0, 1.0);
+    }
+    Some(Over {
+        name,
+        time,
+        looping,
+        weight,
+        from: string_of(tree, h, "model_over_from"),
+        adds: match string_of(tree, h, "model_over_adds") {
+            Some("start") => Some(Since::Start),
+            Some("rest") => Some(Since::Rest),
+            _ => None,
+        },
     })
 }
 
@@ -733,14 +1163,29 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .into_iter()
         .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
             // A model brings its own pictures; a built-in shape wears those the node names.
-            Some("MeshInstance3D" | "MultiMeshInstance3D" | "GridMap") => match model_of(tree, h) {
-                Some(model) => [Some(model), None],
-                None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
-            },
+            Some("MeshInstance3D" | "MultiMeshInstance3D" | "GridMap" | soft::KIND) => {
+                match model_of(tree, h) {
+                    Some(model) => [Some(model), None],
+                    None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
+                }
+            }
             Some("Sprite3D" | orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D) => {
                 [picture_of(tree, h), None]
             }
             Some("WorldEnvironment") => [string_of(tree, h, "sky_panorama"), None],
+            Some("Decal") => {
+                let all = ["albedo", "normal", "orm", "emission"];
+                shots.extend(
+                    all.iter()
+                        .filter_map(|part| string_of(tree, h, &format!("texture_{part}"))),
+                );
+                [None, None]
+            }
+            Some("OmniLight3D" | "SpotLight3D") => [string_of(tree, h, "light_projector"), None],
+            Some(terrain::KIND) => {
+                shots.extend(terrain::picture_paths(tree, h));
+                [None, None]
+            }
             // The shot it shows now and those it may change to.
             Some("AnimatedSprite3D") => {
                 shots.extend(orbe_render::picture_paths(tree, h));
@@ -755,52 +1200,65 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .flatten()
         .collect();
     paths.append(&mut shots);
+    let lent = tree.subtree(tree.root()).into_iter();
+    paths.extend(lent.filter_map(|h| lenders(tree, h)).flat_map(|(_, l)| l));
+    let all = tree.subtree(tree.root()).into_iter();
+    paths.extend(all.flat_map(|h| paint_paths(tree, h)));
     paths
 }
 
 /// Most triangles [`node_triangles`] hands out.
 const MAX_GRID_TRIANGLES: usize = 500_000;
 
-/// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
+/// The triangles a node draws, in the node's own space and at rest: what a solid of the
 /// same shape is made of. Empty for a node that draws nothing.
 pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
-    let built;
-    let solid;
+    if tree.node(h).is_some_and(|n| n.kind() == terrain::KIND) {
+        return terrain::triangles(tree, h);
+    }
+    if tree.node(h).is_some_and(|n| n.kind() == orbe_land::WATER) {
+        return water::triangles(tree, h);
+    }
+    if tree.node(h).is_some_and(|n| n.kind() == grid::KIND) {
+        // A grid's triangles are those of the piece in every cell.
+        return in_cells(tree, h, |piece, place| {
+            let own = own_triangles(tree, piece, models).into_iter();
+            own.map(|t| t.map(|p| place.transform_point(p)))
+                .collect::<Vec<_>>()
+        })
+        .flat_map(|(place, own)| {
+            let moved = |t: &[Vec3; 3]| t.map(|p| place.transform_point(p));
+            own.iter().map(moved).collect::<Vec<_>>()
+        })
+        .take(MAX_GRID_TRIANGLES)
+        .collect();
+    }
+    own_triangles(tree, h, models)
+}
+
+/// The triangles of the mesh the node names, once.
+fn own_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
     let kind = tree.node(h).map_or("", |n| n.kind());
-    let meshes: Vec<&Mesh> = if csg_scene::is_csg(kind) {
-        solid = csg_scene::parts(tree, h, models);
-        solid.iter().map(|part| part.mesh.as_ref()).collect()
+    let meshes: Vec<Arc<Mesh>> = if csg_scene::is_csg(kind) {
+        let solid = csg_scene::parts(tree, h, models).into_iter();
+        solid.map(|part| part.mesh).collect()
     } else {
         match model_of(tree, h) {
             Some(path) => models
                 .get(path)
                 .map_or(&[][..], |m| &m.parts)
                 .iter()
-                .map(|part| part.mesh.as_ref())
+                .map(|part| Arc::clone(&part.mesh))
                 .collect(),
-            None => {
-                built = mesh_of(tree, h);
-                built.as_deref().into_iter().collect()
-            }
+            None => mesh_of(tree, h).into_iter().collect(),
         }
     };
-    // A grid's triangles are those of its mesh in every cell.
-    let at: Vec<Vec3> = match kind {
-        "GridMap" => places(tree, h).take(MAX_OBJECTS).collect(),
-        _ => vec![Vec3::ZERO],
-    };
-    let shape: Vec<[Vec3; 3]> = meshes
-        .into_iter()
-        .flat_map(|mesh| {
-            mesh.indices().as_chunks::<3>().0.iter().filter_map(|c| {
-                let &[a, b, c] = c;
-                let at = |i: u32| mesh.positions().get(i as usize).copied();
-                Some([at(a)?, at(b)?, at(c)?])
-            })
-        })
-        .collect();
-    at.into_iter()
-        .flat_map(|at| shape.iter().map(move |t| t.map(|p| p + at)))
+    if kind == soft::KIND {
+        return soft::body(tree, h, meshes);
+    }
+    meshes
+        .iter()
+        .flat_map(|mesh| soft::triangles(mesh))
         .take(MAX_GRID_TRIANGLES)
         .collect()
 }
@@ -814,9 +1272,19 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
 /// [`build_scene3d`] for a scene whose meshes may be model files: a `mesh` naming a `.glb` or
 /// `.gltf` file draws every part of that model from `models`, with the model's own materials.
 /// A model that is not in `models` draws nothing.
+///
+/// What a `Scatter3D` sows depends on where it is seen from, so it is not there: see
+/// [`crate::prepare_with`].
 pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
+    read(tree, models).0
+}
+
+/// The scene, and what is scattered over its terrains.
+pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::Field>) {
+    let mut fields = Vec::new();
     let mut scene = Scene3d::default();
     let mut emitters = crate::particles::Emitters::default();
+    let land = Land::default();
     if let Some(c) = color(tree, tree.root(), "ambient") {
         scene.ambient = c;
     }
@@ -827,7 +1295,12 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
         if matches!(tree.property(h, "visible"), Some(Variant::Bool(false))) {
             continue;
         }
-        let local = bone_place(tree, h, models).unwrap_or_else(|| local_transform(tree, h));
+        let local = bone_place(tree, h, models, &land).unwrap_or_else(|| local_transform(tree, h));
+        let parent = if tree.is_top_level(h) {
+            Mat4::IDENTITY
+        } else {
+            parent
+        };
         let world = parent * local;
         if !finite(&world) {
             continue;
@@ -846,14 +1319,42 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         .cloned();
                 }
             }
+            // A piece of a grid is drawn in its cells.
+            grid::PIECE_KIND if grid::is_piece(tree, h) => {}
+            "MeshInstance3D" if orbe_land::is_seed(tree, h) => {}
+            orbe_land::SCATTER => fields.push(scatter::Field {
+                node: h,
+                world: parent,
+            }),
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
-                let drawn = drawn(tree, h, world, models);
+                let drawn = drawn(tree, h, world, models, &land);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
+            soft::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let drawn = soft::objects(tree, h, world, models);
+                scene.objects.extend(drawn.into_iter().take(room));
+            }
+            terrain::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let drawn = terrain::objects(tree, h, world, models);
+                scene.objects.extend(drawn.into_iter().take(room));
+            }
+            orbe_land::WATER if scene.objects.len() < MAX_OBJECTS => {
+                let first = scene.objects.len();
+                let drawn = water::objects(tree, h, world, layers(tree, h, "layers", 1));
+                scene.objects.extend(drawn);
+                if let Some(drawn) = scene.objects.get_mut(first..) {
+                    coat::wear(tree, h, models, drawn);
+                }
+            }
+            crate::skid::KIND if scene.objects.len() < MAX_OBJECTS => {
+                scene.objects.extend(crate::skid::marks(tree, h));
+            }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.
-            "MultiMeshInstance3D" | "GridMap" if scene.objects.len() < MAX_OBJECTS => {
-                let base = drawn(tree, h, Mat4::IDENTITY, models);
+            "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
+                let base = drawn(tree, h, Mat4::IDENTITY, models, &land);
                 let room = MAX_OBJECTS - scene.objects.len();
                 let copies = places(tree, h).flat_map(|at| {
                     let place = world * Mat4::from_translation(at);
@@ -864,13 +1365,29 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 });
                 scene.objects.extend(copies.take(room));
             }
+            grid::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let copies = in_cells(tree, h, |piece, place| {
+                    drawn(tree, piece, place, models, &land)
+                })
+                .flat_map(|(place, own)| {
+                    let place = world * place;
+                    let copy = |o: &Object| Object {
+                        world: place * o.world,
+                        // A press on any of its cells picks the grid.
+                        source: Some(h),
+                        ..o.clone()
+                    };
+                    own.iter().map(copy).collect::<Vec<_>>()
+                });
+                scene.objects.extend(copies.take(room));
+            }
             // The topmost node of a solid draws it whole.
             kind if csg_scene::is_csg(kind) && !inside_csg(tree, h) => {
                 let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
                 let parts = csg_scene::parts(tree, h, models);
-                scene
-                    .objects
-                    .extend(parts.into_iter().take(room).map(|part| Object {
+                let parts = parts.into_iter().take(room).map(|part| {
+                    let mut object = Object {
                         mesh: match tiling(tree, part.wears) {
                             Some(how) => Arc::new(laid_out((*part.mesh).clone(), how)),
                             None => part.mesh,
@@ -880,7 +1397,12 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         skin: pictures(tree, part.wears, models),
                         source: Some(h),
                         facing: None,
-                    }));
+                        showing: Showing::default(),
+                    };
+                    coat::wear(tree, part.wears, models, std::slice::from_mut(&mut object));
+                    object
+                });
+                scene.objects.extend(parts);
             }
             "Sprite3D" | "AnimatedSprite3D" if scene.objects.len() < MAX_OBJECTS => {
                 let model = picture_of(tree, h).and_then(|p| models.get(p));
@@ -889,7 +1411,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     .extend(model.and_then(|m| sprite(tree, h, m, world)));
             }
             "Label3D" if scene.objects.len() < MAX_OBJECTS => {
-                scene.objects.extend(label(tree, h, world));
+                scene.objects.extend(words::label(tree, h, models, world));
             }
             orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => {
                 let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
@@ -904,43 +1426,51 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 if scene.camera.is_none()
                     && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false))) =>
             {
-                let d = Camera3d::default();
-                let fov = float(tree, h, "fov")
-                    .filter(|f| *f > 1.0 && *f < 179.0)
-                    .map_or(d.fov_y, f32::to_radians);
-                let near = float(tree, h, "near")
-                    .filter(|n| *n > 0.0)
-                    .unwrap_or(d.near);
-                let far = float(tree, h, "far")
-                    .filter(|f| *f > near)
-                    .unwrap_or(d.far.max(near * 2.0));
-                scene.camera = Some(Camera3d {
-                    world,
-                    fov_y: fov,
-                    near,
-                    far,
-                });
+                scene.camera = Some(camera_of(tree, h, world));
             }
-            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
-                if scene.lights.len() < MAX_LIGHTS =>
+            probe::KIND if scene.probes.len() < MAX_PROBES => {
+                scene.probes.push(probe::read(tree, h, world));
+            }
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D"
+                if scene.lights.len() < MAX_READ_LIGHTS =>
             {
-                scene.lights.extend(light_of(tree, h, node.kind(), &world));
+                scene
+                    .lights
+                    .extend(light_of(tree, h, node.kind(), &world, models));
             }
+            Cloud::KIND => scene.clouds.push(Cloud::of(tree, h, world)),
+            "Decal" => scene.decals.extend(Decal::of(tree, h, world, models)),
             _ => {}
         }
-        fade(tree, h, scene.objects.get_mut(before..).unwrap_or(&mut []));
+        let own = scene.objects.get_mut(before..).unwrap_or(&mut []);
+        if matches!(
+            node.kind(),
+            soft::KIND
+                | terrain::KIND
+                | "Sprite3D"
+                | "AnimatedSprite3D"
+                | orbe_particles::KIND_3D
+                | orbe_particles::GPU_KIND_3D
+        ) {
+            coat::wear(tree, h, models, own);
+        }
+        fade(tree, h, own);
+        let showing = showing(tree, h);
+        for object in own {
+            object.showing = showing;
+        }
         for &child in node.children().iter().rev() {
             stack.push((child, world));
         }
     }
-    scene
+    (scene, fields)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use orbe_collision::space::{parent_transform, world_transform};
-    use orbe_math::Quat;
+    use orbe_math::{Quat, Vec2};
 
     fn tree() -> (SceneTree, Handle<Node>) {
         let t = SceneTree::new("World", "Node3D").unwrap();
@@ -975,6 +1505,37 @@ mod tests {
         let numbers = map.texels()[0];
         assert!((numbers[0] - 128.0 / 255.0).abs() < 1e-6 && colour[0] < 0.25);
         assert_eq!((numbers[2], strength), (1.0, 1.0));
+    }
+
+    #[test]
+    fn layers_and_shadows_are_read_from_nodes() {
+        let (mut t, root) = tree();
+        let cube = t.add_child(root, "Cube", "MeshInstance3D").unwrap();
+        let light = t.add_child(root, "Bulb", "OmniLight3D").unwrap();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        t.set_property(cube, "mesh", Variant::Str("cube".into()))
+            .unwrap();
+        let s = build_scene3d(&t);
+        assert_eq!(s.objects[0].showing, Showing::default());
+        assert_eq!(
+            (s.lights[0].layers, s.lights[0].casters),
+            (ALL_LAYERS, ALL_LAYERS)
+        );
+        assert_eq!(s.camera.unwrap().layers, ALL_LAYERS);
+        for (node, key, value) in [
+            (cube, "layers", 6),
+            (cube, "cast_shadow", 3),
+            (light, "light_cull_mask", 4_294_967_295),
+            (light, "shadow_caster_mask", 5),
+            (eye, "cull_mask", -1),
+        ] {
+            t.set_property(node, key, Variant::Int(value)).unwrap();
+        }
+        let s = build_scene3d(&t);
+        let showing = s.objects[0].showing;
+        assert_eq!((showing.layers, showing.casts), (6, Casts::Only));
+        assert_eq!((s.lights[0].layers, s.lights[0].casters), (ALL_LAYERS, 5));
+        assert_eq!(s.camera.unwrap().layers, ALL_LAYERS);
     }
 
     #[test]
@@ -1018,6 +1579,57 @@ mod tests {
             }
         );
         assert_eq!(s.lights[0].energy, 2.0);
+    }
+
+    #[test]
+    fn a_light_reads_its_warmth_highlights_shadow_strength_and_sign() {
+        let (mut t, root) = tree();
+        let h = t.add_child(root, "Lamp", "OmniLight3D").unwrap();
+        for (key, value) in [
+            ("light_temperature", Variant::Float(2000.0)),
+            ("light_negative", Variant::Bool(true)),
+            ("light_specular", Variant::Float(2.0)),
+            ("shadow_opacity", Variant::Float(0.25)),
+            ("energy", Variant::Float(3.0)),
+        ] {
+            t.set_property(h, key, value).unwrap();
+        }
+        let s = build_scene3d(&t);
+        let lamp = &s.lights[0];
+        assert_eq!((lamp.shine, lamp.darkness, lamp.energy), (2.0, 0.25, -3.0));
+        assert!(lamp.color.b < 0.1 && lamp.color.r > 0.9, "{:?}", lamp.color);
+    }
+
+    #[test]
+    fn bulbs_and_spotlights_throw_the_picture_they_name() {
+        let (mut t, root) = tree();
+        for kind in ["OmniLight3D", "SpotLight3D", "DirectionalLight3D"] {
+            let light = t.add_child(root, kind, kind).unwrap();
+            t.set_property(light, "light_projector", Variant::Str("a.svg".into()))
+                .unwrap();
+        }
+        assert_eq!(model_paths(&t).into_iter().collect::<Vec<_>>(), ["a.svg"]);
+        // Without the picture they are plain lights.
+        assert!(build_scene3d(&t)
+            .lights
+            .iter()
+            .all(|l| l.projector.is_none()));
+        let svg = b"<svg xmlns='http://www.w3.org/2000/svg' width='4' height='2'/>";
+        let mut models = Models::default();
+        models.insert(
+            "a.svg",
+            Model3d::read(svg, &mut |_| Err(String::new())).unwrap(),
+        );
+        let lights = build_scene3d_with(&t, &models).lights;
+        let sizes: Vec<_> = lights[..2]
+            .iter()
+            .map(|l| l.projector.as_ref().unwrap().slide.size())
+            .collect();
+        assert_eq!(sizes, [(4, 2); 2]);
+        // It is made once, however often the scene is read.
+        let again = build_scene3d_with(&t, &models).lights;
+        let slide = |l: &Light| Arc::clone(&l.projector.as_ref().unwrap().slide);
+        assert!(Arc::ptr_eq(&slide(&lights[0]), &slide(&again[1])));
     }
 
     #[test]
@@ -1135,6 +1747,74 @@ mod tests {
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
+    }
+
+    #[test]
+    fn a_camera_is_moved_aside_and_looks_past_its_middle() {
+        let (mut t, root) = tree();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        for (key, value) in [
+            ("position", Variant::Vec3(Vec3::new(0.0, 1.0, 0.0))),
+            ("h_offset", Variant::Float(2.0)),
+            ("v_offset", Variant::Float(-3.0)),
+            ("fov", Variant::Float(90.0)),
+            ("near", Variant::Float(0.5)),
+            ("keep_aspect", Variant::Int(0)),
+            ("frustum_offset", Variant::Vec2(Vec2::new(0.25, 0.5))),
+        ] {
+            t.set_property(eye, key, value).unwrap();
+        }
+        let camera = |t: &SceneTree| build_scene3d(t).camera.unwrap();
+        let seen = camera(&t);
+        let stands = seen.world.transform_point(Vec3::ZERO);
+        assert!((stands - Vec3::new(2.0, -2.0, 0.0)).length() < 1e-6);
+        assert!((seen.high(2.0) - 0.5).abs() < 1e-6);
+        // The shift is only for the kind of camera that has one.
+        assert_eq!(seen.shift, [0.0; 2]);
+        t.set_property(eye, "projection", Variant::Int(2)).unwrap();
+        assert_eq!(camera(&t).shift, [0.5, 1.0]);
+        // Its size is that of the near plane.
+        t.set_property(eye, "size", Variant::Float(0.5)).unwrap();
+        assert!((camera(&t).high(1.0) - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn an_emitter_covers_a_mesh_in_its_colours() {
+        let (mut t, root) = tree();
+        let ball = t.add_child(root, "Ball", "MeshInstance3D").unwrap();
+        for (key, value) in [
+            ("mesh", Variant::from("sphere")),
+            ("position", Variant::Vec3(Vec3::new(5.0, 0.0, 0.0))),
+            ("albedo", Variant::Color(Color::new(0.0, 0.0, 1.0, 1.0))),
+        ] {
+            t.set_property(ball, key, value).unwrap();
+        }
+        let p = t.add_child(root, "Dust", orbe_particles::KIND_3D).unwrap();
+        for (key, value) in [
+            ("amount", Variant::Int(80)),
+            ("explosiveness", Variant::Float(1.0)),
+            ("gravity", Variant::Vec3(Vec3::ZERO)),
+            ("initial_velocity_min", Variant::Float(0.0)),
+            ("initial_velocity_max", Variant::Float(0.0)),
+            ("emission_shape", Variant::Int(7)),
+            ("emission_from", Variant::from("../Ball")),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        orbe_particles::advance(&mut t, p, 0.1, &Mat4::IDENTITY);
+        let scene = build_scene3d(&t);
+        let dust: Vec<_> = scene
+            .objects
+            .iter()
+            .filter(|o| o.source == Some(p))
+            .collect();
+        assert_eq!(dust.len(), 80);
+        for o in dust {
+            let far = (o.world.transform_point(Vec3::ZERO) - Vec3::new(5.0, 0.0, 0.0)).length();
+            assert!((0.4..0.51).contains(&far), "{far}");
+            let c = o.material.albedo;
+            assert!(c.b > 0.9 && c.r < 0.1, "{c:?}");
+        }
     }
 
     #[test]
@@ -1271,6 +1951,42 @@ mod tests {
     }
 
     #[test]
+    fn a_3d_sprite_is_turned_over_moved_and_looks_along_its_axis() {
+        let (mut t, root) = tree();
+        let p = t.add_child(root, "Coin", "Sprite3D").unwrap();
+        t.set_property(p, "texture", Variant::Str("coin.png".into()))
+            .unwrap();
+        let mut models = Models::default();
+        let svg = br#"<svg width="4" height="2"><rect width="4" height="2"/></svg>"#;
+        models.insert(
+            "coin.png",
+            Model3d::read(svg, &mut |_| Err("none".into())).unwrap(),
+        );
+        let one = |t: &SceneTree| build_scene3d_with(t, &models).objects.pop().unwrap();
+        let usual = one(&t);
+        for (key, value) in [
+            ("flip_h", Variant::Bool(true)),
+            ("offset", Variant::Vec2(orbe_math::Vec2::new(1.0, 2.0))),
+            ("centered", Variant::Bool(false)),
+            ("axis", Variant::Int(0)),
+            ("render_priority", Variant::Int(3)),
+            ("shaded", Variant::Bool(true)),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        let now = one(&t);
+        assert_eq!(now.mesh.bounds().0, Vec3::new(1.0, 2.0, 0.0));
+        assert_eq!(now.mesh.bounds().1, Vec3::new(5.0, 4.0, 0.0));
+        for (a, b) in usual.mesh.uvs().iter().zip(now.mesh.uvs()) {
+            assert_eq!((1.0 - a[0], a[1]), (b[0], b[1]));
+        }
+        let front = now.world.transform_vector(Vec3::Z).normalized().unwrap();
+        assert!((front - Vec3::X).length() < 1e-5, "{front:?}");
+        assert!(!now.material.unlit);
+        assert_eq!(now.skin.turn, 3);
+    }
+
+    #[test]
     fn a_3d_label_is_drawn_from_its_letters() {
         let (mut t, root) = tree();
         let p = t.add_child(root, "Name", "Label3D").unwrap();
@@ -1326,6 +2042,49 @@ mod tests {
     }
 
     #[test]
+    fn a_cell_draws_the_piece_it_names_turned_and_nothing_draws_a_piece_by_itself() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let g = t.add_child(t.root(), "Walls", "GridMap").unwrap();
+        let wall = t.add_child(g, "Wall", "MeshInstance3D").unwrap();
+        let red = Color::new(1.0, 0.0, 0.0, 1.0);
+        for (key, value) in [
+            ("mesh", "cube".into()),
+            ("position", Variant::Vec3(Vec3::X)),
+            ("albedo", Variant::Color(red)),
+        ] {
+            t.set_property(wall, key, value).unwrap();
+        }
+        assert!(build_scene3d(&t).objects.is_empty());
+        let cells = vec![
+            Variant::Vec3(Vec3::ZERO),
+            "Wall".into(),
+            Variant::Vec3(Vec3::new(1.0, 0.0, 0.0)),
+            "Wall".into(),
+            Variant::Int(1),
+            Variant::Vec3(Vec3::new(2.0, 0.0, 0.0)),
+            "Missing".into(),
+        ];
+        t.set_property(g, "cells", Variant::Array(cells)).unwrap();
+        let scene = build_scene3d(&t);
+        let at: Vec<Vec3> = scene
+            .objects
+            .iter()
+            .map(|o| o.world.transform_point(Vec3::ZERO))
+            .collect();
+        // One unit to the right of its cell's middle; a quarter turn to the left sends it away.
+        for (got, want) in at
+            .iter()
+            .zip([Vec3::new(2.0, 1.0, 1.0), Vec3::new(3.0, 1.0, 0.0)])
+        {
+            assert!((*got - want).length() < 1e-5, "{got:?} {want:?}");
+        }
+        assert_eq!(at.len(), 2);
+        assert!(scene.objects.iter().all(|o| o.source == Some(g)));
+        assert_eq!(node_triangles(&t, g, &Models::default()).len(), 24);
+        assert_eq!(piece_objects(&t, wall, &Models::default()).len(), 1);
+    }
+
+    #[test]
     fn a_built_in_shape_tiles_and_moves_its_pictures() {
         let mut t = SceneTree::new("Root", "Node3D").unwrap();
         let root = t.root();
@@ -1344,7 +2103,13 @@ mod tests {
             Variant::Vec2(orbe_math::Vec2::new(0.5, 0.0)),
         )
         .unwrap();
-        let objects = drawn(&t, wall, Mat4::IDENTITY, &Models::default());
+        let objects = drawn(
+            &t,
+            wall,
+            Mat4::IDENTITY,
+            &Models::default(),
+            &Land::default(),
+        );
         let uvs = objects[0].mesh.uvs();
         assert!(uvs.contains(&[4.5, 2.0]), "{uvs:?}");
         assert!(uvs.contains(&[0.5, 0.0]), "{uvs:?}");

@@ -255,26 +255,36 @@ fn the_maths_a_game_needs() {
     assert!(run("let x = distance(1, 2)").is_err());
 }
 
+/// Stops at `line`, when `when` holds if it says anything.
+fn at_line(line: u32, when: &str) -> std::collections::BTreeMap<u32, String> {
+    [(line, when.to_string())].into_iter().collect()
+}
+
+fn names(of: &[(String, Variant)]) -> Vec<&str> {
+    of.iter().map(|v| v.0.as_str()).collect()
+}
+
 #[test]
 fn a_breakpoint_reports_what_was_seen_and_the_script_goes_on() {
     let source = "let total = 1\nfn f(n) {\n    let twice = n * 2\n    total += twice\n    return total\n}\n";
     let mut vm = Vm::new(Script::parse(source).unwrap());
-    vm.set_breakpoints([4].into_iter().collect());
+    vm.watch(&at_line(4, ""), true);
     vm.run(&mut NoHost).unwrap();
     assert_eq!(vm.take_stop(), None);
-    assert_eq!(
-        vm.call("f", &[Variant::Int(5)], &mut NoHost),
-        Ok(Variant::Int(11))
-    );
+    let out = vm.call("f", &[Variant::Int(5)], &mut NoHost);
+    assert_eq!(out, Ok(Variant::Int(11)));
     let stop = vm.take_stop().unwrap();
-    assert_eq!(stop.line, 4);
-    let names: Vec<&str> = stop.variables.iter().map(|v| v.0.as_str()).collect();
-    assert_eq!(names, ["n", "twice", "total"]);
-    assert_eq!(stop.variables[2].1, Variant::Int(1));
+    assert_eq!((stop.line(), &stop.error), (4, &None));
+    let [f, outside] = &stop.steps[0].calls[..] else {
+        panic!("{stop:?}")
+    };
+    assert_eq!((f.name.as_str(), outside.name.as_str()), ("f", ""));
+    assert_eq!(names(&f.variables), ["n", "twice"]);
+    assert_eq!(outside.variables, [("total".to_string(), Variant::Int(1))]);
     // The line after it was kept too, with what it saw.
-    assert_eq!(stop.after.len(), 1);
-    assert_eq!(stop.after[0].line, 5);
-    assert_eq!(stop.after[0].variables[2].1, Variant::Int(11));
+    assert_eq!(stop.steps.len(), 2);
+    assert_eq!(stop.steps[1].line(), 5);
+    assert_eq!(stop.steps[1].calls[1].variables[0].1, Variant::Int(11));
 }
 
 #[test]
@@ -282,12 +292,127 @@ fn the_steps_kept_after_a_breakpoint_are_bounded() {
     let source =
         "let i = 0\nlet all = []\nwhile i < 500 {\n    all = append(all, i)\n    i += 1\n}\n";
     let mut vm = Vm::new(Script::parse(source).unwrap());
-    vm.set_breakpoints([4].into_iter().collect());
+    vm.watch(&at_line(4, ""), false);
     vm.run(&mut NoHost).unwrap();
     let stop = vm.take_stop().unwrap();
-    assert_eq!(stop.after.len(), 200);
-    let mut seen = stop.after.iter().flat_map(|s| &s.variables);
+    assert_eq!(stop.steps.len(), 200);
+    let mut seen = stop.steps.iter().flat_map(|s| &s.calls[0].variables);
     assert!(seen.all(|v| !matches!(&v.1, Variant::Array(a) if a.len() > 64)));
+}
+
+#[test]
+fn steps_go_into_over_and_out_of_functions() {
+    let source = "fn half(n) {\n    let h = n / 2\n    return h\n}\n\
+                  fn f(n) {\n    let a = half(n)\n    return a + 1\n}\n\
+                  let x = f(8)\nlet y = x\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.watch(&at_line(6, ""), true);
+    vm.run(&mut NoHost).unwrap();
+    let stop = vm.take_stop().unwrap();
+    let lines: Vec<u32> = stop.steps.iter().map(|s| s.line()).collect();
+    assert_eq!(lines, [6, 2, 3, 7, 10]);
+    // From inside `half`, who called it and from where.
+    let calls = &stop.steps[1].calls;
+    let places: Vec<(&str, u32)> = calls.iter().map(|c| (c.name.as_str(), c.line)).collect();
+    assert_eq!(places, [("half", 2), ("f", 6), ("", 9)]);
+    assert_eq!(
+        (stop.over(0), stop.over(1), stop.over(3)),
+        (Some(3), Some(2), Some(4))
+    );
+    assert_eq!(
+        (stop.out(0), stop.out(1), stop.out(4)),
+        (Some(4), Some(3), None)
+    );
+}
+
+#[test]
+fn a_breakpoint_may_wait_for_something_to_hold() {
+    let source = "for i in range(10) {\n    let twice = i * 2\n}\n";
+    let run = |when: &str| {
+        let mut vm = Vm::new(Script::parse(source).unwrap());
+        vm.watch(&at_line(2, when), true);
+        vm.run(&mut NoHost).unwrap();
+        vm.take_stop()
+    };
+    let stop = run("i == 7").unwrap();
+    assert_eq!(stop.steps[0].calls[0].variables[0].1, Variant::Int(7));
+    assert_eq!(stop.error, None);
+    assert_eq!(run("i > 20"), None);
+    // One that makes no sense stops and says so, and the script is none the worse.
+    assert!(run("i ==").unwrap().error.is_some());
+    assert!(run("nobody > 1").unwrap().error.unwrap().contains("nobody"));
+}
+
+#[test]
+fn a_line_that_fails_is_kept_with_what_it_knew() {
+    let source = "fn f(n) {\n    let list = [1, 2]\n    if n > 1 {\n        return list[n]\n    }\n    return 0\n}\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.watch(&Default::default(), true);
+    vm.run(&mut NoHost).unwrap();
+    assert!(vm.call("f", &[Variant::Int(1)], &mut NoHost).is_ok());
+    assert_eq!(vm.take_stop(), None);
+    let error = vm.call("f", &[Variant::Int(5)], &mut NoHost).unwrap_err();
+    let stop = vm.take_stop().unwrap();
+    assert_eq!((stop.line(), stop.error), (4, Some(error.message)));
+    assert_eq!(names(&stop.steps[0].calls[0].variables), ["list", "n"]);
+    // Nothing is kept for a game that is only played.
+    vm.watch(&Default::default(), false);
+    assert!(vm.call("f", &[Variant::Int(5)], &mut NoHost).is_err());
+    assert_eq!(vm.take_stop(), None);
+}
+
+/// A host with one property.
+struct Place(f64);
+
+impl Host for Place {
+    fn call(&mut self, _: &str, _: &[Variant]) -> Option<Result<Variant, String>> {
+        None
+    }
+
+    fn property(&mut self, name: &str) -> Option<Variant> {
+        (name == "height").then_some(Variant::Float(self.0))
+    }
+
+    fn set_property(&mut self, _: &str, value: Variant) -> Result<(), String> {
+        if let Variant::Float(f) = value {
+            self.0 = f;
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn expressions_are_worked_out_with_what_was_known_at_a_step() {
+    let source = "let speed = 3\nfn f(n) {\n    height += speed\n    let hero = { \"life\": n }\n    return 0\n}\n\
+                  fn g() {\n    let n = 100\n    f(4)\n}\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.watch(&at_line(3, ""), true);
+    let mut host = Place(1.0);
+    vm.run(&mut host).unwrap();
+    vm.call("g", &[], &mut host).unwrap();
+    let stop = vm.take_stop().unwrap();
+    let value = |step: usize, call: usize, text: &str| stop.steps[step].evaluate(call, text);
+    assert_eq!(value(0, 0, "height * 2"), Ok(Variant::Float(2.0)));
+    assert_eq!(value(1, 0, "height"), Ok(Variant::Float(4.0)));
+    assert_eq!(value(2, 0, "hero.life + speed"), Ok(Variant::Int(7)));
+    // The same name in the function that called it.
+    assert_eq!(value(0, 0, "n"), Ok(Variant::Int(4)));
+    assert_eq!(value(0, 1, "max(n, speed)"), Ok(Variant::Int(100)));
+    assert!(value(0, 0, "g()").is_err());
+    assert!(value(0, 0, "let a = 1").is_err());
+    assert!(value(0, 0, "").is_err());
+}
+
+#[test]
+fn a_lent_class_does_not_stop_at_the_lines_of_this_script() {
+    let lender =
+        Script::parse("class Box {\n    fn open() {\n        return 1\n    }\n}\n").unwrap();
+    let mut script = Script::parse("let b = Box()\nlet n = b.open()\n\nlet m = n\n").unwrap();
+    script.adopt(&lender);
+    let mut vm = Vm::new(script);
+    vm.watch(&at_line(3, ""), true);
+    vm.run(&mut NoHost).unwrap();
+    assert_eq!(vm.take_stop(), None);
 }
 
 #[test]
@@ -417,4 +542,39 @@ fn an_angle_goes_the_short_way_round() {
         ),
         Variant::Float(360.0)
     );
+}
+
+#[test]
+fn colours_are_made_mixed_and_read() {
+    let parts = |expr: &str| match global(&format!("let x = {expr}"), "x") {
+        Variant::Color(c) => [c.r, c.g, c.b, c.a].map(|v| (v * 100.0).round() / 100.0),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(parts("color(1, 0.5, 0)"), [1.0, 0.5, 0.0, 1.0]);
+    assert_eq!(parts("color(1, 0.5, 0, 0.25)"), [1.0, 0.5, 0.0, 0.25]);
+    // Written as a picker does, it is turned to light.
+    assert_eq!(parts("color(\"#ff8000\")"), [1.0, 0.22, 0.0, 1.0]);
+    assert_eq!(parts("hsv(1.0 / 3.0, 1, 1)"), [0.0, 1.0, 0.0, 1.0]);
+    assert_eq!(
+        parts("lerp(color(0, 0, 0, 0), color(1, 1, 0), 0.5)"),
+        [0.5, 0.5, 0.0, 0.5]
+    );
+    assert_eq!(
+        global("let x = color(0.5, 0, 0).r", "x"),
+        Variant::Float(0.5)
+    );
+    for bad in [
+        "color(\"red\")",
+        "color(1, 2)",
+        "hsv(1, 2, \"a\")",
+        "cross(1, 2)",
+    ] {
+        assert!(run(&format!("let x = {bad}")).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_cross_stands_out_of_both() {
+    let x = global("let x = cross(vec3(1, 0, 0), vec3(0, 1, 0))", "x");
+    assert_eq!(x, Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, 1.0)));
 }

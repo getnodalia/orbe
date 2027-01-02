@@ -6,7 +6,7 @@
     clippy::indexing_slicing
 )]
 
-use orbe_gltf::{load, Model};
+use orbe_gltf::{load, Look, Model, Over, Play, Root, Since};
 use orbe_math::Vec3;
 use serde_json::{json, Value};
 
@@ -312,15 +312,24 @@ fn an_animation_moves_the_node_that_places_the_part() {
     assert_eq!(model.rig.pose("jump", 0.0, true), None);
 }
 
+fn slide(time: f32) -> Play<'static> {
+    Play {
+        name: "slide",
+        time,
+        looping: false,
+        with: &[],
+    }
+}
+
 #[test]
 fn two_moments_of_a_clip_blend_part_way() {
     let model = animated("LINEAR");
     let at = |weight| {
-        let worlds = model
+        let look = model
             .rig
-            .worlds_between(("slide", 0.0, false), ("slide", 1.0, false), weight)
+            .look(&slide(1.0), Some((&slide(0.0), weight)), None, None)
             .unwrap();
-        model.rig.moved_from(worlds)
+        model.rig.moved_from(look.worlds)
     };
     for (weight, time) in [(0.0, 0.0), (0.5, 0.5), (1.0, 1.0)] {
         let direct = model.rig.pose("slide", time, false).unwrap();
@@ -332,11 +341,140 @@ fn two_moments_of_a_clip_blend_part_way() {
         }
     }
     // A clip that is not there gives only the one that is.
-    let worlds = model
+    let jump = Play {
+        name: "jump",
+        ..slide(0.0)
+    };
+    let look = model.rig.look(&slide(1.0), Some((&jump, 0.0)), None, None);
+    let alone = model.rig.worlds_at("slide", 1.0, false).unwrap();
+    assert_eq!(look.unwrap().worlds, alone);
+    assert_eq!(model.rig.look(&jump, None, None, None), None);
+}
+
+/// Two arms on a body: `walk` moves both and takes one second, `run` twice as far in two, and
+/// `wave` lifts them both.
+fn arms() -> Model {
+    let mut bin = Vec::new();
+    let mut views = Vec::new();
+    let mut accessors = Vec::new();
+    let mut add = |values: &[f32], kind: &str| {
+        let width = if kind == "VEC3" { 3 } else { 1 };
+        views.push(json!({"buffer": 0, "byteOffset": bin.len(), "byteLength": values.len() * 4}));
+        accessors.push(json!({"bufferView": views.len() - 1, "componentType": 5126,
+            "count": values.len() / width, "type": kind}));
+        bin.extend(values.iter().flat_map(|v| v.to_le_bytes()));
+        accessors.len() - 1
+    };
+    let second = add(&[0.0, 1.0], "SCALAR");
+    let two = add(&[0.0, 2.0], "SCALAR");
+    let step = add(&[0.0, 0.0, 0.0, 1.0, 0.0, 0.0], "VEC3");
+    let stride = add(&[0.0, 0.0, 0.0, 2.0, 0.0, 0.0], "VEC3");
+    let lift = add(&[0.0, 3.0, 0.0, 0.0, 3.0, 0.0], "VEC3");
+    let shape = add(&[0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0], "VEC3");
+    let clip = |name: &str, times: usize, values: usize| {
+        let channel = |node: usize| {
+            json!({"sampler": 0,
+            "target": {"node": node, "path": "translation"}})
+        };
+        json!({"name": name, "samplers": [{"input": times, "output": values}],
+            "channels": [channel(1), channel(2)]})
+    };
+    let file = json!({
+        "asset": {"version": "2.0"},
+        "scenes": [{"nodes": [0]}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": shape}}]}],
+        "nodes": [{"name": "body", "mesh": 0, "children": [1, 2]}, {"name": "left", "children": [3]},
+            {"name": "right"}, {"name": "hand"}],
+        "buffers": [{"byteLength": bin.len()}],
+        "bufferViews": views,
+        "accessors": accessors,
+        "animations": [clip("walk", second, step), clip("run", two, stride),
+            clip("wave", second, lift)],
+    });
+    load(&glb(&file, &bin), &mut |_| Err("none".into())).unwrap()
+}
+
+#[test]
+fn two_clips_mix_in_step_and_another_moves_one_arm_on_top() {
+    let model = arms();
+    let place = |look: &Look, n: usize| look.worlds[n].transform_point(Vec3::ZERO);
+    let mut play = Play {
+        name: "walk",
+        time: 0.5,
+        looping: true,
+        with: &[("run", 0.5)],
+    };
+    let look = model.rig.look(&play, None, None, None).unwrap();
+    // Half way through both, the walk is at a half and the run at one.
+    assert!(close(place(&look, 1), Vec3::new(0.75, 0.0, 0.0)));
+    assert!(close(place(&look, 2), Vec3::new(0.75, 0.0, 0.0)));
+    // The three of them, a quarter of the walk being left.
+    play.with = &[("run", 0.25), ("wave", 0.5)];
+    let three = model.rig.look(&play, None, None, None).unwrap();
+    let wave = model.rig.worlds_at("wave", 0.375, false).unwrap();
+    let wave = wave[1].transform_point(Vec3::ZERO);
+    let there = Vec3::new(0.25 * 0.5 + 0.25, 0.0, 0.0) + wave * 0.5;
+    assert!(close(place(&three, 1), there), "{:?}", place(&three, 1));
+    play.with = &[];
+    let wave = |weight, from| Over {
+        name: "wave",
+        time: 0.0,
+        looping: false,
+        weight,
+        from,
+        adds: None,
+    };
+    let look = |over| model.rig.look(&play, None, Some(&over), None).unwrap();
+    let left = look(wave(1.0, Some("left")));
+    assert!(close(place(&left, 1), Vec3::new(0.0, 3.0, 0.0)));
+    assert!(close(place(&left, 3), Vec3::new(0.0, 3.0, 0.0)), "its hand");
+    assert!(close(place(&left, 2), Vec3::new(0.5, 0.0, 0.0)), "walks on");
+    let half = look(wave(0.5, None));
+    assert!(close(place(&half, 1), Vec3::new(0.25, 1.5, 0.0)));
+    assert!(close(place(&half, 2), Vec3::new(0.25, 1.5, 0.0)));
+    let lost = look(wave(1.0, Some("tail")));
+    assert!(close(place(&lost, 1), Vec3::new(0.5, 0.0, 0.0)));
+    // On top of nothing it moves the model at rest.
+    play.name = "none";
+    let alone = model
         .rig
-        .worlds_between(("jump", 0.0, false), ("slide", 1.0, false), 0.0)
+        .look(&play, None, Some(&wave(1.0, None)), None)
         .unwrap();
-    assert_eq!(worlds, model.rig.worlds_at("slide", 1.0, false).unwrap());
+    assert!(close(place(&alone, 1), Vec3::new(0.0, 3.0, 0.0)));
+}
+
+#[test]
+fn a_clip_is_added_to_what_the_model_does() {
+    let model = arms();
+    let place = |look: &Look, n: usize| look.worlds[n].transform_point(Vec3::ZERO);
+    let walk = Play {
+        name: "walk",
+        time: 0.5,
+        looping: true,
+        with: &[],
+    };
+    let over = |name, time, weight, from, since| {
+        let over = Over {
+            name,
+            time,
+            looping: false,
+            weight,
+            from,
+            adds: Some(since),
+        };
+        model.rig.look(&walk, None, Some(&over), None).unwrap()
+    };
+    // The walk is at a half; the run goes one further by its first second.
+    let run = over("run", 1.0, 1.0, None, Since::Start);
+    assert!(close(place(&run, 1), Vec3::new(1.5, 0.0, 0.0)));
+    let half = over("run", 1.0, 0.5, Some("left"), Since::Start);
+    assert!(close(place(&half, 1), Vec3::new(1.0, 0.0, 0.0)));
+    assert!(close(place(&half, 2), Vec3::new(0.5, 0.0, 0.0)), "not it");
+    // The wave holds one pose: it goes nowhere from its start, but is three over the rest.
+    let still = over("wave", 0.7, 1.0, None, Since::Start);
+    assert!(close(place(&still, 1), Vec3::new(0.5, 0.0, 0.0)));
+    let held = over("wave", 0.7, 1.0, None, Since::Rest);
+    assert!(close(place(&held, 1), Vec3::new(0.5, 3.0, 0.0)));
 }
 
 #[test]
@@ -475,6 +613,123 @@ fn shaped(weights: Value) -> (Value, Vec<u8>) {
         "channels": [{"sampler": 0, "target": {"node": 0, "path": "weights"}}],
         "samplers": [{"input": 4, "output": 5}]}]);
     (doc, bin)
+}
+
+/// A walker whose `hips` hang from a frame that lies down and is a tenth of the size, as many
+/// programs write them. In `walk` they go 2 to the front of the model in a second, bobbing 1 up in
+/// the middle, and in `turn` they turn a quarter round their own place, which is 1 to the side.
+fn walker() -> Model {
+    let half = std::f32::consts::FRAC_1_SQRT_2;
+    let times: [f32; 3] = [0.0, 0.5, 1.0];
+    // The frame's y is the model's -z and its z the model's y, both ten times over.
+    let way: [f32; 9] = [0.0, 0.0, 10.0, 0.0, -10.0, 20.0, 0.0, -20.0, 10.0];
+    let side: [f32; 9] = [10.0, 0.0, 0.0, 10.0, 0.0, 0.0, 10.0, 0.0, 0.0];
+    let eighth = (std::f32::consts::FRAC_PI_8).sin_cos();
+    let turn: [f32; 12] = [
+        0.0, 0.0, 0.0, 1.0, 0.0, 0.0, eighth.0, eighth.1, 0.0, 0.0, half, half,
+    ];
+    let shape: [f32; 9] = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let mut bin = Vec::new();
+    let mut views = Vec::new();
+    let mut accessors = Vec::new();
+    for (values, kind, width) in [
+        (times.as_slice(), "SCALAR", 1),
+        (&way, "VEC3", 3),
+        (&side, "VEC3", 3),
+        (&turn, "VEC4", 4),
+        (&shape, "VEC3", 3),
+    ] {
+        views.push(json!({"buffer": 0, "byteOffset": bin.len(), "byteLength": values.len() * 4}));
+        accessors.push(json!({"bufferView": views.len() - 1, "componentType": 5126,
+            "count": values.len() / width, "type": kind}));
+        bin.extend(values.iter().flat_map(|v| v.to_le_bytes()));
+    }
+    let to = |sampler: usize, path: &str| json!({"sampler": sampler, "target": {"node": 1, "path": path}});
+    let file = json!({
+        "asset": {"version": "2.0"},
+        "scenes": [{"nodes": [0]}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 4}}]}],
+        "nodes": [
+            {"name": "frame", "children": [1], "scale": [0.1, 0.1, 0.1],
+                "rotation": [-half, 0.0, 0.0, half]},
+            {"name": "hips", "mesh": 0}],
+        "buffers": [{"byteLength": bin.len()}],
+        "bufferViews": views,
+        "accessors": accessors,
+        "animations": [
+            {"name": "walk", "samplers": [{"input": 0, "output": 1}],
+                "channels": [to(0, "translation")]},
+            {"name": "turn", "samplers": [{"input": 0, "output": 2}, {"input": 0, "output": 3}],
+                "channels": [to(0, "translation"), to(1, "rotation")]}],
+    });
+    load(&glb(&file, &bin), &mut |_| Err("none".into())).unwrap()
+}
+
+#[test]
+fn a_bone_that_carries_the_model_leaves_it_in_its_place() {
+    let model = walker();
+    let near = |a: Vec3, b: Vec3| assert!((a - b).length() < 1e-4, "{a:?} {b:?}");
+    let root = |turns| Root {
+        name: "hips",
+        turns,
+    };
+    let carried = |clip, turns, time| model.rig.carried(clip, &root(turns), time).unwrap();
+    near(
+        carried("walk", false, 1.0).transform_point(Vec3::ZERO),
+        Vec3::new(0.0, 0.0, 2.0),
+    );
+    // What it says carries the model from where it is drawn to where the file has it.
+    for (clip, turns) in [
+        ("walk", false),
+        ("walk", true),
+        ("turn", true),
+        ("turn", false),
+    ] {
+        for time in [0.0, 0.3, 0.5, 1.0] {
+            let play = Play {
+                name: clip,
+                time,
+                looping: false,
+                with: &[],
+            };
+            let free = model.rig.look(&play, None, None, None).unwrap().worlds[1];
+            let held = model.rig.look(&play, None, None, Some(&root(turns)));
+            let held = held.unwrap().worlds[1];
+            let back = carried(clip, turns, time) * held;
+            for p in [Vec3::ZERO, Vec3::X, Vec3::Y, Vec3::Z] {
+                near(back.transform_point(p), free.transform_point(p));
+            }
+            let at = held.transform_point(Vec3::ZERO);
+            assert!(at.z.abs() < 1e-4, "{clip} {time}: {at:?}");
+            if turns {
+                let still = model.rig.rest_worlds()[1].transform_vector(Vec3::X);
+                near(held.transform_vector(Vec3::X), still);
+            }
+        }
+    }
+    // The hips still bob.
+    let play = Play {
+        name: "walk",
+        time: 0.5,
+        looping: false,
+        with: &[],
+    };
+    let look = model.rig.look(&play, None, None, Some(&root(false)));
+    near(
+        look.unwrap().worlds[1].transform_point(Vec3::ZERO),
+        Vec3::new(0.0, 2.0, 0.0),
+    );
+    assert_eq!(
+        model.rig.carried(
+            "walk",
+            &Root {
+                name: "tail",
+                turns: false
+            },
+            0.0
+        ),
+        None
+    );
 }
 
 #[test]

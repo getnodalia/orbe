@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" може використовувати лише uv, time, place, world, origin і normal
+"{}" already means something else	"{}" уже означає щось інше
+"{}" cannot be changed here	"{}" тут не можна змінити
+"{}" is followed by brackets	після "{}" ідуть дужки
+"{}" is given something of another kind	"{}" отримує щось іншого виду
+"{}" is given too many things or too few	"{}" отримує забагато або замало
+"{}" is new: write "let" before it	"{}" — нове ім’я: напишіть перед ним "let"
+"{}" is not a number	"{}" — не число
+"{}" is not expected here	"{}" тут не очікується
+-1, 0 or 1	-1, 0 або 1
+0 before the edge and 1 past it	0 до межі та 1 після неї
+0 seen from the front, 1 at the edges	0 спереду, 1 по краях
 1 Shadow	1 тінь
 1024 Shadows	1024 тіні
 16 Shadows	16 тіней
@@ -18,75 +30,121 @@
 8× (Slowest)	8× (найповільніше)
 A body or area comes into this area	Тіло або область входить у цю область
 A body or area leaves this area	Тіло або область виходить із цієї області
+A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, який сам стоїть, ходить, бігає і стрибає залежно від руху
+A click writes it in the code	Клацання записує це в код
+A colour	Колір
+A colour from its place in the rainbow	Колір за його місцем у веселці
+A colour that each node has in the inspector	Колір кожного вузла в інспекторі
 A direction from four actions	Напрямок з чотирьох дій
-A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
+A material goes on something that is drawn	Матеріал кладеться на те, що малюється
+A node	Вузол
+A node's shape	Форма вузла
 A number at random between two	Випадкове число між двома
+A picture, read with grain(uv)	Картинка, читається через grain(uv)
+A program, in a zip	Програма у zip
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
+A setting that each node has in the inspector	Налаштування кожного вузла в інспекторі
+A single program	Одна програма
+A slope that goes down	Спуск
+A slope that goes up	Підйом
+A theme goes on a control	Тема призначається елементу керування
 A value arrives from another player	Надходить значення від іншого гравця
+A value with a name	Значення з іменем
 ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
+Across	По горизонталі
 Action	Дія
 Active	Активний
 Add	Додати
 Add Upward Velocity	Додати швидкість угору
 Add Velocity	Додати швидкість
 Add action	Додати дію
+Add animation	Додати анімацію
 Add autoload	Додати автозавантаження
 Add bus	Додати шину
+Add colours	Додати кольори
+Add effect	Додати ефект
+Add item	Додати елемент
 Add key	Додати ключ
 Add node	Додати вузол
 Add property	Додати властивість
 Add to group	Додати до групи
+Add wheels	Додати колеса
 Added {}	Додано: {}
+Adds	Додає
+Adds bars	Додає смуги
+Adds how it moves	Додає свій рух
+Adds its pose	Додає свою позу
 Adds light	Додає світло
+Ahead	Уперед
+Air	Повітря
+Air drag	Опір повітря
 Align	Вирівняти
 Align to Velocity	Вирівняти за швидкістю
+Alignment	Вирівнювання
 All	Усі
 All at once	Усі одразу
+All of it blocks	Перегороджує вся
 Alpha	Альфа
 Alpha Edge Blend	Змішування країв альфа
 Alpha Edge Clip	Обрізання країв альфа
 Alpha Hash	Альфа-хеш
 Already running (s)	Уже працює (с)
+Also from	Також із
 Always	Завжди
 Always (Slow)	Завжди (повільно)
 Always Show	Завжди показувати
+Always the same	Завжди однаково
 Ambient light	Фонове світло
 Amount	Кількість
+An app, in a zip	Застосунок у zip
+An effect on a bus, and its numbers	Ефект на шині та його числа
+An expression, such as life * 2	Вираз, наприклад life * 2
 An item of a list of several is picked or left	Пункт списку з множинним вибором позначається або знімається
 An item of this list is chosen	Обирається один елемент цього списку
 Anchors	Якорі
 Angle	Кут
 Animating	Анімується
 Animation	Анімація
+Animation states	Стани анімації
 Another player joins	Приєднується інший гравець
 Another player leaves	Інший гравець виходить
 Another scene…	Інша сцена…
+Another seed	Інше зерно
 Another tab is shown	Показується інша вкладка
 Any	Будь-який
+Any state	Будь-який стан
 Appearance	Вигляд
 Application Menu	Меню застосунку
 Arbitrary	Довільний
 Area	Область
 AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
+Around	Оточення
 Arrow	Стрілка
+As in life	Як у житті
+As it comes	Як є
 Ask a web server from an HTTPRequest	Запит до вебсервера з HTTPRequest
 Assertive	Наполегливий
 Assistant	Асистент
+At its end	У кінці
+At most	Не більше
+At once	Одразу
 At rest	У спокої
 At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
 At the start	На початку
+Attack	Атака
 Attenuation	Загасання
 Audio buses	Аудіошини
 Auto	Авто
 Autoloads	Автозавантаження
 Automatic	Автоматично
+Automatic edges	Автокраї
 Autoplay	Автовідтворення
 Autostart	Автозапуск
 Back	Назад
@@ -94,19 +152,36 @@ Base colour	Базовий колір
 Based on Application Locale	За мовою застосунку
 Based on System Locale	За мовою системи
 Basis	Основа
+Bass	Низькі
 Before every physics step	Перед кожним кроком фізики
 Begin	Початок
 Begin to End	Від початку до кінця
+Behaviour	Поведінка
+Behind parent	Позаду батька
+Behind walls	За стінами
+Below	Нижче
+Bend	Зігнути
+Bends light	Заломлення
+Bends towards	Згинається до
+Beside	Збоку
 Bevel	Фаска
 Bilinear (Fastest)	Білінійна (найшвидша)
 Bilinear (Left and Right)	Білінійна (ліворуч і праворуч)
 Bilinear (Top and Bottom)	Білінійна (угорі й унизу)
 Billboard	Білборд
+Blending	Змішування
 Block	Блок
 Blue	Синій
 Body A	Тіло A
 Body B	Тіло B
+Body roll	Крен
+Bone	Кістка
+Bones that turn	Кістки, що повертаються
+Border	Край
+Border colour	Колір рамки
+Born from	Народжується з
 Born in	З’являються в
+Born when	Народжується, коли
 Both	Обидва
 Both sides	Обидві сторони
 Bottom	Унизу
@@ -118,16 +193,25 @@ Bottom edge	Нижній край
 Bottom margin	Нижнє поле
 Bottom to Top	Знизу вгору
 Bounce	Відскок
+Bounced light	Відбите світло
+Bounced off a surface	Відбите від поверхні
 Bounces	Відскакує
 Boundary	Межа
 Boundless ground	Нескінченна земля
 Box	Коробка
 Box (Local)	Коробка (локальна)
+Boxes	Блоки
+Brake	Гальмо
 Braking	Гальмування
 Braking over life	Гальмування протягом життя
+Bringing the player: {} %	Завантаження програвача: {} %
+Bushes	Кущі
 Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
+By	За значенням
+By chance from 0 to 1, the same between whole numbers	Випадкове від 0 до 1, однакове між цілими числами
+By hand	Вручну
 Call a function	Викликати функцію
 Call a function later	Викликати функцію пізніше
 Call a function of another script	Викликати функцію іншого скрипта
@@ -137,11 +221,16 @@ Can Drop	Можна скинути
 Can be seen	Видно
 Cancel	Скасувати
 Cancel button	Кнопка скасування
+Candy	Льодяник
 Cannot find the editor's folder	Не вдається знайти папку редактора
 Canvas Items	Елементи полотна
 Capsule	Капсула
+Caret	Курсор
+Carried by	Рухається з
 Cast Ray	Пустити промінь
 Cast Shape	Пустити фігуру
+Ceiling	Стеля
+Cell size	Розмір клітинки
 Center	Центр
 Center Bottom	Центр унизу
 Center Left	Центр ліворуч
@@ -156,30 +245,51 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру та розтягнути
 Change a property of a node	Змінити властивість вузла
+Change a setting of the custom material of a node	Змінює налаштування власного матеріалу вузла
 Change the game's language	Змінити мову гри
+Change the shape of the pointer	Змінює форму вказівника
+Changes	Зміна
+Changes (1/s)	Зміни (1/с)
 Character	Персонаж
 Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
+Choose an image of the project	Вибрати зображення з проєкту
+Chorus	Хорус
+Chosen row	Вибраний рядок
+Chosen tab	Вибрана вкладка
 Circ	Circ
 Circle	Коло
 Clamp to Border	Прив'язати до межі
 Clamp to Edge	Прив'язати до краю
+Clear button	Кнопка очищення
+Clear up to	Прозора до
 Click	Клацання
 Clip + Draw	Обрізання + малювання
 Clip Only	Лише обрізання
+Clip contents	Обрізати вміст
+Clip the text	Обрізати текст
 Clockwise	За годинниковою стрілкою
 Clockwise and Counter Clockwise	За годинниковою та проти годинникової стрілки
 Close	Закрити
+Close the game	Закрити гру
+Close the holes of a terrain	Закриває діри рельєфу
 Closed	Закрито
+Cloud	Хмара
+Clouds	Хмари
 Collision	Зіткнення
 Colour	Колір
 Colour and size	Колір і розмір
 Colour at the end	Колір наприкінці
+Colours	Кольори
 Colours at birth	Кольори при народженні
 Colours over life	Кольори протягом життя
 Columns	Стовпці
 Combine	Об'єднати
 Combine-Replace	Об'єднати-замінити
+Coming back, it goes on with the state it was last in.	Повертаючись, продовжує з останнього стану.
+Compressor	Компресор
+Condition	Умова
+Cone	Конус
 Cone (Local)	Конус (локальний)
 ConeJoint	ConeJoint
 Conform to controller	Пристосувати до контролера
@@ -193,38 +303,56 @@ Continue	Продовжити
 Convex solid	Опуклий суцільний
 Conveyor	Конвеєр
 Copy	Копіювати
+Corner	Кут
+Corner colours	Кольори кутів
+Corners	Кути
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не вдалося почати експорт
 Counter Clockwise	Проти годинникової стрілки
 Cover	Покрити
+Covers colour	Криє колір
+Create	Створити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
+Create landscape	Створити краєвид
+Crests	Гребені
 Cross	Хрест
 Cross-fade (s)	Плавний перехід (с)
 Cube	Куб
 Cubic	Кубічний
+Current	Течія
+Cursor	Курсор
 Curve graph	Графік кривої
+Curves	Криві
 Custom	Власний
 Custom Color	Власний колір
 Custom Sky	Власне небо
+Custom material	Власний матеріал
 Cut	Вирізати
 Cut below	Вирізати нижче
 Cut out	Вирізано
 Cylinder	Циліндр
 Cylinder (Local)	Циліндр (локальний)
 Damping	Демпфірування
+Damps going in	Гасіння при стисканні
+Damps going out	Гасіння при відбої
 Dark	Темна
 Darken corners	Затемнювати кути
 Dead zone	Мертва зона
+Decal	Наліпка
 Decal Atlas	Атлас наліпок
 Decal Cluster	Кластер наліпок
+Deep	Глибоко
 Default	Типовий
 Deferred	Відкладений
 Delete	Видалити
 Delete animation	Видалити анімацію
+Delete arrow	Видалити стрілку
 Delete key	Видалити ключ
+Delete state	Видалити стан
 Dependencies	Залежності
 Depth	Глибина
 Desktop	Стільниця
+Detail	Деталізація
 Dialog	Діалог
 Directed Points	Спрямовані точки
 Direction	Напрямок
@@ -234,33 +362,51 @@ Disable Mesh LOD	Вимкнути LOD сітки
 Disabled	Вимкнено
 Disabled (Fastest)	Вимкнено (найшвидше)
 Discard	Відкинути
+Dissolve	Розчинення
 Distance	Відстань
+Distortion	Спотворення
 Do Nothing	Нічого не робити
 Dominant	Домінантний
+Doppler	Доплер
 Dots	Крапки
 Double-Sided	Двосторонній
+Double-click an edge to add a corner	Двічі клацніть край, щоб додати кут
 Double-click to add to the scene	Подвійне клацання, щоб додати до сцени
 Double-click to open	Подвійне клацання, щоб відкрити
 Drag	Перетягування
 Drag Center	Перетягнути від центру
-Drag to turn, Shift-drag to slide, scroll to zoom	Перетягування — обертання, Shift + перетягування — зсув, прокручування — масштаб
+Drag states here	Перетягніть стани сюди
+Drag to move, right-click to remove	Тягніть, щоб пересунути; правий клік видаляє
+Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб малювати, правою кнопкою — щоб обертати, колесо — масштаб
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
+Draw order	Порядок малювання
+Drawing	Малюнок
+Drive	Перевантаження
+Driven	Ведуче
 Dual Paraboloid	Подвійний параболоїд
+Dunes	Дюни
 Duplicate	Дублювати
 Dynamic	Динамічний
+Each foot goes to the ground under it, on stairs and slopes	Кожна нога стає на землю під нею, на сходах і схилах
+Eases at edges	Гальмує біля країв
+Echo	Відлуння
 Edge fade	Згасання краю
 Edgecentered	Edgecentered
 Edges	Краї
 Edit	Редагувати
 Edit script	Редагувати скрипт
+Editable	Можна змінювати
 Elastic	Пружний
 Ellipsis	Многокрапка
 Ellipsis (6+ Characters)	Многокрапка (від 6 символів)
 Ellipsis (Always)	Многокрапка (завжди)
+Ellipsoid	Еліпсоїд
 Ellipsoid (Local)	Еліпсоїд (локальний)
 Email	Ел. пошта
 Emitting	Випромінює
+Empty	Порожня
 Empty a cell of a layer	Очистити комірку шару
 Empty scene	Порожня сцена
 Enabled	Увімкнено
@@ -268,14 +414,23 @@ End	Кінець
 End to Begin	Кінець до початку
 Ends slowly	Завершується повільно
 Energy	Енергія
+Engine	Двигун
+Engine and gears	Двигун і передачі
 Enter is pressed in this field	Натиснуто Enter у цьому полі
 Environment	Середовище
+Equalizer	Еквалайзер
+Eraser (X)	Гумка (X)
 Even	Парні
+Every control	Усі елементи
 Every frame	Кожен кадр
+Everywhere	Усюди
 Exclusive Fullscreen	Ексклюзивний повноекранний режим
 Expand	Розтягнути
 Expected {}	Очікувалося {}
 Expo	Експоненціальний
+Exponential	Експоненційно
+Export	Експорт
+Export for {}	Експорт для {}
 Export game	Експортувати гру
 Export the model as a .glb file, or move it into the project	Експортувати модель як файл .glb або перемістити її до проєкту
 Exported {}	Експортовано: {}
@@ -284,8 +439,14 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (швидко)
 FSR 2.2 (Slow)	FSR 2.2 (повільно)
 FXAA (Fast)	FXAA (швидко)
+Fade in and out	Поява і зникнення
+Fades	Згасає
+Fades downwards	Тане вниз
+Fades from	Згасає від
+Fades upwards	Тане вгору
 Fades with distance	Слабшає з відстанню
 Far	Далекий
+Feet on the ground	Ноги на землі
 Field of view	Поле зору
 File	Файл
 File System	Файлова система
@@ -293,8 +454,16 @@ Files	Файли
 Fill	Заливка
 Fill (F)	Заливка (F)
 Fill and expand	Заливка та розтягнення
+Fill the screen with the game, or stop	Розгорнути гру на весь екран або повернути
+Fills the air	Заповнює повітря
 Filmic	Плівкова
 Filter	Фільтр
+Final drive	Головна передача
+Fine	Дрібно
+Finer	Дрібніше
+Finest	Найдрібніше
+Firmness	Пружність
+Firs	Ялини
 First frame	Перший кадр
 Fit	Підігнати
 Fit Height	Підігнати за висотою
@@ -303,28 +472,53 @@ Fit Width	Підігнати за шириною
 Fit Width Proportional	Підігнати за шириною пропорційно
 Fit to LineEdit	Підігнати до LineEdit
 Fit to Text	Підігнати до тексту
+Fits the walls	За стінами
 Fixed	Фіксовано
 Fixed Top Left	Фіксовано вгорі ліворуч
+Fixed edges	Нерухомі краї
+Flash	Спалах
+Flat	Плоска
+Flatten (F)	Вирівняти (F)
+Flies outwards	Летить назовні
 Flip horizontally	Віддзеркалити горизонтально
 Flip vertically	Віддзеркалити вертикально
 Floating	Плаваючий
 Floats	Плаває
 Floor hold	Утримання на землі
+Floor {}	Поверх {}
+Flowers	Квіти
+Foam	Піна
+Focus	Фокус
 Following	Слідує
 Following a path	Слідує шляхом
+Follows	Слідує за
 Follows smoothly	Плавно слідує
 Font	Шрифт
+For scripts	Для скриптів
+For the whole game	Для всієї гри
 Forbidden	Заборонено
 Force Continuous	Примусово безперервно
 Force Hide	Примусово сховати
 Force Show	Примусово показати
+Four numbers	Чотири числа
 Fractional	Дробовий
 Frame	Кадр
 Frames	Кадри
 Frames per second	Кадрів за секунду
+Free of its parent	Незалежний від батька
+Frequency	Частота
 Friction	Тертя
 From	Від
 From -1 to 1 between two actions	Від -1 до 1 між двома діями
+From 0 to 1 as x goes from one to the other, gently	Плавно від 0 до 1, поки x іде від одного до іншого
+From a picture…	Із зображення…
+From height	Від висоти
+From inside	Зсередини
+From one to the other	Від одного до іншого
+From the bone	Від кістки
+From, to	Від, до
+Front	Спереду
+Front axis	Передня вісь
 Frozen	Заморожено
 Frustum	Усічена піраміда
 Full	Повний
@@ -333,54 +527,124 @@ Fullscreen	Повноекранний
 Function	Функція
 Function name	Назва функції
 Functions	Функції
+Functions under way	Виконувані функції
+Further	Далі
+Gain	Підсилення
 Game	Гра
 Game view	Вигляд гри
+Gap	Проміжок
+Gap across	Проміжок по горизонталі
+Gap down	Проміжок по вертикалі
+Gears	Передачі
 General	Загальні
+Give the keyboard to a control	Віддає клавіатуру елементу
 Give the layer a texture or a colour in the inspector	Задайте шарові текстуру або колір в інспекторі
 Give the signal and the function a name	Задайте назву сигналу та функції
+Gives every point handles to shape the curve with; a double click does it with one	Дає кожній точці важелі для форми кривої; подвійне клацання — лише одній
+Glass	Скло
+Glow map	Карта світіння
 Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
+Go nearer or further	Наблизити або віддалити
 Go to another scene	Перейти до іншої сцени
+Goes by	Іде за
+Goes into	Іде в
+Goes to	Іде до
+Goes to…	Переходить у…
+Gone in	Згасає за
+Gradient	Градієнт
+Grass	Трава
 Gravity	Гравітація
 Green	Зелений
+Grid	Сітка
+Grip	Зчеплення
 Grounded	На землі
+Group	Група
 Group name	Назва групи
 Groups	Групи
+Grows	Росте
 HCenter Wide	По центру горизонтально, широко
+Hair or tail	Волосся чи хвіст
+Half a turn	Пів оберту
 Half size	Половина розміру
+Hand or foot	Рука чи нога
+Handle	Повзунок
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
+Height seen	Видима висота
+Held by	Закріплено
 Help	Довідка
 Help Menu	Меню довідки
 Hidden	Приховано
 Hidden and Collapsed	Приховано та згорнуто
 Hide	Приховати
 High	Високий
+High pass	Верхні частоти
+Highlights	Відблиски
+Hills	Пагорби
 HingeJoint	HingeJoint
+Hint	Підказка
+Hologram	Голограма
+Horizontal	По горизонталі
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
+Horizontal growth	Ріст у ширину
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
+Hot air	Гаряче повітря
+How big the screen of the game is	Наскільки великий екран гри
+How far along a path the nearest place is	Як далеко вздовж шляху найближче місце
+How far behind this point what is drawn there is	Як далеко за цією точкою те, що там намальовано
+How far from the eye it is	Як далеко це від ока
+How far from zero	Відстань до нуля
+How far one is from the other	Відстань між ними
+How far the mouse has gone	Наскільки зсунулася миша
+How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
+How far the surface goes from its place	Наскільки поверхня відходить від свого місця
+How fast the game goes, as in slow motion	Як швидко йде гра, наприклад у сповільненні
+How high the ground of a terrain is there	Висота землі рельєфу в цьому місці
+How high the water is there	Як високо там вода
+How long a path is	Якої довжини шлях
+How long it is	Довжина
+How loud a bus is right now	Наскільки гучна шина зараз
+How many pixels the screen has	Скільки пікселів має екран
+How much both go the same way	Наскільки обидва спрямовані однаково
+How much of a metal it is, from 0 to 1	Наскільки це метал, від 0 до 1
+How much of it	Скільки
+How much of it there is, from 0 to 1	Скільки його, від 0 до 1
+How rough it is, from 0 to 1	Наскільки він шорсткий, від 0 до 1
 Hue turn	Зсув відтінку
 Humanoid	Гуманоїд
 I-Beam	Текстовий курсор
+Icon	Значок
+Icon alignment	Бік значка
+Icon fills	Значок заповнює
 Idle	Бездіяльність
+Idle rpm	Холості оберти
 Ignore	Ігнорувати
 Ignore Size	Ігнорувати розмір
+Ignores it	Не зважає
 Ignores the light	Не зважає на світло
 Image	Зображення
 Image offset	Зсув зображення
+Image size	Розмір картинки
 Image tiling	Повторення зображення
 Immediate	Негайно
 Imported {}	Імпортовано: {}
 In	Всередину
+In groups	Групами
+In its container	У своєму контейнері
+In layers	У шарах
+In other windows	В інших вікнах
+In the fog	У тумані
 InOut	InOut
 Index	Індекс
 Inherit	Успадкувати
 Inherited	Успадковано
 Inner radius	Внутрішній радіус
 Inputs	Входи
+Inside	Усередині
 Inspector	Інспектор
 Integer	Ціле
 Interface	Інтерфейс
@@ -389,7 +653,18 @@ Intersection	Перетин
 Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
+Is pointed at	Відчуває курсор
+Island	Острів
 It cannot be moved there	Туди не можна перемістити
+It ends	Закінчується
+It flies	Летить
+It goes quieter while that bus sounds.	Тихішає, поки звучить та шина.
+It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
+Its colour	Його колір
+Its place is	Її місце
+Its real size	Справжній розмір
+Its shapes	Його форми
+Itself	Себе
 Join the game of a host	Приєднатися до гри хоста
 Joining the host did not work	Не вдалося приєднатися до хоста
 Joint	З'єднання
@@ -405,86 +680,155 @@ Keep Size	Зберігати розмір
 Keep Width	Зберігати ширину
 Keep the banner on screen	Тримати банер на екрані
 KeepActive	KeepActive
+Keeps in edges	Тримається країв
+Keeps it in	Тримає всередині
+Keeps its size	Зберігає розмір
+Keeps shape	Тримає форму
+Keeps step	Тримає крок
+Keeps the drag	Стежить за тягою
+Kept between two; between 0 and 1 when they are not given	У межах двох значень; від 0 до 1, якщо їх не задано
+Keyboard focus	Фокус клавіатури
 Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
 Kinematic	Кінематичний
+Lake	Озеро
 Landscape	Альбомна
 Last frame	Останній кадр
+Lava	Лава
+Lay a layer over a terrain	Кладе шар на рельєф
 Layer	Шар
+Layer 1	Шар 1
+Layer 2	Шар 2
+Layer 3	Шар 3
+Layers	Шари
+Layout	Розміщення
+Lean	Нахил
 Leave the network game	Вийти з мережевої гри
 Leaves a trail	Залишає слід
+Leaves in the wind	Листя на вітрі
 Left	Ліворуч
 Left Hand	Ліва рука
 Left Wide	Ліворуч, широко
 Left edge	Лівий край
+Left empty, it always stops there	Порожнє завжди зупиняє тут
 Left margin	Ліве поле
 Left to Right	Зліва направо
 Left-to-Right	Зліва направо
 Length	Довжина
+Let a held game go on	Продовжити зупинену гру
+Let it rain	Пустити дощ
+Lets it through	Пропускає
+Letter size	Розмір літер
+Level	Рівно
+Lies on layers	На шарах
 Lifetime	Час життя
+Lifts	Підіймає
 Light	Світло
 Light Only	Лише світло
 Light and Sky	Світло і небо
 Light from the sky	Світло від неба
+Light kind	Вид світла
 Lighting	Освітлення
+Lights layers	Освітлює шари
 Limited	Обмежено
+Limiter	Лімітер
 Line	Лінія
+Line numbers	Номери рядків
+Line spacing	Міжрядковий
 Line {}	Рядок {}
 Linear	Лінійний
 Linear Mipmap	Лінійний mipmap
 Linear Mipmap Anisotropic	Лінійний анізотропний mipmap
 Lines	Лінії
 List	Список
+Listen	Прослухати
 Listen to a signal of a node	Слухати сигнал вузла
+Little by little	Потроху
 Loading banner	Банер завантаження
 Local Billboard	Локальний білборд
 Logarithmic	Логарифмічний
+Longest text	Найдовший текст
+Look	Погляд
+Look at what is picked	Показати вибране
+Look from the front, the right or above	Дивитися спереду, справа або зверху
+Look from the other side	Дивитися з іншого боку
+Looks	Дивиться
 Looks at	Дивиться на
+Looks from	Дивиться з
 Loop	Цикл
 Low	Низький
+Low pass	Нижні частоти
 Made of	Складається з
 Main Diagonal Resize	Зміна розміру головною діагоналлю
 Main Thread	Головний потік
 Main menu	Головне меню
 Main scene	Головна сцена
 Make Static	Зробити статичним
+Make states from its animations	Створити стани з анімацій
+Makes a terrain of three by three tiles from this one	Робить місцевість із трьох на три плиток від цієї
+Map of animations	Карта анімацій
 Margin	Відступ
+Margin far	Запас удалині
+Margin near	Запас поблизу
+Marked text	Виділений текст
+Masks its children	Маска для дітей
 Mass	Маса
 Material	Матеріал
 Maximize	Розгорнути
 Maximize First	Розгорнути першим
 Maximized	Розгорнуто
+Maximum	Найбільше
+Measured by	Вимірюється за
 Medium	Середній
+Meets areas	Торкається зон
+Meets bodies	Торкається тіл
 Mesh	Меш
 Message	Повідомлення
 MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
 MetalFX (Temporal - Slow)	MetalFX (часовий, повільно)
 Metallic	Металевий
 Middle	Середина
+Middle tones	Середні
 Minimize	Згорнути
 Minimized	Згорнуто
+Minimum	Найменше
+Minimum size	Найменший розмір
 Mirror	Дзеркало
 Mirror Clamp to Edge	Дзеркало з затисканням до краю
+Mirror the scene	Відбивати сцену
 Mirrored Repeat	Дзеркало з повторенням
 Mix	Змішати
+Mix of {n}	Суміш із {n}
+Mixed with	Змішана з
+Mixer	Мікшер
 Moment (s)	Момент (с)
 More properties	Більше властивостей
+Most at once	Разом не більше
+Most lines	Рядків не більше
 Motion Vectors	Вектори руху
 Motor	Мотор
+Mountains	Гори
+Mouse	Миша
 Move	Перемістити
 Move (V)	Перемістити (V)
 Move a character, sliding along walls	Перемістити персонажа, ковзаючи вздовж стін
 Move a tile layer	Перемістити шар плиток
+Move down	Вниз
+Move the 2D view	Посунути 2D-вигляд
 Move to	Перемістити до
 Move until something is hit	Рухатися, доки щось не буде зачеплено
+Move up	Вгору
 Moved; {} scenes updated	Переміщено; оновлено сцен: {}
 Movement	Рух
 Moves	Рухи
 Moves with the emitter	Рухаються з випромінювачем
+Muffling	Приглушення
 Multi	Багато
 Multiline	Багаторядковий
+Mute	Заглушити
 Name	Назва
 Near	Близький
+Nearer	Ближче
 Nearest	Найближчий
 Nearest (Fastest)	Найближчий (найшвидший)
 Nearest Mipmap	Найближчий mipmap
@@ -493,18 +837,30 @@ Never	Ніколи
 Never Show	Ніколи не показувати
 New	Новий
 New action	Нова дія
+New piece	Нова деталь
 New scene based on this one	Нова сцена на основі цієї
 New script	Новий скрипт
+Next	Наступний
 Next Frame	Наступний кадр
+Night	Ніч
+No animation	Без анімації
+No end	Без кінця
 No errors	Помилок немає
 No node matches	Жоден вузол не відповідає
 No variables here	Тут немає змінних
 Nodalia	Nodalia
 Node	Вузол
+Noise with finer noise in it, from 0 to 1	Шум із дрібнішим шумом усередині, від 0 до 1
 None	Немає
 None (Fast)	Немає (швидко)
+None of its animations fit this model’s bones	Жодна з його анімацій не підходить до кісток цієї моделі
 None set	Не задано
+Normal	Звичайний
 Normal Buffer	Буфер нормалей
+Not at all	Ніяк
+Not ticked	Без позначки
+Nothing	Нічого
+Nothing blocks	Не перегороджує
 Nothing closes this space in	Ніщо не закриває цей простір у
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
 Nothing is selected	Нічого не вибрано
@@ -512,17 +868,37 @@ Number	Число
 OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер відсіювання оклюзією
 Off	Вимкнено
+Off centre	Зміщена
 Offset	Зміщення
+Offsets	Відступи
 OmniLight3D Cluster	Кластер OmniLight3D
 On	Увімкнено
+On 100 m²	На 100 м²
 On Hover	Під час наведення
 On contact	При дотику
+On its own	Окремо
+On layers	На шарах
+On the floor	На землі
+On those below	На ті, що нижче
+On top	Поверх
 Once	Один раз
 Once (Fast)	Один раз (швидко)
 One	Один
+One floor down (Page Down)	На поверх нижче (Page Down)
+One floor up (Page Up)	На поверх вище (Page Up)
+One for each side	Окремо для кожного боку
+One of a script…	Значення зі скрипта…
+One page for any browser	Одна сторінка для будь-якого браузера
+One pixel of what is drawn, as a part of uv	Один піксель намальованого як частка uv
+One raised to the other	Одне в степені іншого
 One shot	Одноразовий
 One way	Одностороннє
+Only facing	Лише лицем
+Only from above	Лише згори
+Only rows of numbers have curves	Криві мають лише рядки з числами
 Only the view	Лише перегляд
+Only this one	Лише ця
+Opacity	Непрозорість
 Opaque	Непрозоре
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
@@ -530,51 +906,84 @@ Open Any	Відкрити будь-який
 Open File	Відкрити файл
 Open Files	Відкрити файли
 Open Folder	Відкрити папку
+Open a hole in a terrain	Відкриває діру в рельєфі
+Open holes, or close them with Ctrl (H)	Відкрити діри або закрити їх з Ctrl (H)
+Open the mixer	Відкрити мікшер
 Opened {}	Відкрито: {}
+Orbe cannot read that picture	Orbe не може прочитати це зображення
 Orbe scene	Сцена Orbe
 Orbit (turns/s)	Орбіта (об/с)
+Order	Порядок
 Oriented	Орієнтований
 Orthogonal	Ортогональний
 Orthogonal (Fast)	Ортогональний (швидко)
+Other tabs	Інші вкладки
 Out	Назовні
 OutIn	OutIn
 Outer radius	Зовнішній радіус
+Outline	Контур
+Outline colour	Колір контуру
+Outline width	Товщина контуру
 Output	Вивід
 Overdraw	Перемальовування
+Overflow	Переповнення
 Overlay	Накладання
+Own tint	Власний відтінок
 PCF13 (Slow)	PCF13 (повільно)
 PCF5 (Average)	PCF5 (середньо)
 PSSM 2 Splits (Average)	PSSM 2 розподіли (середньо)
 PSSM 4 Splits (Slow)	PSSM 4 розподіли (повільно)
+Page	Сторінка
 Paint (B)	Малювати (B)
+Paint the layer (P)	Малювати шар (P)
 Paint tiles	Малювати плитки
 Painting with the layer's colour	Малювання кольором шару
 Panorama	Панорама
+Paper	Папір
 Parent	Батько
 Part of Nodalia · Creator	Частина Nodalia · Creator
+Part of the way	Частина шляху
 Particle attractor	Атрактор частинок
 Particle obstacle	Перешкода для частинок
 Particles	Частинки
 Pass (Propagate Up)	Передати (поширити вгору)
 Pass through	Пропускати
+Passes by	Проходить крізь
 Password	Пароль
+Password character	Символ пароля
+Past the maximum	Понад найбільше
 Paste inside	Вставити всередину
 Path	Шлях
 Pausable	Можна призупинити
 Pause or resume the game	Призупинити або продовжити гру
+Pause the movement	Призупинити рух
+Paused	На паузі
 Performance	Продуктивність
 Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
 Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Виберіть стан або стрілку. Потягніть від точки одного стану до іншого, щоб їх з’єднати.
+Pick one more	Вибрати ще один
+Pick with a box in 3D	Вибрати рамкою в 3D
+Picture	Зображення
+Picture shift	Зсув кадру
+Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
+Pivot	Точка обертання
 Pixels	Пікселі
+Place	Місце
+Placed at	Розташування
+Placeholder	Підказка в полі
 Plane	Площина
+Plant	Рослина
+Plants	Рослини
 Play	Відтворити
 Play a sound	Відтворити звук
 Play on start	Відтворити під час запуску
 Play or stop	Відтворити або зупинити
+Play the movement	Відтворити рух
 Playing	Відтворюється
 Plays	Відтворює
 Point	Точка
@@ -583,28 +992,45 @@ Points	Точки
 Points where it goes	Дивиться туди, куди летить
 Polite	Ввічливий
 Polygon	Многокутник
+Pool	Басейн
 Position	Положення
+Precision	Точність
 Preferences	Налаштування
+Prefix	Префікс
+Preset	Заготовка
+Pressed	Натиснута
 Pressed by sliding in	Натискається проведенням
 Pressed texture	Текстура при натисканні
+Pressure	Тиск
+Previous	Попередній
+Prism	Призма
 Project	Проєкт
 Project name	Назва проєкту
 Project settings	Налаштування проєкту
+Projects	Проєктує
 Properties	Властивості
+Property name	Назва властивості
 Pulled by attractors	Притягуються атракторами
 Push a rigid body	Штовхнути жорстке тіло
 Push ahead	Поштовх уперед
 Push outwards	Поштовх назовні
 Push sideways	Поштовх убік
+Put a piece in a cell of a 3D grid	Поставити деталь у клітинку 3D-сітки
 Put a scene in the game	Помістити сцену в гру
+Put a terrain in a cell	Покласти місцевість у клітинку
 Put a tile in a layer	Помістити плитку в шар
 Put it in the open scene	Помістити у відкриту сцену
 Quad	Чотирикутник
 Quart	Кварта
 Quaternion	Кватерніон
+Quickly	Швидко
 Quint	Квінта
 Radius	Радіус
+Raise the ground of a terrain, or dig	Піднімає землю рельєфу або копає
+Raise, or dig with Ctrl (B)	Підняти або копати з Ctrl (B)
 Range	Діапазон
+Rate	Швидкість
+Ratio	Ступінь
 Ray	Промінь
 Reaches	Досягає
 Read a property of a node	Прочитати властивість вузла
@@ -615,22 +1041,35 @@ Rectangle (R)	Прямокутник (R)
 Red	Червоний
 Redo	Повторити
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reflections	Відбиття
 Reinhard	Reinhard
+Relative layer	Відносний шар
+Relative pivot	Відносна точка
+Release	Спад
+Remembers	Пам’ятає
 Remove	Видалити
 Remove a point	Видалити точку
+Remove bus	Вилучити шину
+Remove colour	Прибрати колір
+Remove condition	Прибрати умову
 Rename	Перейменувати
 Renamed; {} scenes updated	Перейменовано; оновлено сцен: {}
 Repeat	Повторити
 Repeats	Повторюється
+Repetitions	Повтори
 Replace	Замінити
 Replace all	Замінити все
 Replace with	Замінити на
 Replace-Combine	Замінити-об'єднати
 Reserve	Резерв
 Reset	Скинути
+Resonance	Резонанс
 Resources	Ресурси
 Restore	Відновити
+Reverb	Реверберація
+Reverse	Задній хід
 Reverse Lifetime	Обернений час життя
+Ridge	Гребінь
 Right	Праворуч
 Right Hand	Права рука
 Right Wide	Праворуч, широко
@@ -640,15 +1079,25 @@ Right margin	Праве поле
 Right to Left	Справа наліво
 Right-to-Left	Справа наліво
 Ring	Кільце
+Ripples	Брижі
+River	Річка
+Rock	Скеля
+Rock from	Скеля від
+Rolling drag	Опір коченню
+Room inside	Місце всередині
 Rotation	Обертання
 Rotation Only	Лише обертання
+Roughen (N)	Зробити шорстким (N)
 Roughness	Шорсткість
 Round	Округлий
+Roundness	Округлість
 Row	Рядок
 Rows	Рядки
+Runs	Працює
 SDFGI Cascades	Каскади SDFGI
 SDFGI Probes	Зонди SDFGI
 SMAA (Average)	SMAA (середньо)
+Same size far	Сталий розмір
 Sample	Вибірка
 Save	Зберегти
 Save as	Зберегти як
@@ -659,6 +1108,7 @@ Save the scene before renaming files	Збережіть сцену перед п
 Save the scene before renaming or moving files	Збережіть сцену перед перейменуванням або переміщенням файлів
 Save the scene first, so the model has a project to go in	Спочатку збережіть сцену, щоб модель мала проєкт, до якого її можна додати
 Save the scene to see its project's files	Збережіть сцену, щоб побачити файли проєкту
+Saved	Збережено
 Saved {}	Збережено: {}
 Scale	Масштаб
 Scene	Сцена
@@ -668,33 +1118,62 @@ Scene file	Файл сцени
 Scene inside	Сцена всередині
 Scene settings	Налаштування сцени
 Scenes to import	Сцени для імпорту
+Screen	Екран
+Screen filter	Фільтр екрана
 Script	Скрипт
 Scroll Pans	Прокручування переміщує
 Scroll Zooms	Прокручування масштабує
+Sea	Море
 Search	Пошук
 Search (Ctrl+F)	Пошук (Ctrl+F)
 Search nodes	Пошук вузлів
+Second colour	Другий колір
 Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
+Seconds	Секунди
 Seconds since the game began	Секунд від початку гри
 See-through	Просвічує
+Seed	Зерно
+Seen from	Видно від
+Seen up to	Видно до
+Sees layers	Бачить шари
+Sees up to	Бачить до
 Segment	Відрізок
 Segments	Відрізки
 Select a node beside the player to key it	Оберіть вузол поруч із програвачем, щоб задати ключ
 Select a node to write its script	Оберіть вузол, щоб написати його скрипт
 Select a node, put the playhead on a moment and press Add key	Оберіть вузол, поставте позицію відтворення на момент і натисніть «Додати ключ»
+Select on focus	Виділяти за фокуса
+Selectable	Можна виділяти
+Selected	Вибрано
 Self	Сам
 Send a value to the others, or to one	Надіслати значення іншим або одному
+Several, over two values	Кілька, за двома значеннями
+Shades layers	Дають тінь
+Shadow	Тінь
 Shadow Atlas	Атлас тіней
+Shadow colour	Колір тіні
+Shadow moved	Зсув тіні
 Shadow softness	М’якість тіні
+Shadow strength	Сила тіні
+Shadow up to	Тінь до
 Shadows	Тіні
 Shadows Only	Лише тіні
+Shake the gamepads, or one of them	Змушує вібрувати геймпади або один із них
+Shallow	Мілко
 Shape	Форма
 Shape keys	Ключі форми
+Share of room	Частка місця
 Sharp	Різкий
+Sharp up to	Гострота до
+Shift time	Час перемикання
 Show	Показати
 Show Active Only	Показувати лише активні
 Show Always	Показувати завжди
 Show Never	Ніколи не показувати
+Show, hide, capture or confine the pointer	Показує, ховає, захоплює або обмежує вказівник
+Shows more	Показує більше
+Shrinks	Стискається
+Side	Сторона
 Signal	Сигнал
 Signals	Сигнали
 Sine	Синус
@@ -702,167 +1181,326 @@ Single	Одиничний
 Size	Розмір
 Size at the end	Розмір наприкінці
 Size over life	Розмір протягом життя
+Skew	Скіс
+Skid marks	Сліди шин
 Skip parent	Пропустити батька
+Skipped lines	Пропущено рядків
 Sky Only	Лише небо
 SliderJoint	SliderJoint
+Slope up to	Схил до
 Slow at both ends	Повільно на обох кінцях
+Slowly	Повільно
+Slows	Сповільнює
 Smart	Розумний
 Smooth	Плавний
+Smooth (M)	Згладити (M)
 Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
+Soft body	М’яке тіло
+Soft chance, from 0 to 1	М’яка випадковість, від 0 до 1
+Soft contact	М'який контакт
+Soft edges	М’які краї
 Softness	М'якість
 Solid	Твердий
 Solids	Тверді тіла
+Sort by height	Порядок за висотою
 Sound	Звук
 Sound file	Звуковий файл
 Source code	Вихідний код
+Space	Пробіл
 SpecificBone	SpecificBone
 Speed	Швидкість
+Speed ahead	Швидкість уперед
+Speed it keeps	Збережена швидкість
+Speed over the ground	Швидкість по землі
+Speed to the right	Швидкість праворуч
+Speed upwards	Швидкість угору
 Sphere	Сфера
 Sphere Surface	Поверхня сфери
 Spin	Обертання
 Spin (°/s)	Обертання (°/с)
 Spin over life	Обертання протягом життя
+Splashes	Бризки
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Розкид
+Spread evenly	Розподілити рівномірно
+Spreads light	Розподіляє світло
 Spring	Пружина
 Sprite	Спрайт
+Square	Квадрат
 Start	Старт
+Start a sound, fading in	Запускає звук із наростанням
+Start from the beginning	Почати спочатку
+Start here	Почати тут
 Starting…	Запуск…
 Starts at	Починається о
+Starts in	Починає з
 Starts slowly	Починається повільно
+State	Стан
 Static	Статичний
+Stays upright	Лишається рівною
 Steepest	Найкрутіший
+Steering	Кермування
+Steers	Повертає
+Step	Крок
+Step into	Увійти у функцію
+Step out	Вийти з функції
+Step over	Переступити виклик
 Steps	Кроки
 Stereo	Стерео
 Stiffness	Жорсткість
+Stirred air	Бурхливе повітря
+Stones	Камені
 Stop	Стоп
+Stop a sound, fading out	Зупиняє звук із згасанням
 Stop listening to it	Припинити слухати
+Stop only when	Зупиняти, лише якщо
 Stopped at line {}	Зупинено на рядку {}
+Stops the mouse	Зупиняє мишу
+Storm	Шторм
 Straight	Прямий
+Straighten	Випрямити
 Stream	Потік
 Strength	Сила
+Strength and brightness	Насиченість і яскравість
 Stretch	Розтягнути
 Sub Thread	Допоміжний потік
 Subdivide	Поділити
 Subtract	Відняти
 Subtraction	Віднімання
+Suffix	Суфікс
 Surface	Поверхня
+Surface map	Карта поверхні
 Surround	Оточення
+Suspension	Підвіска
+Swamp	Болото
 Swap the docks	Поміняти панелі місцями
+Swells and fades	Росте й згасає
 Swing	Гойдання
+Swirl size	Розмір вихору
 System	Система
 Tab to write it	Табуляція, щоб писати
 Take a node out of the game	Вилучити вузол із гри
 Take a property to a value over time	Поступово довести властивість до значення
+Take it off the map	Прибрати з карти
+Takes away	Віднімає
+Takes its colour	Бере її колір
+Takes light	Приймає світло
+Takes light away	Забирає світло
+Takes the handles of every point away	Прибирає важелі всіх точок
+Takes their place	Замінює їх
 Tell whoever is connected	Повідомити підключеному
+Terminal	Термінал
+Terrain	Місцевість
 Text	Текст
 Texture	Текстура
 That file is not in the project	Цього файлу немає в проєкті
 That name cannot be used	Цю назву не можна використати
+The angle of a direction	Кут напрямку
+The angle that has this cosine	Кут із цим косинусом
+The angle that has this sine	Кут із цим синусом
+The bus another one goes into	Шина, у яку йде інша
+The cell a place is in	Клітинка, у якій є місце
+The control under the pointer	Елемент під вказівником
+The control with the keyboard	Елемент із клавіатурою
+The cosine	Косинус
 The engine calls	Рушій викликає
+The exponential	Експонента
 The export stopped	Експорт зупинено
+The first game for another system downloads what it needs.	Перша гра для іншої системи завантажує все потрібне.
 The first thing between two points	Перше між двома точками
+The first when it holds, else the second	Перше, якщо справджується, інакше друге
 The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
+The greater	Більше
+The grid holds no more pieces	У сітці більше немає місця для деталей
+The ground	Земля
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
+The layer of a terrain there, from 1 to 4	Шар рельєфу в цьому місці, від 1 до 4
+The lesser	Менше
+The light it gives off	Світло, яке він випромінює
+The light of what is drawn behind, at a place of the screen	Світло намальованого позаду в певному місці екрана
+The lower half blocks	Перегороджує нижня половина
 The main scene is outside the project	Головна сцена поза проєктом
+The material’s own	Власна в матеріалу
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
+The name of the tile in a cell	Назва плитки в клітинці
+The natural logarithm	Натуральний логарифм
 The navigation agent arrives	Агент навігації прибуває
+The nearest whole number	Найближче ціле число
 The nodes inside a node	Вузли всередині вузла
 The nodes of a group	Вузли групи
 The numbers of the other players	Номери інших гравців
+The picked nodes differ here	Вибрані вузли тут відрізняються
+The place in the mesh	Місце в сітці
+The place in the pictures	Місце на картинках
+The place in the world	Місце у світі
+The place on the screen, from 0 to 1 from the top left	Місце на екрані, від 0 до 1 від лівого верхнього кута
+The place that far along a path	Місце на такій відстані вздовж шляху
+The player could not be downloaded: {}	Не вдалося завантажити програвач: {}
 The player is missing: {}	Програвач відсутній: {}
+The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз
+The pointer comes over this control	Вказівник заходить на цей елемент
+The pointer leaves this control	Вказівник покидає цей елемент
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
+The project has no files of this kind	У проєкті немає файлів цього виду
+The same way, of length one	Той самий напрямок довжиною один
 The scene	Сцена
+The sine	Синус
+The square root	Квадратний корінь
+The tangent	Тангенс
 The text of this field changes	Текст цього поля змінюється
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The upper half blocks	Перегороджує верхня половина
+The water opens gullies and fills the valleys	Вода прорізає яри й заповнює долини
+The way it faces	Куди він звернений
+The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
+The whole number above	Ціле число зверху
+The whole number below	Ціле число знизу
+The whole screen	Увесь екран
 The words of a key for a number of things	Слова ключа для кількості
 The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
+There are no images in the project	У проєкті немає зображень
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
+There is no folder to keep the player in	Немає теки, де зберігати програвач
+There is no function {}	Функції {} немає
 There is no node to paste	Немає вузла для вставлення
+Thickness	Товщина
+Thins upwards	Рідшає вгору
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
+This control loses the keyboard	Цей елемент втрачає клавіатуру
+This control takes the keyboard	Цей елемент отримує клавіатуру
 This folder has more files than are shown	У цій папці більше файлів, ніж показано
 This folder has no project with a main scene	У цій теці немає проєкту з головною сценою
 This game has joined the host	Ця гра приєдналася до хоста
+This mesh has nothing to make solid	У цій сітці нема чого зробити твердим
+This mesh is too detailed to make solid	Ця сітка надто детальна, щоб зробити її твердою
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи
-This platform has no player to export with	Ця платформа не має програвача для експорту
 This player's number	Номер цього гравця
 This script comes from another engine and does not run here	Цей скрипт з іншого рушія й тут не працює
 This slider or bar changes	Цей повзунок або смуга змінюються
 This timer runs out	Цей таймер спливає
+This version of Orbe has no player for that system	Ця версія Orbe не має програвача для цієї системи
+Three numbers	Три числа
+Through walls	Крізь стіни
 Thumbnails	Мініатюри
+Tick	Галочка
+Ticked	З позначкою
 Tile	Плитка
 Tile Fit	Вписати плитку
 Tile size	Розмір плитки
 Tiles	Плитки
+Time	Час
 Timeline	Часова шкала
 Timer	Таймер
 Tint	Відтінок
 Title	Заголовок
+Title when folded	Заголовок у згорнутому вигляді
 To	До
+To the left	Ліворуч
+To the right	Праворуч
+To the sides	У боки
 Toggle	Перемикач
 Tone curve	Тонова крива
+Tooltip	Спливна підказка
 Top	Угорі
 Top Left	Угорі ліворуч
 Top Right	Угорі праворуч
 Top Wide	Угорі, широко
 Top and Left	Угорі й ліворуч
+Top corners	Верхні кути
 Top edge	Верхній край
 Top margin	Верхнє поле
 Top radius	Верхній радіус
+Top rpm	Макс. оберти
 Top to Bottom	Зверху вниз
+Torque	Крутний момент
 Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
+Towards lights	До світла
+Towards the eye	У бік ока
 Trail	Слід
 Trail time (s)	Час сліду (с)
 Trails	Сліди
 Transform	Перетворення
+Translate	Перекладати
 Translations	Переклади
 Transparency	Прозорість
+Travel	Хід
+Tread	Ширина шини
+Treble	Високі
+Trees	Дерева
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
+Turbulence	Турбулентність
 Turn a node to face a point	Повернути вузол обличчям до точки
+Turn round	Розвернути
+Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
+Turned about the origin	Повернуто навколо початку координат
+Turning speed	Швидкість повороту
 Turns from	Повертається від
+Turns it too	І повертає
+Turns like it	Повертається як він
+Turns smoothly	Плавний поворот
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
 Twist	Закручування
+Two numbers	Два числа
 Uncontrolled	Некерований
+Under the minimum	Нижче найменшого
+Under the pointer	Під вказівником
 Undo	Скасувати
 Unexpected character {}	Неочікуваний символ {}
+Unfolds	Розправляється
+Ungroup	Розгрупувати
 Union	Об'єднання
+Unique name	Унікальна назва
 Unobstructed	Без перешкод
 Unsaved changes	Незбережені зміни
 Unshaded	Без затінення
 Until ready	Доки не буде готово
 Untitled	Без назви
 Untitled scene	Сцена без назви
+Up	Угору
+Up to	До
+Up to height	До висоти
+Uppercase	Великі літери
 Upright	Прямо
+Upwards	По вертикалі
 Use Add node to start building your game.	Щоб почати створювати гру, скористайтеся «Додати вузол».
 User Data	Користувацькі дані
 VCenter Wide	По центру вертикально, широко
 Value	Значення
 Vanishes	Зникає
+Variables	Змінні
+Variation	Варіант
+Variety	Розмаїття
+Vehicle	Транспортний засіб
 Velocity	Швидкість
 Version {}	Версія {}
 Vertical	Вертикально
 Vertical Resize	Зміна розміру по вертикалі
 Vertical Split	Вертикальний поділ
+Vertical growth	Ріст у висоту
+Very fine	Дуже дрібно
 View	Вигляд
 View Depth	Глибина перегляду
 Viewport	Вікно перегляду
 Visible	Видимий
+Visible letters	Видимі літери
+Visible part	Видима частина
 Volume	Гучність
+Volumetric fog	Об'ємний туман
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting
@@ -870,34 +1508,67 @@ VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
 Wait	Очікувати
 Wait time	Час очікування
 Walks	Ходить
+Warmth (K)	Теплота (K)
+Watched	Спостережувані
+Water	Вода
+Waves	Хвилі
 Way out	Вихід
+Web	Веб
+Web page	Вебсторінка
 Website	Вебсайт
+Weight centre	Центр мас
+What floats	Що плаває
+What is done	Готова частина
+What is drawn there without the paint, with how much of it there is	Що малюється там без матеріалу і скільки його
+What is in a cell	Що є в клітинці
+What is over the whole number	Залишок понад ціле число
+What is square to both	Те, що перпендикулярне до обох
+What it knows	Що він знає
+What it sets	Що він задає
+What the camera looks at through a place of the screen	На що дивиться камера крізь точку екрана
 What the game prints appears here	Тут з'являється те, що виводить гра
+Wheel	Колесо
 When Moved (Fast)	Під час переміщення (швидко)
 When Parent Visible	Коли батько видимий
 When Paused	Коли призупинено
 When Touched	Коли торкаються
 When Visible	Коли видимий
 When the node enters the game	Коли вузол входить у гру
+Where on the screen a place of the scene is seen	Де на екрані видно місце сцени
+Where the node is	Де розташований вузол
 Where the pointer is	Де покажчик
+Where they grow	Де вони ростуть
 Whether a character stands on the floor	Чи стоїть персонаж на землі
+Whether a sound is heard	Чи чути звук
 Whether an action is held	Чи утримується дія
 Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
 Whether the game is paused	Чи призупинено гру
+Whether the terrain goes on there	Чи продовжується там місцевість
 Whether there is a node there	Чи є там вузол
+Which node	Який вузол
+Which way the surface faces	Куди звернена поверхня
 While playing, {}	Під час відтворення, {}
+Whole numbers	Цілі числа
 Width	Ширина
 Width Controls Height	Ширина визначає висоту
+Width curve	Крива ширини
+Width limit	Макс. ширина
+Wind	Вітер
 Window Menu	Меню вікна
 Window controls	Керування вікном
 Windowed	У вікні
 Wireframe	Каркас
+With or without perspective	З перспективою або без неї
+With the keyboard	З клавіатурою
+Without effect yet	Поки без дії
+Without sky	Без неба
 Word	Слово
 Word (Smart)	Слово (розумно)
 Word Ellipsis	Многокрапка після слова
 Word Ellipsis (6+ Characters)	Многокрапка після слова (від 6 символів)
 Word Ellipsis (Always)	Многокрапка після слова (завжди)
+Word wrap	Перенесення рядків
 Words	Слова
 World (Global)	Світ (глобальний)
 Wrap	Перенесення
@@ -909,30 +1580,69 @@ Y-Billboard	Y-Billboard
 Z-Axis	Вісь Z
 Zero	Нуль
 Zoom	Масштаб
+a "{}" is missing	бракує "{}"
+a colour is written like color("{}")	колір пишеться так: color("{}")
 a function name	назву функції
 a loop variable	змінну циклу
 a name after `.`	назву після `.`
 a node that is gone	вузол, якого більше немає
+a paint begins with "{}"	матеріал починається з "{}"
+a paint has {} pictures at most	картинок у матеріалі не більше ніж {}
+a paint has {} settings at most	налаштувань у матеріалі не більше ніж {}
 a parameter name	назву параметра
+a picture is named between quotes	картинку називають у лапках
+a range goes from less to more	діапазон іде від меншого до більшого
+a setting begins with a value that is the same everywhere	налаштування починається зі значення, однакового всюди
 a variable name	назву змінної
 animation	анімація
 bad number	хибне число
+calls are nested too deeply	Виклики вкладено надто глибоко
 cannot assign to this	сюди не можна присвоїти
+click	клацання
+division by zero	Ділення на нуль
+drag	перетягування
 expected `,` or a closing bracket	очікувалося `,` або закриваюча дужка
 expected an expression	очікувався вираз
 expected the end of the statement	очікувався кінець інструкції
 files	файли
 functions can only be defined at the top level	функції можна визначати лише на верхньому рівні
 game	гра
+index out of range	Індекс поза межами
 integer is too large	ціле число завелике
 missing `}`	бракує `}`
 nested too deeply	занадто глибоке вкладення
+no	ні
 nodes	вузлів
 notes	нотатки
+nothing is called "{}"	нічого не називається "{}"
+over	більше
+per second	за секунду
 script is too large	скрипт завеликий
+script ran too long	Скрипт виконувався надто довго
 string literal is too long	рядковий літерал задовгий
+the line ends too soon	рядок закінчується зарано
+the paint does too much	матеріал робить забагато
+the paint is too long	матеріал задовгий
+there is no ".{}" in this	тут немає ".{}"
+there is no function called "{}"	немає функції з назвою "{}"
+these have a different count of numbers: {}	у них різна кількість чисел: {}
+this goes too deep	занадто глибока вкладеність
+this needs a yes or a no and not numbers	тут потрібне так чи ні, а не числа
+this needs numbers and not a yes or a no	тут потрібні числа, а не так чи ні
+this paint is for a newer version of Orbe	цей матеріал для новішої версії Orbe
+this takes one number	тут потрібне одне число
+this takes three numbers	тут потрібні три числа
+this text is not closed	цей текст не закрито
+under	менше
 unknown escape	невідома escape-послідовність
 unterminated string	незавершений рядок
+wrong arguments	Неправильні аргументи
+yes	так
+yes, once	так, один раз
+{} animations	Анімацій: {}
 {} has no script yet	{} ще не має скрипта
-{} nodes picked: changes go to those of this class	Вибрано вузлів: {}; зміни застосовуються до вузлів цього класу
+{} is not defined	{} не визначено
+{} is not in the project	{} немає в проєкті
+{} items	Елементів: {}
+{} nodes picked: a change reaches all that have it	Вибрано вузлів: {}. Зміну отримають усі, хто має цю властивість
 {}: the file is too large	{}: файл завеликий

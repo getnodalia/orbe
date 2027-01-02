@@ -10,8 +10,10 @@
 //! ignored or refused; nothing here panics.
 
 mod names;
+mod vibration;
 
 pub use names::{key_code, key_name};
+pub use vibration::{Vibration, MAX_VIBRATION};
 
 use orbe_math::Vec2;
 use std::collections::{BTreeMap, BTreeSet};
@@ -65,6 +67,54 @@ pub enum Event {
     },
     /// The mouse moved to this position in window coordinates.
     MousePosition(Vec2),
+    /// The mouse went this far while its pointer was held still.
+    MouseMoved(Vec2),
+}
+
+/// What a game does with the pointer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MouseMode {
+    /// It shows and goes anywhere.
+    #[default]
+    Visible,
+    /// It goes anywhere unseen.
+    Hidden,
+    /// It is unseen and held still: only how far the mouse goes counts, as for looking around.
+    Captured,
+    /// It shows and does not leave the window.
+    Confined,
+}
+
+impl MouseMode {
+    /// Every mode, with its name in scripts.
+    pub const ALL: [(MouseMode, &'static str); 4] = [
+        (MouseMode::Visible, "visible"),
+        (MouseMode::Hidden, "hidden"),
+        (MouseMode::Captured, "captured"),
+        (MouseMode::Confined, "confined"),
+    ];
+
+    /// The mode called `name`.
+    pub fn named(name: &str) -> Option<MouseMode> {
+        let found = Self::ALL.into_iter().find(|(_, n)| *n == name);
+        found.map(|(mode, _)| mode)
+    }
+
+    /// What scripts call it.
+    pub fn name(self) -> &'static str {
+        let found = Self::ALL.into_iter().find(|(mode, _)| *mode == self);
+        found.map_or("visible", |(_, name)| name)
+    }
+
+    /// Whether the pointer cannot leave.
+    pub fn is_held(self) -> bool {
+        matches!(self, MouseMode::Captured | MouseMode::Confined)
+    }
+
+    /// Whether the pointer does not show.
+    pub fn is_unseen(self) -> bool {
+        matches!(self, MouseMode::Captured | MouseMode::Hidden)
+    }
 }
 
 /// Why a binding was refused.
@@ -173,6 +223,10 @@ pub struct InputState {
     released_now: BTreeSet<Input>,
     axes: BTreeMap<u8, f32>,
     mouse: Vec2,
+    /// Whether the mouse has been anywhere yet.
+    placed: bool,
+    /// How far it has gone this frame.
+    moved: Vec2,
     /// Actions held by something other than a bound input, such as a button on the screen.
     acted: BTreeMap<String, f32>,
     acted_now: BTreeSet<String>,
@@ -189,6 +243,7 @@ impl InputState {
     pub fn begin_frame(&mut self) {
         self.pressed_now.clear();
         self.released_now.clear();
+        self.moved = Vec2::ZERO;
         self.acted_now.clear();
         self.unacted_now.clear();
     }
@@ -237,10 +292,26 @@ impl InputState {
             }
             Event::MousePosition(p) => {
                 if p.is_finite() {
+                    if std::mem::replace(&mut self.placed, true) {
+                        self.go(p - self.mouse);
+                    }
                     self.mouse = p;
                 }
             }
+            Event::MouseMoved(by) => self.go(by),
         }
+    }
+
+    fn go(&mut self, by: Vec2) {
+        let sum = self.moved + by;
+        if sum.is_finite() {
+            self.moved = sum;
+        }
+    }
+
+    /// How far the mouse has gone this frame, also while its pointer is held still.
+    pub fn mouse_moved(&self) -> Vec2 {
+        self.moved
     }
 
     /// Whether one physical input is held.
@@ -261,6 +332,11 @@ impl InputState {
     /// The last mouse position.
     pub fn mouse_position(&self) -> Vec2 {
         self.mouse
+    }
+
+    /// Where a pad's axis is, -1 to 1, with no dead zone.
+    pub fn axis_at(&self, axis: u8) -> f32 {
+        self.axes.get(&axis).copied().unwrap_or(0.0)
     }
 
     /// How strongly one input is active, 0 to 1. Buttons are 0 or 1; axis directions are rescaled
@@ -466,6 +542,15 @@ mod tests {
         });
         s.handle(Event::MousePosition(Vec2::new(f32::NAN, 0.0)));
         assert_eq!(s.mouse_position(), Vec2::ZERO);
+        s.handle(Event::MousePosition(Vec2::new(3.0, 4.0)));
+        // The first place is not a movement.
+        assert_eq!(s.mouse_moved(), Vec2::ZERO);
+        s.handle(Event::MousePosition(Vec2::new(5.0, 4.0)));
+        s.handle(Event::MouseMoved(Vec2::new(1.0, -2.0)));
+        s.handle(Event::MouseMoved(Vec2::new(f32::INFINITY, 0.0)));
+        assert_eq!(s.mouse_moved(), Vec2::new(3.0, -2.0));
+        s.begin_frame();
+        assert_eq!(s.mouse_moved(), Vec2::ZERO);
         s.handle(Event::MousePosition(Vec2::new(3.0, 4.0)));
         assert_eq!(s.mouse_position(), Vec2::new(3.0, 4.0));
     }

@@ -15,7 +15,7 @@ mod vec2;
 mod vec3;
 
 pub use color::Color;
-pub use curve::{smooth2, smooth3};
+pub use curve::{along3, curve2, curve3, handles3, length3, nearest3, on_curve, stretch};
 pub use mat4::Mat4;
 pub use quat::Quat;
 pub use rect::Rect2;

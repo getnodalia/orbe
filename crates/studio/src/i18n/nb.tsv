@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" kan bare bruke uv, time, place, world, origin og normal
+"{}" already means something else	"{}" betyr allerede noe annet
+"{}" cannot be changed here	"{}" kan ikke endres her
+"{}" is followed by brackets	"{}" følges av parenteser
+"{}" is given something of another kind	"{}" får noe av et annet slag
+"{}" is given too many things or too few	"{}" får for mange eller for få ting
+"{}" is new: write "let" before it	"{}" er nytt: skriv "let" foran
+"{}" is not a number	"{}" er ikke et tall
+"{}" is not expected here	"{}" ventes ikke her
+-1, 0 or 1	-1, 0 eller 1
+0 before the edge and 1 past it	0 før kanten og 1 etter den
+0 seen from the front, 1 at the edges	0 sett forfra, 1 ved kantene
 1 Shadow	1 skygge
 1024 Shadows	1024 skygger
 16 Shadows	16 skygger
@@ -18,75 +30,121 @@
 8× (Slowest)	8× (langsomst)
 A body or area comes into this area	Et legeme eller område kommer inn i dette området
 A body or area leaves this area	Et legeme eller område forlater dette området
+A character that stands, walks, runs and jumps by itself, by how it moves	En figur som selv står, går, løper og hopper etter hvordan den beveger seg
+A click writes it in the code	Et klikk skriver det i koden
+A colour	En farge
+A colour from its place in the rainbow	En farge etter plassen i regnbuen
+A colour that each node has in the inspector	En farge hver node har i inspektøren
 A direction from four actions	En retning fra fire handlinger
-A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A link of this text is clicked	En lenke i denne teksten klikkes
+A material goes on something that is drawn	Et materiale skal på noe som tegnes
+A node	En node
+A node's shape	Formen til en node
 A number at random between two	Et tilfeldig tall mellom to
+A picture, read with grain(uv)	Et bilde, leses med grain(uv)
+A program, in a zip	Et program i en zip
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
 A script can call	Et skript kan kalle
+A setting that each node has in the inspector	En innstilling hver node har i inspektøren
+A single program	Ett enkelt program
+A slope that goes down	En bakke ned
+A slope that goes up	En bakke opp
+A theme goes on a control	Et tema legges på en kontroll
 A value arrives from another player	En verdi kommer fra en annen spiller
+A value with a name	En verdi med navn
 ACES	ACES
 About {}	Om {}
 Absolute	Absolutt
 Accessibility	Tilgjengelighet
+Across	Vannrett
 Action	Handling
 Active	Aktiv
 Add	Legg til
 Add Upward Velocity	Legg til oppadgående fart
 Add Velocity	Legg til fart
 Add action	Legg til handling
+Add animation	Legg til animasjon
 Add autoload	Legg til autoload
 Add bus	Legg til buss
+Add colours	Legg til farger
+Add effect	Legg til effekt
+Add item	Legg til element
 Add key	Legg til nøkkel
 Add node	Legg til node
 Add property	Legg til egenskap
 Add to group	Legg til i gruppe
+Add wheels	Legg til hjul
 Added {}	Lagt til {}
+Adds	Legger til
+Adds bars	Legger til striper
+Adds how it moves	Legger til bevegelsen sin
+Adds its pose	Legger til stillingen sin
 Adds light	Legger til lys
+Ahead	Framover
+Air	Luft
+Air drag	Luftmotstand
 Align	Juster
 Align to Velocity	Juster til fart
+Alignment	Justering
 All	Alle
 All at once	Alle på en gang
+All of it blocks	Hele flisen stopper
 Alpha	Alfa
 Alpha Edge Blend	Alfa-kantblanding
 Alpha Edge Clip	Alfa-kantklipp
 Alpha Hash	Alfa-hash
 Already running (s)	Kjører allerede (s)
+Also from	Også fra
 Always	Alltid
 Always (Slow)	Alltid (langsom)
 Always Show	Vis alltid
+Always the same	Alltid lik
 Ambient light	Omgivelseslys
 Amount	Mengde
+An app, in a zip	En app i en zip
+An effect on a bus, and its numbers	En effekt på en buss og tallene dens
+An expression, such as life * 2	Et uttrykk, f.eks. life * 2
 An item of a list of several is picked or left	Et element i en liste med flere valg velges eller velges bort
 An item of this list is chosen	Et element i denne listen velges
 Anchors	Ankre
 Angle	Vinkel
 Animating	Animerer
 Animation	Animasjon
+Animation states	Animasjonstilstander
 Another player joins	En annen spiller blir med
 Another player leaves	En annen spiller går ut
 Another scene…	En annen scene…
+Another seed	Et annet frø
 Another tab is shown	En annen fane vises
 Any	Alle
+Any state	Enhver tilstand
 Appearance	Utseende
 Application Menu	Programmeny
 Arbitrary	Vilkårlig
 Area	Område
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
+Around	Omgivelser
 Arrow	Pil
+As in life	Som i virkeligheten
+As it comes	Som den er
 Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
 Assistant	Assistent
+At its end	Ved slutten
+At most	Høyst
+At once	Med en gang
 At rest	I hvile
 At the end	Til slutt
 At the end and expand	Til slutt og utvid
 At the start	Ved start
+Attack	Attack
 Attenuation	Dempning
 Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
 Automatic	Automatisk
+Automatic edges	Auto-kanter
 Autoplay	Autospill
 Autostart	Autostart
 Back	Tilbake
@@ -94,19 +152,36 @@ Base colour	Grunnfarge
 Based on Application Locale	Basert på programmets språk
 Based on System Locale	Basert på systemspråket
 Basis	Basis
+Bass	Bass
 Before every physics step	Før hvert fysikksteg
 Begin	Start
 Begin to End	Start til slutt
+Behaviour	Oppførsel
+Behind parent	Bak forelder
+Behind walls	Bak vegger
+Below	Under
+Bend	Bøy
+Bends light	Bryter lyset
+Bends towards	Bøyer mot
+Beside	Ved siden av
 Bevel	Skråkant
 Bilinear (Fastest)	Bilineær (raskest)
 Bilinear (Left and Right)	Bilineær (venstre og høyre)
 Bilinear (Top and Bottom)	Bilineær (topp og bunn)
 Billboard	Billboard
+Blending	Blanding
 Block	Blokk
 Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
+Body roll	Krenging
+Bone	Bein
+Bones that turn	Knokler som snur
+Border	Kant
+Border colour	Kantfarge
+Born from	Fødes av
 Born in	Fødes i
+Born when	Fødes når
 Both	Begge
 Both sides	Begge sider
 Bottom	Bunn
@@ -118,16 +193,25 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marg
 Bottom to Top	Nedenfra og opp
 Bounce	Sprett
+Bounced light	Kastet lys
+Bounced off a surface	Kastet tilbake fra en overflate
 Bounces	Spretter
 Boundary	Grense
 Boundless ground	Grenseløs bakke
 Box	Boks
 Box (Local)	Boks (lokal)
+Boxes	Bokser
+Brake	Brems
 Braking	Bremsing
 Braking over life	Bremsing gjennom livet
+Bringing the player: {} %	Henter spilleren: {} %
+Bushes	Busker
 Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
+By	Etter
+By chance from 0 to 1, the same between whole numbers	Tilfeldig fra 0 til 1, likt mellom heltall
+By hand	For hånd
 Call a function	Kall en funksjon
 Call a function later	Kall en funksjon senere
 Call a function of another script	Kall en funksjon i et annet skript
@@ -137,11 +221,16 @@ Can Drop	Kan slippes
 Can be seen	Kan sees
 Cancel	Avbryt
 Cancel button	Avbryt-knapp
+Candy	Drops
 Cannot find the editor's folder	Finner ikke redigererens mappe
 Canvas Items	Canvas-elementer
 Capsule	Kapsel
+Caret	Skrivemerke
+Carried by	Føres av
 Cast Ray	Kast stråle
 Cast Shape	Kast form
+Ceiling	Tak
+Cell size	Cellestørrelse
 Center	Midten
 Center Bottom	Midt nederst
 Center Left	Midt til venstre
@@ -156,30 +245,51 @@ Centered	Sentrert
 Centred	Sentrert
 Centred and expand	Sentrert og utvid
 Change a property of a node	Endre en egenskap for en node
+Change a setting of the custom material of a node	Endre en innstilling i det egne materialet til en node
 Change the game's language	Bytt spillets språk
+Change the shape of the pointer	Endrer pekerens form
+Changes	Skifter
+Changes (1/s)	Endringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn etter formning
 Characters Before Shaping	Tegn før formning
+Choose an image of the project	Velg et bilde fra prosjektet
+Chorus	Chorus
+Chosen row	Valgt rad
+Chosen tab	Valgt fane
 Circ	Sirk
 Circle	Sirkel
 Clamp to Border	Lås til kanten
 Clamp to Edge	Lås til kant
+Clear button	Tøm-knapp
+Clear up to	Klart til
 Click	Klikk
 Clip + Draw	Klipp + tegn
 Clip Only	Bare klipp
+Clip contents	Beskjær innhold
+Clip the text	Kutt teksten
 Clockwise	Med klokken
 Clockwise and Counter Clockwise	Med og mot klokken
 Close	Lukk
+Close the game	Lukk spillet
+Close the holes of a terrain	Lukker hullene i et terreng
 Closed	Lukket
+Cloud	Sky
+Clouds	Skyer
 Collision	Kollisjon
 Colour	Farge
 Colour and size	Farge og størrelse
 Colour at the end	Farge til slutt
+Colours	Farger
 Colours at birth	Farger ved fødsel
 Colours over life	Farger gjennom levetiden
 Columns	Kolonner
 Combine	Kombiner
 Combine-Replace	Kombiner-erstatt
+Coming back, it goes on with the state it was last in.	Når den kommer tilbake, fortsetter den i den siste tilstanden.
+Compressor	Kompressor
+Condition	Betingelse
+Cone	Kjegle
 Cone (Local)	Kjegle (lokal)
 ConeJoint	ConeJoint
 Conform to controller	Tilpass til kontroller
@@ -193,38 +303,56 @@ Continue	Fortsett
 Convex solid	Konveks solid
 Conveyor	Transportbånd
 Copy	Kopier
+Corner	Hjørne
+Corner colours	Hjørnefarger
+Corners	Hjørner
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kunne ikke starte eksporten
 Counter Clockwise	Mot klokken
 Cover	Dekk
+Covers colour	Dekker fargen
+Create	Opprett
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
+Create landscape	Lag landskap
+Crests	Topper
 Cross	Kors
 Cross-fade (s)	Overtoning (s)
 Cube	Kube
 Cubic	Kubisk
+Current	Strøm
+Cursor	Peker
 Curve graph	Kurvegraf
+Curves	Kurver
 Custom	Egendefinert
 Custom Color	Egendefinert farge
 Custom Sky	Egendefinert himmel
+Custom material	Eget materiale
 Cut	Klipp ut
 Cut below	Kutt under
 Cut out	Utskåret
 Cylinder	Sylinder
 Cylinder (Local)	Sylinder (lokal)
 Damping	Dempning
+Damps going in	Demping inn
+Damps going out	Demping ut
 Dark	Mørk
 Darken corners	Gjør hjørner mørkere
 Dead zone	Dødsone
+Decal	Klistremerke
 Decal Atlas	Dekal-atlas
 Decal Cluster	Dekal-klynge
+Deep	Dypt
 Default	Standard
 Deferred	Utsatt
 Delete	Slett
 Delete animation	Slett animasjon
+Delete arrow	Slett pil
 Delete key	Slett nøkkel
+Delete state	Slett tilstand
 Dependencies	Avhengigheter
 Depth	Dybde
 Desktop	Skrivebord
+Detail	Detalj
 Dialog	Dialog
 Directed Points	Rettede punkter
 Direction	Retning
@@ -234,33 +362,51 @@ Disable Mesh LOD	Deaktiver mesh-LOD
 Disabled	Deaktivert
 Disabled (Fastest)	Deaktivert (raskest)
 Discard	Forkast
+Dissolve	Oppløsning
 Distance	Avstand
+Distortion	Forvrengning
 Do Nothing	Gjør ingenting
 Dominant	Dominerende
+Doppler	Doppler
 Dots	Prikker
 Double-Sided	Dobbeltsidig
+Double-click an edge to add a corner	Dobbeltklikk på en kant for å legge til et hjørne
 Double-click to add to the scene	Dobbeltklikk for å legge til i scenen
 Double-click to open	Dobbeltklikk for å åpne
 Drag	Dra
 Drag Center	Dra midtpunkt
-Drag to turn, Shift-drag to slide, scroll to zoom	Dra for å rotere, Shift-dra for å skyve, rull for å zoome
+Drag states here	Dra tilstander hit
+Drag to move, right-click to remove	Dra for å flytte, høyreklikk for å fjerne
+Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for å dreie, rull for å zoome
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
+Draw order	Tegnerekkefølge
+Drawing	Tegning
+Drive	Overstyring
+Driven	Drevet
 Dual Paraboloid	Dual paraboloid
+Dunes	Sanddyner
 Duplicate	Dupliser
 Dynamic	Dynamisk
+Each foot goes to the ground under it, on stairs and slopes	Hver fot går til bakken under den, i trapper og bakker
+Eases at edges	Bremser ved kanten
+Echo	Ekko
 Edge fade	Kanttoning
 Edgecentered	Edgecentered
 Edges	Kanter
 Edit	Rediger
 Edit script	Rediger skript
+Editable	Redigerbar
 Elastic	Elastisk
 Ellipsis	Ellipse
 Ellipsis (6+ Characters)	Ellipse (6+ tegn)
 Ellipsis (Always)	Ellipse (alltid)
+Ellipsoid	Ellipsoide
 Ellipsoid (Local)	Ellipsoide (lokal)
 Email	E-post
 Emitting	Sender ut
+Empty	Tom
 Empty a cell of a layer	Tøm en celle i et lag
 Empty scene	Tom scene
 Enabled	Aktivert
@@ -268,14 +414,23 @@ End	Slutt
 End to Begin	Slutt til start
 Ends slowly	Slutter langsomt
 Energy	Energi
+Engine	Motor
+Engine and gears	Motor og gir
 Enter is pressed in this field	Enter trykkes i dette feltet
 Environment	Miljø
+Equalizer	Equalizer
+Eraser (X)	Viskelær (X)
 Even	Partall
+Every control	Alle kontroller
 Every frame	Hver ramme
+Everywhere	Overalt
 Exclusive Fullscreen	Eksklusiv fullskjerm
 Expand	Utvid
 Expected {}	Forventet {}
 Expo	Eksponentiell
+Exponential	Eksponentiell
+Export	Eksporter
+Export for {}	Eksporter til {}
 Export game	Eksporter spill
 Export the model as a .glb file, or move it into the project	Eksporter modellen som en .glb-fil, eller flytt den inn i prosjektet
 Exported {}	{} eksportert
@@ -284,8 +439,14 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rask)
 FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (rask)
+Fade in and out	Inn- og uttoning
+Fades	Toner ut
+Fades downwards	Falmer nedover
+Fades from	Falmer fra
+Fades upwards	Falmer oppover
 Fades with distance	Avtar med avstanden
 Far	Langt
+Feet on the ground	Føtter på bakken
 Field of view	Synsfelt
 File	Fil
 File System	Filsystem
@@ -293,8 +454,16 @@ Files	Filer
 Fill	Fyll
 Fill (F)	Fyll (F)
 Fill and expand	Fyll og utvid
+Fill the screen with the game, or stop	Fyll skjermen med spillet, eller slutt
+Fills the air	Fyller luften
 Filmic	Filmatisk
 Filter	Filter
+Final drive	Sluttgir
+Fine	Fin
+Finer	Finere
+Finest	Finest
+Firmness	Fasthet
+Firs	Graner
 First frame	Første ramme
 Fit	Tilpass
 Fit Height	Tilpass høyde
@@ -303,28 +472,53 @@ Fit Width	Tilpass bredde
 Fit Width Proportional	Tilpass bredde proporsjonalt
 Fit to LineEdit	Tilpass til LineEdit
 Fit to Text	Tilpass til tekst
+Fits the walls	Følger vegger
 Fixed	Fast
 Fixed Top Left	Fast øvre venstre
+Fixed edges	Faste kanter
+Flash	Glimt
+Flat	Flat
+Flatten (F)	Gjør flat (F)
+Flies outwards	Flyr utover
 Flip horizontally	Speil horisontalt
 Flip vertically	Speil vertikalt
 Floating	Svevende
 Floats	Flyter
 Floor hold	Hold på gulvet
+Floor {}	Etasje {}
+Flowers	Blomster
+Foam	Skum
+Focus	Fokus
 Following	Følger
 Following a path	Følger en sti
+Follows	Følger
 Follows smoothly	Følger jevnt
 Font	Skrift
+For scripts	For skript
+For the whole game	For hele spillet
 Forbidden	Forbudt
 Force Continuous	Tving kontinuerlig
 Force Hide	Tving skjul
 Force Show	Tving vis
+Four numbers	Fire tall
 Fractional	Brøkdel
 Frame	Ramme
 Frames	Rammer
 Frames per second	Rammer per sekund
+Free of its parent	Fri fra forelderen
+Frequency	Frekvens
 Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
+From 0 to 1 as x goes from one to the other, gently	Mykt fra 0 til 1 mens x går fra den ene til den andre
+From a picture…	Fra et bilde…
+From height	Fra høyde
+From inside	Innenfra
+From one to the other	Fra den ene til den andre
+From the bone	Fra beinet
+From, to	Fra, til
+Front	Forfra
+Front axis	Frontakse
 Frozen	Frosset
 Frustum	Frustum
 Full	Full
@@ -333,54 +527,124 @@ Fullscreen	Fullskjerm
 Function	Funksjon
 Function name	Funksjonsnavn
 Functions	Funksjoner
+Functions under way	Funksjoner i gang
+Further	Lenger unna
+Gain	Forsterkning
 Game	Spill
 Game view	Spillvisning
+Gap	Avstand
+Gap across	Vannrett avstand
+Gap down	Loddrett avstand
+Gears	Gir
 General	Generelt
+Give the keyboard to a control	Gir tastaturet til en kontroll
 Give the layer a texture or a colour in the inspector	Gi laget en tekstur eller farge i inspektøren
 Give the signal and the function a name	Gi signalet og funksjonen et navn
+Gives every point handles to shape the curve with; a double click does it with one	Gir hvert punkt håndtak til å forme kurven; et dobbeltklikk gjør det for ett
+Glass	Glass
+Glow map	Glødekart
 Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
+Go nearer or further	Gå nærmere eller lenger unna
 Go to another scene	Gå til en annen scene
+Goes by	Følger
+Goes into	Går inn i
+Goes to	Går til
+Goes to…	Går til…
+Gone in	Borte over
+Gradient	Fargeovergang
+Grass	Gress
 Gravity	Tyngdekraft
 Green	Grønn
+Grid	Rutenett
+Grip	Veigrep
 Grounded	På bakken
+Group	Gruppe
 Group name	Gruppenavn
 Groups	Grupper
+Grows	Vokser
 HCenter Wide	Midten bred horisontalt
+Hair or tail	Hår eller hale
+Half a turn	En halv omdreining
 Half size	Halv størrelse
+Hand or foot	Hånd eller fot
+Handle	Håndtak
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
+Height seen	Synlig høyde
+Held by	Holdes i
 Help	Hjelp
 Help Menu	Hjelpemeny
 Hidden	Skjult
 Hidden and Collapsed	Skjult og skjult sammenfoldet
 Hide	Skjul
 High	Høy
+High pass	Høypass
+Highlights	Høylys
+Hills	Åser
 HingeJoint	HingeJoint
+Hint	Hint
+Hologram	Hologram
+Horizontal	Vannrett
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
+Horizontal growth	Vokser i bredden
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+Hot air	Varm luft
+How big the screen of the game is	Hvor stor skjermen til spillet er
+How far along a path the nearest place is	Hvor langt langs en sti det nærmeste stedet er
+How far behind this point what is drawn there is	Hvor langt bak dette punktet det som er tegnet der, er
+How far from the eye it is	Hvor langt det er fra øyet
+How far from zero	Hvor langt fra null
+How far one is from the other	Hvor langt den ene er fra den andre
+How far the mouse has gone	Hvor langt musen har flyttet seg
+How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
+How far the surface goes from its place	Hvor langt overflaten går fra sin plass
+How fast the game goes, as in slow motion	Hvor fort spillet går, som i sakte film
+How high the ground of a terrain is there	Hvor høyt terrengets bakke er der
+How high the water is there	Hvor høyt vannet står der
+How long a path is	Hvor lang en sti er
+How long it is	Hvor lang den er
+How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
+How many pixels the screen has	Hvor mange piksler skjermen har
+How much both go the same way	Hvor mye begge peker samme vei
+How much of a metal it is, from 0 to 1	Hvor mye metall det er, fra 0 til 1
+How much of it	Hvor mye
+How much of it there is, from 0 to 1	Hvor mye det er av den, fra 0 til 1
+How rough it is, from 0 to 1	Hvor ru den er, fra 0 til 1
 Hue turn	Fargetonedreining
 Humanoid	Humanoid
 I-Beam	I-stråle
+Icon	Ikon
+Icon alignment	Ikonets side
+Icon fills	Ikonet fyller
 Idle	Inaktiv
+Idle rpm	Tomgang
 Ignore	Ignorer
 Ignore Size	Ignorer størrelse
+Ignores it	Ignorerer den
 Ignores the light	Ignorerer lyset
 Image	Bilde
 Image offset	Bildeforskyvning
+Image size	Bildestørrelse
 Image tiling	Bildegjentakelse
 Immediate	Umiddelbar
 Imported {}	{} importert
 In	Inn
+In groups	I grupper
+In its container	I beholderen sin
+In layers	I lagene
+In other windows	I andre vinduer
+In the fog	I tåken
 InOut	Inn-ut
 Index	Indeks
 Inherit	Arv
 Inherited	Arvet
 Inner radius	Indre radius
 Inputs	Innganger
+Inside	Inne i
 Inspector	Inspektør
 Integer	Heltall
 Interface	Grensesnitt
@@ -389,7 +653,18 @@ Intersection	Snitt
 Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Er på
+Is pointed at	Merker pekeren
+Island	Øy
 It cannot be moved there	Det kan ikke flyttes dit
+It ends	Den slutter
+It flies	Den flyr
+It goes quieter while that bus sounds.	Den blir lavere mens den bussen lyder.
+It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
+Its colour	Fargen
+Its place is	Plassen er
+Its real size	Den virkelige størrelsen
+Its shapes	Dens former
+Itself	Seg selv
 Join the game of a host	Bli med i spillet til en vert
 Joining the host did not work	Kunne ikke koble til verten
 Joint	Ledd
@@ -405,86 +680,155 @@ Keep Size	Behold størrelse
 Keep Width	Behold bredde
 Keep the banner on screen	Behold banneret på skjermen
 KeepActive	KeepActive
+Keeps in edges	Holder kantene
+Keeps it in	Holder det inne
+Keeps its size	Beholder størrelsen
+Keeps shape	Holder formen
+Keeps step	Holder takten
+Keeps the drag	Følger draget
+Kept between two; between 0 and 1 when they are not given	Holdt mellom to; mellom 0 og 1 når de ikke er gitt
+Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
+Lake	Innsjø
 Landscape	Liggende
 Last frame	Siste ramme
+Lava	Lava
+Lay a layer over a terrain	Legger et lag over et terreng
 Layer	Lag
+Layer 1	Lag 1
+Layer 2	Lag 2
+Layer 3	Lag 3
+Layers	Lag
+Layout	Oppsett
+Lean	Helling
 Leave the network game	Forlat nettverksspillet
 Leaves a trail	Etterlater et spor
+Leaves in the wind	Blader i vinden
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
 Left edge	Venstre kant
+Left empty, it always stops there	Tomt stopper alltid der
 Left margin	Venstre marg
 Left to Right	Venstre til høyre
 Left-to-Right	Venstre-til-høyre
 Length	Lengde
+Let a held game go on	La et stanset spill fortsette
+Let it rain	La det regne
+Lets it through	Slipper den gjennom
+Letter size	Bokstavstørrelse
+Level	Vannrett
+Lies on layers	På lag
 Lifetime	Levetid
+Lifts	Løfter
 Light	Lys
 Light Only	Kun lys
 Light and Sky	Lys og himmel
 Light from the sky	Lys fra himmelen
+Light kind	Lystype
 Lighting	Belysning
+Lights layers	Belyser lagene
 Limited	Begrenset
+Limiter	Limiter
 Line	Linje
+Line numbers	Linjenumre
+Line spacing	Linjeavstand
 Line {}	Linje {}
 Linear	Lineær
 Linear Mipmap	Lineær mipmap
 Linear Mipmap Anisotropic	Anisotrop lineær mipmap
 Lines	Linjer
 List	Liste
+Listen	Lytt
 Listen to a signal of a node	Lytt til et signal fra en node
+Little by little	Litt etter litt
 Loading banner	Lastebanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Longest text	Lengste tekst
+Look	Blikk
+Look at what is picked	Se på det valgte
+Look from the front, the right or above	Se forfra, fra høyre eller ovenfra
+Look from the other side	Se fra den andre siden
+Looks	Ser
 Looks at	Ser på
+Looks from	Ser fra
 Loop	Løkke
 Low	Lav
+Low pass	Lavpass
 Made of	Laget av
 Main Diagonal Resize	Hoveddiagonal endring av størrelse
 Main Thread	Hovedtråd
 Main menu	Hovedmeny
 Main scene	Hovedscene
 Make Static	Gjør statisk
+Make states from its animations	Lag tilstander av animasjonene
+Makes a terrain of three by three tiles from this one	Lager et terreng av tre ganger tre fliser fra denne
+Map of animations	Kart over animasjoner
 Margin	Marg
+Margin far	Marg fjern
+Margin near	Marg nær
+Marked text	Markert tekst
+Masks its children	Maske for barn
 Mass	Masse
 Material	Materiale
 Maximize	Maksimer
 Maximize First	Maksimer først
 Maximized	Maksimert
+Maximum	Maksimum
+Measured by	Måles etter
 Medium	Medium
+Meets areas	Treffer områder
+Meets bodies	Treffer legemer
 Mesh	Mesh
 Message	Melding
 MetalFX (Spatial - Fast)	MetalFX (romlig - rask)
 MetalFX (Temporal - Slow)	MetalFX (tidsbasert - langsom)
 Metallic	Metallisk
 Middle	Midten
+Middle tones	Mellomtone
 Minimize	Minimer
 Minimized	Minimert
+Minimum	Minimum
+Minimum size	Minste størrelse
 Mirror	Speil
 Mirror Clamp to Edge	Speil med klemme til kant
+Mirror the scene	Speil scenen
 Mirrored Repeat	Speil gjentakelse
 Mix	Miks
+Mix of {n}	Blanding av {n}
+Mixed with	Blandet med
+Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
+Most at once	Høyst samtidig
+Most lines	Flest linjer
 Motion Vectors	Bevegelsesvektorer
 Motor	Motor
+Mountains	Fjell
+Mouse	Mus
 Move	Flytt
 Move (V)	Flytt (V)
 Move a character, sliding along walls	Flytt en karakter, glidende langs veggene
 Move a tile layer	Flytt et flislag
+Move down	Flytt ned
+Move the 2D view	Flytt 2D-visningen
 Move to	Flytt til
 Move until something is hit	Flytt til noe treffes
+Move up	Flytt opp
 Moved; {} scenes updated	Flyttet; {} scener oppdatert
 Movement	Bevegelse
 Moves	Flytter
 Moves with the emitter	Flytter seg med kilden
+Muffling	Demping
 Multi	Flere
 Multiline	Flerlinje
+Mute	Demp
 Name	Navn
 Near	Nær
+Nearer	Nærmere
 Nearest	Nærmest
 Nearest (Fastest)	Nærmest (raskest)
 Nearest Mipmap	Nærmeste mipmap
@@ -493,18 +837,30 @@ Never	Aldri
 Never Show	Vis aldri
 New	Ny
 New action	Ny handling
+New piece	Ny brikke
 New scene based on this one	Ny scene basert på denne
 New script	Nytt skript
+Next	Neste
 Next Frame	Neste ramme
+Night	Natt
+No animation	Ingen animasjon
+No end	Uten slutt
 No errors	Ingen feil
 No node matches	Ingen node passer
 No variables here	Ingen variabler her
 Nodalia	Nodalia
 Node	Node
+Noise with finer noise in it, from 0 to 1	Støy med finere støy i, fra 0 til 1
 None	Ingen
 None (Fast)	Ingen (rask)
+None of its animations fit this model’s bones	Ingen av animasjonene passer til knoklene i denne modellen
 None set	Ingen angitt
+Normal	Normal
 Normal Buffer	Normalbuffer
+Not at all	Ikke i det hele tatt
+Not ticked	Ikke avkrysset
+Nothing	Ingenting
+Nothing blocks	Ingenting stopper
 Nothing closes this space in	Ingenting lukker dette rommet
 Nothing is connected to this node's signals	Ingenting er koblet til denne nodens signaler
 Nothing is selected	Ingenting er valgt
@@ -512,17 +868,37 @@ Number	Tall
 OK button	OK-knapp
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Av
+Off centre	Forskjøvet
 Offset	Forskyvning
+Offsets	Forskyvninger
 OmniLight3D Cluster	OmniLight3D-klynge
 On	På
+On 100 m²	Per 100 m²
 On Hover	Ved sveving
 On contact	Ved kontakt
+On its own	For seg selv
+On layers	På lagene
+On the floor	På bakken
+On those below	På dem under
+On top	Oppå
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
+One floor down (Page Down)	En etasje ned (Page Down)
+One floor up (Page Up)	En etasje opp (Page Up)
+One for each side	Én for hver side
+One of a script…	En verdi fra et skript…
+One page for any browser	Én side for alle nettlesere
+One pixel of what is drawn, as a part of uv	Én piksel av det tegnede, som en del av uv
+One raised to the other	Den ene opphøyd i den andre
 One shot	Enkeltskudd
 One way	Enveis
+Only facing	Bare forfra
+Only from above	Bare ovenfra
+Only rows of numbers have curves	Bare rader med tall har kurver
 Only the view	Bare visningen
+Only this one	Bare denne
+Opacity	Dekkevne
 Opaque	Ugjennomsiktig
 Opaque Pre-Pass	Ugjennomsiktig forpass
 Open	Åpne
@@ -530,51 +906,84 @@ Open Any	Åpne hva som helst
 Open File	Åpne fil
 Open Files	Åpne filer
 Open Folder	Åpne mappe
+Open a hole in a terrain	Åpner et hull i et terreng
+Open holes, or close them with Ctrl (H)	Åpne hull, eller lukk dem med Ctrl (H)
+Open the mixer	Åpne mikseren
 Opened {}	{} åpnet
+Orbe cannot read that picture	Orbe kan ikke lese det bildet
 Orbe scene	Orbe-scene
 Orbit (turns/s)	Bane (omdr./s)
+Order	Rekkefølge
 Oriented	Orientert
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rask)
+Other tabs	Andre faner
 Out	Ut
 OutIn	Ut-inn
 Outer radius	Ytre radius
+Outline	Omriss
+Outline colour	Konturfarge
+Outline width	Konturbredde
 Output	Utdata
 Overdraw	Overtegning
+Overflow	Overflyt
 Overlay	Overlegg
+Own tint	Egen fargetone
 PCF13 (Slow)	PCF13 (langsom)
 PCF5 (Average)	PCF5 (gjennomsnittlig)
 PSSM 2 Splits (Average)	PSSM 2 deler (gjennomsnittlig)
 PSSM 4 Splits (Slow)	PSSM 4 deler (langsom)
+Page	Side
 Paint (B)	Mal (B)
+Paint the layer (P)	Mal laget (P)
 Paint tiles	Mal fliser
 Painting with the layer's colour	Maling med lagets farge
 Panorama	Panorama
+Paper	Papir
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Part of the way	Del av veien
 Particle attractor	Partikkeltiltrekker
 Particle obstacle	Partikkelhindring
 Particles	Partikler
 Pass (Propagate Up)	Pass (spre oppover)
 Pass through	Gå gjennom
+Passes by	Går gjennom
 Password	Passord
+Password character	Passordtegn
+Past the maximum	Over maksimum
 Paste inside	Lim inn inni
 Path	Sti
 Pausable	Kan settes på pause
 Pause or resume the game	Sett spillet på pause eller fortsett
+Pause the movement	Sett bevegelsen på pause
+Paused	På pause
 Performance	Ytelse
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Velg en tilstand eller en pil. Dra fra prikken på en tilstand til en annen for å koble dem sammen.
+Pick one more	Velg én til
+Pick with a box in 3D	Velg med en ramme i 3D
+Picture	Bilde
+Picture shift	Bildeskift
+Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
+Pivot	Dreiepunkt
 Pixels	Piksler
+Place	Sted
+Placed at	Plassert ved
+Placeholder	Plassholder
 Plane	Plan
+Plant	Plante
+Plants	Planter
 Play	Spill av
 Play a sound	Spill av en lyd
 Play on start	Spill av ved start
 Play or stop	Spill av eller stopp
+Play the movement	Spill av bevegelsen
 Playing	Spiller av
 Plays	Spiller
 Point	Punkt
@@ -583,28 +992,45 @@ Points	Punkter
 Points where it goes	Peker dit den går
 Polite	Høflig
 Polygon	Polygon
+Pool	Basseng
 Position	Posisjon
+Precision	Presisjon
 Preferences	Innstillinger
+Prefix	Prefiks
+Preset	Forhåndsvalg
+Pressed	Trykket
 Pressed by sliding in	Trykkes ved å skli inn
 Pressed texture	Trykket tekstur
+Pressure	Trykk
+Previous	Forrige
+Prism	Prisme
 Project	Prosjekt
 Project name	Prosjektnavn
 Project settings	Prosjektinnstillinger
+Projects	Projiserer
 Properties	Egenskaper
+Property name	Navn på egenskapen
 Pulled by attractors	Trekkes av tiltrekkere
 Push a rigid body	Skyv et stivt legeme
 Push ahead	Skyv fremover
 Push outwards	Skyv utover
 Push sideways	Skyv sidelengs
+Put a piece in a cell of a 3D grid	Legg en brikke i en celle i et 3D-rutenett
 Put a scene in the game	Legg en scene inn i spillet
+Put a terrain in a cell	Legg et terreng i en celle
 Put a tile in a layer	Legg en flis i et lag
 Put it in the open scene	Legg den i den åpne scenen
 Quad	Quad
 Quart	Kvart
 Quaternion	Kvaternion
+Quickly	Raskt
 Quint	Kvint
 Radius	Radius
+Raise the ground of a terrain, or dig	Hever terrengets bakke eller graver
+Raise, or dig with Ctrl (B)	Hev, eller grav med Ctrl (B)
 Range	Område
+Rate	Hastighet
+Ratio	Forhold
 Ray	Stråle
 Reaches	Når
 Read a property of a node	Les en egenskap for en node
@@ -615,22 +1041,35 @@ Rectangle (R)	Rektangel (R)
 Red	Rød
 Redo	Gjør om
 ReflectionProbe Cluster	ReflectionProbe-klynge
+Reflections	Refleksjoner
 Reinhard	Reinhard
+Relative layer	Relativt lag
+Relative pivot	Relativt dreiepunkt
+Release	Utløp
+Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
+Remove bus	Fjern bussen
+Remove colour	Fjern farge
+Remove condition	Fjern betingelse
 Rename	Gi nytt navn
 Renamed; {} scenes updated	Omdøpt; {} scener oppdatert
 Repeat	Gjenta
 Repeats	Gjentar
+Repetitions	Gjentakelser
 Replace	Erstatt
 Replace all	Erstatt alle
 Replace with	Erstatt med
 Replace-Combine	Erstatt-kombiner
 Reserve	Reserver
 Reset	Tilbakestill
+Resonance	Resonans
 Resources	Ressurser
 Restore	Gjenopprett
+Reverb	Romklang
+Reverse	Revers
 Reverse Lifetime	Omvendt levetid
+Ridge	Møne
 Right	Høyre
 Right Hand	Høyre hånd
 Right Wide	Høyre bred
@@ -640,15 +1079,25 @@ Right margin	Høyre marg
 Right to Left	Høyre til venstre
 Right-to-Left	Høyre-til-venstre
 Ring	Ring
+Ripples	Krusninger
+River	Elv
+Rock	Berg
+Rock from	Berg fra
+Rolling drag	Rullemotstand
+Room inside	Plass inni
 Rotation	Rotasjon
 Rotation Only	Bare rotasjon
+Roughen (N)	Gjør ru (N)
 Roughness	Ruhet
 Round	Rund
+Roundness	Rundhet
 Row	Rad
 Rows	Rader
+Runs	Kjører
 SDFGI Cascades	SDFGI-kaskader
 SDFGI Probes	SDFGI-prober
 SMAA (Average)	SMAA (gjennomsnittlig)
+Same size far	Fast størrelse
 Sample	Utvalg
 Save	Lagre
 Save as	Lagre som
@@ -659,6 +1108,7 @@ Save the scene before renaming files	Lagre scenen før du gir filer nytt navn
 Save the scene before renaming or moving files	Lagre scenen før du gir nytt navn til eller flytter filer
 Save the scene first, so the model has a project to go in	Lagre scenen først, slik at modellen har et prosjekt å havne i
 Save the scene to see its project's files	Lagre scenen for å se prosjektets filer
+Saved	Lagret
 Saved {}	{} lagret
 Scale	Skala
 Scene	Scene
@@ -668,33 +1118,62 @@ Scene file	Scenefil
 Scene inside	Scene inni
 Scene settings	Sceneinnstillinger
 Scenes to import	Scener å importere
+Screen	Skjerm
+Screen filter	Skjermfilter
 Script	Skript
 Scroll Pans	Rulling panorerer
 Scroll Zooms	Rulling zoomer
+Sea	Hav
 Search	Søk
 Search (Ctrl+F)	Søk (Ctrl+F)
 Search nodes	Søk etter noder
+Second colour	Andre farge
 Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
+Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
+Seed	Frø
+Seen from	Synlig fra
+Seen up to	Synlig til
+Sees layers	Ser lagene
+Sees up to	Ser opptil
 Segment	Segment
 Segments	Segmenter
 Select a node beside the player to key it	Velg en node ved siden av spilleren for å sette en nøkkel på den
 Select a node to write its script	Velg en node for å skrive skriptet
 Select a node, put the playhead on a moment and press Add key	Velg en node, sett spillehodet på et tidspunkt og trykk Legg til nøkkel
+Select on focus	Merk ved fokus
+Selectable	Kan merkes
+Selected	Valgt
 Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
+Several, over two values	Flere, etter to verdier
+Shades layers	Kaster skygge
+Shadow	Skygge
 Shadow Atlas	Skyggeatlas
+Shadow colour	Skyggefarge
+Shadow moved	Forskjøvet skygge
 Shadow softness	Skyggens mykhet
+Shadow strength	Skyggestyrke
+Shadow up to	Skygge til
 Shadows	Skygger
 Shadows Only	Bare skygger
+Shake the gamepads, or one of them	Får kontrollerne, eller én av dem, til å vibrere
+Shallow	Grunt
 Shape	Form
 Shape keys	Formnøkler
+Share of room	Andel av plassen
 Sharp	Skarp
+Sharp up to	Spiss opptil
+Shift time	Girskiftetid
 Show	Vis
 Show Active Only	Vis bare aktive
 Show Always	Vis alltid
 Show Never	Vis aldri
+Show, hide, capture or confine the pointer	Viser, skjuler, fanger eller begrenser pekeren
+Shows more	Viser mer
+Shrinks	Krymper
+Side	Side
 Signal	Signal
 Signals	Signaler
 Sine	Sinus
@@ -702,167 +1181,326 @@ Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til slutt
 Size over life	Størrelse gjennom levetiden
+Skew	Skjevhet
+Skid marks	Bremsespor
 Skip parent	Hopp over forelder
+Skipped lines	Hoppet over linjer
 Sky Only	Bare himmel
 SliderJoint	SliderJoint
+Slope up to	Skråning til
 Slow at both ends	Langsom i begge ender
+Slowly	Sakte
+Slows	Bremser
 Smart	Smart
 Smooth	Jevn
+Smooth (M)	Jevn ut (M)
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
+Soft body	Mykt legeme
+Soft chance, from 0 to 1	Myk tilfeldighet, fra 0 til 1
+Soft contact	Myk kontakt
+Soft edges	Myke kanter
 Softness	Mykhet
 Solid	Solid
 Solids	Solide
+Sort by height	Sorter etter høyde
 Sound	Lyd
 Sound file	Lydfil
 Source code	Kildekode
+Space	Mellomrom
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed ahead	Fart fremover
+Speed it keeps	Beholdt fart
+Speed over the ground	Fart langs bakken
+Speed to the right	Fart mot høyre
+Speed upwards	Fart oppover
 Sphere	Kule
 Sphere Surface	Kuleoverflate
 Spin	Snurr
 Spin (°/s)	Rotasjon (°/s)
 Spin over life	Rotasjon gjennom livet
+Splashes	Plask
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
+Spread evenly	Fordel jevnt
+Spreads light	Fordeler lyset
 Spring	Fjær
 Sprite	Sprite
+Square	Firkantet
 Start	Start
+Start a sound, fading in	Start en lyd som toner inn
+Start from the beginning	Start på nytt
+Start here	Start her
 Starting…	Starter…
 Starts at	Starter ved
+Starts in	Starter i
 Starts slowly	Starter langsomt
+State	Tilstand
 Static	Statisk
+Stays upright	Forblir rett
 Steepest	Brattest
+Steering	Styring
+Steers	Svinger
+Step	Trinn
+Step into	Gå inn i funksjonen
+Step out	Gå ut av funksjonen
+Step over	Hopp over kallet
 Steps	Steg
 Stereo	Stereo
 Stiffness	Stivhet
+Stirred air	Urolig luft
+Stones	Steiner
 Stop	Stopp
+Stop a sound, fading out	Stopp en lyd som toner ut
 Stop listening to it	Slutt å lytte til den
+Stop only when	Stopp bare når
 Stopped at line {}	Stoppet på linje {}
+Stops the mouse	Stopper musen
+Storm	Storm
 Straight	Rett
+Straighten	Rett ut
 Stream	Strøm
 Strength	Styrke
+Strength and brightness	Metning og lysstyrke
 Stretch	Strekk
 Sub Thread	Undertråd
 Subdivide	Del opp
 Subtract	Trekk fra
 Subtraction	Subtraksjon
+Suffix	Suffiks
 Surface	Overflate
+Surface map	Overflatekart
 Surround	Surround
+Suspension	Fjæring
+Swamp	Sump
 Swap the docks	Bytt om panelene
+Swells and fades	Vokser og toner ut
 Swing	Sving
+Swirl size	Virvelstørrelse
 System	System
 Tab to write it	Tab for å skrive den
 Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
+Take it off the map	Fjern fra kartet
+Takes away	Trekker fra
+Takes its colour	Tar fargen dens
+Takes light	Tar imot lys
+Takes light away	Fjerner lys
+Takes the handles of every point away	Fjerner håndtakene på alle punktene
+Takes their place	Tar plassen deres
 Tell whoever is connected	Si fra til alle som er koblet til
+Terminal	Terminal
+Terrain	Terreng
 Text	Tekst
 Texture	Tekstur
 That file is not in the project	Den filen finnes ikke i prosjektet
 That name cannot be used	Det navnet kan ikke brukes
+The angle of a direction	Vinkelen til en retning
+The angle that has this cosine	Vinkelen med denne cosinusen
+The angle that has this sine	Vinkelen med denne sinusen
+The bus another one goes into	Bussen en annen går inn i
+The cell a place is in	Cellen et sted er i
+The control under the pointer	Kontrollen under pekeren
+The control with the keyboard	Kontrollen med tastaturet
+The cosine	Cosinus
 The engine calls	Motoren kaller
+The exponential	Eksponentialfunksjonen
 The export stopped	Eksporten stoppet
+The first game for another system downloads what it needs.	Det første spillet for et annet system laster ned det det trenger.
 The first thing between two points	Det første mellom to punkter
+The first when it holds, else the second	Den første når det stemmer, ellers den andre
 The function {} is written twice	Funksjonen {} er skrevet to ganger
 The game's language	Spillets språk
+The greater	Den største
+The grid holds no more pieces	Rutenettet har ikke plass til flere brikker
+The ground	Bakken
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
+The layer of a terrain there, from 1 to 4	Terrengets lag der, fra 1 til 4
+The lesser	Den minste
+The light it gives off	Lyset den gir fra seg
+The light of what is drawn behind, at a place of the screen	Lyset fra det som er tegnet bak, på et sted på skjermen
+The lower half blocks	Nedre halvdel stopper
 The main scene is outside the project	Hovedscenen er utenfor prosjektet
+The material’s own	Materialets eget
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
+The name of the tile in a cell	Navnet på flisen i en celle
+The natural logarithm	Den naturlige logaritmen
 The navigation agent arrives	Navigasjonsagenten ankommer
+The nearest whole number	Det nærmeste heltallet
 The nodes inside a node	Nodene inne i en node
 The nodes of a group	Nodene i en gruppe
 The numbers of the other players	Numrene til de andre spillerne
+The picked nodes differ here	De valgte nodene er ulike her
+The place in the mesh	Stedet i nettet
+The place in the pictures	Stedet i bildene
+The place in the world	Stedet i verden
+The place on the screen, from 0 to 1 from the top left	Stedet på skjermen, fra 0 til 1 fra øverst til venstre
+The place that far along a path	Stedet så langt langs en sti
+The player could not be downloaded: {}	Spilleren kunne ikke lastes ned: {}
 The player is missing: {}	Spilleren mangler: {}
+The player that arrived is damaged; try again	Spilleren kom skadet frem; prøv igjen
+The pointer comes over this control	Pekeren kommer inn over denne kontrollen
+The pointer leaves this control	Pekeren forlater denne kontrollen
 The project file keeps its name	Prosjektfilen beholder navnet sitt
 The project file stays where it is	Prosjektfilen blir værende der den er
+The project has no files of this kind	Prosjektet har ingen filer av denne typen
+The same way, of length one	Samme retning med lengde én
 The scene	Scenen
+The sine	Sinus
+The square root	Kvadratroten
+The tangent	Tangens
 The text of this field changes	Teksten i dette feltet endres
 The tile sheet is not loaded	Flisarket er ikke lastet
 The tile sheet is smaller than one tile	Flisarket er mindre enn én flis
 The tile sheet is too large to show	Flisarket er for stort til å vises
+The upper half blocks	Øvre halvdel stopper
+The water opens gullies and fills the valleys	Vannet åpner kløfter og fyller dalene
+The way it faces	Hvilken vei den vender
+The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen trenger Orbe for å spille det.
+The whole number above	Heltallet over
+The whole number below	Heltallet under
+The whole screen	Hele skjermen
 The words of a key for a number of things	Ordene til en nøkkel etter antall
 The words of a key in the game's language	Ordene for en nøkkel på spillets språk
 Theme	Tema
+There are no images in the project	Det er ingen bilder i prosjektet
 There are too many models with that name	Det er for mange modeller med det navnet
 There is already a file with that name	Det finnes allerede en fil med det navnet
+There is no folder to keep the player in	Det finnes ingen mappe å ha spilleren i
+There is no function {}	Funksjonen {} finnes ikke
 There is no node to paste	Det finnes ingen node å lime inn
+Thickness	Tykkelse
+Thins upwards	Tynnere oppover
 This button is pressed	Denne knappen er trykket
 This button is switched	Denne knappen er slått
+This control loses the keyboard	Denne kontrollen mister tastaturet
+This control takes the keyboard	Denne kontrollen får tastaturet
 This folder has more files than are shown	Denne mappen har flere filer enn det som vises
 This folder has no project with a main scene	Denne mappen har ikke noe prosjekt med en hovedscene
 This game has joined the host	Dette spillet har koblet seg til verten
+This mesh has nothing to make solid	Dette nettet har ingenting å gjøre fast
+This mesh is too detailed to make solid	Dette nettet er for detaljert til å gjøres fast
 This node	Denne noden
 This node is in no group	Denne noden er i ingen gruppe
-This platform has no player to export with	Denne plattformen har ingen spiller å eksportere med
 This player's number	Nummeret til denne spilleren
 This script comes from another engine and does not run here	Dette skriptet kommer fra en annen motor og kjører ikke her
 This slider or bar changes	Denne skyveknappen eller linjen endres
 This timer runs out	Denne tidtakeren går ut
+This version of Orbe has no player for that system	Denne versjonen av Orbe har ingen spiller for det systemet
+Three numbers	Tre tall
+Through walls	Gjennom vegger
 Thumbnails	Miniatyrbilder
+Tick	Hake
+Ticked	Avkrysset
 Tile	Flis
 Tile Fit	Tilpass flis
 Tile size	Flisstørrelse
 Tiles	Fliser
+Time	Tid
 Timeline	Tidslinje
 Timer	Tidtaker
 Tint	Fargetone
 Title	Tittel
+Title when folded	Tittel når foldet
 To	Til
+To the left	Til venstre
+To the right	Til høyre
+To the sides	Til sidene
 Toggle	Veksle
 Tone curve	Tonekurve
+Tooltip	Verktøytips
 Top	Topp
 Top Left	Øverst til venstre
 Top Right	Øverst til høyre
 Top Wide	Topp bred
 Top and Left	Topp og venstre
+Top corners	Øvre hjørner
 Top edge	Øvre kant
 Top margin	Øvre marg
 Top radius	Øvre radius
+Top rpm	Maks. turtall
 Top to Bottom	Topp til bunn
+Torque	Dreiemoment
 Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
+Towards lights	Mot lyset
+Towards the eye	Mot øyet
 Trail	Spor
 Trail time (s)	Sportid (s)
 Trails	Spor
 Transform	Transformer
+Translate	Oversett
 Translations	Oversettelser
 Transparency	Gjennomsiktighet
+Travel	Vandring
+Tread	Dekkbredde
+Treble	Diskant
+Trees	Trær
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
+Turbulence	Turbulens
 Turn a node to face a point	Vri en node mot et punkt
+Turn round	Snu
+Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
+Turned about the origin	Dreid om origo
+Turning speed	Snufart
 Turns from	Snur fra
+Turns it too	Dreier også
+Turns like it	Snur som den
+Turns smoothly	Snur mykt
 Turns to	Snur til
 Turns with the path	Snur med stien
 Twist	Vri
+Two numbers	To tall
 Uncontrolled	Ukontrollert
+Under the minimum	Under minimum
+Under the pointer	Under pekeren
 Undo	Angre
 Unexpected character {}	Uventet tegn {}
+Unfolds	Folder seg ut
+Ungroup	Løs opp gruppe
 Union	Union
+Unique name	Unikt navn
 Unobstructed	Uhindret
 Unsaved changes	Ulagrede endringer
 Unshaded	Uten skygge
 Until ready	Inntil klar
 Untitled	Uten tittel
 Untitled scene	Scene uten tittel
+Up	Opp
+Up to	Opptil
+Up to height	Til høyde
+Uppercase	Store bokstaver
 Upright	Loddrett
+Upwards	Loddrett
 Use Add node to start building your game.	Bruk Legg til node for å begynne å bygge spillet ditt.
 User Data	Brukerdata
 VCenter Wide	Midten bred vertikalt
 Value	Verdi
 Vanishes	Forsvinner
+Variables	Variabler
+Variation	Variant
+Variety	Variasjon
+Vehicle	Kjøretøy
 Velocity	Fart
 Version {}	Versjon {}
 Vertical	Vertikal
 Vertical Resize	Vertikal endring av størrelse
 Vertical Split	Vertikal deling
+Vertical growth	Vokser i høyden
+Very fine	Svært fin
 View	Vis
 View Depth	Visningsdybde
 Viewport	Visningsport
 Visible	Synlig
+Visible letters	Synlige bokstaver
+Visible part	Synlig del
 Volume	Volum
+Volumetric fog	Volumetrisk tåke
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-utstråling
 VoxelGI Lighting	VoxelGI-belysning
@@ -870,34 +1508,67 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vent
 Wait time	Ventetid
 Walks	Går
+Warmth (K)	Varme (K)
+Watched	Overvåket
+Water	Vann
+Waves	Bølger
 Way out	Utgang
+Web	Nett
+Web page	Nettside
 Website	Nettsted
+Weight centre	Tyngdepunkt
+What floats	Det som flyter
+What is done	Det som er gjort
+What is drawn there without the paint, with how much of it there is	Det som tegnes der uten materialet, og hvor mye det er av det
+What is in a cell	Hva som er i en celle
+What is over the whole number	Det som er over heltallet
+What is square to both	Det som står vinkelrett på begge
+What it knows	Hva det kjenner
+What it sets	Hva det setter
+What the camera looks at through a place of the screen	Hva kameraet ser på gjennom et sted på skjermen
 What the game prints appears here	Det spillet skriver ut vises her
+Wheel	Hjul
 When Moved (Fast)	Ved flytting (rask)
 When Parent Visible	Når forelderen er synlig
 When Paused	Når satt på pause
 When Touched	Når berørt
 When Visible	Når synlig
 When the node enters the game	Når noden kommer inn i spillet
+Where on the screen a place of the scene is seen	Hvor på skjermen et sted i scenen vises
+Where the node is	Hvor noden er
 Where the pointer is	Der pekeren er
+Where they grow	Hvor de vokser
 Whether a character stands on the floor	Om en karakter står på gulvet
+Whether a sound is heard	Om en lyd høres
 Whether an action is held	Om en handling holdes nede
 Whether an action was just pressed	Om en handling nettopp ble trykket
 Whether an action was just released	Om en handling nettopp ble sluppet
 Whether the game is paused	Om spillet er satt på pause
+Whether the terrain goes on there	Om terrenget fortsetter der
 Whether there is a node there	Om det finnes en node der
+Which node	Hvilken node
+Which way the surface faces	Hvilken vei overflaten vender
 While playing, {}	Mens det spilles av, {}
+Whole numbers	Hele tall
 Width	Bredde
 Width Controls Height	Bredde styrer høyde
+Width curve	Breddekurve
+Width limit	Maks. bredde
+Wind	Vind
 Window Menu	Vindusmeny
 Window controls	Vindureskontroller
 Windowed	I vindu
 Wireframe	Trådmodell
+With or without perspective	Med eller uten perspektiv
+With the keyboard	Med tastaturet
+Without effect yet	Foreløpig uten virkning
+Without sky	Uten himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ordellipse
 Word Ellipsis (6+ Characters)	Ordellipse (6+ tegn)
 Word Ellipsis (Always)	Ordellipse (alltid)
+Word wrap	Linjebryting
 Words	Ord
 World (Global)	Verden (global)
 Wrap	Bryt linjen
@@ -909,30 +1580,69 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-akse
 Zero	Null
 Zoom	Zoom
+a "{}" is missing	det mangler en "{}"
+a colour is written like color("{}")	en farge skrives som color("{}")
 a function name	et funksjonsnavn
 a loop variable	en løkkevariabel
 a name after `.`	et navn etter `.`
 a node that is gone	en node som er borte
+a paint begins with "{}"	et materiale begynner med "{}"
+a paint has {} pictures at most	et materiale har høyst {} bilder
+a paint has {} settings at most	et materiale har høyst {} innstillinger
 a parameter name	et parameternavn
+a picture is named between quotes	et bilde nevnes i anførselstegn
+a range goes from less to more	et område går fra mindre til mer
+a setting begins with a value that is the same everywhere	en innstilling begynner med en verdi som er lik overalt
 a variable name	et variabelnavn
 animation	animasjon
 bad number	ugyldig tall
+calls are nested too deeply	Kallene er nøstet for dypt
 cannot assign to this	kan ikke tilordnes til dette
+click	klikk
+division by zero	Divisjon med null
+drag	dra
 expected `,` or a closing bracket	forventet `,` eller en avsluttende parentes
 expected an expression	forventet et uttrykk
 expected the end of the statement	forventet slutten på setningen
 files	filer
 functions can only be defined at the top level	funksjoner kan bare defineres på øverste nivå
 game	spill
+index out of range	Indeksen er utenfor området
 integer is too large	heltallet er for stort
 missing `}`	mangler `}`
 nested too deeply	for dypt nøstet
+no	nei
 nodes	noder
 notes	notater
+nothing is called "{}"	ingenting heter "{}"
+over	over
+per second	per sekund
 script is too large	skriptet er for stort
+script ran too long	Skriptet kjørte for lenge
 string literal is too long	strengliteralen er for lang
+the line ends too soon	linjen slutter for tidlig
+the paint does too much	materialet gjør for mye
+the paint is too long	materialet er for langt
+there is no ".{}" in this	det er ingen ".{}" i dette
+there is no function called "{}"	ingen funksjon heter "{}"
+these have a different count of numbers: {}	disse har ulikt antall tall: {}
+this goes too deep	dette går for dypt
+this needs a yes or a no and not numbers	her trengs et ja eller nei og ikke tall
+this needs numbers and not a yes or a no	her trengs tall og ikke et ja eller nei
+this paint is for a newer version of Orbe	dette materialet er for en nyere versjon av Orbe
+this takes one number	dette tar ett tall
+this takes three numbers	dette tar tre tall
+this text is not closed	denne teksten er ikke lukket
+under	under
 unknown escape	ukjent escape-sekvens
 unterminated string	streng uten avslutning
+wrong arguments	Feil argumenter
+yes	ja
+yes, once	ja, én gang
+{} animations	{} animasjoner
 {} has no script yet	{} har ikke et skript ennå
-{} nodes picked: changes go to those of this class	{} noder valgt: endringene går til dem av denne klassen
+{} is not defined	{} er ikke definert
+{} is not in the project	{} er ikke i prosjektet
+{} items	{} elementer
+{} nodes picked: a change reaches all that have it	{} noder valgt: en endring når alle som har egenskapen
 {}: the file is too large	{}: filen er for stor

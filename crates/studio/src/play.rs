@@ -4,7 +4,7 @@
 
 use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
-use orbe_runtime::{ClipLengths, Game, SceneLoader};
+use orbe_runtime::{Game, ModelClips, SceneLoader};
 use orbe_scene::SceneTree;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
@@ -60,7 +60,7 @@ impl Play {
             reported: 0,
             knows: None,
         };
-        play.cut_solids();
+        play.cut_solids(orbe_render3d::Models::default());
         play
     }
 
@@ -70,8 +70,25 @@ impl Play {
         self.game.set_locale(locale);
     }
 
-    /// Starts each sound bus at the project's volume.
-    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+    /// Says how big the screen of the game is, in its own units.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        self.game.set_screen(screen);
+    }
+
+    /// Says who measures the letters of the game.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        self.game.set_letters(letters);
+    }
+
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: &std::sync::Arc<orbe_scene::Themes>) {
+        if !std::sync::Arc::ptr_eq(self.game.tree().themes(), themes) {
+            self.game.set_themes(std::sync::Arc::clone(themes));
+        }
+    }
+
+    /// Sets sound buses as the project has them.
+    pub fn set_buses(&mut self, buses: &[orbe_speaker::Bus]) {
         self.game.set_buses(buses);
     }
 
@@ -80,11 +97,15 @@ impl Play {
         self.game.set_save_folder(folder);
     }
 
-    /// Tells the game how long the model animations last, when the loaded files have changed.
-    pub fn know_models(&mut self, generation: u64, lengths: impl FnOnce() -> ClipLengths) {
+    /// Tells the game about the model files, when the loaded files have changed.
+    pub fn know_models(&mut self, generation: u64, models: &orbe_render3d::Models) {
         if self.knows != Some(generation) {
             self.knows = Some(generation);
-            self.game.set_model_clips(lengths());
+            self.game.set_model_clips(ModelClips {
+                lengths: models.clip_lengths(),
+                carrier: Some(std::sync::Arc::new(models.carrier())),
+            });
+            self.cut_solids(models.clone());
         }
     }
 
@@ -96,17 +117,21 @@ impl Play {
         }
     }
 
-    /// Says how CSG solids are cut, so those that collide can be stood on. The model files a
-    /// CSG mesh names are not at hand here.
-    fn cut_solids(&mut self) {
-        self.game.set_shaper(Box::new(|tree, h| {
-            orbe_render3d::node_triangles(tree, h, &Default::default())
+    /// Says how CSG solids and soft bodies are cut, with the model files they name.
+    fn cut_solids(&mut self, models: orbe_render3d::Models) {
+        self.game.set_shaper(Box::new(move |tree, h| {
+            orbe_render3d::node_triangles(tree, h, &models)
         }));
     }
 
     /// The scene as the game has changed it so far.
     pub fn tree(&self) -> &SceneTree {
         self.game.tree()
+    }
+
+    /// The number of the scene being played.
+    pub fn scene_number(&self) -> u64 {
+        self.game.scene_number()
     }
 
     /// How many frames have run; the picture is redrawn whenever it changes.
@@ -121,9 +146,27 @@ impl Play {
         }
     }
 
+    /// Has the gamepads do what the game asked of their motors since the last call.
+    pub fn vibrate(&mut self) {
+        for asked in self.game.take_vibrations() {
+            self.pads.vibrate(asked);
+        }
+    }
+
+    /// Whether the game asked to close. There is no window of its own to fill the screen with.
+    pub fn quits(&mut self) -> bool {
+        self.game.take_fullscreen();
+        self.game.quits()
+    }
+
     /// Feeds one input event to the game.
     pub fn handle(&mut self, event: Event) {
         self.game.handle(event);
+    }
+
+    /// What the game wants of the pointer, and its shape.
+    pub fn pointer(&self) -> (orbe_input::MouseMode, &'static str) {
+        (self.game.mouse_mode(), self.game.cursor())
     }
 
     /// Feeds the mouse position, in pixels of the picture.
@@ -189,7 +232,8 @@ impl Play {
         if failures.len() > self.reported {
             let failure = failures.get(self.reported)?;
             self.reported = failures.len();
-            return Some(format!("{}: {}", failure.node, failure.error));
+            let said = crate::app::script::told(&failure.error);
+            return Some(format!("{}: {said}", failure.node));
         }
         None
     }
@@ -214,19 +258,29 @@ impl Play {
         self.game.take_stop()
     }
 
-    /// The bus effects the game set since the last call.
-    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_speaker::Effect, f32)> {
-        self.game.take_bus_effects()
+    /// The buses that changed since the last call.
+    pub fn take_buses(&mut self) -> Vec<orbe_speaker::Bus> {
+        self.game.take_buses()
     }
 
-    /// The bus volumes the game set since the last call.
-    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
-        self.game.take_bus_volumes()
+    /// Tells the game how loud its buses are.
+    pub fn hear_buses(&mut self, levels: orbe_speaker::Levels) {
+        self.game.hear_buses(levels);
     }
 
     /// The sounds the game asked for since the last call.
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()
+    }
+
+    /// What happened to the sounds that play since the last call.
+    pub fn take_sound_changes(&mut self) -> Vec<orbe_runtime::SoundChange> {
+        self.game.take_sound_changes()
+    }
+
+    /// Tells the game that a sound is over, or could not be played.
+    pub fn sound_ended(&mut self, voice: u64) {
+        self.game.sound_ended(voice);
     }
 
     /// The web addresses of links pressed since the last call.

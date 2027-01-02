@@ -4,7 +4,7 @@
 use crate::lexer::{lex, Tok, Token};
 use crate::ScriptError;
 use orbe_core::Variant;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 /// Deepest nesting of expressions and blocks.
@@ -99,26 +99,47 @@ pub struct Script {
     pub(crate) functions: BTreeMap<String, Rc<FnDef>>,
     pub(crate) classes: BTreeMap<String, Rc<ClassDef>>,
     pub(crate) body: Vec<Stmt>,
+    /// Every name it reads or writes.
+    pub(crate) names: BTreeSet<String>,
+    /// The classes another script lends it.
+    pub(crate) lent: BTreeSet<String>,
 }
 
 impl Script {
     /// Takes in the classes of `other` that this script does not declare itself.
     pub fn adopt(&mut self, other: &Script) {
         for (name, class) in &other.classes {
-            self.classes
-                .entry(name.clone())
-                .or_insert_with(|| Rc::clone(class));
+            if !self.classes.contains_key(name) {
+                self.classes.insert(name.clone(), Rc::clone(class));
+                self.lent.insert(name.clone());
+            }
+        }
+    }
+
+    /// What is wrong with an expression on its own, such as what a breakpoint waits for; blank is
+    /// fine.
+    pub fn check_expression(source: &str) -> Option<ScriptError> {
+        (!source.trim().is_empty())
+            .then(|| Script::expression(source).err())
+            .flatten()
+    }
+
+    /// Parses one expression and nothing else.
+    pub(crate) fn expression(source: &str) -> Result<Expr, ScriptError> {
+        let mut p = Parser::new(source)?;
+        p.skip_separators();
+        let e = p.expr()?;
+        p.skip_separators();
+        if p.peek() == &Tok::Eof {
+            Ok(e)
+        } else {
+            p.err("expected an expression")
         }
     }
 
     /// Parses `source`.
     pub fn parse(source: &str) -> Result<Script, ScriptError> {
-        let tokens = lex(source)?;
-        let mut p = Parser {
-            tokens,
-            pos: 0,
-            depth: 0,
-        };
+        let mut p = Parser::new(source)?;
         let mut functions = BTreeMap::new();
         let mut classes = BTreeMap::new();
         let mut body = Vec::new();
@@ -157,6 +178,8 @@ impl Script {
             functions,
             classes,
             body,
+            names: p.names,
+            lent: BTreeSet::new(),
         })
     }
 
@@ -170,9 +193,20 @@ struct Parser {
     tokens: Vec<Token>,
     pos: usize,
     depth: u32,
+    /// The names met that are not of functions.
+    names: BTreeSet<String>,
 }
 
 impl Parser {
+    fn new(source: &str) -> Result<Parser, ScriptError> {
+        Ok(Parser {
+            tokens: lex(source)?,
+            pos: 0,
+            depth: 0,
+            names: BTreeSet::new(),
+        })
+    }
+
     fn peek(&self) -> &Tok {
         static EOF: Tok = Tok::Eof;
         self.tokens.get(self.pos).map_or(&EOF, |t| &t.tok)
@@ -606,6 +640,7 @@ impl Parser {
                     let args = self.list(&Tok::RParen)?;
                     ExprKind::Call(name, args)
                 } else {
+                    self.names.insert(name.clone());
                     ExprKind::Var(name)
                 }
             }

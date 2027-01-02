@@ -10,6 +10,7 @@
 use orbe_core::Variant;
 use orbe_math::{Color, Vec2, Vec3};
 
+mod idle;
 mod table;
 
 /// The kind of value a property holds, as far as the inspector can edit it.
@@ -132,14 +133,80 @@ const GRID_MAP: &[Prop] = &[
 const INSTANCES_2D: &[Prop] = &[list("instances", "Array[Vector2]([])")];
 const INSTANCES_3D: &[Prop] = &[list("instances", "Array[Vector3]([])")];
 
+const fn one(name: &'static str, kind: PropKind, default: &'static str) -> Prop {
+    Prop {
+        name,
+        kind,
+        default,
+        options: "",
+    }
+}
+
+/// What a hand or a foot goes to: the node at `target_node`, or the ground when `target_kind` is
+/// `ground`.
+const LIMB: &[Prop] = &[
+    one("bone_name", PropKind::Str, "\"\""),
+    one("target_kind", PropKind::Str, "\"\""),
+    one("target_node", PropKind::NodePath, "NodePath(\"\")"),
+    one("target_turns", PropKind::Bool, "false"),
+    one("pole_node", PropKind::NodePath, "NodePath(\"\")"),
+    one("ground_reach", PropKind::Float, "0.5"),
+];
+const LOOK: &[Prop] = &[
+    one("look_limit", PropKind::Float, "1.2217305"),
+    one("look_bones", PropKind::Int, "2"),
+];
+
+const SWING: &[Prop] = &[
+    one("bone_name", PropKind::Str, "\"\""),
+    one("spring_pace", PropKind::Float, "2.0"),
+    one("spring_damping", PropKind::Float, "0.3"),
+    one("spring_gravity", PropKind::Float, "4.0"),
+    one("spring_radius", PropKind::Float, "0.02"),
+];
+
+const VEHICLE: &[Prop] = &[
+    one("throttle", PropKind::Float, "0.0"),
+    one("engine_torque", PropKind::Float, "0.0"),
+    one("idle_rpm", PropKind::Float, "900.0"),
+    one("max_rpm", PropKind::Float, "6500.0"),
+    one("engine_rpm", PropKind::Float, "900.0"),
+    one("automatic", PropKind::Bool, "true"),
+    one("gear", PropKind::Int, "0"),
+    one("reverse_gear", PropKind::Float, "3.4"),
+    one("final_drive", PropKind::Float, "3.7"),
+    one("shift_time", PropKind::Float, "0.2"),
+    one("rolling_resistance", PropKind::Float, "0.015"),
+];
+
+const WHEEL: &[Prop] = &[
+    one("skid_marks", PropKind::Bool, "false"),
+    one("tread_width", PropKind::Float, "0.2"),
+];
+
 /// The properties Orbe adds to a class that the table, a record of the scene format, does not have.
 pub fn extras(name: &str) -> &'static [Prop] {
     match name {
         "GridMap" => GRID_MAP,
+        "LookAtModifier3D" => LOOK,
         "MultiMeshInstance2D" => INSTANCES_2D,
         "MultiMeshInstance3D" => INSTANCES_3D,
+        "SpringBoneSimulator3D" => SWING,
+        "TwoBoneIK3D" => LIMB,
+        "VehicleBody3D" => VEHICLE,
+        "VehicleWheel3D" => WHEEL,
         _ => &[],
     }
+}
+
+/// Whether the property `name` that `class` declares is kept in a scene and changes nothing yet: no
+/// part of the engine reads it.
+pub fn is_idle(class: &str, name: &str) -> bool {
+    let all = idle::IDLE;
+    all.binary_search_by(|(c, _)| (*c).cmp(class))
+        .ok()
+        .and_then(|i| all.get(i))
+        .is_some_and(|(_, names)| names.contains(&name))
 }
 
 /// Every class, sorted by name.

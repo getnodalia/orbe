@@ -7,7 +7,7 @@ use crate::import::SubResource;
 use crate::ramps;
 use orbe_core::Variant;
 use orbe_math::{Quat, Vec2, Vec3};
-use orbe_scene::Node;
+use orbe_scene::{Node, SceneTree};
 
 /// The properties to set on `node`, and the names of those they take the place of.
 pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'static str>) {
@@ -26,7 +26,15 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         },
         "NavigationRegion2D" => set.extend(walkable("navigation_polygon", node, resources)),
         "NavigationRegion3D" => set.extend(walkable("navigation_mesh", node, resources)),
-        "MeshInstance3D" => {
+        "MeshInstance3D" | "SoftBody3D" => {
+            if node.kind() == "SoftBody3D" {
+                // Where it says neither, the engine it comes from has none.
+                let own = |key: &str| node.properties().contains_key(key);
+                if !own("pressure_coefficient") {
+                    set.push(("pressure_coefficient", Variant::Float(0.0)));
+                }
+                set.push(("shape_stiffness", Variant::Float(0.0)));
+            }
             let mesh = resource("mesh");
             set.extend(mesh.map(mesh_values).unwrap_or_default());
             let of_mesh = mesh.and_then(|m| used(m.properties.get("material")?, resources));
@@ -72,7 +80,51 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 set.extend(environment_values(environment, resources));
             }
         }
-        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
+        // What the cloud is like is in its material, and without one there is none.
+        "FogVolume" => match resource("material") {
+            Some(material) => {
+                let given = |key: &str| material.properties.get(key);
+                for key in ["albedo", "emission"] {
+                    if let Some(Variant::Color(c)) = given(key) {
+                        set.push((key, Variant::Color(c.to_linear())));
+                    }
+                }
+                for key in ["density", "height_falloff", "edge_fade"] {
+                    set.extend(
+                        given(key)
+                            .and_then(number)
+                            .map(|n| (key, Variant::Float(n))),
+                    );
+                }
+                gone.push("material");
+            }
+            None => set.push(("density", Variant::Float(0.0))),
+        },
+        "Camera3D" => {
+            // What it says nothing of, where Orbe would take another number.
+            let own = |key: &str| node.properties().contains_key(key);
+            if !own("fov") {
+                set.push(("fov", Variant::Float(75.0)));
+            }
+            if !own("size") && own("projection") {
+                set.push(("size", Variant::Float(1.0)));
+            }
+        }
+        "ReflectionProbe" => {
+            // Upstream a probe sees no shadows unless told to, and Orbe's sees them.
+            if !node.properties().contains_key("enable_shadows") {
+                set.push(("enable_shadows", Variant::Bool(false)));
+            }
+            if let Some(Variant::Color(c)) = node.properties().get("ambient_color") {
+                set.push(("ambient_color", Variant::Color(c.to_linear())));
+            }
+        }
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D" => {
+            if let Some(Variant::Dict(d)) = node.properties().get("light_projector") {
+                if let Some(path @ Variant::Str(_)) = d.get("$ext") {
+                    set.push(("light_projector", path.clone()));
+                }
+            }
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
                 gone.push("light_color");
@@ -85,6 +137,63 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         _ => {}
     }
     (set, gone)
+}
+
+/// What an upstream emitter says about the one its particles start.
+const STARTS: [&str; 6] = [
+    "sub_emitter",
+    "sub_emitter_mode",
+    "sub_emitter_frequency",
+    "sub_emitter_amount_at_end",
+    "sub_emitter_amount_at_collision",
+    "sub_emitter_keep_velocity",
+];
+
+/// Turns round which emitter names the other: upstream the first names the one its particles
+/// start, and Orbe's second says whose particles it is born from. What Orbe cannot do the same way
+/// stays as it was read.
+pub(crate) fn link_emitters(tree: &mut SceneTree) {
+    for from in tree.subtree(tree.root()) {
+        let started = match tree.property(from, "sub_emitter") {
+            Some(Variant::Str(path)) if !path.is_empty() => tree.find(from, path),
+            _ => None,
+        };
+        let value =
+            |key: &str, default: f64| tree.property(from, key).and_then(number).unwrap_or(default);
+        // 1 along the way, 2 at the end, 3 on contact, which for Orbe is an end when it vanishes.
+        let set = match value("sub_emitter_mode", 0.0) as i64 {
+            1 => Some((
+                1,
+                value("sub_emitter_frequency", 4.0) * value("lifetime", 1.0),
+            )),
+            2 => Some((0, value("sub_emitter_amount_at_end", 1.0))),
+            3 if value("collision_mode", 0.0) == 2.0 => {
+                Some((0, value("sub_emitter_amount_at_collision", 1.0)))
+            }
+            _ => None,
+        };
+        let keeps = tree.property(from, "sub_emitter_keep_velocity") == Some(&Variant::Bool(true));
+        let (Some(h), Some((when, amount))) = (started, set) else {
+            continue;
+        };
+        let Some(path) = orbe_scene::relative_path(tree, h, from) else {
+            continue;
+        };
+        for (key, v) in [
+            ("born_from", Variant::Str(path)),
+            ("born_when", Variant::Int(when)),
+            ("amount", Variant::Int(amount.round().max(1.0) as i64)),
+            (
+                "born_speed_kept",
+                Variant::Float(f64::from(u8::from(keeps))),
+            ),
+        ] {
+            let _ = tree.set_property(h, key, v);
+        }
+        for key in STARTS {
+            tree.remove_property(from, key);
+        }
+    }
 }
 
 /// The mesh of a 3D emitter's particles and the material on it, which is that of the node or that
@@ -189,6 +298,11 @@ fn particle_values(material: &SubResource, flat: bool, resources: &Resources) ->
         "emission_ring_axis",
         "emission_ring_height",
         "lifetime_randomness",
+        "sub_emitter_mode",
+        "sub_emitter_frequency",
+        "sub_emitter_amount_at_end",
+        "sub_emitter_amount_at_collision",
+        "sub_emitter_keep_velocity",
     ] {
         set.extend(material.properties.get(key).map(|v| (key, v.clone())));
     }
@@ -265,12 +379,24 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     };
     set.extend(share.map(|n| ("ambient_light_sky_contribution", Variant::Float(n))));
     set.extend(ambient.map(|c| ("ambient_light_color", c)));
-    set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
+    for key in [
+        "fog_light_color",
+        "volumetric_fog_albedo",
+        "volumetric_fog_emission",
+    ] {
+        set.extend(colour(environment, key).map(|c| (key, c)));
+    }
     for key in [
         "ambient_light_energy",
+        "ssr_depth_tolerance",
         "ssao_radius",
         "ssao_intensity",
         "fog_density",
+        "volumetric_fog_density",
+        "volumetric_fog_emission_energy",
+        "volumetric_fog_anisotropy",
+        "volumetric_fog_length",
+        "volumetric_fog_ambient_inject",
         "tonemap_exposure",
         "glow_intensity",
         "glow_hdr_threshold",
@@ -280,7 +406,13 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
         set.push(("tonemap_mode", mode.clone()));
     }
-    for key in ["fog_enabled", "glow_enabled", "ssao_enabled"] {
+    for key in [
+        "fog_enabled",
+        "volumetric_fog_enabled",
+        "glow_enabled",
+        "ssao_enabled",
+        "ssr_enabled",
+    ] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));
         }
@@ -462,6 +594,16 @@ fn mesh_values(mesh: &SubResource) -> Values {
             ("top_radius", of("top_radius", 0.5)),
             ("height", of("height", 2.0)),
         ],
+        "TorusMesh" => vec![
+            named("ring"),
+            ("inner_radius", of("inner_radius", 0.5)),
+            ("outer_radius", of("outer_radius", 1.0)),
+        ],
+        "PrismMesh" => vec![
+            named("prism"),
+            ("size", or(mesh, "size", Variant::Vec3(Vec3::ONE))),
+            ("ridge", of("left_to_right", 0.5)),
+        ],
         _ => Vec::new(),
     }
 }
@@ -500,6 +642,12 @@ fn material_values(material: &SubResource) -> Values {
         values.push(("alpha_mode", text("mix")));
     } else if albedo.a < 1.0 || material.properties.contains_key("albedo_texture") {
         values.push(("alpha_mode", text("opaque")));
+    }
+    if material.properties.get("proximity_fade_enabled") == Some(&Variant::Bool(true)) {
+        values.push((
+            "soft_distance",
+            or(material, "proximity_fade_distance", Variant::Float(1.0)),
+        ));
     }
     if material.properties.get("shading_mode").and_then(number) == Some(0.0) {
         values.push(("unlit", Variant::Bool(true)));
@@ -703,12 +851,16 @@ mod tests {
              [sub_resource type=\"StandardMaterial3D\" id=\"steel\"]\nmetallic = 1.0\nroughness = 0.2\n\
              [sub_resource type=\"CylinderMesh\" id=\"cone\"]\nmaterial = SubResource(\"red\")\ntop_radius = 0.0\n\
              [sub_resource type=\"PlaneMesh\" id=\"floor\"]\nsize = Vector2(8, 6)\n\
-             [sub_resource type=\"TorusMesh\" id=\"ring\"]\n\
+             [sub_resource type=\"TorusMesh\" id=\"ring\"]\nouter_radius = 2.0\n\
+             [sub_resource type=\"PrismMesh\" id=\"roof\"]\nleft_to_right = 0.25\n\
+             [sub_resource type=\"RibbonTrailMesh\" id=\"ribbon\"]\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"Ball\" type=\"RigidBody3D\" parent=\".\"]\nphysics_material_override = SubResource(\"rubber\")\n\
              [node name=\"Cone\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"cone\")\n\
              [node name=\"Floor\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"floor\")\nsurface_material_override/0 = SubResource(\"steel\")\n\
              [node name=\"Ring\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"ring\")\n\
+             [node name=\"Roof\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"roof\")\n\
+             [node name=\"Ribbon\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"ribbon\")\n\
              [node name=\"Sun\" type=\"DirectionalLight3D\" parent=\".\"]\nlight_energy = 2.0\nlight_color = Color(1, 1, 0, 1)\n",
         );
         let float = |n: f64| Some(Variant::Float(n));
@@ -723,16 +875,42 @@ mod tests {
         assert_eq!(got(&t, "Cone", "albedo"), Some(Variant::Color(warm)));
         assert_eq!(vector(&t, "Floor", "size"), Vec3::new(8.0, 0.0, 6.0));
         assert_eq!(got(&t, "Floor", "metallic"), float(1.0));
-        assert!(matches!(got(&t, "Ring", "mesh"), Some(Variant::Dict(_))));
+        assert_eq!(got(&t, "Ring", "mesh"), Some(text("ring")));
+        assert_eq!(got(&t, "Ring", "inner_radius"), float(0.5));
+        assert_eq!(got(&t, "Ring", "outer_radius"), float(2.0));
+        assert_eq!(got(&t, "Roof", "mesh"), Some(text("prism")));
+        assert_eq!(got(&t, "Roof", "ridge"), float(0.25));
+        assert!(matches!(got(&t, "Ribbon", "mesh"), Some(Variant::Dict(_))));
         assert_eq!(got(&t, "Sun", "energy"), float(2.0));
         assert_eq!(got(&t, "Sun", "light_color"), None);
     }
 
     #[test]
+    fn a_soft_body_keeps_its_mesh_and_takes_no_fullness_it_did_not_have() {
+        let t = scene(
+            "[sub_resource type=\"StandardMaterial3D\" id=\"steel\"]\nmetallic = 1.0\n\
+             [sub_resource type=\"PlaneMesh\" id=\"cloth\"]\nmaterial = SubResource(\"steel\")\nsize = Vector2(3, 4)\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Cloth\" type=\"SoftBody3D\" parent=\".\"]\nmesh = SubResource(\"cloth\")\ntotal_mass = 0.2\n\
+             [node name=\"Ball\" type=\"SoftBody3D\" parent=\".\"]\npressure_coefficient = 0.5\n",
+        );
+        let float = |n: f64| Some(Variant::Float(n));
+        assert_eq!(got(&t, "Cloth", "mesh"), Some(text("plane")));
+        assert_eq!(vector(&t, "Cloth", "size"), Vec3::new(3.0, 0.0, 4.0));
+        assert_eq!(got(&t, "Cloth", "metallic"), float(1.0));
+        assert_eq!(got(&t, "Cloth", "total_mass"), float(0.2));
+        assert_eq!(got(&t, "Cloth", "pressure_coefficient"), float(0.0));
+        assert_eq!(got(&t, "Ball", "pressure_coefficient"), float(0.5));
+        assert_eq!(got(&t, "Ball", "shape_stiffness"), float(0.0));
+    }
+
+    #[test]
     fn bulbs_and_spotlights_keep_their_colour_energy_and_reach() {
         let t = scene(
-            "[node name=\"Root\" type=\"Node3D\"]\n\
+            "[ext_resource type=\"Texture2D\" path=\"res://glass.png\" id=\"1\"]\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"Bulb\" type=\"OmniLight3D\" parent=\".\"]\n\
+             light_projector = ExtResource(\"1\")\n\
              light_energy = 3.0\n\
              light_color = Color(1, 0, 0, 1)\n\
              omni_range = 7.0\n\
@@ -744,8 +922,88 @@ mod tests {
             Some(Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "Bulb", "light_energy"), None);
+        assert_eq!(
+            got(&t, "Bulb", "light_projector"),
+            Some(Variant::Str("res://glass.png".into()))
+        );
         assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
         assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
+    }
+
+    #[test]
+    fn a_camera_keeps_what_its_file_leaves_out() {
+        let tree = scene(
+            "[gd_scene format=3]\n\n\
+             [node name=\"R\" type=\"Node3D\"]\n\n\
+             [node name=\"Deep\" type=\"Camera3D\" parent=\".\"]\n\n\
+             [node name=\"Flat\" type=\"Camera3D\" parent=\".\"]\n\
+             projection = 1\nfov = 50.0\n",
+        );
+        let of = |name: &str, key: &str| {
+            let camera = tree.child_named(tree.root(), name).unwrap();
+            tree.property(camera, key).cloned()
+        };
+        assert_eq!(of("Deep", "fov"), Some(Variant::Float(75.0)));
+        assert_eq!(of("Deep", "size"), None);
+        assert_eq!(of("Flat", "fov"), Some(Variant::Float(50.0)));
+        assert_eq!(of("Flat", "size"), Some(Variant::Float(1.0)));
+    }
+
+    #[test]
+    fn a_probe_sees_no_shadows_unless_its_file_says_so() {
+        let t = scene(
+            "[node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Plain\" type=\"ReflectionProbe\" parent=\".\"]\n\
+             ambient_color = Color(0.5, 0, 0, 1)\n\
+             [node name=\"Full\" type=\"ReflectionProbe\" parent=\".\"]\n\
+             enable_shadows = true\n",
+        );
+        let shadows = |node| got(&t, node, "enable_shadows");
+        assert_eq!(shadows("Plain"), Some(Variant::Bool(false)));
+        assert_eq!(shadows("Full"), Some(Variant::Bool(true)));
+        let colour = Color::new(0.5, 0.0, 0.0, 1.0).to_linear();
+        let kept = got(&t, "Plain", "ambient_color");
+        assert_eq!(kept, Some(Variant::Color(colour)));
+    }
+
+    #[test]
+    fn fog_with_a_body_comes_with_its_clouds() {
+        let t = scene(
+            "[sub_resource type=\"FogMaterial\" id=\"m\"]\n\
+             density = 3.0\n\
+             albedo = Color(0.5, 1, 1, 1)\n\
+             height_falloff = 0.5\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             volumetric_fog_enabled = true\n\
+             volumetric_fog_density = 0.02\n\
+             volumetric_fog_albedo = Color(0.5, 1, 1, 1)\n\
+             volumetric_fog_length = 30.0\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n\
+             [node name=\"Cloud\" type=\"FogVolume\" parent=\".\"]\n\
+             size = Vector3(4, 1, 4)\n\
+             material = SubResource(\"m\")\n\
+             [node name=\"Bare\" type=\"FogVolume\" parent=\".\"]\n",
+        );
+        let colour = Some(Variant::Color(Color::new(0.5, 1.0, 1.0, 1.0).to_linear()));
+        for (node, key, value) in [
+            ("World", "volumetric_fog_enabled", Some(Variant::Bool(true))),
+            (
+                "World",
+                "volumetric_fog_density",
+                Some(Variant::Float(0.02)),
+            ),
+            ("World", "volumetric_fog_albedo", colour.clone()),
+            ("World", "volumetric_fog_length", Some(Variant::Float(30.0))),
+            ("Cloud", "density", Some(Variant::Float(3.0))),
+            ("Cloud", "albedo", colour),
+            ("Cloud", "height_falloff", Some(Variant::Float(0.5))),
+            ("Cloud", "material", None),
+            ("Bare", "density", Some(Variant::Float(0.0))),
+        ] {
+            assert_eq!(got(&t, node, key), value, "{node} {key}");
+        }
     }
 
     #[test]
@@ -764,6 +1022,7 @@ mod tests {
              ambient_light_source = 1\n\
              ambient_light_color = Color(1, 1, 1, 1)\n\
              ssao_enabled = true\n\
+             ssr_enabled = true\n\
              ssao_radius = 0.5\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
@@ -781,6 +1040,7 @@ mod tests {
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
         assert_eq!(got(&t, "World", "ssao_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(got(&t, "World", "ssr_enabled"), Some(Variant::Bool(true)));
         assert_eq!(got(&t, "World", "ssao_radius"), Some(Variant::Float(0.5)));
         // Its light from all around is switched off, whatever colour is left written.
         assert_eq!(
@@ -817,6 +1077,7 @@ mod tests {
         let t = scene(
             "[ext_resource type=\"Texture2D\" path=\"res://puff.png\" id=\"1\"]\n\
              [sub_resource type=\"StandardMaterial3D\" id=\"smoke\"]\ntransparency = 1\n\
+             proximity_fade_enabled = true\nproximity_fade_distance = 0.4\n\
              shading_mode = 0\nbillboard_mode = 3\nparticles_anim_h_frames = 4\n\
              particles_anim_v_frames = 2\nalbedo_texture = ExtResource(\"1\")\n\
              [sub_resource type=\"QuadMesh\" id=\"q\"]\nmaterial = SubResource(\"smoke\")\n\
@@ -838,6 +1099,7 @@ mod tests {
             ("Smoke", "size", Variant::Vec3(Vec3::new(0.5, 0.25, 1.0))),
             ("Smoke", "texture", Variant::from("res://puff.png")),
             ("Smoke", "alpha_mode", Variant::from("mix")),
+            ("Smoke", "soft_distance", Variant::Float(0.4)),
             ("Smoke", "unlit", Variant::Bool(true)),
             ("Smoke", "billboard", Variant::Int(1)),
             ("Smoke", "hframes", Variant::Int(4)),
@@ -880,6 +1142,36 @@ mod tests {
         assert_eq!(got("process_material"), None);
         assert_eq!(got("radial_accel_min"), Some(Variant::Float(-4.0)));
         assert_eq!(got("collision_mode"), Some(Variant::Int(1)));
-        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 9));
+        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 2));
+    }
+
+    #[test]
+    fn an_emitter_started_by_another_says_whose_particles_it_is_born_from() {
+        let read = |mode: &str| {
+            scene(&format!(
+                "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+                 sub_emitter_mode = {mode}\nsub_emitter_frequency = 5.0\n\
+                 sub_emitter_amount_at_end = 40\nsub_emitter_keep_velocity = true\n\
+                 [node name=\"Root\" type=\"Node3D\"]\n\
+                 [node name=\"Rocket\" type=\"GPUParticles3D\" parent=\".\"]\nlifetime = 2.0\n\
+                 process_material = SubResource(\"p\")\nsub_emitter = NodePath(\"../Burst\")\n\
+                 [node name=\"Burst\" type=\"GPUParticles3D\" parent=\".\"]\n"
+            ))
+        };
+        for (mode, when, amount) in [("2", 0, 40), ("1", 1, 10)] {
+            let t = read(mode);
+            let burst = t.find(t.root(), "Burst").unwrap();
+            let got = |key: &str| t.property(burst, key).cloned();
+            assert_eq!(got("born_from"), Some(Variant::Str("../Rocket".into())));
+            assert_eq!(got("born_when"), Some(Variant::Int(when)));
+            assert_eq!(got("amount"), Some(Variant::Int(amount)));
+            assert_eq!(got("born_speed_kept"), Some(Variant::Float(1.0)));
+            let rocket = t.find(t.root(), "Rocket").unwrap();
+            assert_eq!(t.property(rocket, "sub_emitter"), None);
+        }
+        // One started on birth is not something Orbe does: it is left as it came.
+        let t = read("4");
+        let rocket = t.find(t.root(), "Rocket").unwrap();
+        assert!(t.property(rocket, "sub_emitter").is_some());
     }
 }

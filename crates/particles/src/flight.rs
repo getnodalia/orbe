@@ -6,12 +6,19 @@
 use orbe_math::Vec3;
 
 use crate::emitter::Varied;
+use crate::swirl::Swirl;
 use crate::Surroundings;
 
 /// The step a flight is followed with, in seconds.
 const STEP: f32 = 1.0 / 60.0;
 /// Most steps in a whole life; a long one takes larger steps.
 const MAX_STEPS: f32 = 240.0;
+/// Steps that are taken as one while nothing but gravity pushes and nothing is in the way.
+const STRIDE: u32 = 4;
+/// The speed under which what lies on the ground is at rest.
+const REST: f32 = 1.0e-3;
+/// Most things of the ground a particle meets in one step.
+const MOST_BUMPS: usize = 3;
 
 /// The forces on an emitter's particles and what they do when they touch something.
 #[derive(Clone, Debug)]
@@ -30,6 +37,7 @@ pub(crate) struct Flight {
     pub(crate) bounce: f32,
     pub(crate) size: f32,
     pub(crate) attracted: bool,
+    pub(crate) swirl: Option<Swirl>,
 }
 
 /// How one particle sets off, in the scene's space.
@@ -40,6 +48,10 @@ pub(crate) struct Launch {
     /// Its direction, as long as one unit of its emitter's space.
     pub(crate) way: Vec3,
     pub(crate) speed: f32,
+    /// A velocity it has besides, in the scene's space.
+    pub(crate) carried: Vec3,
+    /// When it was born, for what changes with time.
+    pub(crate) born: f64,
     pub(crate) gravity: Vec3,
     /// What it drew for the braking, the three pushes and the orbit.
     pub(crate) picks: [f32; 5],
@@ -52,6 +64,8 @@ pub(crate) struct Flown {
     pub(crate) velocity: Vec3,
     /// Its places at the earlier ages asked for.
     pub(crate) before: Vec<Vec3>,
+    /// The age at which it touched what it vanishes on; it got no further.
+    pub(crate) gone: Option<f32>,
 }
 
 /// `v` made shorter by `by`, down to nothing.
@@ -65,22 +79,74 @@ fn braked(v: Vec3, by: f32) -> Vec3 {
 }
 
 impl Flight {
-    fn is_simple(&self, gravity: Vec3, around: &Surroundings) -> bool {
-        self.linear.is_zero()
+    fn is_simple(&self, launch: &Launch, around: &Surroundings) -> bool {
+        self.swirl.is_none()
+            && self.linear.is_zero()
             && self.radial.is_zero()
             && self.tangential.is_zero()
             && (self.orbit.is_zero() || !self.flat)
-            && (self.damping.is_zero() || (self.damping.is_steady() && gravity == Vec3::ZERO))
-            && (!self.collides() || around.solids.is_empty())
+            && (self.damping.is_zero()
+                || (self.damping.is_steady()
+                    && launch.gravity == Vec3::ZERO
+                    && launch.carried == Vec3::ZERO))
+            && !self.collides(around)
             && (self.flat || !self.attracted || around.pulls.is_empty())
     }
 
-    fn collides(&self) -> bool {
-        !self.flat && matches!(self.collision, 1 | 2)
+    /// Whether there is something it does not go through.
+    pub(crate) fn collides(&self, around: &Surroundings) -> bool {
+        matches!(self.collision, 1 | 2) && around.stops(self.flat)
+    }
+
+    /// Whether between one thing it touches and the next its place is that of a stone thrown.
+    fn is_thrown(&self, around: &Surroundings) -> bool {
+        self.swirl.is_none()
+            && self.damping.is_zero()
+            && self.linear.is_zero()
+            && self.radial.is_zero()
+            && self.tangential.is_zero()
+            && (self.orbit.is_zero() || !self.flat)
+            && (self.flat
+                || (around.solids.is_empty() && (!self.attracted || around.pulls.is_empty())))
+    }
+
+    /// The speed left of `v` after touching something that faces `normal`.
+    fn turned_back(&self, v: Vec3, normal: Vec3) -> Vec3 {
+        let into = v.dot(normal);
+        if into >= 0.0 {
+            return v;
+        }
+        let across = (v - normal * into) * (1.0 - self.friction);
+        across - normal * (into * self.bounce)
+    }
+
+    /// Takes a particle from `from` to `p`, or as far as the ground lets it, turning `v` back. True
+    /// when it touched something.
+    fn land(&self, around: &Surroundings, from: Vec3, p: &mut Vec3, v: &mut Vec3, dt: f32) -> bool {
+        let (mut at, mut to) = (from, *p);
+        let (mut left, mut touched) = (1.0_f32, false);
+        for _ in 0..MOST_BUMPS {
+            let Some(bump) = around.bump(self.flat, at, to, self.size * 0.5) else {
+                at = to;
+                break;
+            };
+            if self.collision == 2 {
+                *p = bump.at;
+                return true;
+            }
+            touched = true;
+            *v = self.turned_back(*v, bump.normal);
+            // The rest of the step goes the new way.
+            left *= 1.0 - bump.fraction;
+            at = bump.at;
+            to = at + *v * (left * dt);
+        }
+        *p = at;
+        touched
     }
 
     /// Where the particle is at `age`, and was at the earlier `ages`, newest first (those before
-    /// its birth are left out). `None` when it touched something it vanishes on.
+    /// its birth are left out). `None` when that is no place.
     pub(crate) fn fly(
         &self,
         launch: &Launch,
@@ -95,12 +161,13 @@ impl Flight {
             ages.truncate(first);
             ages.push(0.0);
         }
-        if self.is_simple(launch.gravity, around) {
+        if self.is_simple(launch, around) {
             let (position, velocity) = self.formula(launch, age);
             return Some(Flown {
                 position,
                 velocity,
                 before: ages.iter().map(|a| self.formula(launch, *a).0).collect(),
+                gone: None,
             });
         }
         self.follow(launch, age, &ages, around)
@@ -117,8 +184,8 @@ impl Flight {
         let travel = (speed * t - 0.5 * brake * t * t).copysign(l.speed);
         let left = (speed - brake * t).max(0.0).copysign(l.speed);
         (
-            l.start + l.way * travel + l.gravity * (0.5 * age * age),
-            l.way * left + l.gravity * age,
+            l.start + l.way * travel + l.carried * age + l.gravity * (0.5 * age * age),
+            l.way * left + l.carried + l.gravity * age,
         )
     }
 
@@ -126,9 +193,24 @@ impl Flight {
         let step = STEP.max(l.life / MAX_STEPS);
         let unit = l.way.length();
         let [brake, linear, radial, tangential, orbit] = l.picks;
-        let (mut p, mut v, mut t) = (l.start, l.way * l.speed, 0.0_f32);
+        let (mut p, mut v, mut t) = (l.start, l.way * l.speed + l.carried, 0.0_f32);
         let mut places = vec![(0.0, p)];
-        while age - t > 1.0e-6 {
+        let mut gone = None;
+        let collides = self.collides(around);
+        let thrown = collides && ages.is_empty() && self.is_thrown(around);
+        // Short steps left before a long one is tried again, and those it has lain still.
+        let (mut short, mut lain) = (0_u32, 0_u32);
+        while age - t > 1.0e-6 && gone.is_none() && lain < 2 {
+            if thrown && short == 0 {
+                let dt = (step * STRIDE as f32).min(age - t);
+                let to = p + v * dt + l.gravity * (0.5 * dt * dt);
+                if around.bump(self.flat, p, to, self.size * 0.5).is_none() {
+                    (p, v, t) = (to, v + l.gravity * dt, t + dt);
+                    continue;
+                }
+                short = STRIDE;
+            }
+            short = short.saturating_sub(1);
             let dt = step.min(age - t);
             let lived = t / l.life;
             let out = (p - l.centre).normalized().unwrap_or(Vec3::ZERO);
@@ -144,10 +226,14 @@ impl Flight {
                     push = push + pull.at(p);
                 }
             }
+            if let Some(swirl) = &self.swirl {
+                push = push + swirl.at(p, l.born + f64::from(t));
+            }
             v = braked(
                 v + push * dt,
                 self.damping.at(brake, lived).max(0.0) * unit * dt,
             );
+            let from = p;
             p = p + v * dt;
             if self.flat && !self.orbit.is_zero() {
                 let turn = self.orbit.at(orbit, lived) * std::f32::consts::TAU * dt;
@@ -155,20 +241,27 @@ impl Flight {
                 let d = p - l.centre;
                 p = l.centre + Vec3::new(d.x * cos - d.y * sin, d.x * sin + d.y * cos, 0.0);
             }
-            if self.collides() {
+            if collides && self.land(around, from, &mut p, &mut v, dt) {
+                if self.collision == 2 {
+                    gone = Some(t + dt);
+                }
+                lain = if thrown && v.length() < REST {
+                    lain + 1
+                } else {
+                    0
+                };
+            }
+            if !self.flat && collides && gone.is_none() {
                 for solid in &around.solids {
                     let Some((depth, normal)) = solid.touch(p, self.size * 0.5) else {
                         continue;
                     };
                     if self.collision == 2 {
-                        return None;
+                        gone = Some(t + dt);
+                        break;
                     }
                     p = p + normal * depth;
-                    let into = v.dot(normal);
-                    if into < 0.0 {
-                        let across = (v - normal * into) * (1.0 - self.friction);
-                        v = across - normal * (into * self.bounce);
-                    }
+                    v = self.turned_back(v, normal);
                 }
             }
             t += dt;
@@ -179,10 +272,14 @@ impl Flight {
                 return None;
             }
         }
+        if !p.is_finite() || !v.is_finite() {
+            return None;
+        }
         Some(Flown {
             position: p,
             velocity: v,
             before: ages.iter().filter_map(|a| place_at(&places, *a)).collect(),
+            gone,
         })
     }
 }

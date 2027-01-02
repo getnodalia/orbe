@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Finding what is under a point of the picture: the editor's way to select a node by clicking.
 
-use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
+use crate::draw::{build_with_nodes, Camera, Shape};
 use crate::texture::Textures;
 use orbe_collision as collision;
 use orbe_core::{Handle, Variant};
@@ -34,15 +34,30 @@ impl Shown {
         (pixel, image_to_world(self.camera, w, h, pixel))
     }
 
+    /// The point of the screen where one of the scene is shown.
+    pub fn on_screen(&self, world: Vec2) -> Vec2 {
+        let (w, h) = self.size;
+        let at = world_to_image(self.camera, w, h, world);
+        Vec2::new(
+            at.x / self.scale + self.corner.x,
+            at.y / self.scale + self.corner.y,
+        )
+    }
+
     /// The part of the scene the picture shows, from its least to its greatest corner.
     pub fn seen(&self) -> (Vec2, Vec2) {
         let (w, h) = self.size;
         let at = |x, y| image_to_world(self.camera, w, h, Vec2::new(x, y));
-        let (a, b) = (at(0.0, 0.0), at(w as f32, h as f32));
-        (
-            Vec2::new(a.x.min(b.x), a.y.min(b.y)),
-            Vec2::new(a.x.max(b.x), a.y.max(b.y)),
-        )
+        let (w, h) = (w as f32, h as f32);
+        let first = at(0.0, 0.0);
+        // A turned view is seen by the box around it.
+        let others = [at(w, 0.0), at(w, h), at(0.0, h)];
+        others.into_iter().fold((first, first), |(low, high), p| {
+            (
+                Vec2::new(low.x.min(p.x), low.y.min(p.y)),
+                Vec2::new(high.x.max(p.x), high.y.max(p.y)),
+            )
+        })
     }
 }
 
@@ -50,13 +65,7 @@ impl Shown {
 /// with `camera` (`None`: the world's origin is the image's top-left corner at scale one).
 pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
-            let eye = c.eye(width, height);
-            Vec2::new(
-                (point.x - width as f32 / 2.0) / c.zoom.x + eye.x,
-                (point.y - height as f32 / 2.0) / c.zoom.y + eye.y,
-            )
-        }
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => c.view(width, height).under(point),
         _ => point,
     }
 }
@@ -64,13 +73,7 @@ pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Ve
 /// Where the world point `point` is in the image: the inverse of [`image_to_world`].
 pub fn world_to_image(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) => {
-            let eye = c.eye(width, height);
-            Vec2::new(
-                (point.x - eye.x) * c.zoom.x + width as f32 / 2.0,
-                (point.y - eye.y) * c.zoom.y + height as f32 / 2.0,
-            )
-        }
+        Some(c) => c.view(width, height).show(point),
         None => point,
     }
 }
@@ -83,13 +86,13 @@ pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
 
 fn parent_world_in(tree: &SceneTree, layout: &orbe_ui::Layout, node: Handle<Node>) -> Transform2D {
     let mut chain = Vec::new();
-    let mut current = tree.node(node).and_then(Node::parent);
+    let mut current = tree.measured_from(node);
     while let Some(h) = current {
         if chain.len() >= MAX_DEPTH {
             break;
         }
         chain.push(h);
-        current = tree.node(h).and_then(Node::parent);
+        current = tree.measured_from(h);
     }
     chain
         .into_iter()
@@ -106,7 +109,7 @@ fn after(
     world: Transform2D,
     h: Handle<Node>,
 ) -> Transform2D {
-    let own = local_transform_in(tree, Some(layout), h);
+    let own = orbe_ui::local_transform(tree, Some(layout), h);
     if tree
         .node(h)
         .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
@@ -262,10 +265,7 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
             }
         }
         "Path2D" => {
-            let mut points = collision::points(tree, node, "points");
-            if on("smooth", false) {
-                points = orbe_math::smooth2(&points, on("closed", false));
-            }
+            let mut points = collision::route::flat(tree, node);
             if on("closed", false) {
                 points.extend(points.first().copied());
             }
@@ -488,6 +488,7 @@ pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Opt
             vec![Vec2::ZERO, Vec2::new(s.x, 0.0), *s, Vec2::new(0.0, s.y)]
         }
         Shape::Polygon(points) => points.clone(),
+        Shape::Faces(faces) => faces.frame(),
     };
     let world: Vec<Vec2> = local.into_iter().map(|p| item.world.apply(p)).collect();
     world.iter().all(|p| p.is_finite()).then_some(world)
@@ -496,9 +497,7 @@ pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Opt
 /// A distance in image pixels as a distance in the world.
 pub fn image_delta_to_world(camera: Option<Camera>, delta: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
-            Vec2::new(delta.x / c.zoom.x, delta.y / c.zoom.y)
-        }
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => c.view(0, 0).step(delta),
         _ => delta,
     }
 }
@@ -534,6 +533,7 @@ pub fn pick(
                 && match &item.shape {
                     Shape::Rect(size) | Shape::Sprite { size, .. } => inside_rect(local, *size),
                     Shape::Polygon(points) => inside_polygon(local, points),
+                    Shape::Faces(faces) => faces.holds(local),
                 }
         })
         .map(|(_, node)| node);

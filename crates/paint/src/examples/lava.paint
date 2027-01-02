@@ -1,0 +1,18 @@
+orbe_paint 1
+
+# A crust that floats on something that burns.
+param crust = color("#1b1412")
+param fire = color("#ff5a0a")
+param size = 1.5 from 0.1 to 10
+param speed = 0.15 from 0 to 2
+param heat = 4 from 0 to 20
+
+let flow = world * size + vec3(0, time * speed, time * speed * 0.6)
+let bent = flow + clouds(flow * 0.7) * 1.5
+let crack = 1 - smooth(0.02, 0.3, abs(clouds(bent) - 0.5) * 2)
+let hot = crack * (0.6 + 0.4 * noise(flow * 3 + time))
+
+color = mix(crust, fire, hot)
+roughness = mix(0.95, 0.4, hot)
+metallic = 0
+glow = mix(fire, color("#ffd27a"), hot * hot) * hot * heat

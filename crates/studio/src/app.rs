@@ -3,20 +3,26 @@
 
 use crate::assets::{self, Assets};
 use crate::assistant::NARROW;
+use crate::bends::Change;
 use crate::chrome;
+use crate::flock::{self, Flock};
 use crate::gizmo::{self, Drag, Kind};
-use crate::gizmo3d::{self, Axis, Tool};
+use crate::gizmo3d::{self, Axis, Held as Held3, Tool};
 use crate::glyph;
 use crate::grips::{self, Grip};
+use crate::grips3d;
 use crate::guides3d;
 use crate::i18n::{tr, tr_with};
 use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
+use crate::pickers;
 use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::solid;
+use crate::together;
 use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
+use crate::{reach, vehicle};
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
     TextureHandle, Ui, UiBuilder,
@@ -26,24 +32,44 @@ use nodalia_theme::for_egui::{self, color, Appearance};
 use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
+use orbe_export::Target;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
-use orbe_scene::Node;
+use orbe_render3d::When;
+use orbe_runtime::{SoundChange, States};
+use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::mpsc::Receiver;
+use std::time::Instant;
 
 mod boxing;
-mod debug;
+mod compass;
+pub(crate) mod debug;
 pub(crate) mod files;
+pub(crate) mod ground;
 mod groups;
+mod home;
+mod marks;
+mod menus;
+pub(crate) mod mixer;
+mod mixpad;
+mod motion;
 pub(crate) mod outline;
 mod output;
+pub(crate) mod paint;
+pub(crate) mod pieces;
+pub(crate) mod placing;
 mod profiler;
 pub(crate) mod script;
+mod sight;
 mod signals;
-mod snap;
+pub(crate) mod snap;
 mod space;
+pub(crate) mod states;
+pub(crate) mod themes;
 mod thumbs;
+mod tile_rules;
 pub(crate) mod tiles;
 pub(crate) mod timeline;
 
@@ -60,6 +86,8 @@ pub enum Dock {
     OnlyView,
     /// Show or hide the speed of the running game.
     Performance,
+    /// Open or close the sound buses.
+    Mixer,
 }
 
 /// Something the person asked for, collected while drawing and applied afterwards.
@@ -78,6 +106,10 @@ pub enum Action {
     Add(&'static str),
     /// Give a mesh a still body of its own shape, which things stand on and bump into.
     MakeSolid(Handle<Node>),
+    /// Four wheels for a vehicle.
+    AddWheels(Handle<Node>),
+    /// Stands the feet of a model on the ground.
+    StandUp(Handle<Node>),
     Delete,
     Duplicate,
     Undo,
@@ -85,16 +117,26 @@ pub enum Action {
     Open,
     /// Start dragging a rotate or scale handle with the pointer at this world point.
     GizmoBegin(Kind, Vec2),
+    /// The same for all the picked nodes, about `middle`.
+    FlockBegin {
+        kind: Kind,
+        middle: Vec2,
+        pointer: Vec2,
+    },
     /// The pointer of a handle or grip drag is now at this world point.
     GizmoTo(Vec2),
     /// Start dragging a grip of the selection's shape with the pointer at this world point.
     GripBegin(Grip, Vec2),
+    /// Bends or straightens the picked path.
+    Bend(crate::bends::Change),
     /// Take a point out of the selection's polygon or line.
     RemovePoint(usize),
     /// A drag, of a handle or of the node itself, is over.
     EndDrag,
     /// Start dragging an arrow of the selection in space, with the pointer's ray at this.
     ArrowBegin(Axis, orbe_render3d::Ray),
+    /// Start dragging a grip of the shape of this node, with the pointer's ray at this.
+    Grip3Begin(Handle<Node>, grips3d::Place, orbe_render3d::Ray),
     /// Choose what dragging a handle in space does.
     Tool3(Tool),
     /// The pointer's ray of an arrow drag is now this.
@@ -110,14 +152,18 @@ pub enum Action {
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
-    /// Export the game: checks it can be, then asks where to write it.
+    /// Show the systems the game can be exported for, once it can be.
     ExportGame,
-    /// Write the exported game to this file.
-    ExportTo(PathBuf),
+    /// Export the game for a system: checks it can be, then asks where to write it.
+    ExportFor(Target),
+    /// Write the game exported for a system to this file.
+    ExportTo(Target, PathBuf),
     Rename(String),
     SetProperty(String, String),
     /// Write the script of a node.
     SetScript(Handle<Node>, String),
+    /// Moves among the lines that ran where the game is held.
+    Debug(debug::Go),
     /// Connect a signal of a node, with the listener's script if it had to gain the function.
     Connect(
         Handle<Node>,
@@ -133,6 +179,10 @@ pub enum Action {
     RemoveProperty(String),
     /// Choose whether a drag in the view paints tiles or moves the layer.
     TileTool(tiles::TileTool),
+    /// Paint a grid, or change what it is painted with.
+    Grid(pieces::Act),
+    /// Shape a terrain.
+    Ground(ground::Act),
     /// Pick the tile of the sheet to paint.
     Brush(u16, u16),
     /// Paint, or erase, the cells on the line from one to another.
@@ -154,6 +204,8 @@ pub enum Action {
         onto: Handle<Node>,
         drop: outline::Drop,
     },
+    /// Changes what tiles of the selected layer's sheet do.
+    TileRules(tile_rules::Changes),
     /// Paint or erase the box between two cells of the selected tile layer.
     PaintBox {
         from: (i32, i32),
@@ -166,18 +218,42 @@ pub enum Action {
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
+    /// Write one of the examples as a new paint and lay it on what is picked.
+    NewPaint(usize),
+    /// Open the paint a property names, or the one in a file, under the view.
+    EditPaint(String),
+    OpenPaint(PathBuf),
+    ClosePaint,
+    /// Write one of the ready-made themes as a new file and give it to the control that is picked.
+    NewTheme(&'static str),
+    /// Open the theme a property names, or the one in a file, under the view.
+    EditTheme(String),
+    OpenTheme(PathBuf),
+    CloseTheme,
+    /// Undo what was done to the open theme, or do it again.
+    TurnTheme(bool),
+    /// Give a theme to the whole game; an empty path is none.
+    WearTheme(String),
     /// Show, hide or move the panels around the view.
     Dock(Dock),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
     /// Put another scene inside this one.
     AddScene(PathBuf),
+    /// Give the terrain the heights of a picture.
+    Heights(PathBuf),
     /// Add a scene, model or picture of the Files panel under a node.
     DropFile(PathBuf, Handle<Node>),
+    /// Put a file of the Files panel in the scene where it was let go on the view.
+    PlaceFile(PathBuf, placing::Spot),
     /// Make a scene that takes after this one, and open it.
     DeriveScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
+    /// Put a player of the sound file in the scene.
+    AddSound(PathBuf),
+    /// Hear the sound that a property names, from its start.
+    Listen(String),
     /// Open a scene picked among the project's files.
     /// Give a file of the project another name.
     RenameFile(PathBuf, String),
@@ -190,6 +266,10 @@ pub enum Action {
     SetAutoplay(Handle<Node>, String),
     /// Show the timeline of a player.
     ShowTimeline(Handle<Node>),
+    /// Show the animation states of a model.
+    ShowStates(Handle<Node>),
+    /// Write the animation states of a model; true while something is being dragged.
+    SetStates(Handle<Node>, States, bool),
     /// Selects a node a held scene brings, giving it a place in this one.
     Override(Handle<Node>),
     SetTheme(egui::ThemePreference),
@@ -210,20 +290,29 @@ impl Action {
                 | Action::Deselect
                 | Action::MoveBy(_)
                 | Action::GizmoBegin(..)
+                | Action::FlockBegin { .. }
                 | Action::GizmoTo(_)
                 | Action::GripBegin(..)
+                | Action::Bend(_)
                 | Action::RemovePoint(_)
                 | Action::EndDrag
                 | Action::ArrowBegin(..)
+                | Action::Grip3Begin(..)
                 | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::MakeSolid(_)
+                | Action::AddWheels(_)
+                | Action::StandUp(_)
                 | Action::Override(_)
                 | Action::AddModel(_)
                 | Action::AddScene(_)
                 | Action::AddImage(_)
+                | Action::AddSound(_)
                 | Action::DropFile(..)
+                | Action::PlaceFile(..)
                 | Action::OpenFile(_)
+                | Action::NewPaint(_)
+                | Action::NewTheme(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
                 | Action::Delete
@@ -239,10 +328,12 @@ impl Action {
                 | Action::Connect(..)
                 | Action::Disconnect(..)
                 | Action::SetAnimations(..)
+                | Action::SetStates(..)
                 | Action::SetAutoplay(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
+                | Action::TileRules(_)
                 | Action::PaintBox { .. }
                 | Action::Fill { .. }
         )
@@ -256,16 +347,24 @@ pub enum Dialog {
     Preferences,
     Shortcuts,
     Project,
+    Export,
 }
 
 /// The editor.
 pub struct Studio {
+    pub(crate) at_home: bool,
+    history: crate::history::History,
+    pub(crate) preferences_page: usize,
     pub(crate) editor: Editor,
     pub(crate) path_text: String,
     /// The file the scene in the editor came from or was last saved to.
     opened: String,
     /// The open scene with the scenes its nodes hold filled in.
     preview: crate::instances::Preview,
+    /// The scene's particles, moving while it is edited.
+    pub(crate) live: crate::live::Live,
+    /// The animation states under the view.
+    pub(crate) states: states::Panel,
     status: Option<(String, bool)>,
     /// The message last drawn and when it first appeared, so a success can fade.
     status_seen: Option<(String, f64)>,
@@ -276,6 +375,14 @@ pub struct Studio {
     pub(crate) orbit: Orbit,
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
+    /// Where the 2D view looks.
+    pub(crate) sight: sight::Sight,
+    /// Whether the menus of a scene in space are laid out in the view, instead of its space, and
+    /// the node that was picked when that was last decided.
+    menus: bool,
+    menus_for: Option<Handle<Node>>,
+    /// What was let go on the floor of the view and has yet to stand on it.
+    landing: Option<placing::Landing>,
     /// The 3D scene as of an editor revision, for picking and outlining.
     space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
     /// The game's settings: those of the project file above the open scene, or the defaults.
@@ -291,6 +398,8 @@ pub struct Studio {
     /// What is typed in the Add node search box.
     add_query: String,
     name_for: Option<Handle<Node>>,
+    /// The lines the game stops at, kept between sessions.
+    pub(crate) marks: marks::Marks,
     /// The connection being made in the inspector.
     wiring: Option<signals::Wiring>,
     /// The group name being typed in the inspector.
@@ -317,7 +426,7 @@ pub struct Studio {
     /// What the last frames and scripts cost, for the performance card.
     profiler: profiler::Profiler,
     /// Where the files panel is looking.
-    files: files::Files,
+    pub(crate) files: files::Files,
     pub(crate) assistant_rt: crate::assistant::Runtime,
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
     pub(crate) snapping: bool,
@@ -334,34 +443,49 @@ pub struct Studio {
     ctx: Context,
     settings_path: Option<PathBuf>,
     launcher: Launcher,
-    waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
+    pub(crate) waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
     /// An export in progress, and where its answer will arrive.
-    exporting: Option<Receiver<crate::export::Outcome>>,
+    pub(crate) exporting: Option<crate::export::Exporting>,
+    /// How the last export ended, for its window to say.
+    pub(crate) export_note: Option<crate::export_page::Note>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
-    /// The breakpoint the running game is held at.
-    pub(crate) stopped: Option<(String, orbe_script::Stop)>,
-    /// The step after that stop being looked at; zero is the stop itself.
-    pub(crate) stop_step: usize,
+    /// Where the running game is held, and what is watched there.
+    pub(crate) debugger: debug::Debugger,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
-    /// Bus volumes set while there is no sound output yet.
-    bus_volumes: Vec<(String, f32)>,
-    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
+    /// The sound buses, when they are open.
+    pub(crate) mixer: mixer::Mixer,
+    /// The paint being written under the view.
+    pub(crate) paint: paint::Desk,
+    /// The theme being made under the view.
+    pub(crate) looks: themes::Desk,
+    /// The theme files of the project.
+    pub(crate) themes: crate::themes::Store,
+    /// Buses set while there is no sound output yet.
+    buses: Vec<orbe_speaker::Bus>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
     pub(crate) shown: Option<orbe_render::Shown>,
+    /// The pointer over the game being tried.
+    mouse: orbe_screen::Mouse,
+    /// Whether Escape took the pointer back from the game that holds it.
+    pointer_back: bool,
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
+    pub(crate) pieces: pieces::PiecePaint,
+    pub(crate) ground: ground::Ground,
     /// The script of the selected node, when it is open in the middle.
     pub(crate) script: script::ScriptEditor,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
+    /// Several nodes being turned or stretched together.
+    flock: Option<Flock>,
     /// The drag of a grip of its shape.
     grip: Option<grips::Drag>,
     /// An arrow of the selection being dragged in space.
-    gizmo3: Option<gizmo3d::Drag>,
+    gizmo3: Option<gizmo3d::Held>,
     /// What dragging a handle of the selection in space does.
     tool3: Tool,
     /// The menus exported to the desktop's top bar (Linux, when it has one to show them).
@@ -370,7 +494,7 @@ pub struct Studio {
 }
 
 /// Height of the top bar.
-const BAR_HEIGHT: f32 = 48.0;
+pub(crate) const BAR_HEIGHT: f32 = 48.0;
 
 /// Height of the menu bar, when the window draws its own menus.
 const MENU_BAR_HEIGHT: f32 = 30.0;
@@ -402,20 +526,31 @@ impl Studio {
                 ..Appearance::default()
             },
         );
-        let editor = Editor::new()?;
+        let assets = Assets::new(ctx);
+        let mut editor = Editor::new()?;
+        editor.set_letters(assets.textures().letters());
         Ok(Studio {
+            at_home: false,
+            history: crate::history::History::default(),
+            preferences_page: 0,
             editor,
             path_text: String::new(),
             opened: String::new(),
             preview: Default::default(),
+            live: Default::default(),
+            states: Default::default(),
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
-            assets: Assets::new(ctx),
+            assets,
             project: Project::default(),
             draft: crate::project_page::Draft::default(),
             orbit: Orbit::default(),
             space_framed: false,
+            sight: Default::default(),
+            menus: false,
+            menus_for: None,
+            landing: None,
             space_scene: None,
             name_buf: String::new(),
             clipboard: None,
@@ -423,6 +558,7 @@ impl Studio {
             renaming_node: false,
             add_query: String::new(),
             name_for: None,
+            marks: marks::Marks::default(),
             wiring: None,
             group_draft: String::new(),
             timeline: Default::default(),
@@ -452,17 +588,25 @@ impl Studio {
             launcher: picker::system(),
             waiting: None,
             exporting: None,
+            export_note: None,
             play: None,
-            stopped: None,
-            stop_step: 0,
+            debugger: Default::default(),
             speaker: None,
-            bus_volumes: Vec::new(),
-            bus_effects: Vec::new(),
+            mixer: Default::default(),
+            paint: Default::default(),
+            looks: Default::default(),
+            themes: Default::default(),
+            buses: Vec::new(),
             view_rect: None,
             shown: None,
+            mouse: Default::default(),
+            pointer_back: false,
             tiles: tiles::TilePaint::default(),
+            pieces: pieces::PiecePaint::default(),
+            ground: ground::Ground::default(),
             script: Default::default(),
             gizmo: None,
+            flock: None,
             grip: None,
             gizmo3: None,
             tool3: Tool::Move,
@@ -506,6 +650,7 @@ impl Studio {
         self.docks_swapped = settings.docks_swapped;
         self.performance = settings.performance;
         self.settings_path = path;
+        self.history = crate::history::History::load(self.settings_folder());
     }
 
     /// The choices as they stand now.
@@ -528,6 +673,10 @@ impl Studio {
             Dock::Inspector => self.inspector_dock = !self.inspector_dock,
             Dock::Swap => self.docks_swapped = !self.docks_swapped,
             Dock::Performance => self.performance = !self.performance,
+            Dock::Mixer => {
+                self.mixer.open = !self.mixer.open;
+                return Ok(());
+            }
             Dock::OnlyView => {
                 let back = !(self.scene_dock || self.inspector_dock);
                 self.scene_dock = back;
@@ -563,8 +712,8 @@ impl Studio {
         match receiver.try_recv() {
             Ok(Some(path)) => {
                 self.waiting = None;
-                if kind == Browse::Export {
-                    actions.push(Action::ExportTo(path));
+                if let Browse::Export(target) = kind {
+                    actions.push(Action::ExportTo(target, path));
                     return;
                 }
                 if kind == Browse::Model {
@@ -575,10 +724,18 @@ impl Studio {
                     actions.push(Action::AddScene(path));
                     return;
                 }
+                if kind == Browse::Heights {
+                    actions.push(Action::Heights(path));
+                    return;
+                }
+                if kind == Browse::Open && self.at_home {
+                    actions.push(Action::OpenFile(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
-                    Browse::Export | Browse::Model | Browse::Instance => return,
+                    _ => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
@@ -591,25 +748,40 @@ impl Studio {
         }
     }
 
+    /// The folder with the editor's settings, when it has one.
+    pub(crate) fn settings_folder(&self) -> Option<&Path> {
+        self.settings_path.as_deref().and_then(Path::parent)
+    }
+
     /// Reports how the export in progress ended, once it has.
     fn poll_export(&mut self) {
-        let Some(receiver) = &self.exporting else {
+        let Some(exporting) = &self.exporting else {
             return;
         };
-        let outcome = match receiver.try_recv() {
+        let outcome = match exporting.outcome.try_recv() {
             Ok(outcome) => outcome,
             Err(std::sync::mpsc::TryRecvError::Empty) => return,
             Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(tr("The export stopped")),
         };
+        let target = exporting.target;
         self.exporting = None;
-        self.status = Some(match outcome {
-            Ok((file, files)) => (
-                tr_with("Exported {}", &file.display().to_string())
-                    + &format!(" ({} {})", files, tr("files")),
-                false,
-            ),
-            Err(e) => (e, true),
-        });
+        match outcome {
+            Ok((file, files)) => {
+                let size = format!(" ({files} {})", tr("files"));
+                let all = tr_with("Exported {}", &file.display().to_string());
+                // The window is narrow, and the folder is the one just chosen in it.
+                let name = file.file_name().unwrap_or_default().to_string_lossy();
+                self.say_export(target, tr_with("Exported {}", &name), false);
+                self.status = Some((all + &size, false));
+            }
+            Err(e) => self.say_export(target, e, true),
+        }
+    }
+
+    /// Says how an export went, in the status bar and in the window of the exports.
+    fn say_export(&mut self, target: Target, text: String, failed: bool) {
+        self.status = Some((text.clone(), failed));
+        self.export_note = Some((target, text, failed));
     }
 
     /// Opens `path` at start-up.
@@ -626,6 +798,14 @@ impl Studio {
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
         self.poll_export();
+        self.tick_assistant(ctx);
+        if self.at_home {
+            self.home_frame(ui, &look, &mut actions);
+            for action in actions {
+                self.apply(action);
+            }
+            return;
+        }
         // Models dropped on the window go into the scene.
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         actions.extend(
@@ -646,8 +826,9 @@ impl Studio {
         self.shortcuts(ctx, &mut actions);
         self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
+        self.follow_marks();
         self.run_play(ctx);
-        self.tick_assistant(ctx);
+        self.land();
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
@@ -667,7 +848,7 @@ impl Studio {
         }
         self.center_panel(ui, &look, &mut actions);
         self.dialogs(ctx, &look, &mut actions);
-        if self.ndl_controls {
+        if self.ndl_controls || nodalia_caption::WANTED {
             chrome::resize_edges(ui, ui.max_rect());
         }
         for action in actions {
@@ -681,9 +862,19 @@ impl Studio {
     fn shortcuts(&self, ctx: &Context, actions: &mut Vec<Action>) {
         // In a running game they undo what is written in it.
         // The script has its own undo while it is being written.
-        let writing = self.script.open && self.script.focused;
+        let writing = self.script.open && self.script.focused || self.paint.focused;
         let undoes = !writing && (self.play.is_none() || ctx.text_edit_focused());
+        // Over the theme that is open they undo what was done to it.
+        let theme = self.theme_open() && self.looks.over && !ctx.text_edit_focused();
         ctx.input_mut(|i| {
+            if theme
+                && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
+                    || i.consume_key(Modifiers::COMMAND, Key::Y))
+            {
+                actions.push(Action::TurnTheme(true));
+            } else if theme && i.consume_key(Modifiers::COMMAND, Key::Z) {
+                actions.push(Action::TurnTheme(false));
+            }
             if undoes
                 && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
                     || i.consume_key(Modifiers::COMMAND, Key::Y))
@@ -699,6 +890,19 @@ impl Studio {
             }
             if i.consume_key(Modifiers::COMMAND, Key::O) {
                 actions.push(Action::Browse(Browse::Open));
+            }
+            if self.debugger.held.is_some() {
+                for (held, key, go) in [
+                    (Modifiers::SHIFT, Key::F10, debug::Go::Back),
+                    (Modifiers::SHIFT, Key::F11, debug::Go::Out),
+                    (Modifiers::NONE, Key::F10, debug::Go::Over),
+                    (Modifiers::NONE, Key::F11, debug::Go::Into),
+                    (Modifiers::NONE, Key::F8, debug::Go::On),
+                ] {
+                    if i.consume_key(held, key) {
+                        actions.push(Action::Debug(go));
+                    }
+                }
             }
             if i.consume_key(Modifiers::NONE, Key::F5) {
                 actions.push(if self.play.is_some() {
@@ -813,6 +1017,20 @@ impl Studio {
                         .set_property(player, "autoplay", Variant::Str(name))
                 }
             }
+            Action::ShowStates(model) => {
+                self.states.open(model);
+                Ok(())
+            }
+            Action::SetStates(model, states, dragging) => {
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                let r = self.editor.set_properties(model, states::written(&states));
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                r
+            }
             Action::ShowTimeline(player) => {
                 self.timeline.open(player);
                 Ok(())
@@ -822,6 +1040,23 @@ impl Studio {
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
                 self.gizmo = selected.and_then(|h| Drag::begin(kind, tree, h, pointer));
                 Ok(())
+            }
+            Action::FlockBegin {
+                kind,
+                middle,
+                pointer,
+            } => {
+                let nodes = flock::held(&self.editor);
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.flock = Flock::begin(kind, tree, &nodes, middle, pointer);
+                Ok(())
+            }
+            Action::GizmoTo(pointer) if self.flock.is_some() => {
+                let stepped = self.snapping;
+                let flock = self.flock.as_mut();
+                let values = flock.map(|f| f.update(pointer, stepped));
+                self.editor.set_each(values.unwrap_or_default())
             }
             Action::GizmoTo(pointer) => {
                 let values = if let Some(drag) = self.grip.as_mut() {
@@ -851,58 +1086,97 @@ impl Studio {
             Action::RemovePoint(i) => {
                 let copy = self.preview.tree();
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                let less = selected.and_then(|h| {
-                    let (key, value) = grips::without(tree, h, i)?;
-                    Some((h, key, value))
-                });
+                let less = selected.and_then(|h| Some((h, grips::without(tree, h, i)?)));
                 self.editor.end_gesture();
                 match less {
-                    Some((h, key, value)) => self.editor.set_property(h, key, value),
+                    Some((h, values)) => self.editor.set_properties(h, values),
                     None => Ok(()),
                 }
+            }
+            Action::Bend(change) => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                let bent = selected.and_then(|h| {
+                    let mut bends = crate::bends::Bends::of(tree, h)?;
+                    bends.change(change);
+                    Some((h, bends.values()))
+                });
+                self.editor.end_gesture();
+                let done = match bent {
+                    Some((h, values)) => self.editor.set_properties(h, values),
+                    None => Ok(()),
+                };
+                self.editor.end_gesture();
+                done
             }
             Action::ArrowBegin(axis, ray) => {
                 let mode = self.tool3;
                 let copy = self.preview.tree();
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                self.gizmo3 =
-                    selected.and_then(|h| gizmo3d::Drag::begin(tree, h, mode, axis, &ray));
+                self.gizmo3 = match together::held(&self.editor).as_slice() {
+                    [h] => gizmo3d::Drag::begin(tree, *h, mode, axis, &ray)
+                        .map(|drag| Held3::One(*h, drag)),
+                    all => together::Group::begin(tree, all, mode, axis, &ray).map(Held3::Several),
+                };
+                Ok(())
+            }
+            Action::Grip3Begin(node, place, ray) => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.gizmo3 = grips3d::Drag::begin(tree, node, &place, &ray).map(Held3::Grip);
                 Ok(())
             }
             Action::Tool3(mode) => {
                 self.tool3 = mode;
                 self.gizmo3 = None;
+                self.tiles.tool = tiles::TileTool::Move;
+                self.ground.brush = None;
+                self.ground.plants = false;
                 Ok(())
             }
-            Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
-                (Some(h), Some(drag)) => match drag.update(&ray) {
+            Action::ArrowTo(ray) => match self.gizmo3.as_mut() {
+                Some(Held3::Several(group)) => {
+                    let values = group.update(&ray, self.snapping);
+                    self.editor.set_each(values)
+                }
+                Some(Held3::Grip(drag)) => {
+                    let values = drag.update(&ray, self.snapping);
+                    self.editor.set_properties(drag.node(), values)
+                }
+                Some(Held3::One(h, drag)) => match drag.update(&ray) {
                     Some((key, value)) => {
                         let value = match self.snapping {
                             true => snap::rounded(key, value),
                             false => value,
                         };
-                        self.editor.set_property(h, key, value)
+                        self.editor.set_property(*h, key, value)
                     }
                     None => Ok(()),
                 },
-                _ => Ok(()),
+                None => Ok(()),
             },
             Action::TileTool(tool) => {
                 self.tiles.tool = tool;
                 self.tiles.stroke = None;
                 Ok(())
             }
+            Action::Grid(act) => self.paint_grid(act),
+            Action::Ground(act) => self.shape_ground(act),
             Action::Brush(x, y) => {
                 self.tiles.brush = (x, y);
                 Ok(())
             }
             Action::Paint { from, to, erase } => self.paint_tiles(from, to, erase),
+            Action::TileRules(changes) => self.change_tiles(changes),
             Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
             Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
                 self.free.clear();
                 self.tiles.stroke = None;
+                self.pieces.drop_stroke();
+                self.ground.drop_stroke();
                 self.gizmo = None;
+                self.flock = None;
                 self.grip = None;
                 self.gizmo3 = None;
                 self.editor.end_gesture();
@@ -912,14 +1186,14 @@ impl Studio {
                 self.pace = (0.0, 0.0);
                 self.profiler = Default::default();
                 self.gizmo = None;
+                self.flock = None;
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
                 // Nothing set by the last run carries into this one.
-                self.bus_volumes.clear();
-                self.bus_effects.clear();
+                self.buses.clear();
                 self.run_errors.clear();
-                self.stopped = None;
+                self.debugger.begin();
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
                 let mut play = Play::start(
                     self.editor.tree(),
@@ -927,6 +1201,9 @@ impl Studio {
                     scenes,
                     &self.project.autoload,
                 );
+                play.set_screen(self.editor.tree().screen());
+                play.set_letters(self.assets.textures().letters());
+                play.set_themes(self.themes.themes());
                 play.set_buses(&self.project.buses);
                 if let Some(folder) = orbe_runtime::save_folder(&self.project.name) {
                     play.set_save_folder(folder);
@@ -945,7 +1222,7 @@ impl Studio {
                 Ok(())
             }
             Action::Stop => {
-                self.stopped = None;
+                self.debugger.begin();
                 if let Some(play) = self.play.take() {
                     self.last_log = play.log().to_vec();
                     self.run_errors = script::run_errors(self.editor.tree(), play.failures());
@@ -1007,8 +1284,64 @@ impl Studio {
                 self.make_solid(mesh);
                 Ok(())
             }
+            Action::AddWheels(body) => {
+                self.add_wheels(body);
+                Ok(())
+            }
+            Action::StandUp(model) => {
+                self.stand_up(model);
+                Ok(())
+            }
             Action::AddImage(file) => {
                 self.add_image(&file);
+                return;
+            }
+            Action::AddSound(file) => {
+                self.add_sound(&file);
+                return;
+            }
+            Action::Listen(stream) => {
+                self.listen(stream);
+                return;
+            }
+            Action::NewPaint(example) => {
+                self.new_paint(example);
+                return;
+            }
+            Action::EditPaint(value) => {
+                self.edit_paint(&value);
+                return;
+            }
+            Action::OpenPaint(file) => {
+                self.open_paint(file);
+                return;
+            }
+            Action::ClosePaint => {
+                self.close_paint();
+                return;
+            }
+            Action::NewTheme(name) => {
+                self.new_theme(name);
+                return;
+            }
+            Action::EditTheme(value) => {
+                self.edit_theme(&value);
+                return;
+            }
+            Action::OpenTheme(file) => {
+                self.open_theme(file);
+                return;
+            }
+            Action::CloseTheme => {
+                self.close_theme();
+                return;
+            }
+            Action::TurnTheme(forward) => {
+                self.turn_theme(forward);
+                return;
+            }
+            Action::WearTheme(path) => {
+                self.wear_theme(&path);
                 return;
             }
             Action::OpenFile(file) => {
@@ -1037,8 +1370,15 @@ impl Studio {
                     files::Kind::Scene => self.add_scene(&file),
                     files::Kind::Model => self.add_model(&file),
                     files::Kind::Image => self.add_image(&file),
+                    files::Kind::Sound => self.add_sound(&file),
+                    files::Kind::Paint => self.lay_paint(&file),
+                    files::Kind::Theme => self.lay_theme(&file),
                     _ => {}
                 }
+                return;
+            }
+            Action::PlaceFile(file, spot) => {
+                self.place_file(&file, spot);
                 return;
             }
             Action::AddModel(file) => {
@@ -1083,8 +1423,11 @@ impl Studio {
                     self.import_scene(&path);
                     return;
                 }
+                self.leave_marks();
                 let r = self.editor.open(&path);
                 if r.is_ok() {
+                    self.forget_name_field();
+                    self.bring_marks(&path);
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
                     self.set_scene_file(&path);
                 } else {
@@ -1098,6 +1441,10 @@ impl Studio {
                 }
                 return self.apply(Action::Save);
             }
+            Action::Heights(path) => {
+                self.read_heights(&path);
+                return;
+            }
             Action::Browse(kind) => {
                 if self.waiting.is_none() {
                     let near = Some(PathBuf::from(self.path_text.trim()))
@@ -1108,29 +1455,35 @@ impl Studio {
                 Ok(())
             }
             Action::ExportGame => {
-                let scene = self.path_text.trim();
-                if scene.is_empty() {
+                if self.path_text.trim().is_empty() {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 }
-                if let Err(e) = crate::export::player_beside_editor() {
-                    self.status = Some((e, true));
-                    return;
-                }
-                return self.apply(Action::Browse(Browse::Export));
+                self.export_note = None;
+                return self.apply(Action::ShowDialog(Some(Dialog::Export)));
             }
-            Action::ExportTo(out) => {
+            Action::ExportFor(target) => {
+                match crate::export::player_for(target, self.settings_folder()) {
+                    Ok(_) => return self.apply(Action::Browse(Browse::Export(target))),
+                    Err(e) => self.say_export(target, e, true),
+                }
+                return;
+            }
+            Action::ExportTo(target, out) => {
+                let out = target.with_extension(out);
                 let scene = PathBuf::from(self.path_text.trim());
                 let Some(root) = assets::project_root(&scene) else {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 };
-                match crate::export::player_beside_editor() {
+                match crate::export::player_for(target, self.settings_folder()) {
                     Ok(player) => {
-                        self.exporting = Some(crate::export::start(root, player, out, &self.ctx));
+                        self.exporting =
+                            Some(crate::export::start(target, root, player, out, &self.ctx));
+                        self.export_note = None;
                         self.status = Some((tr("Exporting the game"), false));
                     }
-                    Err(e) => self.status = Some((e, true)),
+                    Err(e) => self.say_export(target, e, true),
                 }
                 return;
             }
@@ -1140,6 +1493,7 @@ impl Studio {
                 if r.is_ok() {
                     self.status = Some((tr_with("Saved {}", &self.path_text), false));
                     self.set_scene_file(&path);
+                    self.save_marks(&path);
                 }
                 r
             }
@@ -1154,6 +1508,10 @@ impl Studio {
             }
             Action::Connect(h, connection, code) => self.editor.connect(h, connection, code),
             Action::Disconnect(h, index) => self.editor.disconnect(h, index),
+            Action::Debug(go) => {
+                self.debugger.go(go);
+                Ok(())
+            }
             Action::ShowScript(open) => {
                 self.script.open = open;
                 self.script.focused = false;
@@ -1161,24 +1519,42 @@ impl Studio {
             }
             Action::SetValue(key, value) => match selected {
                 Some(h) => {
-                    let also = match &value {
-                        Variant::Str(shape) if key == "shape" => {
-                            let copy = self.preview.tree();
-                            let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                            grips::reshaped(tree, h, shape)
-                        }
-                        _ => None,
-                    };
-                    let mut values = vec![(key.as_str(), value)];
-                    values.extend(also);
-                    self.editor.set_properties(h, values)
+                    let copy = self.preview.tree();
+                    let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                    let others = self.editor.also_picked();
+                    let mut all = together::spread(tree, h, &others, &key, &value);
+                    all.insert(0, (h, value));
+                    let mut values = Vec::new();
+                    if key == "texture" {
+                        let known = self.known_tiles(h, &all);
+                        values.extend(known.map(|rules| (h, orbe_tiles::rules::RULES, rules)));
+                    }
+                    for (h, value) in all {
+                        let also = match &value {
+                            Variant::Str(shape) if key == "shape" => {
+                                grips::reshaped(tree, h, shape).into_iter().collect()
+                            }
+                            Variant::Int(n) if key == "plant" => crate::plants::turned(tree, h, *n),
+                            Variant::Int(n) if key == "water" => crate::water::turned(tree, h, *n),
+                            _ => Vec::new(),
+                        };
+                        values.push((h, key.as_str(), value));
+                        values.extend(also.into_iter().map(|(k, v)| (h, k, v)));
+                    }
+                    if key == "anchors_preset" && value_of(&values) != Some(-1) {
+                        // Held to another edge, it starts there.
+                        let nodes: Vec<Handle<Node>> = values.iter().map(|v| v.0).collect();
+                        self.editor.set_and_clear(values, &nodes, &orbe_ui::PLACING)
+                    } else if others.is_empty() {
+                        let own = values.into_iter().map(|(_, k, v)| (k, v)).collect();
+                        self.editor.set_properties(h, own)
+                    } else {
+                        self.editor.set_each(values)
+                    }
                 }
                 None => Err(orbe_editor::EditError::NoSelection),
             },
-            Action::RemoveProperty(key) => match selected {
-                Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::RemoveProperty(key) => self.editor.remove_picked_property(&key),
             Action::SaveProject => {
                 self.save_project();
                 Ok(())
@@ -1186,6 +1562,14 @@ impl Studio {
             Action::ShowDialog(dialog) => {
                 if dialog == Some(Dialog::Project) && self.dialog != dialog {
                     self.draft = crate::project_page::Draft::of(&self.project);
+                    let scene = PathBuf::from(self.path_text.trim());
+                    if let Some(root) =
+                        assets::project_root(&scene).filter(|_| !scene.as_os_str().is_empty())
+                    {
+                        self.draft.pictures = files::pictures(&root);
+                        self.draft.themes = self.themes.paths().map(str::to_owned).collect();
+                        self.draft.root = Some(root);
+                    }
                 }
                 self.dialog = dialog;
                 Ok(())
@@ -1196,8 +1580,9 @@ impl Studio {
             }
             Action::SetNdlControls(on) => {
                 self.ndl_controls = on && chrome::NDL_CONTROLS_POSSIBLE;
+                let decorated = !(self.ndl_controls || nodalia_caption::WANTED);
                 self.ctx
-                    .send_viewport_cmd(egui::ViewportCommand::Decorations(!self.ndl_controls));
+                    .send_viewport_cmd(egui::ViewportCommand::Decorations(decorated));
                 self.persist()
             }
             Action::SetLoadingBanner(on) => {
@@ -1243,7 +1628,11 @@ impl Studio {
     fn import_scene(&mut self, path: &Path) {
         match crate::foreign::read(path) {
             Ok(imported) => {
+                self.leave_marks();
                 self.editor = Editor::from_tree(imported.tree);
+                self.forget_name_field();
+                // It has no file of its own until it is saved.
+                self.bring_marks(Path::new(""));
                 self.path_text = crate::foreign::native_path(path)
                     .map(|p| p.to_string_lossy().into_owned())
                     .unwrap_or_default();
@@ -1271,13 +1660,18 @@ impl Studio {
         }
     }
 
+    /// The name the inspector shows for the selected node.
+    #[cfg(test)]
+    pub(crate) fn shown_name(&self) -> &str {
+        &self.name_buf
+    }
+
     /// The running game's scene, while one runs.
     #[cfg(test)]
     pub(crate) fn playing_tree(&self) -> Option<&orbe_scene::SceneTree> {
         self.play.as_ref().map(Play::tree)
     }
 
-    /// The file the scene on screen is saved in.
     /// Whether a window other than Preferences is open, where an edit from outside would land
     /// in the middle of the person's own.
     pub(crate) fn in_the_middle_of_something(&self) -> bool {
@@ -1289,6 +1683,7 @@ impl Studio {
         self.name_for = None;
     }
 
+    /// The file the scene on screen is saved in.
     pub(crate) fn scene_file(&self) -> Option<PathBuf> {
         Some(PathBuf::from(&self.opened)).filter(|p| !p.as_os_str().is_empty())
     }
@@ -1330,9 +1725,10 @@ impl Studio {
                 "Save the scene first, so the model has a project to go in",
             )),
         };
+        // With a piece of a grid selected, the model is one more piece.
         let parent = self
-            .editor
-            .selection()
+            .grid_here()
+            .or(self.editor.selection())
             .unwrap_or_else(|| self.editor.tree().root());
         let base = file.file_stem().and_then(|s| s.to_str()).unwrap_or("Model");
         let added = value.and_then(|value| {
@@ -1360,6 +1756,8 @@ impl Studio {
     }
 
     fn set_scene_file(&mut self, path: &Path) {
+        self.at_home = false;
+        self.history.remember(path);
         self.opened = self.path_text.clone();
         self.assets.set_scene(Some(path));
         let loaded = assets::project_root(path)
@@ -1376,9 +1774,17 @@ impl Studio {
 
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
     fn run_play(&mut self, ctx: &Context) {
-        let Some(game) = &mut self.play else { return };
+        if self.play.is_none() && self.speaker.is_some() {
+            // A sound heard from the inspector may turn out not to be readable.
+            self.play_sounds(Vec::new());
+        }
+        let Some(game) = &mut self.play else {
+            self.mouse.release(ctx);
+            return;
+        };
         // Held at a breakpoint until told to go on.
-        if self.stopped.is_some() {
+        if self.debugger.held.is_some() {
+            self.mouse.release(ctx);
             return;
         }
         game.set_breakpoints(self.script.breakpoints.clone());
@@ -1389,10 +1795,30 @@ impl Studio {
             .view_rect
             .zip(pointer)
             .is_some_and(|(rect, pos)| rect.contains(pos));
+        // Escape gives the pointer back to the editor until the game is clicked again.
+        let (mode, shape) = game.pointer();
+        let captured = mode == orbe_input::MouseMode::Captured;
+        let (escape, click) =
+            ctx.input(|i| (i.key_pressed(egui::Key::Escape), i.pointer.any_pressed()));
+        if escape || !mode.is_held() {
+            self.pointer_back = escape && mode.is_held();
+        } else if click && over {
+            self.pointer_back = false;
+        }
+        let has = !self.pointer_back;
+        self.mouse.show(ctx, mode, shape, over, has);
+        if self.mouse.is_captured() {
+            let by = self.mouse.moved(ctx);
+            if by != Vec2::ZERO {
+                game.handle(orbe_input::Event::MouseMoved(by));
+            }
+        }
         // Before the buttons, so that a click lands where it was made; and out of the view too
         // while one is held, for what is dragged there.
         let held = ctx.input(|i| i.pointer.any_down());
-        if let (Some(shown), Some(pos)) = (&self.shown, pointer.filter(|_| over || held)) {
+        if let (Some(shown), Some(pos)) =
+            (&self.shown, pointer.filter(|_| (over || held) && !captured))
+        {
             let (pixel, world) = shown.under(Vec2::new(pos.x, pos.y));
             game.mouse_at(pixel);
             game.point_at(world);
@@ -1453,7 +1879,7 @@ impl Studio {
             ctx.copy_text(text);
         }
         let assets = &self.assets;
-        game.know_models(assets.generation(), || assets.models().clip_lengths());
+        game.know_models(assets.generation(), assets.models());
         let textures = self.assets.textures();
         game.know_pictures(textures.sizes());
         game.set_profiling(self.performance);
@@ -1473,37 +1899,53 @@ impl Studio {
         if self.performance {
             self.profiler.record(dt, took, &game.take_profile());
         }
-        self.stopped = game.take_stop();
-        self.stop_step = 0;
+        if let Some((node, stop)) = game.take_stop() {
+            let lines = self.script.breakpoints.get(&node);
+            let asked = lines.is_some_and(|l| l.contains_key(&stop.line()));
+            self.debugger.hold(node, stop, asked);
+        }
         let news = game.news();
-        let buses = game.take_bus_volumes();
-        let effects = game.take_bus_effects();
+        self.buses.extend(game.take_buses());
         let sounds = game.take_sounds();
+        let changes = game.take_sound_changes();
         let held = game.held_sounds();
+        game.vibrate();
+        let quits = game.quits();
         for link in game.take_links() {
             ctx.open_url(egui::OpenUrl::new_tab(link));
         }
         if let Some(news) = news {
             self.status = Some((news, true));
         }
-        self.set_buses(buses);
-        self.set_effects(effects);
+        self.set_buses();
         self.play_sounds(sounds);
         if let Some(speaker) = &self.speaker {
+            for change in changes {
+                match change {
+                    SoundChange::Heard { voice, heard } => speaker.change(voice, heard),
+                    SoundChange::Stop { voice, fade } => speaker.stop(voice, fade),
+                };
+            }
             speaker.hold(&held);
+            if let Some(game) = &mut self.play {
+                while let Some(voice) = speaker.ended() {
+                    game.sound_ended(voice);
+                }
+                game.hear_buses(speaker.levels());
+            }
+        }
+        if quits {
+            self.apply(Action::Stop);
         }
         ctx.request_repaint();
     }
 
-    /// Applies the bus volumes a game set, or keeps them until there is sound output.
-    fn set_buses(&mut self, buses: Vec<(String, f32)>) {
-        match &self.speaker {
-            Some(speaker) => {
-                for (name, volume) in buses {
-                    speaker.set_bus_volume(&name, volume);
-                }
+    /// Tells the sound output of the buses that changed, once there is one.
+    fn set_buses(&mut self) {
+        if let Some(speaker) = &self.speaker {
+            for bus in self.buses.drain(..) {
+                speaker.set_bus(bus);
             }
-            None => self.bus_volumes.extend(buses),
         }
     }
 
@@ -1533,15 +1975,38 @@ impl Studio {
             .map_err(|e| format!("{value}: {e}"))
     }
 
-    /// Puts the bus effects a game set, or keeps them until there is sound output.
-    fn set_effects(&mut self, effects: Vec<(String, orbe_speaker::Effect, f32)>) {
-        match &self.speaker {
-            Some(speaker) => {
-                for (name, effect, value) in effects {
-                    speaker.set_bus_effect(&name, effect, value);
-                }
-            }
-            None => self.bus_effects.extend(effects),
+    /// Plays the sound `stream` names once, in place of the one that was being heard. A game that
+    /// is being played keeps the sound output for itself.
+    fn listen(&mut self, stream: String) {
+        if self.play.is_some() {
+            return;
+        }
+        self.speaker = None;
+        self.buses = self.project.buses.clone();
+        self.expect_sound();
+        let bus = self
+            .editor
+            .selection()
+            .and_then(|h| self.editor.tree().property(h, "bus"));
+        let bus = match bus {
+            Some(Variant::Str(bus)) => bus.clone(),
+            _ => String::new(),
+        };
+        self.play_sounds(vec![orbe_runtime::SoundRequest {
+            node: tr("Listen"),
+            stream,
+            voice: 0,
+            heard: orbe_runtime::Heard::default(),
+            fade_in: 0.0,
+            looping: false,
+            bus,
+        }]);
+    }
+
+    /// Tells the game that is played that a sound is over.
+    fn sound_ended(&mut self, voice: u64) {
+        if let Some(game) = &mut self.play {
+            game.sound_ended(voice);
         }
     }
 
@@ -1562,31 +2027,29 @@ impl Studio {
                     Ok(file) => file,
                     Err(e) => {
                         self.status = Some((format!("{}: {e}", request.node), true));
+                        self.sound_ended(request.voice);
                         continue;
                     }
                 };
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
                     Ok(speaker) => {
-                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
-                            speaker.set_bus_volume(&name, volume);
-                        }
-                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
-                            speaker.set_bus_effect(&name, effect, value);
-                        }
                         self.speaker = Some(speaker);
+                        self.set_buses();
+                        self.hear_only();
                     }
                     Err(e) => {
                         self.status = Some((e, true));
-                        return;
+                        self.sound_ended(request.voice);
+                        continue;
                     }
                 }
             }
             if let Some(speaker) = &self.speaker {
                 let how = orbe_speaker::How {
-                    volume: request.volume,
-                    pan: request.pan,
-                    pitch: request.pitch,
+                    voice: request.voice,
+                    heard: request.heard,
+                    fade_in: request.fade_in,
                     looping: request.looping,
                     bus: request.bus,
                     tag: request.node,
@@ -1670,7 +2133,9 @@ impl Studio {
                 }
                 let controls_left = ndl && chrome::side() == nodalia_theme::titlebar::Side::Left;
                 let gap = 12.0;
-                let right = if ndl && !controls_left {
+                let right = if nodalia_caption::WANTED {
+                    nodalia_caption::WIDTH + gap
+                } else if ndl && !controls_left {
                     chrome::CONTROLS_WIDTH
                 } else {
                     gap
@@ -1690,7 +2155,9 @@ impl Studio {
                         .layout(Layout::left_to_right(Align::Center)),
                     |ui| self.bar_row(ui, look, actions),
                 );
-                if ndl {
+                if nodalia_caption::WANTED {
+                    chrome::caption(ui, bar);
+                } else if ndl {
                     chrome::controls(ui, bar, p, mode);
                 }
             });
@@ -1766,7 +2233,14 @@ impl Studio {
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
+        if self.at_home {
+            return;
+        }
         let idle = self.waiting.is_none();
+        let can_leave = idle && self.play.is_none();
+        if glyph::button(ui, look, "home", "", &tr("Home"), can_leave, false).clicked() {
+            self.at_home = true;
+        }
         if glyph::button(ui, look, "open", "", &tr("Open"), idle, false).clicked() {
             actions.push(Action::Browse(Browse::Open));
         }
@@ -1885,6 +2359,7 @@ impl Studio {
                             ui.spacing_mut().item_spacing.y = 2.0;
                             let search = ui.add(
                                 TextEdit::singleline(&mut self.add_query)
+                                    .align(egui::Align2::LEFT_CENTER)
                                     .hint_text(tr("Search nodes"))
                                     .desired_width(240.0),
                             );
@@ -2066,12 +2541,13 @@ impl Studio {
                 ui,
                 Rect::from_center_size(tile.center(), egui::vec2(24.0, 24.0)),
                 icon,
-                category.ink().unwrap_or(color(p.text_secondary)),
+                category.ink(p).unwrap_or(color(p.text_secondary)),
             );
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
                 let name = ui.add(
                     TextEdit::singleline(&mut self.name_buf)
+                        .align(egui::Align2::LEFT_CENTER)
                         .font(egui::FontId::new(15.0, look.strong.clone()))
                         .desired_width(f32::INFINITY),
                 );
@@ -2084,11 +2560,12 @@ impl Studio {
                     }
                     self.name_for = None;
                 }
-                ui.label(
-                    RichText::new(node.kind())
-                        .size(12.0)
-                        .color(color(p.text_tertiary)),
-                );
+                let unique = node.properties().get(orbe_scene::UNIQUE_KEY);
+                let kind = match unique {
+                    Some(Variant::Bool(true)) => format!("{} · %{}", node.kind(), node.name()),
+                    _ => node.kind().to_string(),
+                };
+                ui.label(RichText::new(kind).size(12.0).color(color(p.text_tertiary)));
             });
         });
         if self.editor.selected_count() > 1 {
@@ -2096,7 +2573,7 @@ impl Studio {
             let count = self.editor.selected_count().to_string();
             ui.label(
                 RichText::new(tr_with(
-                    "{} nodes picked: changes go to those of this class",
+                    "{} nodes picked: a change reaches all that have it",
                     &count,
                 ))
                 .size(12.0)
@@ -2135,14 +2612,20 @@ impl Studio {
         } else {
             tr("New script")
         };
-        if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
-            if !scripted {
-                actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
+        ui.horizontal_wrapped(|ui| {
+            if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
+                if !scripted {
+                    actions.push(Action::SetScript(
+                        h,
+                        script::starter(node.kind()).to_string(),
+                    ));
+                }
+                actions.push(Action::ShowScript(true));
             }
-            actions.push(Action::ShowScript(true));
-        }
-        if node.kind() == "MeshInstance3D"
+            if node.kind() == "MeshInstance3D"
             && !solid::has_body(tree, h)
+            // The grid of a piece is what is stood on.
+            && !orbe_tiles::grid::is_piece(tree, h)
             && glyph::button(
                 ui,
                 look,
@@ -2153,28 +2636,121 @@ impl Studio {
                 false,
             )
             .clicked()
-        {
-            actions.push(Action::MakeSolid(h));
-        }
-        if node.kind() == "AnimationPlayer"
-            && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
-        {
-            actions.push(Action::ShowTimeline(h));
-        }
+            {
+                actions.push(Action::MakeSolid(h));
+            }
+            if node.kind() == vehicle::BODY
+                && !vehicle::rolls(tree, h)
+                && glyph::button(
+                    ui,
+                    look,
+                    "plus",
+                    &tr("Add wheels"),
+                    "",
+                    self.play.is_none(),
+                    false,
+                )
+                .clicked()
+            {
+                actions.push(Action::AddWheels(h));
+            }
+            if let Some(bends) = crate::bends::Bends::of(tree, h) {
+                let idle = self.play.is_none();
+                let (icon, name, about) = if bends.bent() {
+                    ("polyline", "Straighten", "Takes the handles of every point away")
+                } else {
+                    (
+                        "spline",
+                        "Bend",
+                        "Gives every point handles to shape the curve with; a double click does it with one",
+                    )
+                };
+                if glyph::button(ui, look, icon, &tr(name), &tr(about), idle, false).clicked() {
+                    actions.push(Action::Bend(Change::All(!bends.bent())));
+                }
+            }
+            if node.kind() == "AnimationPlayer"
+                && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
+            {
+                actions.push(Action::ShowTimeline(h));
+            }
+            let animated = node.kind() == "MeshInstance3D"
+                && matches!(tree.property(h, "mesh"), Some(Variant::Str(path))
+                if self.assets.models().get(path).is_some_and(|m| !m.rig.clips.is_empty()));
+            let walks = node.kind() == "MeshInstance3D"
+                && !reach::stands(tree, h)
+                && matches!(tree.property(h, "mesh"), Some(Variant::Str(path))
+                if self.assets.models().get(path).is_some_and(|m| !m.rig.feet().is_empty()));
+            if walks
+                && glyph::button(
+                    ui,
+                    look,
+                    "arrow-down",
+                    &tr("Feet on the ground"),
+                    &tr("Each foot goes to the ground under it, on stairs and slopes"),
+                    self.play.is_none(),
+                    false,
+                )
+                .clicked()
+            {
+                actions.push(Action::StandUp(h));
+            }
+            if animated
+                && glyph::button(ui, look, "play", &tr("Animation states"), "", true, false)
+                    .clicked()
+            {
+                actions.push(Action::ShowStates(h));
+            }
+        });
         ui.add_space(8.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                let clips: Vec<&str> = match tree.property(h, "mesh") {
-                    Some(Variant::Str(path)) => self
-                        .assets
-                        .models()
-                        .get(path)
-                        .map(|m| m.rig.clips.iter().map(|c| c.name.as_str()).collect())
-                        .unwrap_or_default(),
-                    _ => Vec::new(),
+                // These are about a bone of what they hang from.
+                let holds = match node.kind() {
+                    "BoneAttachment3D" | reach::LIMB | reach::LOOK | reach::SWING => node.parent(),
+                    kind if orbe_render3d::is_guard(kind) => {
+                        let spring = node.parent().and_then(|p| tree.node(p));
+                        spring.and_then(Node::parent)
+                    }
+                    _ => None,
                 };
-                inspector::show(ui, look, (own, tree), h, node.kind(), &clips, actions);
+                let holds = holds.unwrap_or(h);
+                let file = match tree.property(holds, "mesh") {
+                    Some(Variant::Str(path)) => path.as_str(),
+                    _ => "",
+                };
+                let model = self.assets.models().get(file);
+                let lent = self.assets.models().lent(file).iter();
+                let strange = lent.filter(|(_, did)| did.clips == 0);
+                let others = self.editor.also_picked();
+                let names = model.map_or_else(Default::default, |m| inspector::Names {
+                    others: Vec::new(),
+                    strange: strange.map(|(file, _)| file.as_str()).collect(),
+                    paint: None,
+                    project: None,
+                    clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
+                    bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),
+                });
+                let project = match (self.assets.root(), self.assets.folder()) {
+                    (Some(root), Some(folder)) => Some(pickers::Project {
+                        root,
+                        folder,
+                        files: std::cell::RefCell::new(&mut self.files),
+                    }),
+                    _ => None,
+                };
+                let paint = match tree.property(h, orbe_render3d::PAINT) {
+                    Some(Variant::Str(file)) => self.assets.models().get(file),
+                    _ => None,
+                };
+                let names = inspector::Names {
+                    others,
+                    project,
+                    paint: paint.and_then(|m| Some(&*m.coat.as_ref()?.paint)),
+                    ..names
+                };
+                inspector::show(ui, look, (own, tree), h, node.kind(), &names, actions);
                 signals::show(
                     ui,
                     look,
@@ -2207,13 +2783,23 @@ impl Studio {
                         !(k.as_str() == timeline::ANIMATIONS_KEY
                             && node.kind() == "AnimationPlayer")
                     })
+                    // Where the physics has the points of a soft body.
+                    .filter(|(k, _)| k.as_str() != "soft_points")
+                    // The states of a model have their own panel.
+                    .filter(|(k, _)| {
+                        !(node.kind() == "MeshInstance3D"
+                            && [orbe_runtime::STATES, orbe_runtime::STATE].contains(&k.as_str()))
+                    })
                     // Connections have their own section.
                     .filter(|(k, _)| k.as_str() != orbe_scene::CONNECTIONS_KEY)
                     // The script has its own editor.
                     .filter(|(k, _)| k.as_str() != script::SCRIPT_KEY)
                     // A layer's tiles are edited by painting them, not as a line of numbers.
                     .filter(|(k, _)| {
-                        !(k.as_str() == orbe_tiles::CELLS && orbe_tiles::is_layer(node.kind()))
+                        let painted = orbe_tiles::is_layer(node.kind())
+                            || node.kind() == orbe_tiles::grid::KIND;
+                        !(painted
+                            && [orbe_tiles::CELLS, orbe_tiles::rules::RULES].contains(&k.as_str()))
                     })
                     .map(|(k, v)| (k.clone(), v.to_text()))
                     .collect();
@@ -2238,7 +2824,11 @@ impl Studio {
                         Some((k, t)) if *k == key => t.clone(),
                         _ => value.clone(),
                     };
-                    let r = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+                    let r = ui.add(
+                        TextEdit::singleline(&mut text)
+                            .align(egui::Align2::LEFT_CENTER)
+                            .desired_width(f32::INFINITY),
+                    );
                     if r.has_focus() || r.changed() {
                         self.editing = Some((key.clone(), text.clone()));
                     }
@@ -2260,11 +2850,13 @@ impl Studio {
                         ((ui.available_width() - 28.0 - layout::BUTTON_HEIGHT) / 2.0).max(40.0);
                     ui.add(
                         TextEdit::singleline(&mut self.new_key)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text(tr("Name"))
                             .desired_width(each),
                     );
                     ui.add(
                         TextEdit::singleline(&mut self.new_value)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text(tr("Value"))
                             .desired_width(each),
                     );
@@ -2304,15 +2896,80 @@ impl Studio {
         copy
     }
 
+    /// What stops and starts what moves in the scene, at the end of the row.
+    fn particle_buttons(&mut self, ui: &mut Ui, look: &Look) {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let again = tr("Start from the beginning");
+            if glyph::button(ui, look, "refresh", "", &again, true, false).clicked() {
+                self.live.restart();
+                self.live.running = true;
+            }
+            let (icon, hint) = match self.live.running {
+                true => ("pause", "Pause the movement"),
+                false => ("play", "Play the movement"),
+            };
+            if glyph::button(ui, look, icon, "", &tr(hint), true, false).clicked() {
+                self.live.running = !self.live.running;
+            }
+        });
+    }
+
+    /// The scene with its particles, and the picked model, where they are now, while it is edited
+    /// and has any.
+    fn moving_particles(
+        &mut self,
+        shown: Option<&SceneTree>,
+        ctx: &egui::Context,
+    ) -> Option<Rc<SceneTree>> {
+        if self.play.is_some() || self.script.open {
+            return None;
+        }
+        let tree = shown.unwrap_or(self.editor.tree());
+        let of = (self.editor.revision(), self.preview.generation());
+        let (now, focused) = ctx.input(|i| (i.time, i.focused));
+        let live = {
+            let models = self.assets.models();
+            let picked = self.editor.selection();
+            let lean = self.states.lean(tree);
+            self.live.at(
+                tree,
+                of,
+                (picked, self.states.shown(), &lean),
+                orbe_render3d::flows(tree, models) || orbe_tiles::rules::any_moves(tree),
+                &|| models.clip_lengths(),
+                now,
+            )?
+        };
+        // Nothing moves behind another window.
+        if self.live.running && focused {
+            ctx.request_repaint_after(self.live.wait());
+        }
+        Some(live)
+    }
+
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
+        let (width, height) = self.project.screen.size();
+        self.editor.set_screen(Vec2::new(width, height));
+        self.editor.set_letters(self.assets.textures().letters());
+        let common = self.project.theme.as_deref();
+        if let Some(problem) = self.themes.follow(self.assets.root(), common) {
+            self.status = Some((problem, true));
+        }
+        self.editor.set_themes(self.themes.themes());
         // What the view draws while editing: held scenes are filled in.
         let shown = self.filled();
         self.timeline.follow(&self.editor);
+        self.states.follow(&self.editor);
+        self.note_buses(ui.ctx());
+        let still = self.editor.revision() + (self.preview.generation() << 32);
+        let live = self.moving_particles(shown.as_deref(), ui.ctx());
         let posed = match &self.play {
-            None => self
-                .timeline
-                .posed(self.editor.tree(), shown.as_deref(), ui.ctx()),
+            None => self.timeline.posed(
+                self.editor.tree(),
+                live.as_deref().or(shown.as_deref()),
+                ui.ctx(),
+            ),
             Some(_) => None,
         };
         let previewing = posed.is_some();
@@ -2320,8 +2977,39 @@ impl Studio {
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
                 let timeline = self.timeline.player().filter(|_| self.play.is_none());
-                // Two ids, so the height of one state is not remembered by the other.
-                let panel = if timeline.is_some() {
+                // An id each, so the height of one is not remembered by the others.
+                let mixer = self.mixer.open;
+                let paint = self.paint.open.is_some() && !mixer;
+                let theme = self.theme_open() && !mixer && !paint;
+                let states = self.states.model().is_some() && !mixer && !paint && !theme;
+                let timeline = timeline.filter(|_| !mixer && !paint && !theme);
+                let panel = if mixer {
+                    egui::Panel::bottom("mixer")
+                        .resizable(true)
+                        .default_size(340.0)
+                        .size_range(260.0..=560.0)
+                } else if paint {
+                    egui::Panel::bottom("paint")
+                        .resizable(true)
+                        .default_size(330.0)
+                        .size_range(180.0..=640.0)
+                } else if theme {
+                    egui::Panel::bottom("theme")
+                        .resizable(true)
+                        .default_size(360.0)
+                        .size_range(220.0..=640.0)
+                } else if states {
+                    egui::Panel::bottom("states")
+                        .resizable(true)
+                        .default_size(330.0)
+                        .size_range(200.0..=560.0)
+                } else if timeline.is_some() && self.timeline.graph.open {
+                    // Curves want more height than rows.
+                    egui::Panel::bottom("timeline-curves")
+                        .resizable(true)
+                        .default_size(360.0)
+                        .size_range(220.0..=600.0)
+                } else if timeline.is_some() {
                     egui::Panel::bottom("timeline")
                         .resizable(true)
                         .default_size(230.0)
@@ -2340,10 +3028,18 @@ impl Studio {
                 panel.show(ui, |ui| {
                     Self::island_frame(look).show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
-                        if timeline.is_some() {
+                        if mixer {
+                            self.mixer_panel(ui, look, actions);
+                        } else if paint {
+                            self.paint_panel(ui, look, actions);
+                        } else if theme {
+                            self.theme_panel(ui, look, actions);
+                        } else if states {
+                            self.states_panel(ui, look, actions);
+                        } else if timeline.is_some() {
                             self.timeline_panel(ui, look, actions);
                         } else {
-                            self.output(ui, look);
+                            self.output(ui, look, actions);
                         }
                     });
                 });
@@ -2351,24 +3047,48 @@ impl Studio {
                     ui.set_min_size(ui.available_size());
                     // A running game is watched, not written.
                     let writing = self.script.open && self.play.is_none();
+                    let held = self.held_code();
+                    let reads = self.debugger.held.as_ref().is_some_and(|h| h.code);
+                    let reading = held.filter(|_| reads);
+                    let holds = self.debugger.held.is_some();
                     ui.horizontal(|ui| {
                         for (icon, label, script) in
                             [("view", tr("Game view"), false), ("code", tr("Script"), true)]
                         {
-                            let on = writing == script;
-                            let usable = self.play.is_none() || !script;
+                            let on = (writing || reading.is_some()) == script;
+                            let usable = self.play.is_none() || holds || !script;
                             if glyph::button(ui, look, icon, &label, "", usable, on).clicked() {
-                                actions.push(Action::ShowScript(script));
+                                match &mut self.debugger.held {
+                                    Some(held) => held.code = script,
+                                    None => actions.push(Action::ShowScript(script)),
+                                }
                             }
                         }
                         ui.add_space(6.0);
-                        if !writing && self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
-                            ui.label(
-                                RichText::new(tr(
-                                    "Drag to turn, Shift-drag to slide, scroll to zoom",
-                                ))
+                        let both = !writing && self.play.is_none() && self.follow_menus();
+                        if both {
+                            let on = self.menus;
+                            if glyph::button(ui, look, "layers", &tr("Interface"), "", true, on).clicked() {
+                                self.menus = !on;
+                            }
+                        }
+                        if !writing && self.play.is_none() && !(both && self.menus) && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
+                            // What stops and starts the movement goes after it.
+                            let after = if live.is_some() { 88.0 } else { 0.0 };
+                            ui.scope(|ui| {
+                            ui.set_max_width((ui.available_width() - after).max(0.0));
+                            ui.add(egui::Label::new(
+                                RichText::new(tr(if self.works_in_space() {
+                                    "Drag to paint, right-drag to turn, scroll to zoom"
+                                } else {
+                                    "Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom"
+                                }))
                                 .color(color(p.text_tertiary)),
-                            );
+                            ).truncate());
+                            });
+                        }
+                        if live.is_some() {
+                            self.particle_buttons(ui, look);
                         }
                         if let Some(play) = &self.play {
                             ui.label(
@@ -2391,6 +3111,12 @@ impl Studio {
                         }
                     });
                     ui.add_space(6.0);
+                    if let Some(code) = reading {
+                        self.view_rect = None;
+                        self.shown = None;
+                        self.held_view(ui, look, &code);
+                        return;
+                    }
                     if writing {
                         self.view_rect = None;
                         self.shown = None;
@@ -2403,7 +3129,23 @@ impl Studio {
                         size.y = (size.y - strip - ui.spacing().item_spacing.y).max(1.0);
                     }
                     let ppp = ui.ctx().pixels_per_point();
-                    let (w, h) = ((size.x * ppp) as u32, (size.y * ppp) as u32);
+                    let area = Rect::from_min_size(ui.cursor().min, size);
+                    // The running game is shown as in a window; while it is edited, its screen
+                    // is somewhere in the view, with the world around it.
+                    let own = self.project.screen;
+                    let view_size = size;
+                    let fitted = self.play.is_some().then(|| own.fitted(size.x, size.y));
+                    let (w, h) = fitted.map_or((size.x as u32, size.y as u32), |f| f.size);
+                    if let Some(play) = &mut self.play {
+                        play.set_screen(Vec2::new(w as f32, h as f32));
+                        play.set_letters(self.assets.textures().letters());
+                        play.set_themes(self.themes.themes());
+                    }
+                    let ppp = match fitted {
+                        Some(f) => ppp * f.shown.0 / w.max(1) as f32,
+                        None => ppp,
+                    };
+                    let size = fitted.map_or(size, |f| egui::vec2(f.shown.0, f.shown.1));
                     let c = p.surface_sunken;
                     let linear = |v: u8| {
                         let s = f32::from(v) / 255.0;
@@ -2419,7 +3161,10 @@ impl Studio {
                     let revision = match &self.play {
                         Some(play) => play.frames(),
                         None => {
-                            let still = self.editor.revision() + (self.preview.generation() << 32);
+                            let still = match live {
+                                Some(_) => still ^ self.live.stamp(),
+                                None => still,
+                            };
                             match previewing {
                                 // Every moment of an animation is a picture of its own.
                                 true => still ^ self.timeline.stamp(),
@@ -2431,14 +3176,17 @@ impl Studio {
                         Some(play) => play.tree(),
                         None => posed
                             .as_ref()
+                            .or(live.as_deref())
                             .or(shown.as_deref())
                             .unwrap_or(self.editor.tree()),
                     };
                     // A running game may change its images, so it is looked at twice a second.
                     let stamp = if playing {
                         revision / 30 * 2 + 1
-                    } else {
+                    } else if previewing {
                         revision * 2
+                    } else {
+                        still * 2
                     };
                     if let Some(problem) = self.assets.refresh(tree, stamp).into_iter().next() {
                         self.status = Some((problem, true));
@@ -2447,9 +3195,12 @@ impl Studio {
                     let camera = orbe_render::scene_camera(tree, textures);
                     let ctx = ui.ctx().clone();
                     let generation = self.assets.generation();
-                    let space = view3d::is_space(tree);
+                    let in_space = view3d::is_space(tree);
+                    // The menus of a scene in space are laid out as on a plane, over its picture.
+                    let menus = in_space && !playing && self.menus;
+                    let space = in_space && !menus;
                     if !space {
-                        self.space_framed = false;
+                        self.space_framed &= in_space;
                     } else if !self.space_framed {
                         // Framed again once the models have arrived.
                         self.space_framed = !self.assets.loading();
@@ -2457,48 +3208,119 @@ impl Studio {
                         let shapes = guides3d::points(&guides3d::guides(tree));
                         self.orbit.open(&scene, shapes);
                     }
+                    let screen = own.size();
+                    let edits_flat = !playing && !space;
+                    if edits_flat {
+                        self.sight.settle(view_size, egui::vec2(screen.0, screen.1));
+                    }
+                    let sight = self.sight;
+                    let design = (screen.0 as u32, screen.1 as u32);
+                    let on_plane = !in_space;
+                    // Over a scene in space only the screen itself is drawn, as the game does.
+                    let ((w, h), (across, down), ppp) = match (edits_flat, on_plane) {
+                        (true, true) => (design, (w, h), ppp),
+                        (true, false) => (design, design, ppp * sight.scale),
+                        _ => ((w, h), (w, h), ppp),
+                    };
                     let scene = Scene {
                         tree,
                         revision,
                         textures,
                         models: self.assets.models(),
                         generation,
-                        view: if space {
+                        view: if in_space {
                             View::Space {
                                 orbit: &self.orbit,
-                                free: !playing,
+                                free: !playing && !menus,
+                                over: playing || menus,
+                                when: match &self.play {
+                                    Some(play) => When::Playing(play.scene_number()),
+                                    None => When::Editing,
+                                },
                             }
                         } else {
-                            View::Flat
+                            View::Flat(edits_flat.then_some(crate::viewport::Placed {
+                                size: design,
+                                scale: sight.scale,
+                                corner: (sight.corner.x, sight.corner.y),
+                            }))
                         },
+                        density: ppp,
+                        time: match &self.play {
+                            Some(play) => play.time(),
+                            None => self.live.time(),
+                        } as f32,
                     };
-                    let Some(texture) = self.viewport.picture(&ctx, scene, w, h, clear) else {
+                    let started = Instant::now();
+                    let picture = self.viewport.picture(&ctx, scene, across, down, clear);
+                    self.live.took(started.elapsed());
+                    let Some(texture) = picture else {
                         return;
                     };
-                    let response = ui.add(
-                        egui::Image::new(texture)
-                            .corner_radius(10.0)
-                            .fit_to_exact_size(size)
-                            .sense(egui::Sense::click_and_drag()),
-                    );
+                    let at = fitted.map_or((0.0, 0.0), |f| f.corner);
+                    if at != (0.0, 0.0) {
+                        ui.painter()
+                            .rect_filled(area, 10.0, egui::Color32::BLACK);
+                    }
+                    let place = Rect::from_min_size(area.min + egui::vec2(at.0, at.1), size);
+                    // Where the screen of the game is, and how large.
+                    let seen_at = match edits_flat {
+                        true => Rect::from_min_size(
+                            place.min + sight.corner,
+                            egui::vec2(screen.0, screen.1) * sight.scale,
+                        ),
+                        false => place,
+                    };
+                    let response = if edits_flat && !on_plane {
+                        ui.painter().rect_filled(place, 10.0, color(c));
+                        let all = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                        ui.painter_at(place).image(
+                            texture.id,
+                            seen_at,
+                            all,
+                            egui::Color32::WHITE,
+                        );
+                        ui.allocate_rect(place, egui::Sense::click_and_drag())
+                    } else {
+                        ui.put(
+                            place,
+                            egui::Image::new(texture)
+                                .corner_radius(10.0)
+                                .fit_to_exact_size(size)
+                                .sense(egui::Sense::click_and_drag()),
+                        )
+                    };
                     self.view_rect = Some(response.rect);
-                    self.shown = Some(orbe_render::Shown {
-                        corner: Vec2::new(response.rect.min.x, response.rect.min.y),
-                        scale: scale_of(size, w),
-                        camera: camera.filter(|_| !space),
+                    let shown_at = orbe_render::Shown {
+                        corner: Vec2::new(seen_at.min.x, seen_at.min.y),
+                        scale: scale_of(seen_at.size(), w),
+                        camera: camera.filter(|_| playing || !space),
                         size: (w, h),
-                    });
+                    };
+                    self.shown = Some(shown_at);
                     play::hold_keyboard(&response, playing);
                     if !playing && tree.subtree(tree.root()).len() <= 1 {
                         empty_hint(ui, look, response.rect);
                     }
                     if space && !playing {
+                        // Moving particles are picked where they are when still: making the
+                        // scene anew for each of their moments would cost as much as drawing it.
+                        let (revision, tree) = match (previewing, &live) {
+                            (false, Some(_)) => {
+                                (still, shown.as_deref().unwrap_or(self.editor.tree()))
+                            }
+                            _ => (revision, tree),
+                        };
                         let cached = matches!(&self.space_scene, Some((r, ..)) if *r == (revision, generation));
                         if !cached {
                             self.space_scene = Some((
                                 (revision, generation),
                                 orbe_render3d::build_scene3d_with(tree, self.assets.models()),
-                                guides3d::guides(tree),
+                                [
+                                    guides3d::guides(tree),
+                                    guides3d::guards(tree, self.assets.models()),
+                                ]
+                                .concat(),
                             ));
                         }
                     }
@@ -2510,20 +3332,35 @@ impl Studio {
                             self.performance_card(ui.ctx(), look, response.rect);
                         } else {
                             self.space_input(ui, look, &response, size, actions);
+                            compass::show(ui, look, response.rect, &mut self.orbit);
+                            self.piece_strip(ui, look, actions);
+                            self.ground_strip(ui, look, actions);
                         }
                         return;
                     }
+                    // While the view itself is moved, the pointer does nothing else.
+                    let slides = !playing && self.sight.input(ui, &response);
+                    let response = match slides {
+                        true => ui.interact(
+                            response.rect,
+                            response.id.with("still"),
+                            egui::Sense::hover(),
+                        ),
+                        false => response,
+                    };
                     self.tile_keys(ui, &response, actions);
                     if self.painting_layer().is_some() {
-                        self.tile_view(ui, look, &response, camera, (w, h), actions);
+                        self.tile_view(ui, look, &response, &shown_at, actions);
                         self.tile_buttons(ui, look, response.rect, actions);
+                        self.sight.buttons(ui, look, response.rect);
                         self.tile_strip(ui, look, actions);
                         return;
                     }
                     // Pixels of the picture per point on screen.
-                    let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
+                    let scale = shown_at.scale;
+                    let corner = seen_at.min;
                     let to_pixel = |pos: egui::Pos2| {
-                        let rel = pos - response.rect.min;
+                        let rel = pos - corner;
                         Vec2::new(rel.x * scale, rel.y * scale)
                     };
                     // A node of a canvas layer is edited where it is on the screen.
@@ -2536,6 +3373,14 @@ impl Studio {
                     let to_world = |pos: egui::Pos2| {
                         orbe_render::image_to_world(camera, w, h, to_pixel(pos))
                     };
+                    if let Some((file, true)) = self.file_over_view(ui, look, &response, false) {
+                        if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
+                            let at = orbe_render::image_to_world(scene_camera, w, h, to_pixel(pos));
+                            let rounds = ui.input(|i| i.modifiers.command);
+                            let at = if rounds { snap::place(at) } else { at };
+                            actions.push(Action::PlaceFile(file, placing::Spot::Flat(at)));
+                        }
+                    }
                     let live_guides = if playing {
                         orbe_render::bare_guides(tree, textures)
                     } else {
@@ -2543,7 +3388,7 @@ impl Studio {
                     };
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);
-                        response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                        corner + egui::vec2(img.x / scale, img.y / scale)
                     };
                     if playing {
                         // A body draws nothing of its own, so the running game would show an
@@ -2558,6 +3403,13 @@ impl Studio {
                             self.performance_card(ui.ctx(), look, response.rect);
                         return;
                     }
+                    // Where the screen of the game ends.
+                    ui.painter_at(response.rect).rect_stroke(
+                        seen_at,
+                        0.0,
+                        egui::Stroke::new(1.0, color(p.text_tertiary).gamma_multiply(0.6)),
+                        egui::StrokeKind::Outside,
+                    );
                     if self.snapping {
                         boxing::grid(&ui.painter_at(response.rect), look, &to_world, &to_screen);
                     }
@@ -2567,9 +3419,27 @@ impl Studio {
                         orbe_render::outline(seen, textures, sel)
                             .map(|corners| (sel, corners))
                     });
+                    // Several picked nodes have the handles of the group instead of their own.
+                    let group: Vec<Handle<Node>> = match selection {
+                        Some(_) => flock::held(&self.editor),
+                        None => Vec::new(),
+                    };
+                    let around = group
+                        .iter()
+                        .flat_map(|h| {
+                            orbe_render::outline(seen, textures, *h).unwrap_or_else(|| {
+                                vec![orbe_render::world_transform(seen, *h).apply(Vec2::ZERO)]
+                            })
+                        })
+                        .map(|c| {
+                            let at = to_screen(c);
+                            Vec2::new(at.x, at.y)
+                        })
+                        .collect::<Vec<Vec2>>();
+                    let around = flock::handles(&around, 26.0);
                     // What of its own shape can be held, in screen points.
                     let held_by: Vec<(Grip, egui::Pos2)> = match selection {
-                        Some(sel) if outline.is_some() => {
+                        Some(sel) if outline.is_some() && around.is_none() => {
                             let world = orbe_render::world_transform(seen, sel);
                             grips::grips(seen, sel)
                                 .into_iter()
@@ -2612,6 +3482,13 @@ impl Studio {
                         )
                         .map(|(far, turn)| (o, pos2(far.x, far.y), pos2(turn.x, turn.y)))
                     });
+                    let marks = match around {
+                        Some(([_, far], middle, turn)) => {
+                            let at = |v: Vec2| pos2(v.x, v.y);
+                            Some((at(middle), at(far), at(turn)))
+                        }
+                        None => marks,
+                    };
                     let scales = held_by.is_empty();
                     let grip_at = |pos: egui::Pos2| {
                         held_by
@@ -2641,11 +3518,22 @@ impl Studio {
                     if response.hover_pos().and_then(grabbed).is_some() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                     }
-                    let mut on_handle = self.gizmo.is_some() || self.grip.is_some();
+                    let mut on_handle =
+                        self.gizmo.is_some() || self.grip.is_some() || self.flock.is_some();
                     if response.secondary_clicked() {
                         let at = response.interact_pointer_pos().and_then(grip_at);
+                        match at {
+                            Some(Grip::Point(i)) => actions.push(Action::RemovePoint(i)),
+                            Some(Grip::Handle(pole)) => {
+                                actions.push(Action::Bend(Change::Clear(pole)));
+                            }
+                            _ => {}
+                        }
+                    }
+                    if response.double_clicked() {
+                        let at = response.interact_pointer_pos().and_then(grip_at);
                         if let Some(Grip::Point(i)) = at {
-                            actions.push(Action::RemovePoint(i));
+                            actions.push(Action::Bend(Change::Turn(i)));
                         }
                     }
                     if response.drag_started() {
@@ -2654,7 +3542,17 @@ impl Studio {
                         {
                             let at = to_world(pos);
                             actions.push(match held {
-                                Held::Handle(kind) => Action::GizmoBegin(kind, at),
+                                Held::Handle(kind) => match (around, marks) {
+                                    (Some(_), Some((middle, _, _))) => Action::FlockBegin {
+                                        kind,
+                                        middle: to_world(middle),
+                                        pointer: at,
+                                    },
+                                    _ => Action::GizmoBegin(kind, at),
+                                },
+                                Held::Grip(grip) if ui.input(|i| i.modifiers.alt) => {
+                                    Action::GripBegin(grip.apart(), at)
+                                }
                                 Held::Grip(grip) => Action::GripBegin(grip, at),
                             });
                             on_handle = true;
@@ -2682,7 +3580,10 @@ impl Studio {
                                 body_of(tree, hit).unwrap_or(hit)
                             }
                         });
+                        let adds = response.clicked() && ui.input(|i| i.modifiers.command);
                         match hit {
+                            Some(node) if adds => actions.push(Action::Toggle(node)),
+                            None if adds => {}
                             // A drag on a picked node keeps the others picked and moves all.
                             Some(node)
                                 if response.drag_started() && self.editor.is_selected(node) => {}
@@ -2703,7 +3604,7 @@ impl Studio {
                                 None => scene_camera,
                             };
                             let img = orbe_render::world_to_image(by, w, h, world);
-                            response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                            corner + egui::vec2(img.x / scale, img.y / scale)
                         };
                         if let Some(end) = response.interact_pointer_pos() {
                             let area = Rect::from_two_pos(from, end);
@@ -2717,7 +3618,8 @@ impl Studio {
                             self.boxing = None;
                         }
                     } else if response.dragged() {
-                        let holds = self.gizmo.is_some() || self.grip.is_some();
+                        let holds =
+                            self.gizmo.is_some() || self.grip.is_some() || self.flock.is_some();
                         match (holds, response.interact_pointer_pos()) {
                             (true, Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
                             _ if on_handle => {}
@@ -2799,7 +3701,7 @@ impl Studio {
                                 egui::epaint::PathShape::line(points, stroke)
                             });
                         }
-                        if let Some((origin, far, turn)) = marks {
+                        if let Some((origin, far, turn)) = marks.filter(|_| around.is_none()) {
                             let edge = egui::Stroke::new(2.0, color(p.surface_window));
                             painter.line_segment([origin, turn], egui::Stroke::new(1.5, accent));
                             painter.circle(origin, 3.0, accent, edge);
@@ -2810,18 +3712,85 @@ impl Studio {
                         }
                         let window = color(p.surface_window);
                         for (grip, at) in &held_by {
-                            if matches!(grip, Grip::Insert(_)) {
+                            let thin = egui::Stroke::new(1.5, accent);
+                            match grip {
                                 // Where there is no point yet: a small hollow dot.
-                                painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
-                            } else {
-                                knob(&painter, *at, 10.0, accent, egui::Stroke::new(2.0, window));
+                                Grip::Insert(_) => {
+                                    painter.circle(*at, 3.5, window, thin);
+                                }
+                                Grip::Handle(pole) => {
+                                    let from = held_by
+                                        .iter()
+                                        .find(|(g, _)| *g == Grip::Point(pole.point));
+                                    if let Some((_, from)) = from {
+                                        painter.line_segment([*from, *at], thin);
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        for (grip, at) in &held_by {
+                            let rim = egui::Stroke::new(2.0, window);
+                            match grip {
+                                Grip::Insert(_) => {}
+                                Grip::Handle(_) => {
+                                    painter.circle(*at, 5.5, accent, rim);
+                                }
+                                _ => knob(&painter, *at, 10.0, accent, rim),
                             }
                         }
                     }
+                    if let (Some((sides, _, _)), Some((middle, far, turn))) = (around, marks) {
+                        let painter = ui.painter_at(response.rect);
+                        let accent = color(p.accent_default);
+                        let edge = egui::Stroke::new(2.0, color(p.surface_window));
+                        let thin = egui::Stroke::new(1.5, accent);
+                        let hand = response.interact_pointer_pos();
+                        if let (Some(flock), Some(hand)) = (&self.flock, hand) {
+                            // The box changes as they turn: what stays is their middle.
+                            let middle = to_screen(flock.middle());
+                            painter.line_segment([middle, hand], thin);
+                            painter.circle(middle, 3.0, accent, edge);
+                        } else {
+                            let [low, high] = sides.map(|v| pos2(v.x, v.y));
+                            let area = Rect::from_min_max(low, high);
+                            let faint = egui::Stroke::new(1.0, accent.gamma_multiply(0.6));
+                            painter.rect_stroke(area, 0.0, faint, egui::StrokeKind::Middle);
+                            painter.line_segment([area.center_top(), turn], thin);
+                            painter.circle(middle, 3.0, accent, edge);
+                            painter.circle(turn, 6.0, accent, edge);
+                            knob(&painter, far, 11.0, accent, edge);
+                        }
+                    }
+                    let looks = response.hovered()
+                        && !ui.ctx().egui_wants_keyboard_input()
+                        && ui.input(|i| i.key_pressed(egui::Key::F) && !i.modifiers.any())
+                        && self.tile_layer().is_none();
+                    if looks {
+                        let points: Vec<Vec2> = around_all(seen, textures, &self.editor)
+                            .into_iter()
+                            .map(|at| orbe_render::world_to_image(camera, w, h, at))
+                            .collect();
+                        self.sight.look_over(response.rect.size(), &points);
+                        ui.ctx().request_repaint();
+                    }
                     self.tile_buttons(ui, look, response.rect, actions);
+                    self.sight.buttons(ui, look, response.rect);
                 });
             });
     }
+}
+
+/// The corners of the picked nodes, but the root, and of all they hold.
+fn around_all(tree: &SceneTree, textures: &orbe_render::Textures, editor: &Editor) -> Vec<Vec2> {
+    let picked = tree
+        .subtree(tree.root())
+        .into_iter()
+        .filter(|node| *node != tree.root() && editor.is_selected(*node));
+    let all = picked.flat_map(|node| tree.subtree(node));
+    all.filter_map(|node| orbe_render::outline(tree, textures, node))
+        .flatten()
+        .collect()
 }
 
 /// What a press in the view holds on to.
@@ -2926,6 +3895,14 @@ fn convex(points: &[egui::Pos2]) -> bool {
     });
     let left = turns.clone().any(|t| t > 1e-3);
     !(left && turns.any(|t| t < -1e-3))
+}
+
+/// The whole number the first of `values` is.
+fn value_of(values: &[(Handle<Node>, &str, Variant)]) -> Option<i64> {
+    match values.first() {
+        Some((_, _, Variant::Int(i))) => Some(*i),
+        _ => None,
+    }
 }
 
 /// Pixels of the picture per point on screen, for a picture `w` pixels wide shown `size` large.
@@ -3034,7 +4011,7 @@ fn kind_row(ui: &mut Ui, look: &Look, kind: &str, label: &str) -> egui::Response
             egui::vec2(16.0, 16.0),
         ),
         name,
-        category.ink().unwrap_or(color(p.text_secondary)),
+        category.ink(p).unwrap_or(color(p.text_secondary)),
     );
     ui.painter().text(
         pos2(rect.left() + 38.0, rect.center().y),
@@ -3167,6 +4144,11 @@ pub(crate) fn main_scene_of(path: &Path) -> Result<Option<PathBuf>, String> {
 
 #[cfg(test)]
 impl Studio {
+    /// Whether the view waits for what its probes see.
+    pub(crate) fn view_waits_for_probes(&self) -> bool {
+        self.viewport.looking()
+    }
+
     /// What the game view was last drawn for.
     pub(crate) fn viewport_key(&self) -> Option<crate::viewport::Key> {
         self.viewport.key()

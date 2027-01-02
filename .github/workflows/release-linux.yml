@@ -14,6 +14,7 @@ on:
       - ".github/workflows/release-linux.yml"
       - "packaging/linux/**"
       - "packaging/env.sh"
+      - "packaging/check-export.sh"
       - "Cargo.toml"
   workflow_dispatch:
     inputs:
@@ -73,7 +74,7 @@ jobs:
           test -s "docs/release-notes/$TAG.md" || { echo "::error::docs/release-notes/$TAG.md is missing or empty"; exit 1; }
 
       - name: Stable Rust
-        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable && rustup target add wasm32-unknown-unknown
 
       - name: Packaging tools
         run: |
@@ -88,6 +89,11 @@ jobs:
 
       - name: Build and package
         run: packaging/linux/package.sh
+
+      - name: Export a game with the packaged player
+        run: |
+          packaging/check-export.sh target/release/orbe-player
+          packaging/check-export.sh target/release/orbe-player dist/orbe-*-player-linux-x86_64.gz
 
       - name: Checksums
         working-directory: dist

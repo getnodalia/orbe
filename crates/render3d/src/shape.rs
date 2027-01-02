@@ -26,6 +26,10 @@ pub(crate) enum Shape {
     Capsule(f32, f32),
     /// Its radius at the top and at the bottom, and its height.
     Cylinder(f32, f32, f32),
+    /// How far its hole and its rim are from its middle.
+    Ring(f32, f32),
+    /// Its size and where its ridge is, from left to right.
+    Prism(Vec3, f32),
 }
 
 /// Which shape, its measures and its tiling, bit by bit.
@@ -40,6 +44,8 @@ impl Shape {
             Shape::Ball(radius) => Mesh::sphere(radius, 32, 16),
             Shape::Capsule(radius, height) => Mesh::capsule(radius, height, 32),
             Shape::Cylinder(top, bottom, height) => Mesh::cylinder(top, bottom, height, 32),
+            Shape::Ring(inner, outer) => Mesh::ring(inner, outer, 48),
+            Shape::Prism(size, ridge) => Mesh::prism(size, ridge),
         }
     }
 
@@ -51,6 +57,8 @@ impl Shape {
             Shape::Ball(r) => (3, [r, 0.0, 0.0, 0.0, 0.0, 0.0]),
             Shape::Capsule(r, h) => (4, [r, h, 0.0, 0.0, 0.0, 0.0]),
             Shape::Cylinder(t, b, h) => (5, [t, b, h, 0.0, 0.0, 0.0]),
+            Shape::Ring(a, b) => (6, [a, b, 0.0, 0.0, 0.0, 0.0]),
+            Shape::Prism(s, ridge) => (7, [s.x, s.y, s.z, ridge, 0.0, 0.0]),
         };
         let ([u, v], [x, y]) = tiling.unwrap_or(([1.0, 1.0], [0.0, 0.0]));
         let [a, b, c, d, e, f, u, v, x, y] = [a, b, c, d, e, f, u, v, x, y].map(f32::to_bits);

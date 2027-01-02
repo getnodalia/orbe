@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Package the macOS editor:
 #
-#   $DIST/orbe-<version>-macos-<arch>.dmg   Orbe.app on a drag-to-Applications DMG
+#   $DIST/orbe-<version>-macos-<arch>.dmg         Orbe.app on a drag-to-Applications DMG
+#   $DIST/orbe-<version>-player-macos-<arch>.gz   the player alone, which the editor brings on
+#                                                 the other systems to export games for this one
 #
 # Usage: packaging/macos/package.sh [--arch universal|arm64|x86_64] [--skip-build]
 #
@@ -19,7 +21,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --arch) ARCH="$2"; shift 2 ;;
     --skip-build) SKIP_BUILD=1; shift ;;
-    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -33,6 +35,8 @@ SHORT_VERSION="${VERSION%%-*}"
 WORK="$ROOT/dist-work/macos-package"
 APP="$WORK/Orbe.app"
 DMG="$DIST/orbe-$VERSION-macos-$ARCH.dmg"
+# The player as a web page, for games exported for the web (cargo run -p orbe-page).
+PAGE="$ROOT/target/release/orbe-player.html"
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 [[ "$IDENTITY" = "-" ]] && warn "macOS: ad-hoc signing; the app is not notarized"
 
@@ -41,7 +45,9 @@ echo "==> Orbe $VERSION for macOS ($ARCH)"
 # ---- the executable ----------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
   for a in "${ARCHES[@]}"; do "$HERE/build.sh" "$a"; done
+  (cd "$ROOT" && cargo run --locked -p orbe-page -- "$PAGE")
 fi
+[[ -s "$PAGE" ]] || { echo "error: $PAGE is missing" >&2; exit 1; }
 rm -rf "$WORK"
 mkdir -p "$WORK"
 # One universal binary each for the editor (Orbe) and the player exported games carry.
@@ -53,7 +59,7 @@ for pair in orbe-studio:Orbe orbe-player:orbe-player; do
     triple=x86_64-apple-darwin
     [[ "$a" = arm64 ]] && triple=aarch64-apple-darwin
     bin="$ROOT/target/$triple/release/$from"
-    test -f "$bin" || { echo "error: $bin is missing" >&2; exit 1; }
+    [[ -f "$bin" ]] || { echo "error: $bin is missing" >&2; exit 1; }
     inputs+=("$bin")
   done
   lipo -create -output "$WORK/$to" "${inputs[@]}"
@@ -65,6 +71,7 @@ echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/Orbe" "$WORK/orbe-player" "$APP/Contents/MacOS/"
 cp "$HERE/Orbe.icns" "$APP/Contents/Resources/Orbe.icns"
+cp "$PAGE" "$APP/Contents/Resources/orbe-player.html"
 cp "$ROOT/LICENSE.txt" "$ROOT/COPYRIGHT.txt" "$ROOT/NOTICE" "$APP/Contents/Resources/"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${ORBE_BUILD_SHA:-unknown}/g" \
@@ -81,6 +88,8 @@ sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/Orbe"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
+# Signed already, as a game carries it. The name crates/studio/src/players.rs asks for.
+gzip -9 -n -c "$APP/Contents/MacOS/orbe-player" >"$DIST/orbe-$VERSION-player-macos-$ARCH.gz"
 
 # ---- DMG ---------------------------------------------------------------------------------------
 echo "==> building $DMG"

@@ -15,7 +15,7 @@ pub const WEBSITE: &str = "https://getnodalia.com/orbe";
 pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
 
 /// The shortcuts the editor answers to, as (keys, what they do).
-pub fn shortcuts() -> [(&'static str, &'static str); 20] {
+pub fn shortcuts() -> [(&'static str, &'static str); 33] {
     [
         ("Ctrl+O", "Open"),
         ("Ctrl+S", "Save"),
@@ -30,10 +30,23 @@ pub fn shortcuts() -> [(&'static str, &'static str); 20] {
         ("Del", "Delete"),
         ("F2", "Rename"),
         ("F5", "Play or stop"),
+        ("F8", "Let a held game go on"),
+        ("F10", "Step over"),
+        ("Shift+F10", "Previous step"),
+        ("F11", "Step into"),
+        ("Shift+F11", "Step out"),
         ("Ctrl+1", "Scene dock"),
         ("Ctrl+2", "Inspector"),
         ("Ctrl+Shift+F", "Only the view"),
         ("Ctrl", "Snap to the grid while dragging"),
+        ("Ctrl+click", "Pick one more"),
+        ("Ctrl+drag", "Pick with a box in 3D"),
+        ("F", "Look at what is picked"),
+        ("Wheel", "Go nearer or further"),
+        ("1 / 3 / 7", "Look from the front, the right or above"),
+        ("Shift+1 / 3 / 7", "Look from the other side"),
+        ("5", "With or without perspective"),
+        ("Space+drag", "Move the 2D view"),
         ("V", "Move a tile layer"),
         ("B", "Paint tiles"),
         ("Right click", "Remove a point"),
@@ -47,26 +60,30 @@ impl Studio {
         let frame = cr::island(look)
             .inner_margin(Margin::same(18))
             .outer_margin(Margin::ZERO);
-        let id = egui::Id::unique("orbe-dialog");
+        let id = egui::Id::unique(("orbe-dialog", std::mem::discriminant(&dialog)));
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
-            ui.set_width(match dialog {
-                Dialog::Preferences => PREFERENCES_WIDTH,
-                _ => about::measures::WIDTH,
-            });
+            let width = match dialog {
+                Dialog::Preferences => 780.0,
+                Dialog::Export | Dialog::Project | Dialog::Shortcuts => WIDE,
+                Dialog::About => about::measures::WIDTH,
+            };
+            ui.set_width(width.min((ctx.content_rect().width() - 60.0).max(1.0)));
             let close_id = id.with("close");
             let title = match dialog {
                 Dialog::About => tr_with("About {}", "Orbe"),
                 Dialog::Preferences => tr("Preferences"),
                 Dialog::Shortcuts => tr("Keyboard shortcuts"),
                 Dialog::Project => tr("Project settings"),
+                Dialog::Export => tr("Export game"),
             };
             let closed = about::heading(ui, look, &title, close_id).closed;
             ui.add_space(8.0);
             match dialog {
                 Dialog::About => self.about_page(ui, look),
-                Dialog::Preferences => scrolling(ui, |ui| self.preferences_page(ui, look, actions)),
+                Dialog::Preferences => self.preferences_page(ui, look, actions),
                 Dialog::Shortcuts => shortcuts_page(ui, look),
                 Dialog::Project => self.project_page(ui, look, actions),
+                Dialog::Export => scrolling(ui, |ui| self.export_page(ui, look, actions)),
             }
             closed
         });
@@ -114,6 +131,49 @@ impl Studio {
     }
 
     fn preferences_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let height = body_height(ui);
+        let assistant = self.assistant_rt.assistant.is_some();
+        let pages = [
+            ("palette", tr("Appearance")),
+            ("window", tr("Loading banner")),
+            ("sparkle", crate::assistant::name()),
+        ];
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(184.0);
+                for (i, (icon, name)) in pages.iter().enumerate() {
+                    if i == 2 && !assistant {
+                        continue;
+                    }
+                    if cr::home_row(ui, look, icon, name, self.preferences_page == i).clicked() {
+                        self.preferences_page = i;
+                    }
+                }
+            });
+            ui.add_space(12.0);
+            let page = self.preferences_page;
+            ui.vertical(|ui| {
+                ui.set_width(ui.available_width());
+                ui.set_height(height);
+                egui::ScrollArea::both()
+                    .id_salt(("orbe_preferences", page))
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.set_width((ui.available_width() - 16.0).max(500.0));
+                        match page {
+                            1 => self.banner_page(ui, look, actions),
+                            2 if assistant => {
+                                section_title(ui, look, &crate::assistant::name());
+                                self.assistant_preferences(ui, look);
+                            }
+                            _ => self.appearance_page(ui, look, actions),
+                        }
+                    });
+            });
+        });
+    }
+
+    fn appearance_page(&self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         section_title(ui, look, &tr("Appearance"));
         let current = ui.ctx().options(|o| o.theme_preference);
         row(ui, look, &tr("Theme"), |ui| {
@@ -142,6 +202,10 @@ impl Studio {
                 ui.vertical(|ui| nodalia_app_icon::preferences(ui, language));
             });
         }
+    }
+
+    fn banner_page(&self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        section_title(ui, look, &tr("Loading banner"));
         row(ui, look, &tr("Loading banner"), |ui| {
             for (on, label) in [(true, "Show"), (false, "Hide")] {
                 if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
@@ -163,16 +227,11 @@ impl Studio {
                 }
             });
         }
-        if self.assistant_rt.assistant.is_some() {
-            ui.add_space(8.0);
-            section_title(ui, look, &crate::assistant::name());
-            self.assistant_preferences(ui, look);
-        }
     }
 }
 
-/// The width of Preferences: the three drawings of the app icon fit on one line.
-const PREFERENCES_WIDTH: f32 = 540.0;
+/// Width of the project, export and keyboard shortcut pages.
+const WIDE: f32 = 540.0;
 
 /// The width of the label column of a settings row.
 pub const LABEL_WIDTH: f32 = 170.0;
@@ -227,13 +286,17 @@ pub fn keycaps(ui: &mut Ui, look: &Look, keys: &str) {
     });
 }
 
-/// Shows a dialog page that scrolls when the window is too short for all of it.
+fn body_height(ui: &Ui) -> f32 {
+    (ui.ctx().content_rect().height() - 150.0).clamp(100.0, 480.0)
+}
+
+/// Content and progress messages scroll inside a stable viewport.
 fn scrolling(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    let room = (ui.ctx().content_rect().height() - 140.0).max(120.0);
+    let room = body_height(ui);
     egui::ScrollArea::vertical()
         .max_height(room)
         .min_scrolled_height(room)
-        .auto_shrink([false, true])
+        .auto_shrink([false, false])
         .show(ui, add);
 }
 

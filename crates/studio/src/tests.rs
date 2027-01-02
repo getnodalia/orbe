@@ -1,5 +1,6 @@
 use crate::app::tiles::TileTool;
-use crate::app::{Action, Studio};
+use crate::app::{Action, Dock, Studio};
+use crate::viewport::Taken;
 use egui::{Context, RawInput};
 
 fn frame(ctx: &Context, studio: &mut Studio) {
@@ -21,6 +22,60 @@ fn studio() -> (Context, Studio) {
     let ctx = Context::default();
     let studio = Studio::new(&ctx).unwrap();
     (ctx, studio)
+}
+
+#[test]
+fn returning_home_keeps_the_edited_scene() {
+    let (ctx, mut s) = studio();
+    s.at_home = true;
+    frame(&ctx, &mut s);
+    s.at_home = false;
+    s.apply(Action::Add("Node2D"));
+    s.at_home = true;
+    frame(&ctx, &mut s);
+    s.apply(Action::OpenFile("missing.orb".into()));
+    assert!(s.at_home);
+    assert!(s.editor.is_modified());
+    assert_eq!(s.editor.tree().len(), 2);
+    assert!(s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn preference_pages_keep_the_same_frame() {
+    use crate::app::Dialog;
+    let (ctx, mut app) = studio();
+    app.set_assistant(nodalia_assistant::Assistant::with_settings(
+        Default::default(),
+        std::sync::Arc::new(|| {}),
+    ));
+    app.at_home = true;
+    app.apply(Action::ShowDialog(Some(Dialog::Preferences)));
+    let kind = std::mem::discriminant(&Dialog::Preferences);
+    let id = egui::Id::unique(("orbe-dialog", kind));
+    let small = egui::vec2(800.0, 500.0);
+    for size in [small, egui::vec2(1440.0, 900.0)] {
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
+        let mut initial = None;
+        for page in [0, 1, 2, 0] {
+            app.preferences_page = page;
+            for tick in 0..3 {
+                let input = egui::RawInput {
+                    screen_rect: Some(screen),
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(input, |ui| app.show(ui));
+                out.textures_delta.clear();
+                // Allow sizing only on opening, never on a page change.
+                if initial.is_none() && tick < 2 {
+                    continue;
+                }
+                assert!(matches!(app.dialog, Some(Dialog::Preferences)));
+                let rect = ctx.memory(|m| m.area_rect(id)).expect("Preferences");
+                assert!(screen.contains_rect(rect), "{page} at {size:?}: {rect:?}");
+                assert_eq!(rect, *initial.get_or_insert(rect), "page {page}");
+            }
+        }
+    }
 }
 
 #[test]
@@ -76,7 +131,12 @@ fn a_scene_with_many_nodes_draws() {
 fn every_window_of_the_menu_draws_and_closes() {
     use crate::app::Dialog;
     let (ctx, mut s) = studio();
-    for dialog in [Dialog::About, Dialog::Preferences, Dialog::Shortcuts] {
+    for dialog in [
+        Dialog::About,
+        Dialog::Preferences,
+        Dialog::Shortcuts,
+        Dialog::Export,
+    ] {
         s.apply(Action::ShowDialog(Some(dialog)));
         frame(&ctx, &mut s);
         frame(&ctx, &mut s);
@@ -140,7 +200,7 @@ fn the_choices_are_kept_between_runs() {
     let dir = std::env::temp_dir().join(format!("orbe-studio-keep-{}", std::process::id()));
     let path = dir.join("studio.ini");
     let (ctx, mut s) = studio();
-    s.configure(Settings::default(), Some(path.clone()));
+    s.configure(crate::settings::Settings::default(), Some(path.clone()));
     s.apply(Action::SetTheme(egui::ThemePreference::Light));
     s.apply(Action::SetNdlControls(false));
     frame(&ctx, &mut s);
@@ -160,7 +220,7 @@ fn the_view_menu_hides_and_swaps_the_docks_and_they_stay_that_way() {
     let dir = std::env::temp_dir().join(format!("orbe-studio-docks-{}", std::process::id()));
     let path = dir.join("studio.ini");
     let (ctx, mut s) = studio();
-    s.configure(Settings::default(), Some(path.clone()));
+    s.configure(crate::settings::Settings::default(), Some(path.clone()));
     s.apply(Action::Dock(Dock::Scene));
     s.apply(Action::Dock(Dock::Performance));
     assert!(s.settings().performance);
@@ -373,6 +433,20 @@ fn the_game_runs_on_a_copy_and_the_scene_stays_as_it_was() {
     assert!(s.play.is_none());
     frame(&ctx, &mut s);
     assert_eq!(root_x(s.editor.tree()), 0.0);
+}
+
+#[test]
+fn a_game_that_closes_itself_gives_the_editor_back() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    let script = orbe_core::Variant::from("fn _process(dt) {\n  print(\"bye\")\n  quit()\n}\n");
+    s.editor.set_property(root, "script", script).unwrap();
+    s.apply(Action::Play);
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    assert!(s.play.is_none());
+    assert_eq!(s.last_log(), ["bye"]);
 }
 
 #[test]
@@ -663,11 +737,11 @@ fn a_3d_scene_is_drawn_in_space_through_the_editor_camera() {
     let (ctx, mut s) = space_studio();
     frame(&ctx, &mut s);
     let key = s.viewport_key().unwrap();
-    assert!(key.5.is_some(), "drawn in space");
+    assert!(matches!(key.5, Taken::Space(..)), "drawn in space");
     // A flat scene is not.
     let (ctx2, mut flat) = studio();
     frame(&ctx2, &mut flat);
-    assert!(flat.viewport_key().unwrap().5.is_none());
+    assert!(matches!(flat.viewport_key().unwrap().5, Taken::Plane(_)));
 }
 
 #[test]
@@ -693,7 +767,10 @@ fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
     assert_eq!(s.editor.revision(), revision, "the scene did not");
     // The picture follows the camera.
     frame(&ctx, &mut s);
-    assert_eq!(s.viewport_key().unwrap().5, Some((s.orbit.stamp(), true)));
+    assert_eq!(
+        s.viewport_key().unwrap().5,
+        Taken::Space(s.orbit.stamp(), true, false)
+    );
 }
 
 #[test]
@@ -825,13 +902,82 @@ fn the_tool_decides_what_dragging_a_handle_does_and_choosing_one_never_edits() {
 }
 
 #[test]
+fn the_menus_of_a_scene_in_space_are_moved_over_it() {
+    let (ctx, mut s) = space_studio();
+    let mesh = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
+    assert!(free && !over, "no menus yet");
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("ColorRect"));
+    let menu = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("size".into(), "vec2(80, 60)".into()));
+    let orbit = s.orbit;
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
+    assert!(!free && over, "seen as in the game, with the menus over it");
+    // It is dragged on the plane of the screen, and the camera stays.
+    let place = |s: &Studio| s.editor.tree().property(menu, "position").cloned();
+    let before = place(&s);
+    let menu_at = s.shown.unwrap().corner;
+    let from = egui::pos2(menu_at.x + 20.0, menu_at.y + 15.0);
+    frame_with(&ctx, &mut s, vec![pointer(from)]);
+    frame_with(&ctx, &mut s, vec![button(from, true)]);
+    for step in 1..=4 {
+        let to = from + egui::vec2(20.0 * step as f32, 10.0);
+        frame_with(&ctx, &mut s, vec![pointer(to)]);
+    }
+    let end = from + egui::vec2(80.0, 10.0);
+    frame_with(&ctx, &mut s, vec![button(end, false)]);
+    assert_ne!(place(&s), before);
+    assert_eq!(s.orbit, orbit);
+    // Picking what is in space goes back to it.
+    s.apply(Action::Select(mesh));
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
+    assert!(free && !over);
+}
+
+#[test]
+fn a_running_game_in_space_shows_its_menus_and_they_are_pressed_where_they_are() {
+    let (ctx, mut s) = space_studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("Label"));
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(matches!(
+        s.viewport_key().unwrap().5,
+        Taken::Space(_, _, true)
+    ));
+    let corner = s.view_rect.unwrap().min;
+    // A window smaller than the game's shows it smaller.
+    let shown = s.shown.unwrap();
+    let at = orbe_math::Vec2::new(corner.x + 30.0 / shown.scale, corner.y + 20.0 / shown.scale);
+    let (_, world) = shown.under(at);
+    assert!(
+        (world.x - 30.0).abs() < 1.0 && (world.y - 20.0).abs() < 1.0,
+        "{world:?}"
+    );
+}
+
+#[test]
 fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     let (ctx, mut s) = space_studio();
     s.apply(Action::Select(s.editor.tree().root()));
     s.apply(Action::Add("Camera3D"));
     s.apply(Action::Play);
     frame(&ctx, &mut s);
-    assert!(matches!(s.viewport_key(), Some(k) if k.5 == Some((s.orbit.stamp(), false))));
+    assert!(
+        matches!(s.viewport_key(), Some(k) if k.5 == Taken::Space(s.orbit.stamp(), false, true))
+    );
     let before = s.orbit;
     let from = egui::pos2(610.0, 430.0);
     frame_with(&ctx, &mut s, vec![pointer(from)]);
@@ -857,6 +1003,15 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
         std::env::temp_dir().join(format!("orbe-studio-project-window-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     s.path_text = folder.join("main.orbe").to_string_lossy().into_owned();
+    std::fs::create_dir_all(folder.join("art")).unwrap();
+    for name in ["art/moon.png", "sun.svg", "notes.txt"] {
+        std::fs::write(folder.join(name), b"x").unwrap();
+    }
+    s.apply(Action::ShowDialog(None));
+    s.apply(Action::ShowDialog(Some(Dialog::Project)));
+    frame(&ctx, &mut s);
+    assert_eq!(s.draft.pictures, ["res://art/moon.png", "res://sun.svg"]);
+    s.draft.icon = "res://sun.svg".into();
     s.draft.name = "Sun".into();
     s.draft.new_action = "jump".into();
     s.draft.add_action();
@@ -868,6 +1023,7 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
     assert_eq!(s.project.name, "Sun");
     let saved = orbe_project::Project::load(&folder).unwrap().unwrap();
     assert_eq!(saved.name, "Sun");
+    assert_eq!(saved.icon.as_deref(), Some("res://sun.svg"));
     assert!(saved.input.actions().any(|a| a == "jump"));
 
     // A bad field is reported and leaves the saved project alone.
@@ -934,6 +1090,8 @@ fn the_inspector_draws_every_kind_of_node_even_with_properties_of_another_type()
         s.apply(Action::SetValue("scale".into(), Variant::Bool(true)));
         s.apply(Action::SetValue("visible".into(), Variant::Float(2.0)));
         frame(&ctx, &mut s);
+        // Drawing all of them again for each is quadratic, and a terrain fills the view.
+        s.apply(Action::Delete);
     }
 }
 
@@ -965,19 +1123,34 @@ fn every_node_class_can_be_added_drawn_in_the_inspector_saved_and_read_back() {
 
 #[test]
 fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
-    let (_ctx, mut s) = studio();
+    use crate::app::Dialog;
+    use orbe_export::Target;
+    let (ctx, mut s) = studio();
     s.apply(Action::ExportGame);
     let (message, is_error) = s.status().unwrap();
     assert!(is_error);
     assert_eq!(message, "Save the scene before exporting the game");
-    // With a scene file named but no player beside the test program, the player is what is missing.
+    assert_eq!(s.dialog, None);
+    // With a scene file named the systems are offered. There is no player beside the test
+    // program, and that is what is said to be missing.
     s.path_text = "/tmp/some/level.orbe".into();
     s.apply(Action::ExportGame);
+    assert_eq!(s.dialog, Some(Dialog::Export));
+    s.apply(Action::ExportFor(Target::host().unwrap()));
     let (message, is_error) = s.status().unwrap();
     assert!(
         is_error && message.starts_with("The player is missing"),
         "{message}"
     );
+    // The same for a web page, whose player is a page of its own.
+    s.apply(Action::ExportFor(Target::Web));
+    let (message, is_error) = s.status().unwrap();
+    assert!(
+        is_error && message.ends_with("orbe-player.html"),
+        "{message}"
+    );
+    assert!(matches!(s.export_note, Some((Target::Web, _, true))));
+    frame(&ctx, &mut s);
 }
 
 #[test]
@@ -1071,6 +1244,78 @@ fn a_stroke_paints_and_erases_and_is_one_undo_step() {
 }
 
 #[test]
+fn a_tile_does_the_same_in_every_layer_of_its_sheet() {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    use orbe_tiles::rules::{Blocks, Rule, Rules};
+    let (ctx, mut s) = studio();
+    let sheet = || Action::SetValue("texture".into(), Variant::Str("res://ground.png".into()));
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(sheet());
+    let first = s.editor.selection().unwrap();
+    s.apply(Action::TileTool(TileTool::Brush));
+    let slope = Rule {
+        blocks: Blocks::Inside(vec![Vec2::new(1.0, 0.0), Vec2::ONE, Vec2::new(0.0, 1.0)]),
+        ..Rule::default()
+    };
+    s.apply(Action::TileRules(vec![((2, 0), slope.clone())]));
+    s.apply(Action::EndDrag);
+    assert!(orbe_tiles::is_solid(s.editor.tree(), first));
+    // A layer given the sheet later knows what its tiles do, and a change goes to both.
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(sheet());
+    let second = s.editor.selection().unwrap();
+    assert_ne!(first, second);
+    let of = |s: &Studio, h| Rules::of(s.editor.tree(), h).get((2, 0)).cloned();
+    assert_eq!(of(&s, second), Some(slope.clone()));
+    let named = Rule {
+        name: "grass".into(),
+        ..slope.clone()
+    };
+    s.apply(Action::TileRules(vec![((2, 0), named.clone())]));
+    s.apply(Action::EndDrag);
+    assert_eq!(of(&s, first), Some(named.clone()));
+    assert_eq!(of(&s, second), Some(named));
+    s.apply(Action::Undo);
+    assert_eq!(of(&s, first), Some(slope));
+    // A plain tile leaves nothing behind.
+    s.apply(Action::TileRules(vec![((2, 0), Rule::default())]));
+    assert_eq!(s.editor.tree().property(first, "tile_rules"), None);
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_brush_with_a_terrain_picks_its_edges() {
+    use orbe_tiles::rules::Rules;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::TileTool(TileTool::Rectangle));
+    let mut rules = Rules::default();
+    rules.block((0, 0), 1);
+    let all = rules.all().map(|(tile, rule)| (tile, rule.clone()));
+    s.apply(Action::TileRules(all.collect()));
+    s.apply(Action::Brush(1, 1));
+    let paint = |to, erase| Action::PaintBox {
+        from: (0, 0),
+        to,
+        erase,
+    };
+    s.apply(paint((3, 2), false));
+    let tiles = tiles_in(&s);
+    assert_eq!(tiles.get(&(0, 0)), Some(&(0, 0)));
+    assert_eq!(tiles.get(&(2, 1)), Some(&(1, 1)));
+    assert_eq!(tiles.get(&(3, 2)), Some(&(2, 2)));
+    // What is left after erasing a column gets edges of its own.
+    s.apply(paint((0, 2), true));
+    assert_eq!(tiles_in(&s).get(&(1, 1)), Some(&(0, 1)));
+    // Tile by tile, the picked one goes down as it is.
+    s.tiles.exact = true;
+    s.apply(paint((3, 2), false));
+    assert!(tiles_in(&s).values().all(|tile| *tile == (1, 1)));
+    frame(&ctx, &mut s);
+}
+
+#[test]
 fn a_box_and_a_bucket_are_one_undo_step_each() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("TileMapLayer"));
@@ -1143,6 +1388,48 @@ fn dragging_with_ctrl_keeps_to_the_grid() {
     s.snapping = false;
     s.apply(Action::MoveBy(orbe_math::Vec2::new(1.0, 0.0)));
     assert_eq!(at(&s), orbe_math::Vec2::new(9.0, 0.0));
+}
+
+#[test]
+fn several_nodes_turn_together_in_one_step() {
+    use crate::gizmo::Kind;
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (_, mut s) = studio();
+    s.apply(Action::Add("Sprite2D"));
+    let a = s.editor.selection().unwrap();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("Sprite2D"));
+    let b = s.editor.selection().unwrap();
+    s.editor
+        .set_property(b, "position", Variant::Vec2(Vec2::new(20.0, 0.0)))
+        .unwrap();
+    s.editor
+        .set_property(a, "position", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    s.editor.select_all_of(&[a, b]);
+    let steps = s.editor.undo_depth();
+    let middle = Vec2::new(10.0, 0.0);
+    s.apply(Action::FlockBegin {
+        kind: Kind::Rotate,
+        middle,
+        pointer: Vec2::new(30.0, 0.0),
+    });
+    s.apply(Action::GizmoTo(Vec2::new(20.0, 10.0)));
+    s.apply(Action::GizmoTo(Vec2::new(10.0, 20.0)));
+    s.apply(Action::EndDrag);
+    let place = |s: &Studio, h| match s.editor.tree().property(h, "position") {
+        Some(Variant::Vec2(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    assert!((place(&s, a) - Vec2::new(10.0, -10.0)).length() < 1e-3);
+    assert!((place(&s, b) - Vec2::new(10.0, 10.0)).length() < 1e-3);
+    assert_eq!(s.editor.undo_depth(), steps + 1);
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, a), Vec2::ZERO);
+    // With the drag over, the pointer turns nothing.
+    s.apply(Action::GizmoTo(Vec2::new(99.0, 0.0)));
+    assert_eq!(place(&s, a), Vec2::ZERO);
 }
 
 #[test]
@@ -1471,6 +1758,8 @@ fn the_files_panel_lists_folders_first_and_hides_dot_files() {
         "a.png",
         "ship.glb",
         "notes.txt",
+        "step.OGG",
+        "title.ttf",
         ".hidden",
         "b.bak",
     ] {
@@ -1486,6 +1775,8 @@ fn the_files_panel_lists_folders_first_and_hides_dot_files() {
             ("b.orbe", Kind::Scene),
             ("notes.txt", Kind::Other),
             ("ship.glb", Kind::Model),
+            ("step.OGG", Kind::Sound),
+            ("title.ttf", Kind::Font),
         ]
     );
     assert!(!more);
@@ -1773,6 +2064,161 @@ fn an_animation_is_keyed_previewed_and_undone() {
 }
 
 #[test]
+fn a_key_is_dragged_and_bent_in_the_curves_of_an_animation() {
+    use orbe_anim::{Clip, Side};
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    s.apply(Action::Deselect);
+    s.apply(Action::Add("AnimationPlayer"));
+    let player = s.editor.selection().unwrap();
+    let mut clip = Clip::new(2.0);
+    for (time, turn) in [(0.0, 0.0), (1.0, 1.0), (2.0, 0.0)] {
+        clip.set_key("Node2D", "rotation", time, Variant::Float(turn));
+    }
+    let clips = std::collections::BTreeMap::from([("spin".to_string(), clip.write())]);
+    s.apply(Action::SetAnimations(player, Variant::Dict(clips), false));
+    s.timeline.graph.open = true;
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let now = |s: &Studio| {
+        let clips = crate::app::timeline::clips(s.editor.tree(), player);
+        Clip::read(&clips["spin"]).unwrap()
+    };
+    let area = ctx
+        .read_response(egui::Id::unique("timeline-curves"))
+        .unwrap()
+        .rect;
+    // The middle key is the highest: 1 of what goes from -0.15 to 1.15.
+    let sheet = area.shrink2(egui::vec2(6.0, 12.0));
+    let key = egui::pos2(
+        sheet.center().x,
+        sheet.bottom() - sheet.height() * 1.15 / 1.3,
+    );
+    let drag = |s: &mut Studio, from: egui::Pos2, to: egui::Pos2| {
+        for events in [
+            vec![pointer(from)],
+            vec![button(from, true)],
+            vec![pointer(from.lerp(to, 0.5))],
+            vec![pointer(to)],
+            vec![button(to, false)],
+            Vec::new(),
+        ] {
+            frame_with(&ctx, s, events);
+        }
+    };
+    drag(&mut s, key, key + egui::vec2(0.0, sheet.height() / 2.6));
+    let read = now(&s);
+    assert_eq!(read.lanes()[0].times().nth(1), Some(1.0));
+    let Some(Variant::Float(turn)) = read.lanes()[0].value(1).cloned() else {
+        panic!("{read:?}")
+    };
+    assert!((turn - 0.5).abs() < 0.02, "{turn}");
+    // One drag is one step to undo, and so is bending it.
+    s.apply(Action::Undo);
+    assert_eq!(now(&s).lanes()[0].value(1), Some(&Variant::Float(1.0)));
+    frame(&ctx, &mut s);
+    let across = f64::from(sheet.width()) / 2.0;
+    let up = f64::from(sheet.height()) / 1.3;
+    let way = egui::vec2(across as f32, -up as f32).normalized() * -40.0;
+    drag(&mut s, key + way, key - egui::vec2(60.0, 0.0));
+    let lane = now(&s).lanes()[0].clone();
+    assert_eq!(lane.interpolation(), "cubic");
+    let Some(Variant::Float(steep)) = lane.slope(1, Side::Into) else {
+        panic!("{lane:?}")
+    };
+    assert!(steep.abs() < 0.05, "{steep}");
+    s.apply(Action::Undo);
+    assert_eq!(now(&s).lanes()[0].interpolation(), "linear");
+}
+
+#[test]
+fn the_states_of_a_model_are_written_shown_and_undone() {
+    use orbe_core::Variant;
+    use orbe_runtime::States;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let hero = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    // A mesh without states does not open them by itself.
+    assert_eq!(s.states.model(), None);
+    s.apply(Action::ShowStates(hero));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), Some(hero));
+    let states = crate::app::states::propose(&["idle", "walk", "run", "jump"]);
+    s.apply(Action::SetStates(hero, states.clone(), false));
+    assert_eq!(States::of(s.editor.tree(), hero), Some(states.clone()));
+    assert_eq!(
+        s.editor.tree().property(hero, "model_animation"),
+        Some(&Variant::Str("idle".into()))
+    );
+    frame(&ctx, &mut s);
+    // Each thing that can be picked draws its side.
+    for picked in [
+        crate::app::states::Picked::State("walk".into()),
+        crate::app::states::Picked::Change(0),
+        crate::app::states::Picked::Change(99),
+        crate::app::states::Picked::State("gone".into()),
+    ] {
+        s.states.picked = picked;
+        frame(&ctx, &mut s);
+    }
+    assert_eq!(States::of(s.editor.tree(), hero), Some(states));
+    s.apply(Action::Undo);
+    assert_eq!(States::of(s.editor.tree(), hero), None);
+    // Another node closes them, and going back opens them only if there are any.
+    s.apply(Action::Redo);
+    s.apply(Action::Deselect);
+    s.apply(Action::Add("Node3D"));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), None);
+    s.apply(Action::Select(hero));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), Some(hero));
+}
+
+#[test]
+fn a_state_dragged_into_a_group_belongs_to_it() {
+    use orbe_runtime::{Group, State, States};
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let hero = s.editor.selection().unwrap();
+    let mut states = crate::app::states::propose(&["idle", "walk"]);
+    states.states.insert(
+        "ground".into(),
+        State {
+            group: Some(Group::default()),
+            at: orbe_math::Vec2::new(420.0, 0.0),
+            ..State::default()
+        },
+    );
+    s.apply(Action::SetStates(hero, states, false));
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    let of = |name: &str| egui::Id::unique(("states-box", name));
+    let middle = |name: &str| ctx.read_response(of(name)).unwrap().rect.center();
+    let (from, to) = (middle("walk"), middle("ground"));
+    frame_with(&ctx, &mut s, vec![pointer(from), button(from, true)]);
+    frame_with(&ctx, &mut s, vec![pointer(from.lerp(to, 0.5))]);
+    frame_with(&ctx, &mut s, vec![pointer(to)]);
+    frame_with(&ctx, &mut s, vec![button(to, false)]);
+    frame(&ctx, &mut s);
+    let now = States::of(s.editor.tree(), hero).unwrap();
+    assert_eq!(now.states["walk"].within, "ground");
+    assert_eq!(now.states["idle"].within, "");
+    // Each side is drawn, and taking it back is one step.
+    for name in ["ground", "walk"] {
+        s.states.picked = crate::app::states::Picked::State(name.into());
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Undo);
+    let was = States::of(s.editor.tree(), hero).unwrap();
+    assert_eq!(was.states["walk"].within, "");
+    assert_eq!(was.states["walk"].at, orbe_math::Vec2::new(182.0, 0.0));
+}
+
+#[test]
 fn what_stops_a_script_in_the_game_is_marked_in_its_code() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));
@@ -1802,22 +2248,169 @@ fn a_breakpoint_holds_the_running_game_until_told_to_go_on() {
     let node = s.editor.tree().path_of(s.editor.tree().root()).unwrap();
     s.script
         .breakpoints
-        .insert(node.clone(), [3].into_iter().collect());
+        .insert(node.clone(), [(3, String::new())].into());
     s.apply(Action::Play);
     frame(&ctx, &mut s);
     frame(&ctx, &mut s);
-    let held = s.stopped.clone().unwrap();
-    assert_eq!((held.0, held.1.line), (node, 3));
-    assert_eq!(held.1.variables[0].0, "delta");
+    let held = s.debugger.held.clone().unwrap();
+    assert_eq!((held.node, held.stop.line()), (node, 3));
+    assert_eq!(held.stop.steps[0].calls[0].variables[0].0, "delta");
     // Nothing moves while it is held: the same stop is still there.
     let frames = s.play.as_ref().unwrap().frames();
     frame(&ctx, &mut s);
     assert_eq!(s.play.as_ref().unwrap().frames(), frames);
-    s.stopped = None;
     s.script.breakpoints.clear();
+    frame_with(&ctx, &mut s, vec![key(egui::Key::F8, true)]);
     frame(&ctx, &mut s);
-    assert!(s.stopped.is_none());
+    assert!(s.debugger.held.is_none());
+    assert!(s.play.as_ref().unwrap().frames() > frames);
     s.apply(Action::Stop);
+}
+
+#[test]
+fn breakpoints_come_back_with_their_scene_and_follow_their_node() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-marks-{}", std::process::id()));
+    let ini = dir.join("cfg").join("studio.ini");
+    std::fs::create_dir_all(&dir).unwrap();
+    let scene = |name: &str, node: &str| {
+        let text = format!(
+            "orbe_scene 1\n\nnode \"World\" \"Node2D\"\n\nnode \"{node}\" \"Node2D\" parent \".\"\nscript = \"let a = 1\\nlet b = 2\\nlet c = 3\"\n"
+        );
+        let file = dir.join(name);
+        std::fs::write(&file, text).unwrap();
+        file.to_string_lossy().into_owned()
+    };
+    let (one, two) = (scene("one.orb", "Hero"), scene("two.orb", "Foe"));
+    let start = |open: &str| {
+        let (ctx, mut s) = studio();
+        s.configure(crate::settings::Settings::default(), Some(ini.clone()));
+        s.open_path(open);
+        frame(&ctx, &mut s);
+        (ctx, s)
+    };
+    let lines = |s: &Studio| s.script.breakpoints.clone();
+    let mark = |node: &str| -> orbe_runtime::Breakpoints {
+        [(node.to_string(), [(2, "a > 0".to_string())].into())].into()
+    };
+    let (ctx, mut s) = start(&one);
+    s.script.breakpoints = mark("Hero");
+    frame(&ctx, &mut s);
+    // Another scene has its own, and going back brings these.
+    s.open_path(&two);
+    assert!(lines(&s).is_empty());
+    s.script.breakpoints = mark("Foe");
+    s.open_path(&one);
+    assert_eq!(lines(&s), mark("Hero"));
+    // Under another name, and back when that is undone.
+    frame(&ctx, &mut s);
+    let root = s.editor.tree().root();
+    let hero = s.editor.tree().find(root, "Hero").unwrap();
+    s.apply(Action::Select(hero));
+    s.apply(Action::Rename("Champion".into()));
+    frame(&ctx, &mut s);
+    assert_eq!(lines(&s), mark("Champion"));
+    s.apply(Action::Undo);
+    frame(&ctx, &mut s);
+    assert_eq!(lines(&s), mark("Hero"));
+    s.apply(Action::Redo);
+    frame(&ctx, &mut s);
+    s.apply(Action::Save);
+    // The editor closed and opened again.
+    let (_, s) = start(&one);
+    assert_eq!(lines(&s), mark("Champion"));
+    let (_, s) = start(&two);
+    assert_eq!(lines(&s), mark("Foe"));
+    // A line the script no longer has is let go.
+    let kept = dir.join("cfg").join("breakpoints.txt");
+    std::fs::write(&kept, format!("{two}\tFoe\t40\t\n{two}\tGone\t1\t\n")).unwrap();
+    let (_, s) = start(&two);
+    assert!(lines(&s).is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_inspector_names_the_root_of_the_scene_just_opened() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-names-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (ctx, mut s) = studio();
+    for name in ["First", "Second"] {
+        let file = dir.join(format!("{name}.orb"));
+        std::fs::write(
+            &file,
+            format!("orbe_scene 1\n\nnode \"{name}\" \"Node2D\"\n"),
+        )
+        .unwrap();
+        s.open_path(&file.to_string_lossy());
+        s.apply(Action::Select(s.editor.tree().root()));
+        frame(&ctx, &mut s);
+        assert_eq!(s.shown_name(), name);
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A running game whose root has `code`, held at `line`.
+fn held_at(code: &str, line: u32) -> (egui::Context, Studio) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    let root = s.editor.tree().root();
+    s.apply(Action::SetScript(root, code.to_string()));
+    let node = s.editor.tree().path_of(root).unwrap();
+    if line > 0 {
+        let lines = [(line, String::new())].into();
+        s.script.breakpoints.insert(node, lines);
+    }
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    (ctx, s)
+}
+
+#[test]
+fn the_keys_step_over_into_and_out_of_functions() {
+    let code = "fn half(n) {\n    return n / 2\n}\nfn _process(delta) {\n    let a = half(8)\n    let b = a\n}\n";
+    let (ctx, mut s) = held_at(code, 5);
+    s.debugger.watched = vec!["n * 10".into(), "a".into(), "a +".into()];
+    let mut go = |shift: bool, code| {
+        let mut event = key(code, true);
+        if let egui::Event::Key { modifiers, .. } = &mut event {
+            modifiers.shift = shift;
+        }
+        frame_with(&ctx, &mut s, vec![event]);
+        let held = s.debugger.held.as_ref().unwrap();
+        held.stop.steps[held.step].line()
+    };
+    use egui::Key::{F10, F11};
+    assert_eq!(go(false, F11), 2);
+    assert_eq!(go(true, F11), 6);
+    assert_eq!(go(true, F10), 2);
+    assert_eq!(go(true, F10), 5);
+    assert_eq!(go(false, F10), 6);
+    // There is no line after the last one.
+    assert_eq!(go(false, F10), 6);
+    // The game itself can be looked at too.
+    s.debugger.held.as_mut().unwrap().code = false;
+    frame(&ctx, &mut s);
+    assert!(s.debugger.held.is_some());
+}
+
+#[test]
+fn a_script_that_fails_holds_the_game_once_where_it_did() {
+    let code = "fn _process(delta) {\n    let list = [1]\n    let n = list[4]\n}\n";
+    let (ctx, mut s) = held_at(code, 0);
+    let held = s.debugger.held.clone().unwrap();
+    assert_eq!(held.stop.steps[held.step].line(), 3);
+    assert!(held.stop.error.is_some());
+    let stop = held.stop.clone();
+    s.apply(Action::Debug(crate::app::debug::Go::On));
+    s.debugger.hold(held.node.clone(), stop.clone(), false);
+    assert!(s.debugger.held.is_none());
+    // Asked for with a breakpoint, it does every time.
+    s.debugger.hold(held.node, stop, true);
+    assert!(s.debugger.held.is_some());
+    s.apply(Action::Stop);
+    assert!(s.debugger.held.is_none());
+    assert_eq!(s.run_errors.len(), 1);
+    frame(&ctx, &mut s);
 }
 
 #[test]
@@ -1843,6 +2436,72 @@ fn a_mesh_is_made_solid_with_a_still_body_of_its_shape() {
     s.apply(Action::SetProperty("mesh".into(), "\"\"".into()));
     s.apply(Action::MakeSolid(bare));
     assert!(s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn a_vehicle_gets_four_wheels_its_size_and_a_script_that_drives_it() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("VehicleBody3D"));
+    let car = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty(
+        "size".into(),
+        "vec3(1.6, 0.6, 3.2)".into(),
+    ));
+    s.apply(Action::SetProperty("mass".into(), "800.0".into()));
+    s.apply(Action::SetProperty(
+        "position".into(),
+        "vec3(0, 1.5, 0)".into(),
+    ));
+    let code = crate::app::script::starter("VehicleBody3D").to_string();
+    s.apply(Action::SetScript(car, code));
+    s.apply(Action::AddWheels(car));
+    assert_eq!(s.editor.selection(), Some(car));
+    assert!(crate::vehicle::rolls(s.editor.tree(), car));
+    frame(&ctx, &mut s);
+    let tree = s.editor.tree();
+    let wheels = tree.node(car).unwrap().children().to_vec();
+    assert_eq!(wheels.len(), 4);
+    let guides = crate::guides3d::guides(tree);
+    assert!(wheels.iter().all(|w| guides.iter().any(|g| g.node == *w)));
+
+    let mut game = tree.clone();
+    let floor = game
+        .add_child(game.root(), "Floor", "StaticBody3D")
+        .unwrap();
+    for (key, value) in [
+        ("size", "vec3(200, 1, 200)"),
+        ("position", "vec3(0, -0.5, 0)"),
+    ] {
+        let value = orbe_core::Variant::parse(value).unwrap();
+        game.set_property(floor, key, value).unwrap();
+    }
+    let input = orbe_project::default_input();
+    let mut game = orbe_runtime::Game::new(game, input);
+    let place = |g: &orbe_runtime::Game| match g.tree().property(car, "position") {
+        Some(orbe_core::Variant::Vec3(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    for _ in 0..180 {
+        game.update(1.0 / 60.0);
+    }
+    let rest = place(&game);
+    assert!(
+        rest.y > 0.4 && rest.y < 1.2 && rest.z.abs() < 0.05,
+        "{rest:?}"
+    );
+    let up = orbe_input::key_code("ArrowUp").unwrap();
+    game.handle(orbe_input::Event::Button {
+        input: orbe_input::Input::Key(up),
+        down: true,
+    });
+    for _ in 0..120 {
+        game.update(1.0 / 60.0);
+    }
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    let driven = place(&game);
+    assert!(driven.z > 3.0 && driven.x.abs() < 0.2, "{driven:?}");
+    s.apply(Action::Undo);
+    assert!(!crate::vehicle::rolls(s.editor.tree(), car));
 }
 
 #[test]
@@ -1892,4 +2551,714 @@ fn a_portable_copy_keeps_its_settings_beside_itself() {
         Some(folder.join("data"))
     );
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A new scene with an empty grid selected and the brush in hand.
+fn grid_scene() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("GridMap"));
+    let map = s.editor.selection().unwrap();
+    s.apply(Action::TileTool(TileTool::Brush));
+    (ctx, s, map)
+}
+
+#[test]
+fn a_grid_is_painted_filled_and_erased_piece_by_piece() {
+    use crate::app::pieces::Act;
+    use orbe_tiles::grid;
+    let (ctx, mut s, map) = grid_scene();
+    let (from, to) = ((0, 0, 0), (2, 0, 2));
+    s.apply(Action::Grid(Act::Box {
+        from,
+        to,
+        erase: false,
+    }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 9);
+
+    // A new piece is the brush at once, turned, and fills only what the same piece holds.
+    s.apply(Action::Grid(Act::Add));
+    let piece = s.editor.selection().unwrap();
+    assert!(grid::is_piece(s.editor.tree(), piece));
+    assert_eq!(s.painting_grid(), Some(map));
+    s.apply(Action::Grid(Act::Turn));
+    let at = (1, 0, 1);
+    s.apply(Action::Grid(Act::Fill { at, erase: false }));
+    s.apply(Action::EndDrag);
+    let name = s.editor.tree().node(piece).unwrap().name().to_string();
+    let cells = grid::cells(s.editor.tree(), map);
+    assert!(cells.values().all(|c| c.piece == name && c.turns == 1));
+
+    // Another floor is a map of its own.
+    let (from, to) = ((0, 1, 0), (4, 1, 0));
+    s.apply(Action::Grid(Act::Line {
+        from,
+        to,
+        erase: false,
+    }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 14);
+    s.apply(Action::Grid(Act::Fill { at, erase: true }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 5);
+    s.apply(Action::Undo);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 14);
+    for _ in 0..4 {
+        frame(&ctx, &mut s);
+    }
+
+    // Nothing brings back the cells of a piece that is gone.
+    s.apply(Action::Delete);
+    s.apply(Action::Select(map));
+    let (from, to) = ((9, 0, 9), (9, 0, 9));
+    s.apply(Action::Grid(Act::Line {
+        from,
+        to,
+        erase: false,
+    }));
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 1);
+}
+
+#[test]
+fn an_open_space_and_a_box_too_large_are_refused() {
+    use crate::app::pieces::Act;
+    let (_, mut s, map) = grid_scene();
+    let at = (5, 0, 5);
+    s.apply(Action::Grid(Act::Fill { at, erase: false }));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    let (from, to) = ((-100_000, 0, 0), (100_000, 0, 100));
+    s.apply(Action::Grid(Act::Box {
+        from,
+        to,
+        erase: false,
+    }));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert!(orbe_tiles::grid::cells(s.editor.tree(), map).is_empty());
+    s.apply(Action::Tool3(crate::gizmo3d::Tool::Move));
+    assert_eq!(s.painting_grid(), None);
+}
+
+#[test]
+fn particles_move_in_the_view_and_the_scene_does_not_change() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("CPUParticles2D"));
+    let before = s.editor.revision();
+    frame(&ctx, &mut s);
+    let first = s.live.stamp();
+    // A slow view is not drawn for every frame.
+    for _ in 0..60 {
+        frame(&ctx, &mut s);
+    }
+    assert!(s.live.any());
+    assert_ne!(s.live.stamp(), first);
+    assert_eq!(s.editor.revision(), before);
+    let h = s.editor.selection().unwrap();
+    assert!(s.editor.tree().property(h, "emitter_time").is_none());
+}
+
+#[test]
+fn a_change_in_the_inspector_reaches_every_picked_node_that_has_it() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    let mut add = |kind| {
+        s.apply(Action::Select(root));
+        s.apply(Action::Add(kind));
+        s.editor.selection().unwrap()
+    };
+    let (a, b, plain) = (add("Sprite2D"), add("ColorRect"), add("Node"));
+    let at = |x, y| Variant::Vec2(orbe_math::Vec2::new(x, y));
+    s.editor.set_property(a, "position", at(3.0, 4.0)).unwrap();
+    s.editor
+        .set_property(b, "position", at(30.0, 40.0))
+        .unwrap();
+    s.apply(Action::Select(b));
+    s.apply(Action::Toggle(plain));
+    s.apply(Action::Toggle(a));
+    assert_eq!(s.editor.selected_count(), 3);
+    assert_eq!(s.editor.selection(), Some(a));
+    frame(&ctx, &mut s);
+    s.apply(Action::SetValue("position".into(), at(3.0, 9.0)));
+    frame(&ctx, &mut s);
+    let place = |s: &Studio, h| s.editor.tree().property(h, "position").cloned();
+    assert_eq!(place(&s, a), Some(at(3.0, 9.0)));
+    assert_eq!(place(&s, b), Some(at(30.0, 9.0)));
+    assert_eq!(place(&s, plain), None);
+    // One undo takes all of it back.
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, a), Some(at(3.0, 4.0)));
+    assert_eq!(place(&s, b), Some(at(30.0, 40.0)));
+    s.apply(Action::RemoveProperty("position".into()));
+    assert_eq!((place(&s, a), place(&s, b)), (None, None));
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, b), Some(at(30.0, 40.0)));
+}
+
+#[test]
+fn a_file_let_go_on_the_view_goes_in_the_scene_at_that_place_in_one_step() {
+    use crate::app::placing::Spot;
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    let folder = std::env::temp_dir().join(format!("orbe-studio-place-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).unwrap();
+    for name in ["hero.png", "step.wav", "notes.txt"] {
+        std::fs::write(folder.join(name), b"x").unwrap();
+    }
+    s.path_text = folder.join("level.orb").to_string_lossy().into_owned();
+    s.apply(Action::Save);
+
+    let at = orbe_math::Vec2::new(120.0, 80.0);
+    s.apply(Action::PlaceFile(folder.join("hero.png"), Spot::Flat(at)));
+    let sprite = s.editor.selection().unwrap();
+    let tree = s.editor.tree();
+    assert_eq!(tree.node(sprite).unwrap().kind(), "Sprite2D");
+    assert_eq!(tree.property(sprite, "position"), Some(&Variant::Vec2(at)));
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 1, "one step takes it all back");
+
+    let there = orbe_math::Vec3::new(1.0, 0.0, -2.0);
+    s.apply(Action::PlaceFile(
+        folder.join("step.wav"),
+        Spot::Space(there),
+    ));
+    let sound = s.editor.selection().unwrap();
+    let tree = s.editor.tree();
+    assert_eq!(tree.node(sound).unwrap().kind(), "AudioStreamPlayer3D");
+    assert_eq!(
+        tree.property(sound, "position"),
+        Some(&Variant::Vec3(there))
+    );
+
+    // A picture stands on the floor instead of sinking to its middle.
+    std::fs::write(
+        folder.join("card.svg"),
+        "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100'/></svg>",
+    )
+    .unwrap();
+    s.apply(Action::PlaceFile(
+        folder.join("card.svg"),
+        Spot::Floor(there),
+    ));
+    let card = s.editor.selection().unwrap();
+    let nodes = s.editor.tree().len();
+    for _ in 0..200 {
+        frame(&ctx, &mut s);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        if s.editor.tree().property(card, "position") != Some(&Variant::Vec3(there)) {
+            break;
+        }
+    }
+    match s.editor.tree().property(card, "position") {
+        Some(Variant::Vec3(at)) => assert!((at.y - 0.5).abs() < 0.02 && at.x == 1.0, "{at:?}"),
+        other => panic!("{other:?}"),
+    }
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), nodes - 1, "still one step");
+
+    let before = s.editor.tree().len();
+    s.apply(Action::PlaceFile(folder.join("notes.txt"), Spot::Flat(at)));
+    assert_eq!(s.editor.tree().len(), before);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+#[test]
+fn what_a_probe_sees_comes_into_the_view_by_itself() {
+    let (ctx, mut s) = space_studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("ReflectionProbe"));
+    frame(&ctx, &mut s);
+    assert!(s.view_waits_for_probes());
+    for _ in 0..2000 {
+        if !s.view_waits_for_probes() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        frame(&ctx, &mut s);
+    }
+    assert!(!s.view_waits_for_probes());
+    // Nothing has changed since, so none looks again, and a game starts with what it saw.
+    frame(&ctx, &mut s);
+    assert!(!s.view_waits_for_probes());
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(!s.view_waits_for_probes());
+}
+
+#[test]
+fn the_mixer_changes_the_buses_of_the_project_and_takes_it_back() {
+    use orbe_project::Project;
+    use orbe_speaker::{Bus, Effect, Unit, MASTER};
+    let folder = std::env::temp_dir().join(format!("orbe-mixer-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    Project::default().save(&folder).unwrap();
+    let (ctx, mut s) = studio();
+    s.path_text = folder.join("game.orb").to_string_lossy().into_owned();
+    s.apply(Action::Add("AudioStreamPlayer"));
+    let sound = s.editor.selection().unwrap();
+    s.editor
+        .set_property(sound, "bus", orbe_core::Variant::Str("Steps".into()))
+        .unwrap();
+    s.apply(Action::Dock(Dock::Mixer));
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let names = |s: &Studio| -> Vec<String> { s.desk().into_iter().map(|b| b.name).collect() };
+    // The bus a sound names is there before the project knows of it, and the inspector offers it.
+    assert_eq!(names(&s), [MASTER, "Steps"]);
+    assert_eq!(crate::app::mixer::names(&ctx), ["Steps"]);
+    let mut music = Bus::new("Music");
+    music.effects = Effect::ALL.map(Unit::new).to_vec();
+    music.into = "Steps".into();
+    s.change_desk(vec![music.clone()]);
+    s.mixer.picked = "Music".into();
+    // The pointer is up: what was changed is kept.
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let saved = || Project::load(&folder).unwrap().unwrap().buses;
+    assert_eq!(saved(), [music.clone()]);
+    // A whole drag is one change.
+    for volume in [0.9, 0.8, 0.7] {
+        music.volume = volume;
+        s.change_desk(vec![music.clone()]);
+    }
+    s.end_desk_change();
+    assert_eq!(saved()[0].volume, 0.7);
+    s.undo_desk();
+    assert_eq!(saved()[0].volume, 1.0);
+    s.undo_desk();
+    assert!(saved().is_empty());
+    s.apply(Action::Dock(Dock::Mixer));
+    frame(&ctx, &mut s);
+    assert!(!s.mixer.open);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A studio with a 100 by 80 rectangle at 200, 150, seen on a plane, and it.
+fn flat_studio() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("ColorRect"));
+    let node = s.editor.selection().unwrap();
+    for (key, value) in [("size", "vec2(100, 80)"), ("position", "vec2(200, 150)")] {
+        s.apply(Action::SetProperty(key.into(), value.into()));
+    }
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    (ctx, s, node)
+}
+
+/// Where a point of the scene is on the screen.
+fn seen(s: &Studio, x: f32, y: f32) -> egui::Pos2 {
+    let at = s.shown.unwrap().on_screen(orbe_math::Vec2::new(x, y));
+    egui::pos2(at.x, at.y)
+}
+
+#[test]
+fn the_flat_view_shows_the_whole_screen_of_the_game_and_goes_nearer() {
+    let (ctx, mut s, node) = flat_studio();
+    let view = s.view_rect.unwrap();
+    assert!(view.contains(seen(&s, 0.0, 0.0)) && view.contains(seen(&s, 1152.0, 648.0)));
+    // The wheel goes nearer to what is under the pointer.
+    let at = seen(&s, 250.0, 190.0);
+    let wheel = |unit, y| egui::Event::MouseWheel {
+        unit,
+        delta: egui::vec2(0.0, y),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Unknown,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let before = s.shown.unwrap().scale;
+    frame_with(&ctx, &mut s, vec![pointer(at)]);
+    frame_with(&ctx, &mut s, vec![wheel(egui::MouseWheelUnit::Line, 3.0)]);
+    frame_with(&ctx, &mut s, Vec::new());
+    assert!(s.shown.unwrap().scale < before * 0.8);
+    assert!((seen(&s, 250.0, 190.0) - at).length() < 1.0);
+    // Two fingers on a pad move it.
+    frame_with(&ctx, &mut s, vec![wheel(egui::MouseWheelUnit::Point, 25.0)]);
+    frame_with(&ctx, &mut s, Vec::new());
+    let moved = seen(&s, 250.0, 190.0) - at;
+    assert!((moved - egui::vec2(0.0, 25.0)).length() < 1.0, "{moved:?}");
+    // What is there is picked where it is now.
+    s.apply(Action::Deselect);
+    let on = seen(&s, 290.0, 220.0);
+    frame_with(&ctx, &mut s, vec![pointer(on)]);
+    frame_with(&ctx, &mut s, vec![button(on, true)]);
+    frame_with(&ctx, &mut s, vec![button(on, false)]);
+    assert_eq!(s.editor.selection(), Some(node));
+    // Another scene is seen whole again.
+    let folder = std::env::temp_dir().join(format!("orbe-sight-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let other = folder.join("other.orb");
+    std::fs::write(&other, "orbe_scene 1\nnode \"Other\" \"Node2D\"\n").unwrap();
+    s.open_path(other.to_str().unwrap());
+    frame(&ctx, &mut s);
+    assert!((s.shown.unwrap().scale - before).abs() < 1e-3);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_drag_with_space_or_the_middle_button_moves_the_view_and_nothing_in_it() {
+    let (ctx, mut s, node) = flat_studio();
+    let place = |s: &Studio| s.editor.tree().property(node, "position").cloned();
+    let before = place(&s);
+    let space = |pressed| egui::Event::Key {
+        key: egui::Key::Space,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    for middle in [false, true] {
+        let from = seen(&s, 250.0, 190.0);
+        let press = |pos, pressed| egui::Event::PointerButton {
+            pos,
+            button: match middle {
+                true => egui::PointerButton::Middle,
+                false => egui::PointerButton::Primary,
+            },
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame_with(&ctx, &mut s, vec![pointer(from)]);
+        frame_with(&ctx, &mut s, vec![space(!middle), press(from, true)]);
+        for step in 1..=4 {
+            let to = from + egui::vec2(15.0 * step as f32, 5.0 * step as f32);
+            frame_with(&ctx, &mut s, vec![pointer(to)]);
+        }
+        // The key may be let go first.
+        let end = from + egui::vec2(60.0, 20.0);
+        frame_with(&ctx, &mut s, vec![space(false)]);
+        frame_with(&ctx, &mut s, vec![press(end, false)]);
+        frame_with(&ctx, &mut s, Vec::new());
+        let moved = seen(&s, 250.0, 190.0) - from;
+        assert!((moved - egui::vec2(60.0, 20.0)).length() < 1.5, "{moved:?}");
+        assert_eq!(place(&s), before);
+    }
+    // F looks at what is picked, and at all of the screen when nothing is.
+    let key = |pressed| egui::Event::Key {
+        key: egui::Key::F,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let view = s.view_rect.unwrap();
+    for picked in [true, false] {
+        if !picked {
+            s.apply(Action::Deselect);
+        }
+        frame_with(&ctx, &mut s, vec![pointer(view.center())]);
+        frame_with(&ctx, &mut s, vec![key(true), key(false)]);
+        frame_with(&ctx, &mut s, Vec::new());
+        let middle = match picked {
+            true => seen(&s, 250.0, 190.0),
+            false => seen(&s, 576.0, 324.0),
+        };
+        assert!(
+            (middle - view.center()).length() < 2.0,
+            "{picked} {middle:?}"
+        );
+    }
+}
+
+#[test]
+fn a_node_held_to_an_edge_starts_there_and_it_is_one_step_back() {
+    let (_, mut s, node) = flat_studio();
+    let full = orbe_core::Variant::Int(15);
+    s.apply(Action::SetValue("anchors_preset".into(), full));
+    let of = |s: &Studio, key: &str| s.editor.tree().property(node, key).cloned();
+    assert_eq!(of(&s, "position"), None);
+    let layout = orbe_ui::layout(s.editor.tree());
+    let rect = layout.get(node).unwrap();
+    assert_eq!(rect.size, orbe_math::Vec2::new(1152.0, 648.0));
+    s.apply(Action::Undo);
+    assert_eq!(
+        of(&s, "position"),
+        Some(orbe_core::Variant::Vec2(orbe_math::Vec2::new(200.0, 150.0)))
+    );
+    assert_eq!(of(&s, "anchors_preset"), None);
+}
+
+#[test]
+fn a_game_that_adds_bars_is_played_whole_with_its_shape() {
+    let (ctx, mut s, _) = flat_studio();
+    s.project.screen = orbe_project::Screen {
+        width: 320,
+        height: 320,
+        grows: orbe_project::Grows::Fit,
+        full: false,
+    };
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    assert_eq!(s.shown.unwrap().size, (320, 320));
+    let picture = s.view_rect.unwrap();
+    assert!((picture.width() - picture.height()).abs() < 1.0);
+    let screen = s.play.as_ref().unwrap().tree().screen();
+    assert_eq!(screen, orbe_math::Vec2::new(320.0, 320.0));
+}
+
+/// A new scene with a flat terrain selected and the brush that raises in hand.
+fn terrain_scene() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Terrain3D"));
+    let ground = s.editor.selection().unwrap();
+    s.apply(Action::Ground(crate::app::ground::Act::Take(Some(
+        crate::app::ground::Brush::Raise,
+    ))));
+    (ctx, s, ground)
+}
+
+#[test]
+fn a_stroke_shapes_the_ground_and_is_one_step_back() {
+    use crate::app::ground::Act;
+    use orbe_land::{Stroke, Tool};
+    use orbe_math::Vec3;
+    let (ctx, mut s, ground) = terrain_scene();
+    let high = |s: &Studio| orbe_land::of(s.editor.tree(), ground).height(Vec3::ZERO, 128.0);
+    let dab = Stroke {
+        at: Vec3::ZERO,
+        radius: 10.0,
+        tool: Tool::Raise(2.0),
+    };
+    for _ in 0..3 {
+        s.apply(Action::Ground(Act::Dab(vec![dab])));
+    }
+    s.apply(Action::EndDrag);
+    assert!((high(&s).unwrap() - 6.0).abs() < 0.1);
+    s.apply(Action::Undo);
+    assert_eq!(high(&s), Some(0.0));
+
+    // A layer takes the brush that lays it, and the move tools put the brushes away.
+    s.apply(Action::Ground(Act::Layer(2)));
+    assert_eq!(s.ground.layer, 2);
+    assert!(s.works_in_space());
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Tool3(crate::gizmo3d::Tool::Move));
+    assert!(!s.works_in_space());
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+}
+
+#[test]
+fn a_brush_opens_holes_and_closes_them() {
+    use crate::app::ground::{Act, Brush};
+    use orbe_land::{Stroke, Tool};
+    use orbe_math::Vec3;
+    let (ctx, mut s, ground) = terrain_scene();
+    let hole = |s: &Studio| orbe_land::of(s.editor.tree(), ground).is_hole(Vec3::ZERO, 128.0);
+    let dab = |tool: Tool| {
+        let (at, radius) = (Vec3::ZERO, 10.0);
+        Action::Ground(Act::Dab(vec![Stroke { at, radius, tool }]))
+    };
+    s.apply(Action::Ground(Act::Take(Some(Brush::Open))));
+    s.apply(dab(Tool::Open));
+    s.apply(Action::EndDrag);
+    assert!(hole(&s));
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    s.apply(dab(Tool::Close));
+    s.apply(Action::EndDrag);
+    assert!(!hole(&s));
+    s.apply(Action::Undo);
+    assert!(hole(&s));
+}
+
+#[test]
+fn a_landscape_is_made_rained_on_and_taken_back() {
+    use crate::app::ground::Act;
+    use orbe_land::Form;
+    let (_, mut s, ground) = terrain_scene();
+    s.editor
+        .set_property(ground, "detail", 64_i64.into())
+        .unwrap();
+    s.editor.end_gesture();
+    let now = |s: &Studio| orbe_land::print_of(s.editor.tree(), ground);
+    let flat = now(&s);
+    for form in Form::ALL {
+        s.ground.form = form;
+        s.apply(Action::Ground(Act::Make));
+        s.apply(Action::EndDrag);
+        let made = now(&s);
+        assert_ne!(made, flat);
+        s.apply(Action::Ground(Act::Rain));
+        s.apply(Action::EndDrag);
+        assert_ne!(now(&s), made);
+        s.apply(Action::Undo);
+        assert_eq!(now(&s), made);
+        s.apply(Action::Undo);
+        assert_eq!(now(&s), flat);
+        assert!(!s.status().is_some_and(|(_, error)| error));
+    }
+}
+
+#[test]
+fn plants_are_sown_over_a_terrain_and_changed_with_all_that_goes_with_them() {
+    use crate::app::ground::Act;
+    use orbe_land::{Plant, Scatter};
+    let (ctx, mut s, ground) = terrain_scene();
+    s.apply(Action::Ground(Act::Plants));
+    assert!(s.shaping().is_none());
+    for plant in Plant::ALL {
+        s.apply(Action::Ground(Act::Sow(plant)));
+        let h = s.editor.selection().unwrap();
+        assert_eq!(orbe_land::sown_on(s.editor.tree(), h), Some(ground));
+        assert_eq!(Scatter::of(s.editor.tree(), h).plant, plant);
+        // The ground is still at hand.
+        assert_eq!(s.terrain_here(), Some(ground));
+        frame(&ctx, &mut s);
+        // A second press picks the same one.
+        s.editor.select(Some(ground));
+        s.apply(Action::Ground(Act::Sow(plant)));
+        assert_eq!(s.editor.selection(), Some(h));
+    }
+    let count = |s: &Studio| s.editor.tree().node(ground).unwrap().children().len();
+    assert_eq!(count(&s), Plant::ALL.len());
+
+    // Another plant grows its own way, in one step back.
+    let h = s.editor.selection().unwrap();
+    let solid = |s: &Studio| s.editor.tree().property(h, "use_collision") == Some(&true.into());
+    assert!(solid(&s));
+    s.editor.end_gesture();
+    let before = Scatter::of(s.editor.tree(), h);
+    s.apply(Action::SetValue("plant".into(), 0_i64.into()));
+    assert!(!solid(&s));
+    assert_eq!(Scatter::of(s.editor.tree(), h).density, 1200.0);
+    s.apply(Action::Undo);
+    assert_eq!(Scatter::of(s.editor.tree(), h), before);
+    s.apply(Action::Undo);
+    assert_eq!(count(&s), Plant::ALL.len() - 1);
+    assert!(!s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn water_turns_into_another_kind_in_one_step_and_keeps_its_size() {
+    use orbe_land::Water;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Water3D"));
+    let h = s.editor.selection().unwrap();
+    let now = |s: &Studio| Water::of(s.editor.tree(), h);
+    assert_eq!(now(&s), Water::default());
+    let size = orbe_math::Vec2::new(30.0, 12.0);
+    s.apply(Action::SetValue(
+        "size".into(),
+        orbe_core::Variant::Vec2(size),
+    ));
+    s.editor.end_gesture();
+    let lake = now(&s);
+    let mut seen = vec![lake];
+    for kind in 1..6_i64 {
+        s.apply(Action::SetValue("water".into(), kind.into()));
+        s.editor.end_gesture();
+        let turned = now(&s);
+        assert_eq!((turned.size, turned.depth), (size, 10.0));
+        assert!(!seen.contains(&turned), "{kind}");
+        seen.push(turned);
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Undo);
+    assert_eq!(now(&s), seen[4]);
+    // Back to a lake, all is as it was.
+    s.apply(Action::SetValue("water".into(), 0_i64.into()));
+    assert_eq!(now(&s), lake);
+    assert!(!s.status().is_some_and(|(_, error)| error));
+
+    // Its guide goes from the surface to the bottom.
+    let guides = crate::guides3d::guides(s.editor.tree());
+    let ends = crate::guides3d::points(&guides);
+    let low = ends.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+    let high = ends.iter().map(|p| p.y).fold(f32::MIN, f32::max);
+    assert!(
+        (low + 10.0).abs() < 1e-3 && high.abs() < 1e-3,
+        "{low} {high}"
+    );
+}
+
+#[test]
+fn every_plant_has_a_picture_of_itself() {
+    use orbe_land::Plant;
+    let none = orbe_math::Color::new(0.0, 0.0, 0.0, 0.0);
+    let green = [orbe_render3d::LEAF, orbe_render3d::OTHER];
+    for plant in Plant::ALL {
+        let scene = orbe_render3d::portrait(plant, green);
+        let image = orbe_render3d::render3d(&scene, 48, 48, none).unwrap();
+        let pixels = image.pixels().as_chunks::<4>().0;
+        let drawn = pixels.iter().filter(|p| p[3] > 128).count();
+        assert!((48..48 * 40).contains(&drawn), "{plant:?} {drawn}");
+        // None of it is cut by the edge.
+        let edge = (0..48).flat_map(|i| [i, 47 * 48 + i, i * 48, i * 48 + 47]);
+        assert!(edge.into_iter().all(|i| pixels[i][3] < 8), "{plant:?}");
+    }
+}
+
+#[test]
+fn holding_the_button_over_a_terrain_raises_it() {
+    use egui::{pos2, Event, Modifiers, PointerButton};
+    let (ctx, mut s, ground) = terrain_scene();
+    let go = |s: &mut Studio, events: Vec<Event>| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                pos2(0.0, 0.0),
+                egui::vec2(1400.0, 900.0),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| s.show(ui));
+        out.textures_delta.clear();
+    };
+    for _ in 0..3 {
+        go(&mut s, Vec::new());
+    }
+    let pos = pos2(700.0, 450.0);
+    let button = |pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::default(),
+    };
+    go(&mut s, vec![Event::PointerMoved(pos)]);
+    go(&mut s, vec![button(true)]);
+    for _ in 0..6 {
+        go(&mut s, Vec::new());
+    }
+    go(&mut s, vec![button(false)]);
+    go(&mut s, Vec::new());
+    assert!(!orbe_land::of(s.editor.tree(), ground).is_bare());
+    s.apply(Action::Undo);
+    assert!(orbe_land::of(s.editor.tree(), ground).is_bare());
+}
+
+#[test]
+fn a_picture_gives_a_terrain_its_heights() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-heights-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // A square of numbers that rises from left to right.
+    let side = 65_usize;
+    let rise = |i: usize| ((i % side) as f32 / (side - 1) as f32 * 65_535.0) as u16;
+    let raw: Vec<u8> = (0..side * side)
+        .flat_map(|i| rise(i).to_le_bytes())
+        .collect();
+    std::fs::write(dir.join("rise.raw"), raw).unwrap();
+    std::fs::write(dir.join("words.png"), b"not a picture").unwrap();
+    let (ctx, mut s, ground) = terrain_scene();
+    s.ground.tall = 30.0;
+    s.set_launcher(answering(Some(dir.join("rise.raw"))));
+    s.apply(Action::Browse(crate::picker::Browse::Heights));
+    frame(&ctx, &mut s);
+    let land = orbe_land::of(s.editor.tree(), ground);
+    let most = land.cells() as isize;
+    assert!(land.point(0, 9) < 0.2 && land.point(most, 9) > 29.8);
+    assert!(s.status().is_none());
+    s.apply(Action::EndDrag);
+    // One step takes it back, and what is no picture changes nothing and says so.
+    s.apply(Action::Heights(dir.join("words.png")));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert_eq!(*orbe_land::of(s.editor.tree(), ground), *land);
+    s.apply(Action::Undo);
+    assert!(orbe_land::of(s.editor.tree(), ground).is_bare());
+    let _ = std::fs::remove_dir_all(&dir);
 }

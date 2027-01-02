@@ -35,6 +35,9 @@ fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> Bo
     let locked = |way: &str| AXES.map(|a| flag(tree, h, &format!("axis_lock_{way}_{a}"), false));
     def.locks.linear = locked("linear");
     def.locks.angular = locked("angular").map(|l| l || still);
+    if number(tree, h, "center_of_mass_mode") == Some(1.0) {
+        def.middle = vector(tree, h, "center_of_mass");
+    }
     def
 }
 
@@ -147,6 +150,8 @@ impl Space for World {
     const MADE_FROM: &'static [&'static str] = &[
         "mass",
         "density",
+        "center_of_mass",
+        "center_of_mass_mode",
         "lock_rotation",
         "axis_lock_linear_x",
         "axis_lock_linear_y",
@@ -269,6 +274,16 @@ impl Space for World {
         let target = vector(tree, h, "target_position").unwrap_or(-Vec3::Y);
         let from = world.transform_point(Vec3::ZERO);
         if !shape {
+            if orbe_collision::flag(tree, h, "hit_from_inside", false) {
+                if let Some(body) = self.around(from, mask, skip) {
+                    return Some(Found {
+                        body,
+                        fraction: 0.0,
+                        point: from,
+                        normal: Self::ZERO,
+                    });
+                }
+            }
             return Space::ray(self, from, world.transform_point(target), mask, skip);
         }
         let at = Pose::of(tree, h)?;

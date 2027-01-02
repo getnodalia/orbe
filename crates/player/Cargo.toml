@@ -20,6 +20,7 @@ path = "src/main.rs"
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
+orbe-script = { path = "../script" }
 orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }
 orbe-gpu = { path = "../gpu" }
@@ -32,6 +33,21 @@ orbe-pad = { path = "../pad" }
 orbe-speaker = { path = "../speaker" }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "links", "wayland", "x11"] }
 egui = "0.37"
+
+[dev-dependencies]
+orbe-ui = { path = "../ui" }
+
+# The icons inside the Windows program.
+[build-dependencies]
+embed-resource = "3"
+orbe-export = { path = "../export" }
+
+# The player in a web page.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Document", "Element", "HtmlCanvasElement", "MouseEvent", "Navigator", "Storage", "Window", "console"] }
 
 [lints]
 workspace = true

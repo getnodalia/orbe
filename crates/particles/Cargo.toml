@@ -10,6 +10,8 @@ rust-version.workspace = true
 [dependencies]
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
+orbe-physics = { path = "../physics" }
+orbe-physics3d = { path = "../physics3d" }
 orbe-scene = { path = "../scene" }
 
 [lints]

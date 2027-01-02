@@ -11,10 +11,18 @@ rust-version.workspace = true
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-gltf = { path = "../gltf" }
+orbe-land = { path = "../land" }
 orbe-math = { path = "../math" }
+orbe-paint = { path = "../paint" }
 orbe-particles = { path = "../particles" }
+orbe-physics3d = { path = "../physics3d" }
 orbe-render = { path = "../render" }
 orbe-scene = { path = "../scene" }
+orbe-tiles = { path = "../tiles" }
+orbe-ui = { path = "../ui" }
+
+[dev-dependencies]
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
 
 [lints]
 workspace = true

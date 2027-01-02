@@ -12,6 +12,7 @@ on:
       - ".github/workflows/release-macos.yml"
       - "packaging/macos/**"
       - "packaging/env.sh"
+      - "packaging/check-export.sh"
       - "Cargo.toml"
       - "crates/studio/build.rs"
   workflow_dispatch:
@@ -80,6 +81,11 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: packaging/macos/build.sh "$ARCH"
 
+      # The same for every Mac, so one job makes it.
+      - name: Build the web player
+        if: matrix.arch == 'arm64'
+        run: rustup target add wasm32-unknown-unknown && cargo run --locked -p orbe-page
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: orbe-macos-editor-${{ matrix.arch }}
@@ -87,6 +93,7 @@ jobs:
           path: |
             target/*/release/orbe-studio
             target/*/release/orbe-player
+            target/release/orbe-player.html
           if-no-files-found: error
           retention-days: 3
 
@@ -132,6 +139,12 @@ jobs:
           chmod +x target/*/release/orbe-studio target/*/release/orbe-player
           packaging/macos/package.sh --arch universal --skip-build
 
+      - name: Export a game with the packaged player
+        run: |
+          player=dist-work/macos-package/Orbe.app/Contents/MacOS/orbe-player
+          packaging/check-export.sh "$player"
+          packaging/check-export.sh "$player" "$DIST"/orbe-*-player-macos-universal.gz
+
       - name: Check the DMG
         env:
           VERSION: ${{ steps.ver.outputs.version }}
@@ -168,6 +181,7 @@ jobs:
           echo "version: $out"
           test "$out" = "Orbe $VERSION"
           test -x /Volumes/Orbe/Orbe.app/Contents/MacOS/orbe-player
+          test -s /Volumes/Orbe/Orbe.app/Contents/Resources/orbe-player.html
           hdiutil detach /Volumes/Orbe
           (cd "$DIST" && shasum -a 256 orbe-*-macos-* > SHA256SUMS-macos && cat SHA256SUMS-macos)
 

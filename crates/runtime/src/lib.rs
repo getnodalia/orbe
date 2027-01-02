@@ -15,6 +15,19 @@
 //! | `exists(path)` | Whether that node exists |
 //! | `get_cell(path, cell)` | The sheet place of the tile at `cell` of a tile layer, or `nil` |
 //! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
+//! | `cell_name(path, cell)` | What the sheet calls the tile there, or `nil` |
+//! | `cell_at(path, place)` | The cell of a layer that a place of the scene is in |
+//! | `path_length(path)` | How long a `Path2D` or a `Path3D` is |
+//! | `path_point(path, distance)` | The place in the scene that far along it |
+//! | `path_nearest(path, place)` | How far along it the place nearest to that one is |
+//! | `set_land(path, cell, land)` | Puts a land of the sheet in a cell, with the edges it asks for there and around |
+//! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
+//! | `ground_height(path, place)` | How high the ground of a `Terrain3D` is at a place of the scene, or `nil` outside it and in its holes |
+//! | `ground_layer(path, place)` | The layer there is most of there, from 1 to 4, or `nil` |
+//! | `water_height(place)` | How high the waves of a `Water3D` are over or under a place of the scene, or `nil` where there is no water |
+//! | `shape_ground(path, place, radius, metres)` | Raises the ground around a place by these metres in the middle, or digs when they are less than 0 |
+//! | `paint_ground(path, place, radius, layer)` | Lays a layer of the ground over the others around a place |
+//! | `open_ground(path, place, radius)`, `close_ground(path, place, radius)` | Opens a hole in the ground around a place, or closes those there are |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -25,7 +38,18 @@
 //! | `apply_torque_impulse(path, impulse)` | Turns a rigid body at once: a number in 2D, a `vec3` in 3D |
 //! | `ray(from, to)`, `ray(from, to, mask)` | The first body between two places of the scene: `{node, position, normal}`, or `nil`. `vec2`s look among 2D bodies and `vec3`s among 3D ones |
 //! | `mouse()` | The mouse position as a `vec2` |
+//! | `screen_ray()`, `screen_ray(place)` | What the 3D camera looks at through the mouse or another place of the screen, as `{from, to}` for `ray`; `nil` without a camera |
+//! | `on_screen(place)` | Where on the screen a `vec3` of the scene is seen, also past its edges, or `nil` when it is behind the camera |
+//! | `mouse_moved()` | How far the mouse has gone since the last update, also while its pointer is captured |
+//! | `mouse_mode(mode)` | What the pointer does: `"visible"`, `"hidden"`, `"captured"` (unseen and still, for looking around) or `"confined"` (it cannot leave the window); without a mode, which it is |
+//! | `set_cursor(shape)` | The shape of the pointer, by its name on the web: `"crosshair"`, `"pointer"`, `"grab"`, `"wait"`…; `nil` leaves it to what is under it |
+//! | `focus(path)` | Gives the keyboard to a control; `nil` takes it from whoever has it |
+//! | `focused()`, `mouse_over()` | The path of the control with the keyboard, and of the one that answers the pointer, or `nil` |
+//! | `screen_size()` | How big the screen of the game is, as a `vec2`, in its own units |
 //! | `time()` | Seconds since the game started |
+//! | `time_scale(speed)`, `time_scale()` | How fast the game goes: 1 as it was made, 0.5 in slow motion, up to 10; the controls and the sounds keep their pace |
+//! | `fullscreen(on)`, `fullscreen()` | Whether the window of the game fills the screen |
+//! | `quit()` | Closes the game once this update ends; a page stays open |
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
@@ -40,35 +64,49 @@ mod areas;
 mod blending;
 mod bodies;
 mod bones;
+mod buses;
 mod characters;
 mod controls;
 mod deep;
 mod dropdown;
+mod eye;
 mod fields;
 mod flat;
+mod gearbox;
 mod globals;
+mod ground;
 mod joints;
 mod motion;
 mod navigation;
 mod network;
+mod paints;
 mod pause;
 mod picker;
 mod po;
+mod pointing;
 mod rays;
+mod reach;
 mod remote;
 mod rows;
 mod saves;
+mod skids;
+mod soft;
 mod solids;
 mod sound;
 mod space;
 mod spawning;
+mod splash;
+mod states;
 mod tiles;
 mod timers;
 mod touch;
 mod translations;
 mod tweens;
 mod vehicles;
+mod water;
+mod way;
 mod web;
+mod whole;
 mod writing;
 
 pub use animation::decode_animation;
@@ -79,23 +117,34 @@ pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
 pub use globals::MAX_GLOBALS;
-pub use motion::ClipLengths;
+pub use motion::{
+    advance_model, Carrier, ClipLengths, ModelClips, MODEL_CLOCK, SWING, SWING_CLOCK,
+};
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
+pub use orbe_audio::{Bus, Heard};
 use orbe_core::{Handle, Variant};
-use orbe_input::{Event, Input, InputMap, InputState};
+use orbe_input::{Event, Input, InputMap, InputState, MouseMode, Vibration};
+use orbe_land::Tool;
 use orbe_math::{Mat4, Vec2};
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Stop, Vm};
+use orbe_tiles::grid::{self, Placed};
 pub use solids::Shaper;
 use sound::Sounds;
-pub use sound::{SoundRequest, MAX_PENDING};
+pub use sound::{SoundChange, SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use splash::Splashes;
+pub use states::{
+    state_value, Ask, Change, Group, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE,
+    STATES,
+};
+use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use timers::Timers;
 pub use translations::Translations;
@@ -130,21 +179,28 @@ struct Scripted {
     node: Handle<Node>,
     vm: Vm,
     ready_done: bool,
+    /// How many scripts began before it, which says who goes first among equals.
+    rank: u64,
 }
 
-pub use saves::save_folder;
+pub use saves::{save_folder, Store};
 
-/// The lines to stop at, by the path of the node whose script has them.
-pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
+/// The lines to stop at, by the path of the node whose script has them. Each may have an
+/// expression that has to hold there; with nothing it always stops.
+pub type Breakpoints = BTreeMap<String, BTreeMap<u32, String>>;
 
 /// A running game: scene, scripts, input and time.
 pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
-    breakpoints: Breakpoints,
+    /// How many scripts have begun, and whether any has a `process_priority` that moves it.
+    ranks: u64,
+    ranked: bool,
+    /// The lines to stop at while someone looks for what goes wrong.
+    breakpoints: Option<Breakpoints>,
     /// The seconds each node's script has taken since last asked, while that is measured.
     costs: Option<HashMap<Handle<Node>, f64>>,
-    /// The first breakpoint reached and not yet asked for.
+    /// The first breakpoint or failure reached and not yet asked for.
     stopped: Option<(String, Stop)>,
     actions: InputMap,
     input: InputState,
@@ -170,10 +226,13 @@ pub struct Game {
     navigation: Navigation,
     animations: Animations,
     area_events: Vec<AreaEvent>,
+    splashes: Splashes,
     scenes: Scenes,
     orders: Orders,
     /// How long the animations of the models last.
-    clips: ClipLengths,
+    clips: ModelClips,
+    /// Tells the scene being played from any other played by this program.
+    scene_number: u64,
     /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
     /// What the autoloads' scripts declare for every other script.
@@ -182,8 +241,10 @@ pub struct Game {
     seed: u64,
     tweens: tweens::Tweens,
     links: Vec<String>,
+    vibrations: Vec<Vibration>,
     saves: saves::Saves,
     shaper: Option<Shaper>,
+    softs: soft::Softs,
     net: orbe_net::Net,
     web: web::Web,
     translations: Translations,
@@ -195,6 +256,25 @@ pub struct Game {
     /// Whether `pause(true)` holds the game.
     paused: bool,
     touch: touch::Touch,
+    pointing: pointing::Pointing,
+    /// What the scripts want of the pointer and of the keyboard.
+    wants: Wants,
+}
+
+/// What the scripts want of the pointer and of the keyboard, and what they are told of them.
+#[derive(Default)]
+struct Wants {
+    mouse: MouseMode,
+    /// The shape of the pointer everywhere, whatever is under it.
+    cursor: Option<&'static str>,
+    /// Which control is to have the keyboard from the next update on; `None` inside for none.
+    focus: Option<Option<Handle<Node>>>,
+    /// Which control has the keyboard.
+    focused: Option<Handle<Node>>,
+    /// Which control answers the pointer.
+    under: Option<Handle<Node>>,
+    /// What they want of the game as a whole.
+    whole: whole::Whole,
 }
 
 /// The view of the game a running script gets.
@@ -205,6 +285,7 @@ struct NodeHost<'a> {
     log: &'a mut Vec<String>,
     flat: &'a mut Physics<Flat>,
     deep: &'a mut Physics<Deep>,
+    softs: &'a mut soft::Softs,
     node: Handle<Node>,
     scenes: &'a mut Scenes,
     orders: &'a mut Orders,
@@ -213,14 +294,24 @@ struct NodeHost<'a> {
     tweens: &'a mut tweens::Tweens,
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
+    vibrations: &'a mut Vec<Vibration>,
     net: &'a mut orbe_net::Net,
     web: &'a mut web::Web,
     translations: &'a Translations,
     locale: &'a mut String,
     paused: &'a mut bool,
+    wants: &'a mut Wants,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
+}
+
+/// What a function that only does something answers, with its name in front of what went wrong.
+fn done(name: &str, what: Result<(), String>) -> Result<Variant, String> {
+    match what {
+        Ok(()) => Ok(Variant::Nil),
+        Err(why) => Err(format!("{name}: {why}")),
+    }
 }
 
 fn number(v: &Variant) -> Option<f64> {
@@ -338,12 +429,26 @@ fn described(event: Event, mouse: Vec2) -> Variant {
             ("position", Variant::Vec2(at)),
             ("relative", Variant::Vec2(at - mouse)),
         ],
+        Event::MouseMoved(by) => vec![
+            ("type", text("mouse_motion")),
+            ("position", Variant::Vec2(mouse)),
+            ("relative", Variant::Vec2(by)),
+        ],
     };
     Variant::Dict(parts.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
+/// Whether an action of the game's own is on the cross of a pad.
+fn uses_cross(actions: &InputMap) -> bool {
+    let own = actions.actions().filter(|a| !a.starts_with("ui_"));
+    own.flat_map(|a| actions.bindings(a))
+        .any(|i| matches!(i, Input::PadButton(11..=14)))
+}
+
 /// Most web addresses waiting to be opened.
 const MAX_LINKS: usize = 4;
+/// The vibrations kept between two calls of [`Game::take_vibrations`]; past them the oldest goes.
+const MAX_VIBRATIONS: usize = 16;
 /// Longest web address that is opened.
 const MAX_URI: usize = 2048;
 
@@ -368,6 +473,75 @@ fn first_between<S: Space>(
     })
 }
 
+/// The solid bodies of a game, as what stands in the way of a sound.
+struct Solids<'a> {
+    flat: &'a Physics<Flat>,
+    deep: &'a Physics<Deep>,
+}
+
+/// Most bodies of the player and of the listener themselves that a sound goes through.
+const OWN_BODIES: usize = 4;
+
+/// Whether something solid stands between two places, but for `but` and what holds them.
+fn blocked<S: Space>(
+    physics: &Physics<S>,
+    tree: &SceneTree,
+    from: S::Vector,
+    to: S::Vector,
+    but: [Option<Handle<Node>>; 2],
+) -> bool {
+    let mut own = Vec::new();
+    while own.len() <= OWN_BODIES {
+        let Some(hit) = physics.bodies.world.ray(from, to, u32::MAX, &own) else {
+            return false;
+        };
+        let holds = |h: Handle<Node>| {
+            but.iter().flatten().any(|n| {
+                std::iter::successors(Some(*n), |n| tree.node(*n).and_then(Node::parent))
+                    .any(|above| above == h)
+            })
+        };
+        if !physics.bodies.owner(hit.body).is_some_and(holds) {
+            return true;
+        }
+        own.push(hit.body);
+    }
+    false
+}
+
+impl sound::Walls for Solids<'_> {
+    fn between_2d(
+        &self,
+        tree: &SceneTree,
+        from: Vec2,
+        to: Vec2,
+        but: [Option<Handle<Node>>; 2],
+    ) -> bool {
+        blocked(self.flat, tree, from, to, but)
+    }
+
+    fn between_3d(
+        &self,
+        tree: &SceneTree,
+        from: orbe_math::Vec3,
+        to: orbe_math::Vec3,
+        but: [Option<Handle<Node>>; 2],
+    ) -> bool {
+        blocked(self.deep, tree, from, to, but)
+    }
+}
+
+impl NodeHost<'_> {
+    /// Notes that a script sets `key` of `h`, for what is made again when it changes.
+    fn changed(&mut self, h: Handle<Node>, key: &str) {
+        let grid = matches!(key, orbe_tiles::CELLS | "cell_size" | "use_collision")
+            && self.tree.node(h).is_some_and(|n| n.kind() == grid::KIND);
+        if grid {
+            self.orders.grids.insert(h);
+        }
+    }
+}
+
 impl Host for NodeHost<'_> {
     /// A name the script does not declare is a property of its node: what the scene says, or what
     /// the node's class says.
@@ -379,6 +553,7 @@ impl Host for NodeHost<'_> {
     }
 
     fn set_property(&mut self, name: &str, value: Variant) -> Result<(), String> {
+        self.changed(self.node, name);
         self.tree
             .set_property(self.node, name, value)
             .map_err(|e| format!("{name}: {e}"))
@@ -394,6 +569,9 @@ impl Host for NodeHost<'_> {
             if let Some(done) = network::call(self.net, name, args) {
                 return Some(done);
             }
+        }
+        if let Some(done) = self.sounds.call(self.tree, self.node, name, args) {
+            return Some(done);
         }
         match (name, args.len()) {
             ("after", 2) => {
@@ -447,25 +625,52 @@ impl Host for NodeHost<'_> {
                 else {
                     return bad();
                 };
-                Some(
-                    self.sounds
-                        .set_bus(bus, volume)
-                        .map(|()| Variant::Nil)
-                        .map_err(|e| format!("set_bus_volume: {e}")),
-                )
+                let set = self.sounds.buses.set_volume(bus, volume);
+                Some(done(name, set))
             }
             ("set_bus_effect", 3) => {
                 let (Some(Variant::Str(bus)), Some(Variant::Str(effect)), Some(value)) =
-                    (args.first(), args.get(1), args.get(2).and_then(number))
+                    (args.first(), args.get(1), args.get(2))
                 else {
                     return bad();
                 };
-                Some(
-                    self.sounds
-                        .set_effect(bus, effect, value)
-                        .map(|()| Variant::Nil)
-                        .map_err(|e| format!("set_bus_effect: {e}")),
-                )
+                let set = self.sounds.buses.set_effect(bus, effect, value);
+                Some(done(name, set))
+            }
+            ("set_bus_into", 2) => {
+                let (Some(Variant::Str(bus)), Some(Variant::Str(into))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let set = self.sounds.buses.send(bus, into);
+                Some(done(name, set))
+            }
+            ("vibrate", 3 | 4) => {
+                let (Some(strong), Some(weak), Some(seconds)) = (
+                    args.first().and_then(number),
+                    args.get(1).and_then(number),
+                    args.get(2).and_then(number),
+                ) else {
+                    return bad();
+                };
+                let pad = match args.get(3) {
+                    None | Some(Variant::Nil) => None,
+                    // A number no pad has stays one no pad has.
+                    Some(Variant::Int(n)) => Some(u8::try_from(*n).unwrap_or(0)),
+                    Some(_) => return bad(),
+                };
+                let Some(asked) = Vibration::new(pad, strong, weak, seconds) else {
+                    return Some(Err(format!(
+                        "vibrate: pads go from 1 to {}",
+                        orbe_input::PAD_PLAYERS
+                    )));
+                };
+                if self.vibrations.len() >= MAX_VIBRATIONS {
+                    self.vibrations.remove(0);
+                }
+                self.vibrations.push(asked);
+                Some(Ok(Variant::Nil))
             }
             ("tr", 1) => {
                 let Some(Variant::Str(key)) = args.first() else {
@@ -523,11 +728,17 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("request: {e}")),
                 )
             }
-            ("bus_volume", 1) => {
+            ("bus_volume" | "bus_level", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
                 };
-                Some(Ok(Variant::Float(f64::from(self.sounds.bus(bus)))))
+                let buses = &self.sounds.buses;
+                let much = if name == "bus_volume" {
+                    buses.volume(bus)
+                } else {
+                    buses.level(bus)
+                };
+                Some(Ok(Variant::Float(f64::from(much))))
             }
             ("save", 2) => {
                 let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
@@ -591,11 +802,27 @@ impl Host for NodeHost<'_> {
                 let Some(h) = self.tree.find(self.node, path) else {
                     return Some(Err(format!("set: no node at `{path}`")));
                 };
+                self.changed(h, key);
                 Some(
                     self.tree
                         .set_property(h, key, value.clone())
                         .map(|_| Variant::Nil)
                         .map_err(|e| format!("set: {e}")),
+                )
+            }
+            ("set_paint", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Str(setting)), Some(value)) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("set_paint: no node at `{path}`")));
+                };
+                Some(
+                    paints::set_paint(self.tree, h, setting, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_paint: {e}")),
                 )
             }
             ("look_at", 2) => {
@@ -610,6 +837,49 @@ impl Host for NodeHost<'_> {
                         .map(|()| Variant::Nil)
                         .map_err(|e| format!("look_at: {e}")),
                 )
+            }
+            ("set_cell", 3 | 4) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let turns = match args.get(3) {
+                    None => Some(0),
+                    Some(Variant::Int(n)) => Some(n.rem_euclid(4) as u8),
+                    Some(_) => None,
+                };
+                let (
+                    Some(Variant::Str(path)),
+                    Some(Variant::Vec3(at)),
+                    Some(Variant::Str(piece)),
+                    Some(turns),
+                ) = (args.first(), args.get(1), args.get(2), turns)
+                else {
+                    return bad();
+                };
+                let piece = piece.clone();
+                let placed = Some(Placed { piece, turns });
+                let grid = tiles::place(self.tree, self.node, path, *at, placed);
+                Some(grid.map(|h| {
+                    self.orders.grids.insert(h);
+                    Variant::Nil
+                }))
+            }
+            ("erase_cell", 2) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let grid = tiles::place(self.tree, self.node, path, *at, None);
+                Some(grid.map(|h| {
+                    self.orders.grids.insert(h);
+                    Variant::Nil
+                }))
+            }
+            ("get_cell", 2) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::piece(self.tree, self.node, path, *at))
             }
             ("set_cell", 3) => {
                 let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Vec2(tile))) =
@@ -634,6 +904,108 @@ impl Host for NodeHost<'_> {
                     return bad();
                 };
                 Some(tiles::get(self.tree, self.node, path, *at))
+            }
+            ("cell_name" | "cell_at", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let told = if name == "cell_name" {
+                    tiles::name
+                } else {
+                    tiles::under
+                };
+                Some(told(self.tree, self.node, path, *at))
+            }
+            ("set_land", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Int(land))) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                Some(tiles::lay(self.tree, self.node, path, *at, *land))
+            }
+            ("path_length", 1) => match args.first() {
+                Some(Variant::Str(path)) => Some(way::length(self.tree, self.node, path)),
+                _ => bad(),
+            },
+            ("path_point", 2) => {
+                let along = match args.get(1) {
+                    Some(Variant::Float(f)) => *f,
+                    Some(Variant::Int(i)) => *i as f64,
+                    _ => return bad(),
+                };
+                match args.first() {
+                    Some(Variant::Str(path)) => Some(way::point(self.tree, self.node, path, along)),
+                    _ => bad(),
+                }
+            }
+            ("path_nearest", 2) => match (args.first(), args.get(1)) {
+                (Some(Variant::Str(path)), Some(to @ (Variant::Vec2(_) | Variant::Vec3(_)))) => {
+                    Some(way::nearest(self.tree, self.node, path, to))
+                }
+                _ => bad(),
+            },
+            ("ground_height" | "ground_layer", 2) => match (args.first(), args.get(1)) {
+                (Some(Variant::Str(path)), Some(Variant::Vec3(place))) => {
+                    let told = if name == "ground_height" {
+                        ground::height
+                    } else {
+                        ground::layer
+                    };
+                    Some(told(self.tree, self.node, path, *place))
+                }
+                _ => bad(),
+            },
+            ("water_height", 1) => match args.first() {
+                Some(Variant::Vec3(place)) => Some(Ok(water::height(self.tree, *place, self.time))),
+                _ => bad(),
+            },
+            ("shape_ground" | "paint_ground", 4) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(place)), Some(radius), Some(by)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2).and_then(Variant::as_float),
+                    args.get(3),
+                ) else {
+                    return bad();
+                };
+                let tool = match by {
+                    Variant::Int(n) if name == "paint_ground" => Tool::Paint {
+                        layer: usize::try_from(n.wrapping_sub(1)).unwrap_or(usize::MAX),
+                        by: 1.0,
+                    },
+                    Variant::Int(_) | Variant::Float(_) if name == "shape_ground" => {
+                        Tool::Raise(by.as_float().unwrap_or(f64::NAN) as f32)
+                    }
+                    _ => return bad(),
+                };
+                let done = ground::work(self.tree, self.node, path, (*place, radius), tool);
+                Some(done.map(|h| {
+                    if let (Some(h), Tool::Raise(_)) = (h, tool) {
+                        self.orders.grounds.insert(h);
+                    }
+                    Variant::Nil
+                }))
+            }
+            ("open_ground" | "close_ground", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(place)), Some(radius)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2).and_then(Variant::as_float),
+                ) else {
+                    return bad();
+                };
+                let tool = match name {
+                    "open_ground" => Tool::Open,
+                    _ => Tool::Close,
+                };
+                let done = ground::work(self.tree, self.node, path, (*place, radius), tool);
+                Some(done.map(|h| {
+                    self.orders.grounds.extend(h);
+                    Variant::Nil
+                }))
             }
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {
@@ -698,10 +1070,12 @@ impl Host for NodeHost<'_> {
                         flat.push(self.tree, h, *by, Some(*at))
                     }
                     ("apply_impulse", Some(Variant::Vec3(by)), None) => {
-                        deep.push(self.tree, h, *by, None)
+                        self.softs.push(self.tree, h, *by, None)
+                            || deep.push(self.tree, h, *by, None)
                     }
                     ("apply_impulse", Some(Variant::Vec3(by)), Some(Variant::Vec3(at))) => {
-                        deep.push(self.tree, h, *by, Some(*at))
+                        self.softs.push(self.tree, h, *by, Some(*at))
+                            || deep.push(self.tree, h, *by, Some(*at))
                     }
                     ("apply_torque_impulse", Some(Variant::Float(by)), None) => {
                         flat.twist(self.tree, h, *by as f32)
@@ -738,7 +1112,86 @@ impl Host for NodeHost<'_> {
                     _ => return bad(),
                 }))
             }
+            ("screen_ray", 0 | 1) => {
+                let at = match args.first() {
+                    None => self.input.mouse_position(),
+                    Some(Variant::Vec2(at)) => *at,
+                    _ => return bad(),
+                };
+                let way = eye::through(self.tree, at);
+                Some(Ok(way.map_or(Variant::Nil, |(from, to)| {
+                    let ends = [("from", from), ("to", to)];
+                    let ends = ends.map(|(key, v)| (key.to_string(), Variant::Vec3(v)));
+                    Variant::Dict(ends.into_iter().collect())
+                })))
+            }
+            ("on_screen", 1) => match args.first() {
+                Some(Variant::Vec3(place)) => {
+                    let at = eye::seen_at(self.tree, *place);
+                    Some(Ok(at.map_or(Variant::Nil, Variant::Vec2)))
+                }
+                _ => bad(),
+            },
             ("mouse", 0) => Some(Ok(Variant::Vec2(self.input.mouse_position()))),
+            ("mouse_moved", 0) => Some(Ok(Variant::Vec2(self.input.mouse_moved()))),
+            ("mouse_mode", 0) => Some(Ok(Variant::from(self.wants.mouse.name()))),
+            ("mouse_mode", 1) => Some(match args.first() {
+                Some(Variant::Str(name)) => match MouseMode::named(name) {
+                    Some(mode) => {
+                        self.wants.mouse = mode;
+                        Ok(Variant::Nil)
+                    }
+                    None => Err(format!(
+                        "mouse_mode: `{name}` is none of \"visible\", \"hidden\", \"captured\" and \"confined\""
+                    )),
+                },
+                _ => return bad(),
+            }),
+            ("set_cursor", 1) => Some(match args.first() {
+                Some(Variant::Nil) => {
+                    self.wants.cursor = None;
+                    Ok(Variant::Nil)
+                }
+                Some(Variant::Str(name)) => {
+                    match reach::CURSORS.into_iter().find(|c| c == name) {
+                        Some(shape) => {
+                            self.wants.cursor = Some(shape);
+                            Ok(Variant::Nil)
+                        }
+                        None => Err(format!(
+                            "set_cursor: `{name}` is none of {}",
+                            reach::CURSORS.join(", ")
+                        )),
+                    }
+                }
+                _ => return bad(),
+            }),
+            ("focus", 1) => Some(match args.first() {
+                Some(Variant::Nil) => {
+                    self.wants.focus = Some(None);
+                    Ok(Variant::Nil)
+                }
+                Some(Variant::Str(path)) => match self.tree.find(self.node, path) {
+                    Some(h) if controls::focusable(self.tree, h) => {
+                        self.wants.focus = Some(Some(h));
+                        Ok(Variant::Nil)
+                    }
+                    Some(_) => Err(format!("focus: `{path}` cannot have the keyboard now")),
+                    None => Err(format!("focus: no node at `{path}`")),
+                },
+                _ => return bad(),
+            }),
+            ("focused" | "mouse_over", 0) => {
+                let h = match name {
+                    "focused" => self.wants.focus.unwrap_or(self.wants.focused),
+                    _ => self.wants.under,
+                };
+                let path = h.and_then(|h| self.tree.path_of(h));
+                Some(Ok(path.map_or(Variant::Nil, |p| {
+                    Variant::Str(if p == "." { "/".into() } else { format!("/{p}") })
+                })))
+            }
+            ("screen_size", 0) => Some(Ok(Variant::Vec2(self.tree.screen()))),
             ("time", 0) => Some(Ok(Variant::Float(self.time))),
             ("print", 1) => {
                 if self.log.len() >= MAX_LOG_LINES {
@@ -748,9 +1201,16 @@ impl Host for NodeHost<'_> {
                 self.log.push(line.chars().take(1_000).collect());
                 Some(Ok(Variant::Nil))
             }
-            _ => spawning::call(name, args, self.tree, self.node, self.scenes, self.orders),
+            _ => whole::call(name, args, &mut self.wants.whole).or_else(|| {
+                spawning::call(name, args, self.tree, self.node, self.scenes, self.orders)
+            }),
         }
     }
+}
+
+fn next_scene_number() -> u64 {
+    static SCENES: AtomicU64 = AtomicU64::new(1);
+    SCENES.fetch_add(1, Ordering::Relaxed)
 }
 
 impl Game {
@@ -774,6 +1234,11 @@ impl Game {
     /// the game.
     pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
         self.saves.set_folder(folder);
+    }
+
+    /// Keeps the game's saved values in `store` instead of a folder.
+    pub fn set_save_store(&mut self, store: Box<dyn Store>) {
+        self.saves.set_store(store);
     }
 
     /// Says how the triangles of a CSG solid are had, so those with `use_collision` are stood on
@@ -807,6 +1272,22 @@ impl Game {
         self.tree.set_words(Arc::clone(&self.words));
     }
 
+    /// Says how big the screen of the game is, in its own units: what the controls that hold on
+    /// to its edges and `screen_size()` go by.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        self.tree.set_screen(screen);
+    }
+
+    /// Says who measures the letters, so that the controls are as big as their text.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        self.tree.set_letters(letters);
+    }
+
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: Arc<orbe_scene::Themes>) {
+        self.tree.set_themes(themes);
+    }
+
     /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
     /// that are as big as their picture.
     pub fn set_picture_size(&mut self, path: &str, width: f32, height: f32) {
@@ -814,8 +1295,8 @@ impl Game {
     }
 
     /// Says how long the animations of the models last, so that one that does not loop can
-    /// stop and call `_animation_finished`.
-    pub fn set_model_clips(&mut self, clips: ClipLengths) {
+    /// stop and call `_animation_finished`, and how they carry the models along.
+    pub fn set_model_clips(&mut self, clips: ModelClips) {
         self.clips = clips;
     }
 
@@ -831,7 +1312,7 @@ impl Game {
             flat: Physics::new(&tree),
             deep: Physics::new(&tree),
             tree,
-            clips: ClipLengths::new(),
+            clips: ModelClips::default(),
             carry: 0.0,
             sounds: Sounds::default(),
             translations: Translations::default(),
@@ -840,6 +1321,8 @@ impl Game {
             locale: String::new(),
             paused: false,
             touch: touch::Touch::default(),
+            pointing: pointing::Pointing::default(),
+            wants: Wants::default(),
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -852,9 +1335,12 @@ impl Game {
             navigation: Navigation::default(),
             animations: Animations::default(),
             area_events: Vec::new(),
+            splashes: Splashes::default(),
             players: Vec::new(),
             scripts: Vec::new(),
-            breakpoints: Breakpoints::new(),
+            ranks: 0,
+            ranked: false,
+            breakpoints: None,
             costs: None,
             stopped: None,
             actions,
@@ -866,14 +1352,17 @@ impl Game {
             orders: Orders::default(),
             globals: Vec::new(),
             shared: Script::default(),
-            seed: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+            seed: web_time::SystemTime::now()
+                .duration_since(web_time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos() as u64),
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),
             shaper: None,
+            softs: soft::Softs::default(),
             net: orbe_net::Net::default(),
             links: Vec::new(),
+            vibrations: Vec::new(),
+            scene_number: 0,
             web: web::Web::default(),
         };
         let root = game.tree.root();
@@ -898,6 +1387,7 @@ impl Game {
 
     /// Starts the whole tree, the autoloads first so the scene finds them ready.
     fn start_scene(&mut self) {
+        self.scene_number = next_scene_number();
         let mut nodes: Vec<Handle<Node>> = self
             .globals
             .iter()
@@ -931,6 +1421,8 @@ impl Game {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
             bones::remember(&mut self.tree, h);
+            solids::lay(&mut self.tree, h);
+            solids::plant(&mut self.tree, h);
             if let Some(shaper) = &self.shaper {
                 solids::make(&mut self.tree, shaper, h);
             }
@@ -952,7 +1444,9 @@ impl Game {
                         node: h,
                         vm: Vm::new(script),
                         ready_done: false,
+                        rank: self.ranks,
                     });
+                    self.ranks = self.ranks.wrapping_add(1);
                 }
                 Err(error) => {
                     let node = self.tree.path_of(h).unwrap_or_default();
@@ -986,9 +1480,24 @@ impl Game {
         for h in std::mem::take(&mut self.orders.gone) {
             let _ = self.tree.remove(h);
         }
+        for h in std::mem::take(&mut self.orders.grounds) {
+            solids::lay(&mut self.tree, h);
+            for over in self.tree.subtree(h) {
+                solids::plant(&mut self.tree, over);
+            }
+        }
+        let grids = std::mem::take(&mut self.orders.grids);
+        if let Some(shaper) = &self.shaper {
+            for h in grids {
+                solids::again(&mut self.tree, shaper, h);
+            }
+        }
         let Some(mut tree) = self.orders.next.take() else {
             return;
         };
+        tree.set_screen(self.tree.screen());
+        tree.set_letters(self.tree.letters().cloned());
+        tree.set_themes(Arc::clone(self.tree.themes()));
         // The autoloads go on to the new scene with all they hold.
         let mut moved = globals::Moved::new();
         let mut tops = Vec::new();
@@ -1003,6 +1512,7 @@ impl Game {
         }
         self.flat = Physics::new(&tree);
         self.deep = Physics::new(&tree);
+        self.softs = soft::Softs::default();
         self.tree = tree;
         self.globals = tops;
         self.carry = 0.0;
@@ -1012,7 +1522,9 @@ impl Game {
         self.navigation = Navigation::default();
         self.animations = Animations::default();
         self.area_events = Vec::new();
+        self.splashes.clear();
         self.players = Vec::new();
+        self.scene_number = next_scene_number();
         self.scripts.retain_mut(|s| match moved.get(&s.node) {
             Some(new) => {
                 s.node = *new;
@@ -1071,7 +1583,12 @@ impl Game {
 
     /// Bodies that could not be created, as `path: reason`.
     pub fn physics_problems(&self) -> Vec<String> {
-        [self.flat.bodies.problems(), self.deep.bodies.problems()].concat()
+        [
+            self.flat.bodies.problems(),
+            self.deep.bodies.problems(),
+            self.softs.problems(),
+        ]
+        .concat()
     }
 
     /// The scene.
@@ -1089,6 +1606,11 @@ impl Game {
         self.time
     }
 
+    /// A number for the scene being played, which no other scene played by this program has.
+    pub fn scene_number(&self) -> u64 {
+        self.scene_number
+    }
+
     /// What scripts printed, oldest first.
     pub fn log(&self) -> &[String] {
         &self.log
@@ -1102,6 +1624,32 @@ impl Game {
     /// How many scripts are still running.
     pub fn script_count(&self) -> usize {
         self.scripts.len()
+    }
+
+    /// Whether a script asked the game to close.
+    pub fn quits(&self) -> bool {
+        self.wants.whole.quit
+    }
+
+    /// Whether the scripts want the window to fill the screen or not, if they said since the last
+    /// call.
+    pub fn take_fullscreen(&mut self) -> Option<bool> {
+        self.wants.whole.asked.take()
+    }
+
+    /// Tells the game whether its window fills the screen.
+    pub fn fills_screen(&mut self, full: bool) {
+        self.wants.whole.full = full;
+    }
+
+    /// What the scripts want the pointer to do.
+    pub fn mouse_mode(&self) -> MouseMode {
+        self.wants.mouse
+    }
+
+    /// The shape of the pointer, as the web names it: `default`, `pointer`, `text`…
+    pub fn cursor(&self) -> &'static str {
+        self.wants.cursor.unwrap_or(self.controls.cursor())
     }
 
     /// Feeds one input event; it is visible to scripts from the next [`Game::update`].
@@ -1178,7 +1726,7 @@ impl Game {
     }
 
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
-    /// script in tree order, then `_physics_process` and a physics step for each 1/60 s that has gone
+    /// script in tree order (the lowest `process_priority` first), then `_physics_process` and a physics step for each 1/60 s that has gone
     /// by. Non-finite or negative `dt` counts as zero.
     ///
     /// Clicks on a text are placed with the built-in letters; [`Game::update_with`] takes others.
@@ -1189,12 +1737,15 @@ impl Game {
     /// The same as [`Game::update`], for a front end that draws with other letters: `measure` gives
     /// the width of each letter of a text in a control's font.
     pub fn update_with(&mut self, dt: f64, measure: Measure) {
-        let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
+        // What the person does goes at their pace; the game, at its own.
+        let real = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
+        let dt = real * self.wants.whole.speed;
         self.time += dt;
         let step = dt as f32;
         for h in std::mem::take(&mut self.orders.born) {
             self.attach(h);
         }
+        self.line_up();
         let mail = std::mem::take(&mut self.orders.mail);
         let still = pause::stopped(&self.tree, self.paused);
         {
@@ -1232,22 +1783,30 @@ impl Game {
         );
         // Before the scripts run, so they see the actions this update.
         self.input.hold_actions(actions);
+        if let Some(h) = self.wants.focus.take() {
+            self.controls.give_focus(&mut self.tree, h);
+        }
+        // A captured pointer is over nothing.
+        let captured = self.wants.mouse == MouseMode::Captured;
+        let place = |at: Vec2| if captured { controls::FAR } else { at };
         let mut signals = self.controls.step(
             &mut self.tree,
             &Frame {
                 input: &self.input,
-                pointer: self.pointer.unwrap_or(self.input.mouse_position()),
-                screen: self.input.mouse_position(),
+                pointer: place(self.pointer.unwrap_or(self.input.mouse_position())),
+                screen: place(self.input.mouse_position()),
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
-                dt,
+                dt: real,
                 cut: std::mem::take(&mut self.cut),
                 chord: self.chord.take(),
                 seen: self.seen,
                 measure,
                 still: &still,
+                cross: !uses_cross(&self.actions),
             },
         );
+        (self.wants.focused, self.wants.under) = self.controls.told();
         signals.extend(touched_signals);
         self.note_links(&signals);
         remote::step(&mut self.tree);
@@ -1268,6 +1827,8 @@ impl Game {
         let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
+        let quiet = self.sounds.take_ended();
+        moved.extend(quiet.into_iter().map(|h| (h, "_sound_finished")));
         let found = if self.paused {
             Vec::new()
         } else {
@@ -1314,6 +1875,18 @@ impl Game {
         }
         called.extend(found);
         called.extend(heard);
+        let pointer = pointing::Pointer {
+            flat: self.pointer.unwrap_or(self.input.mouse_position()),
+            deep: eye::through(&self.tree, self.input.mouse_position()),
+            taken: captured || self.wants.under.is_some(),
+        };
+        called.extend(self.pointing.step(
+            &mut self.tree,
+            &self.deep,
+            &pointer,
+            &self.events,
+            &still,
+        ));
         let online: Vec<_> = self
             .net
             .poll()
@@ -1375,7 +1948,10 @@ impl Game {
             Ok(())
         });
         let mut touched = Vec::new();
-        for _ in 0..self.due(dt) {
+        let steps = self.due(dt);
+        // When each step happens: the last one is as late as what is left over.
+        let end = self.time - self.carry;
+        for left in (0..steps).rev() {
             self.each_script(STEP, |node, _, vm, host| {
                 if vm.has_function("_physics_process") && !still.contains(&node) {
                     vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
@@ -1386,17 +1962,27 @@ impl Game {
             if !self.paused {
                 touched.extend(self.flat.step(&mut self.tree));
                 vehicles::drive(&mut self.deep.bodies, &mut self.tree);
+                let now = end - f64::from(left) * STEP;
+                let dips = water::lift(&mut self.deep.bodies, &mut self.tree, now);
+                touched.extend(self.splashes.look(&mut self.tree, &dips, now));
                 touched.extend(self.deep.step(&mut self.tree));
+                let (deep, shaper) = (&mut self.deep.bodies, self.shaper.as_ref());
+                self.softs.step(deep, &mut self.tree, shaper);
             }
         }
-        self.sounds.step(&mut self.tree, self.seen, &still);
+        let walls = Solids {
+            flat: &self.flat,
+            deep: &self.deep,
+        };
+        self.sounds
+            .step(&mut self.tree, self.seen, &still, &walls, real);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
         self.area_events.append(&mut touched);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
-        network::share(&mut self.net, &mut self.tree, dt);
+        network::share(&mut self.net, &mut self.tree, real);
         self.obey();
         self.speak();
     }
@@ -1405,12 +1991,30 @@ impl Game {
     fn due(&mut self, dt: f64) -> u32 {
         self.carry += dt;
         let steps = (self.carry / STEP + 1e-6).floor();
-        if steps >= f64::from(MAX_STEPS) {
+        let most = MAX_STEPS * self.wants.whole.speed.ceil().max(1.0) as u32;
+        if steps >= f64::from(most) {
             self.carry = 0.0;
-            return MAX_STEPS;
+            return most;
         }
         self.carry = (self.carry - steps * STEP).max(0.0);
         steps as u32
+    }
+
+    /// Puts the scripts in the order they go in: the lowest `process_priority` first, and those
+    /// with the same one as they began.
+    fn line_up(&mut self) {
+        let tree = &self.tree;
+        let priority = |h| match tree.property(h, "process_priority") {
+            Some(Variant::Int(i)) => *i,
+            _ => 0,
+        };
+        let moved = self.scripts.iter().any(|s| priority(s.node) != 0);
+        // Once more after the last goes back to its place.
+        if moved || self.ranked {
+            self.scripts
+                .sort_by_cached_key(|s| (priority(s.node), s.rank));
+        }
+        self.ranked = moved;
     }
 
     /// Lets every script do something for `delta` seconds, in tree order: `call` gets its node,
@@ -1426,13 +2030,11 @@ impl Game {
                 self.scripts.remove(i);
                 continue;
             }
-            let path = if self.breakpoints.is_empty() {
-                None
-            } else {
-                self.tree.path_of(s.node)
-            };
-            let lines = path.as_ref().and_then(|p| self.breakpoints.get(p));
-            s.vm.set_breakpoints(lines.cloned().unwrap_or_default());
+            if let Some(all) = &self.breakpoints {
+                let path = (!all.is_empty()).then(|| self.tree.path_of(s.node));
+                let lines = path.flatten().and_then(|p| all.get(&p));
+                s.vm.watch(lines.unwrap_or(&BTreeMap::new()), true);
+            }
             let mut host = NodeHost {
                 tree: &mut self.tree,
                 actions: &self.actions,
@@ -1440,6 +2042,7 @@ impl Game {
                 log: &mut self.log,
                 flat: &mut self.flat,
                 deep: &mut self.deep,
+                softs: &mut self.softs,
                 node: s.node,
                 scenes: &mut self.scenes,
                 orders: &mut self.orders,
@@ -1447,11 +2050,13 @@ impl Game {
                 tweens: &mut self.tweens,
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
+                vibrations: &mut self.vibrations,
                 net: &mut self.net,
                 web: &mut self.web,
                 translations: &self.translations,
                 locale: &mut self.locale,
                 paused: &mut self.paused,
+                wants: &mut self.wants,
                 time: self.time,
                 delta,
             };
@@ -1461,7 +2066,8 @@ impl Game {
             if let (Some(costs), Some(began)) = (&mut self.costs, began) {
                 *costs.entry(s.node).or_default() += began.elapsed().as_secs_f64();
             }
-            if let (Some(stop), Some(path)) = (s.vm.take_stop(), path) {
+            if let Some(stop) = s.vm.take_stop() {
+                let path = self.tree.path_of(s.node).unwrap_or_default();
                 self.stopped.get_or_insert((path, stop));
             }
             match outcome {
@@ -1494,35 +2100,34 @@ impl Game {
             .collect()
     }
 
-    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]).
+    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]). From then on
+    /// a script that fails is reported the same way.
     pub fn set_breakpoints(&mut self, breakpoints: Breakpoints) {
-        self.breakpoints = breakpoints;
+        self.breakpoints = Some(breakpoints);
     }
 
-    /// The first breakpoint reached since the last call, with the path of its node. The update
+    /// The first breakpoint or failure reached since the last call, with the path of its node. The update
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()
     }
 
-    /// The bus effects scripts set since the last call, as bus, effect and value (zero takes
-    /// the effect off).
-    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_audio::Effect, f32)> {
-        self.sounds.take_effects()
+    /// The buses that changed since the last call, to be set before the sounds are played.
+    pub fn take_buses(&mut self) -> Vec<Bus> {
+        self.sounds.buses.take()
     }
 
-    /// The bus volumes scripts set since the last call, to be applied before the sounds.
-    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
-        self.sounds.take_buses()
-    }
-
-    /// Sets the volume each sound bus starts at; the host hears of them with the next
-    /// [`Game::take_bus_volumes`]. A blank name or a volume that is not a number is left out.
-    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
-        for (name, volume) in buses {
-            // The project checked them; one that is not right is not worth stopping the game.
-            let _ = self.sounds.set_bus(name, f64::from(*volume));
+    /// Sets buses as the project has them; the host hears of them with the next
+    /// [`Game::take_buses`].
+    pub fn set_buses(&mut self, buses: &[Bus]) {
+        for bus in buses {
+            self.sounds.buses.set(bus);
         }
+    }
+
+    /// Says how loud the left and the right of each bus are, for scripts that ask.
+    pub fn hear_buses(&mut self, levels: Vec<(String, [f32; 2])>) {
+        self.sounds.buses.hear(levels);
     }
 
     /// The sounds asked for since the last call, oldest first.
@@ -1530,16 +2135,26 @@ impl Game {
         self.sounds.take()
     }
 
+    /// What happened to the sounds that play since the last call: how they are heard now, and
+    /// which are to stop. To be applied after [`Game::take_sounds`].
+    pub fn take_sound_changes(&mut self) -> Vec<SoundChange> {
+        self.sounds.take_changes()
+    }
+
+    /// Tells the game that a sound it asked for is over, or could not be played.
+    pub fn sound_ended(&mut self, voice: u64) {
+        self.sounds.over(voice);
+    }
+
     /// The audio players that stand still now (a paused game, a `process_mode`), by their path,
     /// for a front end to hold what they are playing.
     pub fn held_sounds(&self) -> Vec<String> {
-        pause::stopped(&self.tree, self.paused)
-            .into_iter()
-            .filter(|h| {
-                self.tree.node(*h).is_some_and(|n| {
-                    matches!(n.kind(), sound::KIND | sound::KIND_2D | sound::KIND_3D)
-                })
-            })
+        let still = pause::stopped(&self.tree, self.paused);
+        self.sounds
+            .players()
+            .iter()
+            .copied()
+            .filter(|h| still.contains(h) || sound::flag(&self.tree, *h, "stream_paused"))
             .filter_map(|h| self.tree.path_of(h))
             .collect()
     }
@@ -1548,6 +2163,11 @@ impl Game {
     /// the person's browser. Only `http` and `https` ones are given.
     pub fn take_links(&mut self) -> Vec<String> {
         std::mem::take(&mut self.links)
+    }
+
+    /// What scripts asked of the gamepads' motors since the last call, oldest first.
+    pub fn take_vibrations(&mut self) -> Vec<Vibration> {
+        std::mem::take(&mut self.vibrations)
     }
 
     /// The mouse position, for a front end to display.
@@ -1559,6 +2179,8 @@ impl Game {
 #[cfg(test)]
 mod blending_tests;
 #[cfg(test)]
+mod carrying_tests;
+#[cfg(test)]
 mod globals_tests;
 #[cfg(test)]
 mod navigation_tests;
@@ -1567,6 +2189,14 @@ mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
 #[cfg(test)]
+mod pointing_tests;
+#[cfg(test)]
+mod reach_tests;
+#[cfg(test)]
+mod soft_tests;
+#[cfg(test)]
 mod spawning_tests;
+#[cfg(test)]
+mod states_tests;
 #[cfg(test)]
 mod tests;

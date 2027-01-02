@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-//! Calls on texts and lists. None changes what it is given: each hands back a new value.
+//! Calls on texts, lists and colours. None changes what it is given: each hands back a new value.
 
 use orbe_core::Variant;
+use orbe_math::{Color, Vec3};
 
 /// The names this module answers to.
 pub(crate) const NAMES: &[&str] = &[
@@ -25,6 +26,9 @@ pub(crate) const NAMES: &[&str] = &[
     "reverse",
     "parse_json",
     "to_json",
+    "color",
+    "hsv",
+    "cross",
 ];
 
 const TOO_LARGE: &str = "value is too large";
@@ -59,6 +63,40 @@ fn run(name: &str, args: &[Variant], max: usize) -> Result<Variant, String> {
         }
     };
     match (name, args) {
+        // As `#rrggbb`, which is how pickers write it, or in parts of light as scenes do.
+        ("color", [Str(s)]) => match Color::from_hex(s) {
+            Some(c) => Ok(Variant::Color(c.to_linear())),
+            None => Err("expects a colour like \"#dda10a\"".to_string()),
+        },
+        ("color", [_, _, _] | [_, _, _, _]) => match numbers(args)?.as_slice() {
+            [r, g, b, rest @ ..] => {
+                let a = rest.first().copied().unwrap_or(1.0);
+                Ok(Variant::Color(Color::new(*r, *g, *b, a)))
+            }
+            _ => Err("expects three or four numbers".to_string()),
+        },
+        ("hsv", [_, _, _]) => match numbers(args)?.as_slice() {
+            [h, s, v] => {
+                let channel = |n: f32| {
+                    let k = (n + h * 6.0).rem_euclid(6.0);
+                    v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)
+                };
+                let c = Color::new(channel(5.0), channel(3.0), channel(1.0), 1.0);
+                Ok(Variant::Color(c.to_linear()))
+            }
+            _ => Err("expects three numbers".to_string()),
+        },
+        ("cross", [Variant::Vec3(a), Variant::Vec3(b)]) => {
+            let c = Vec3::new(
+                a.y * b.z - a.z * b.y,
+                a.z * b.x - a.x * b.z,
+                a.x * b.y - a.y * b.x,
+            );
+            if !c.is_finite() {
+                return Err(TOO_LARGE.to_string());
+            }
+            Ok(Variant::Vec3(c))
+        }
         // `{0}`, `{1}`... take the values of the list, in one pass.
         ("format", [Str(s), Array(values)]) => {
             let mut out = String::new();
@@ -236,6 +274,17 @@ fn from_json(v: serde_json::Value, max: usize) -> Option<Variant> {
             Variant::Dict(entries?)
         }
     })
+}
+
+/// What a call that only takes numbers was given.
+fn numbers(args: &[Variant]) -> Result<Vec<f32>, String> {
+    let one = |v: &Variant| match v {
+        Variant::Int(i) => Some(*i as f32),
+        Variant::Float(f) => Some(*f as f32).filter(|f| f.is_finite()),
+        _ => None,
+    };
+    let all: Option<Vec<f32>> = args.iter().map(one).collect();
+    all.ok_or_else(|| "expects numbers".to_string())
 }
 
 /// A value as JSON; vectors and colours are lists of their parts.

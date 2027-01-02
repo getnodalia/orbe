@@ -1,0 +1,12 @@
+orbe_paint 1
+
+# Eaten away with a burning edge. Take "gone" from 0 to 1 with set_paint.
+param gone = 0.45 from 0 to 1
+param edge = color("#ff8a1e")
+param width = 0.06 from 0.001 to 0.4
+param size = 4 from 0.2 to 30
+param strength = 6 from 0 to 20
+
+let left = clouds(place * size) - (gone * 1.2 - 0.1)
+alpha = alpha * step(0, left)
+glow = edge * strength * (1 - smooth(0, width, left)) * step(0.001, gone)

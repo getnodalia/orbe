@@ -182,6 +182,12 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
         .parent()
         .and_then(|p| p.strip_prefix(root).ok())
         .ok_or_else(outside)?;
+    // Moving a paint or its picture can turn a local name into a project path.
+    if model.extension().and_then(|e| e.to_str()) == Some(orbe_paint::EXTENSION)
+        && name.starts_with("res://")
+    {
+        return locate(root, root, name);
+    }
     if name.contains("://") || name.starts_with('/') {
         return Err(outside());
     }
@@ -199,8 +205,10 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
 /// The file a `mesh` value names: a `.glb`, `.gltf` or `.obj` inside the project.
 pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
     let lower = value.to_ascii_lowercase();
-    let extension = ["gltf", "obj", "png", "jpg", "jpeg", "webp", "svg"]
+    let kinds = ["gltf", "obj", "png", "jpg", "jpeg", "webp", "svg"];
+    let extension = kinds
         .into_iter()
+        .chain([orbe_paint::EXTENSION, orbe_scene::THEME_EXTENSION])
         .find(|e| lower.ends_with(&format!(".{e}")))
         .unwrap_or("glb");
     locate_as(root, scene_folder, value, &[extension], "3D models")
@@ -247,9 +255,12 @@ impl Assets {
                     ctx.request_repaint();
                 }
             });
+        let textures = orbe_screen::textures();
+        let mut models = Models::default();
+        models.set_fonts(textures.fonts());
         Assets {
-            textures: Textures::new(),
-            models: Models::default(),
+            textures,
+            models,
             watched: BTreeMap::new(),
             looked: Instant::now(),
             ctx: waker,
@@ -283,13 +294,19 @@ impl Assets {
             self.folder = folder;
             self.root = root;
             self.epoch += 1;
-            self.textures = Textures::new();
+            self.textures = orbe_screen::textures();
             self.models = Models::default();
+            self.models.set_fonts(self.textures.fonts());
             self.watched.clear();
             self.seen.clear();
             self.pending = 0;
             self.generation += 1;
         }
+    }
+
+    /// The folder of the scene file, where plain paths start.
+    pub fn folder(&self) -> Option<&Path> {
+        self.folder.as_deref()
     }
 
     /// The file a `value` of the scene names, with the extension `extension` (`what` names such
@@ -337,6 +354,7 @@ impl Assets {
     /// when `stamp` differs from the last call's.
     pub fn refresh(&mut self, tree: &SceneTree, stamp: u64) -> Vec<String> {
         let mut problems = Vec::new();
+        let mut arrived = false;
         while let Ok(done) = self.done.try_recv() {
             if done.epoch != self.epoch {
                 continue;
@@ -350,18 +368,24 @@ impl Assets {
                 }
                 Ok(Loaded::Font(font)) => {
                     if self.textures.insert_font(&done.key, font) {
+                        self.models.set_fonts(self.textures.fonts());
                         self.generation += 1;
                     }
                 }
                 Ok(Loaded::Model(model)) => {
                     problems.extend(model.warnings.iter().map(|w| format!("{}: {w}", done.key)));
+                    model.lend_flat(&done.key, &mut self.textures);
                     self.models.insert(&done.key, model);
+                    arrived = true;
                     self.generation += 1;
                 }
                 Err(e) => problems.push(format!("{}: {e}", done.key)),
             }
         }
         self.watch(&mut problems);
+        if (arrived || self.scanned != Some(stamp)) && self.models.lend([tree]) {
+            self.generation += 1;
+        }
         if self.scanned == Some(stamp) {
             return problems;
         }
@@ -372,6 +396,8 @@ impl Assets {
             wanted.extend(pictures.into_iter().map(|s| (s, false)));
             wanted.extend(orbe_render::font(tree, h).map(|s| (s, true)));
         }
+        // The boxes of a theme may have pictures.
+        wanted.extend(tree.themes().pictures().map(|s| (s, false)));
         for (value, font) in wanted {
             // A font and an image never share an entry, whatever their paths.
             let seen_key = if font {
@@ -484,6 +510,12 @@ impl Assets {
         self.look_again(problems);
     }
 
+    /// Reads what was written since without waiting for the next look.
+    pub fn hurry(&mut self) {
+        let mut problems = Vec::new();
+        self.look_again(&mut problems);
+    }
+
     fn look_again(&mut self, problems: &mut Vec<String>) {
         self.looked = Instant::now();
         let changed: Vec<(String, PathBuf)> = self
@@ -525,6 +557,19 @@ mod tests {
         );
         // A plain path stays inside the scene's folder; `res://` reaches the rest.
         assert!(locate(root, scene, "../a.png").is_err());
+    }
+
+    #[test]
+    fn paints_resolve_project_images_but_models_only_use_local_names() {
+        let root = Path::new("/p");
+        let coat = root.join("art/coat.paint");
+        let image = "res://images/hero.png";
+        let picture = |name| beside(root, &coat, name).unwrap();
+        assert_eq!(picture(image), root.join("images/hero.png"));
+        assert_eq!(picture("a.png"), root.join("art/a.png"));
+        assert!(beside(root, &coat, "res://../hero.png").is_err());
+        assert!(beside(root, &coat, "res://a.orb").is_err());
+        assert!(beside(root, &root.join("a.gltf"), image).is_err());
     }
 
     #[test]

@@ -1,7 +1,9 @@
 # Orbe's engine and editor (docs/adr/0001-rust-engine.md).
 [workspace]
 resolver = "2"
-members = ["crates/*", "xtask"]
+members = ["crates/*", "xtask", "xtask/page"]
+# Both physics crates compile this module against their own Body and World types.
+exclude = ["crates/physics-common"]
 
 [workspace.package]
 version = "0.4.0-dev"
@@ -39,3 +41,13 @@ winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c0
 [profile.release]
 lto = "thin"
 strip = "symbols"
+
+# The player inside a web page, where every byte is sent to whoever plays.
+[profile.web]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+opt-level = "s"
+# wasm-bindgen reads which WebAssembly features the player uses, and drops the names itself.
+strip = "debuginfo"
+panic = "abort"

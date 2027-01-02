@@ -3,18 +3,27 @@
 //!
 //! With a graphics card, the window and the engine use the same device (Vulkan, Metal or Direct3D
 //! 12) and each picture goes from one to the other without leaving the card. Without one, the
-//! window uses OpenGL and the processor draws. Whatever the card refuses, the processor draws.
+//! window uses OpenGL and the processor draws. Whatever the card refuses, the processor draws. In a
+//! web page the device is WebGL.
+
+mod mouse;
+
+pub use mouse::Mouse;
 
 use eframe::egui_wgpu::RenderState;
 use egui::{ColorImage, Context, TextureHandle, TextureId, TextureOptions};
 use orbe_gpu::{Gpu, Picture, Renderer, Subject};
 use orbe_math::Color;
-use orbe_render::Image;
+use orbe_render::{Font, Image, Textures};
+#[cfg(not(target_arch = "wasm32"))]
 use std::cell::Cell;
+#[cfg(not(target_arch = "wasm32"))]
 use std::rc::Rc;
+use std::sync::OnceLock;
 
 /// Opens a window titled `title` with the graphics `choice` asks for, and OpenGL when they cannot
 /// be used. `create` is called once.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run(
     title: &str,
     choice: Renderer,
@@ -81,6 +90,8 @@ pub struct Screen {
     /// The picture copied from the processor.
     copied: Option<TextureHandle>,
     latest: Latest,
+    /// What the card refused last, so that it is told once.
+    refused: Option<String>,
 }
 
 impl Screen {
@@ -94,20 +105,49 @@ impl Screen {
             name: None,
             copied: None,
             latest: Latest::None,
+            refused: None,
         }
     }
 
     /// The graphics device, opened on first use; `None` when the processor draws.
     pub fn device(&mut self) -> Option<&Gpu> {
-        let (choice, window) = (self.choice, &self.window);
-        self.gpu
-            .get_or_insert_with(|| {
-                let shared = window
-                    .as_ref()
-                    .and_then(|w| Gpu::sharing(&w.adapter, &w.device, &w.queue).ok());
-                shared.or_else(|| choice.open())
-            })
-            .as_ref()
+        if self.gpu.is_none() {
+            let shared = self
+                .window
+                .as_ref()
+                .map(|w| Gpu::sharing(&w.adapter, &w.device, &w.queue));
+            let shared = match shared {
+                Some(Err(e)) => {
+                    self.refuse(&e.to_string());
+                    None
+                }
+                Some(Ok(gpu)) => Some(gpu),
+                None => None,
+            };
+            self.gpu = Some(shared.or_else(|| self.choice.open()));
+        }
+        self.gpu.as_ref().and_then(Option::as_ref)
+    }
+
+    /// Whether a card draws a scene at twice the size for smooth edges, when it is not too large.
+    pub fn set_smooth(&mut self, smooth: bool) {
+        if let Some(Some(gpu)) = &mut self.gpu {
+            gpu.set_smooth(smooth);
+        }
+    }
+
+    /// Tells why the card did not draw, once for each reason: the processor draws the same picture,
+    /// only much slower, so nothing else would show it.
+    fn refuse(&mut self, why: &str) {
+        if self.refused.as_deref() == Some(why) {
+            return;
+        }
+        let told = format!("orbe: the graphics card cannot draw this, the processor will: {why}");
+        #[cfg(target_arch = "wasm32")]
+        web_sys::console::warn_1(&told.into());
+        #[cfg(not(target_arch = "wasm32"))]
+        eprintln!("{told}");
+        self.refused = Some(why.to_string());
     }
 
     /// Draws `subject` and keeps it as the picture to show. Whether there is one now.
@@ -146,8 +186,12 @@ impl Screen {
         let (Some(window), Some(Some(gpu))) = (&self.window, &self.gpu) else {
             return false;
         };
-        let Ok(fresh) = gpu.draw_onto(subject, width, height, clear, &mut self.shared) else {
-            return false;
+        let fresh = match gpu.draw_onto(subject, width, height, clear, &mut self.shared) {
+            Ok(fresh) => fresh,
+            Err(e) => {
+                self.refuse(&e.to_string());
+                return false;
+            }
         };
         let Some(picture) = &self.shared else {
             return false;
@@ -181,17 +225,42 @@ impl Screen {
         height: u32,
         clear: Color,
     ) -> Option<Image> {
+        if let Subject::Both(scene, list) = subject {
+            // What lies over the scene sees it.
+            if list.sees_behind() {
+                let on_card = self.device().and_then(|gpu| {
+                    let mut onto = None;
+                    gpu.draw_onto(subject, width, height, clear, &mut onto)
+                        .ok()?;
+                    gpu.read(onto.as_ref()?).ok()
+                });
+                return on_card.or_else(|| {
+                    let under = self.image(Subject::Space(scene), width, height, clear)?;
+                    orbe_render::render_on(list, &under).ok()
+                });
+            }
+            let mut image = self.image(Subject::Space(scene), width, height, clear)?;
+            let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+            if let Some(over) = self.image(Subject::Flat(list), width, height, nothing) {
+                image.lay(&over);
+            }
+            return Some(image);
+        }
         let on_card = self.device().and_then(|gpu| {
             match subject {
                 Subject::Flat(list) => gpu.render(list, width, height, clear),
-                Subject::Space(scene) => gpu.render3d(scene, width, height, clear),
+                Subject::Space(scene) | Subject::Both(scene, _) => {
+                    gpu.render3d(scene, width, height, clear)
+                }
             }
             .ok()
         });
         on_card.or_else(|| {
             match subject {
                 Subject::Flat(list) => orbe_render::render(list, width, height, clear),
-                Subject::Space(scene) => orbe_render3d::render3d(scene, width, height, clear),
+                Subject::Space(scene) | Subject::Both(scene, _) => {
+                    orbe_render3d::render3d(scene, width, height, clear)
+                }
             }
             .ok()
         })
@@ -218,6 +287,18 @@ impl Drop for Screen {
     }
 }
 
+/// An empty store of images and fonts whose plain letters are Nodalia Arco.
+pub fn textures() -> Textures {
+    static PLAIN: OnceLock<Option<Font>> = OnceLock::new();
+    let [_, medium, ..] = nodalia_arco::UI;
+    let plain = PLAIN.get_or_init(|| Font::from_bytes(medium.to_vec()).ok());
+    let mut textures = Textures::new();
+    if let Some(font) = plain {
+        textures.set_plain_font(font.clone());
+    }
+    textures
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,6 +311,7 @@ mod tests {
             items: Vec::new(),
             camera: None,
             lighting: None,
+            time: 0.0,
         }
     }
 
@@ -243,6 +325,55 @@ mod tests {
         assert_eq!(screen.picture().unwrap().size, egui::vec2(32.0, 24.0));
         assert!(!screen.draw(&ctx, Subject::Flat(&list()), 0, 24, CLEAR));
         assert!(screen.picture().is_some(), "the last picture stays");
+    }
+
+    #[test]
+    fn menus_are_laid_over_a_scene_in_space() {
+        let mut screen = Screen::new(Renderer::Cpu, None);
+        let mut menus = list();
+        menus.items.push(orbe_render::DrawItem {
+            world: orbe_math::Transform2D::default(),
+            z: 0,
+            shape: orbe_render::Shape::Rect(orbe_math::Vec2::new(8.0, 24.0)),
+            color: Color::new(1.0, 0.0, 0.0, 1.0),
+            fixed: true,
+            coat: None,
+        });
+        let scene = orbe_render3d::Scene3d::default();
+        let bare = screen.image(Subject::Space(&scene), 32, 24, CLEAR).unwrap();
+        let both = Subject::Both(&scene, &menus);
+        let shown = screen.image(both, 32, 24, CLEAR).unwrap();
+        assert_eq!(shown.pixel(4, 12), Some([255, 0, 0, 255]));
+        assert_eq!(shown.pixel(20, 12), bare.pixel(20, 12));
+    }
+
+    #[test]
+    fn a_filter_over_a_scene_in_space_sees_it() {
+        let mut tree = orbe_scene::SceneTree::new("Menu", "ColorRect").unwrap();
+        let size = orbe_core::Variant::Vec2(orbe_math::Vec2::new(16.0, 24.0));
+        let root = tree.root();
+        tree.set_property(root, "size", size).unwrap();
+        let file = orbe_core::Variant::from("a.paint");
+        tree.set_property(root, "paint", file).unwrap();
+        let source = "orbe_paint 1\ncolor = behind(screen).zyx";
+        let paint = orbe_paint::Paint::parse(source).unwrap();
+        let coat = orbe_render::Coat::new(paint, Default::default());
+        let mut textures = Textures::new();
+        textures.insert_coat("a.paint", std::sync::Arc::new(coat));
+        let menus = orbe_render::build_draw_list_with(&tree, &textures);
+        let scene = orbe_render3d::Scene3d::default();
+        for renderer in [Renderer::Cpu, Renderer::Gpu] {
+            let mut screen = Screen::new(renderer, None);
+            let bare = screen.image(Subject::Space(&scene), 32, 24, CLEAR).unwrap();
+            let both = Subject::Both(&scene, &menus);
+            let shown = screen.image(both, 32, 24, CLEAR).unwrap();
+            let [r, g, b, _] = bare.pixel(4, 12).unwrap();
+            let seen = shown.pixel(4, 12).unwrap();
+            let near = |(a, b): (u8, &u8)| a.abs_diff(*b) < 3;
+            assert!([b, g, r].into_iter().zip(&seen).all(near), "{seen:?}");
+            assert!(r.abs_diff(b) > 20);
+            assert_eq!(shown.pixel(20, 12), bare.pixel(20, 12));
+        }
     }
 
     #[test]

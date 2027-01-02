@@ -22,6 +22,20 @@
 //! | `model_playing` | Whether it moves, `true` by default |
 //! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
+//! | `model_clips` | Other model files whose animations it does too, a list of paths: they are fitted to its own bones, matched by what each is in a body or by name. The one of a file with a single animation is called as the file |
+//! | `model_mixes` | Several animations mixed in instead of one, a list of `[name, share]`; the model's own has what they leave of `1` |
+//! | `model_mix`, `model_mix_amount` | A second animation and how much of it shows (`0` to `1`), such as a run mixed into a walk by the speed; both keep in step, at a pace between theirs |
+//! | `model_over` | An animation on top of the others, such as a wave while it walks; emptied when one that does not repeat ends |
+//! | `model_over_from` | The bone it moves with all that hangs from it, the whole model when empty |
+//! | `model_over_amount` | How much of it shows, `1` by default |
+//! | `model_over_adds` | What it does with the ones under it: nothing or empty takes their place, `start` adds how far it goes from its own first moment (a breath, a recoil) and `rest` how far it is from the model at rest (a lean, a pose that is held) |
+//! | `model_over_fade` | Seconds in which it comes in and goes out, `0.15` by default |
+//! | `model_over_loop` | Whether it starts again, `false` by default |
+//! | `model_over_time` | Seconds into it, written by the runtime |
+//! | `model_root` | The bone that carries the model: the way it goes over the ground moves the node instead, so a walk covers as much ground as its steps do. In a `CharacterBody3D` the node stays and its script goes along with `set(".", "velocity", get("Model", "model_velocity"))` |
+//! | `model_root_turns` | Whether how that bone turns, turns the node too, `false` by default |
+//! | `model_states`, `model_state` | The states it goes through by itself, which then choose the animation, and the one it is in; see the `states` module |
+//! | `model_velocity`, `model_turn` | How fast the animation goes, in units per second along the axes of the scene, and how fast it turns, in radians per second around y; written by the runtime |
 //!
 //! | `PathFollow2D` | Meaning |
 //! |---|---|
@@ -31,17 +45,27 @@
 //! | `rotates` | Whether it turns the way the path goes, `true` by default |
 //! | `h_offset`, `v_offset` | Moved along and beside the path (only across the view when it does not turn) |
 //!
+//! The path goes from one of its `points` to the next, straight or bent by their `handles` (see
+//! [`orbe_collision::route`]), and the follower keeps its pace along the bends and turns with
+//! them little by little.
+//!
 //! A `PathFollow3D` does the same along the `points` (a list of 3D places) of its parent `Path3D`,
 //! `progress` and `speed` in units, facing along the way with its -Z when `rotates`; its
 //! `h_offset` moves it to the right of the way and `v_offset` up from it.
 //!
-//! A sprite or a model that ends calls its script's `_animation_finished()`; a follower that reaches the end of
+//! A sprite or a model that ends calls its script's `_animation_finished()`, and the animation on
+//! top of a model `_layer_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
+use crate::eye::Eye;
+use crate::states;
+use orbe_collision::route;
 use orbe_core::{Handle, Variant};
-use orbe_math::{Quat, Vec2, Vec3};
+use orbe_math::{along3, length3, Mat4, Quat, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
+use std::f64::consts::{PI, TAU};
+use std::sync::Arc;
 
 /// The sprite that animates itself.
 pub(crate) const SPRITE: &str = "AnimatedSprite2D";
@@ -53,8 +77,6 @@ pub(crate) const PATH: &str = "Path2D";
 const FOLLOW_3D: &str = "PathFollow3D";
 /// The line in space something travels along.
 const PATH_3D: &str = "Path3D";
-/// Most corners a 3D path is read with.
-const MAX_CORNERS: usize = 10_000;
 /// What travels along it.
 pub(crate) const FOLLOW: &str = "PathFollow2D";
 
@@ -77,7 +99,7 @@ const ENABLER_3D: &str = "VisibleOnScreenEnabler3D";
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
 
-fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
+pub(crate) fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
     let v = match tree.property(h, key) {
         Some(Variant::Float(v)) => *v,
         Some(Variant::Int(v)) => *v as f64,
@@ -90,7 +112,7 @@ fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
     }
 }
 
-fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
+pub(crate) fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
     match tree.property(h, key) {
         Some(Variant::Bool(b)) => *b,
         _ => default,
@@ -101,23 +123,321 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
 /// name. The runtime does not read model files, so whoever does tells it.
 pub type ClipLengths = BTreeMap<String, BTreeMap<String, f32>>;
 
-/// Moves the clock of a model's animation; what it looks like then is worked out when drawn,
-/// which also wraps a looping animation. Says whether one that does not loop has just ended.
-fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLengths) -> bool {
-    let Some(Variant::Str(name)) = tree.property(h, "model_animation") else {
-        return false;
+/// How far a bone has carried a model since the start of an animation: given the model's `mesh`
+/// value, the animation, the bone, whether its turning counts and the seconds into it.
+pub type Carrier = Arc<dyn Fn(&str, &str, &str, bool, f32) -> Option<Mat4> + Send + Sync>;
+
+/// What the runtime has to know about the animations of the models.
+#[derive(Clone, Default)]
+pub struct ModelClips {
+    /// How long they last.
+    pub lengths: ClipLengths,
+    /// How they carry the models along; without it they stay where they are.
+    pub carrier: Option<Carrier>,
+}
+
+impl From<ClipLengths> for ModelClips {
+    fn from(lengths: ClipLengths) -> ModelClips {
+        ModelClips {
+            lengths,
+            carrier: None,
+        }
+    }
+}
+
+impl std::fmt::Debug for ModelClips {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ModelClips")
+            .field("lengths", &self.lengths)
+            .field("carrier", &self.carrier.is_some())
+            .finish()
+    }
+}
+
+/// How long the animation `name` of the model of `h` lasts, when it is known.
+pub(crate) fn length_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    name: &str,
+    clips: &ClipLengths,
+) -> Option<f32> {
+    match tree.property(h, "mesh") {
+        Some(Variant::Str(mesh)) => clips.get(mesh)?.get(name).copied(),
+        _ => None,
+    }
+}
+
+pub(crate) fn word(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
+    match tree.property(h, key) {
+        Some(Variant::Str(text)) => text.clone(),
+        _ => String::new(),
+    }
+}
+
+/// Most animations that are mixed into another.
+pub(crate) const MAX_MIXES: usize = 64;
+
+/// The properties that say what is mixed in: a list, or one with its amount.
+type MixKeys = (&'static str, &'static str, &'static str);
+/// What is mixed into the animation of a model.
+const MIXED: MixKeys = ("model_mixes", "model_mix", "model_mix_amount");
+/// What was when it last moved.
+const MIXED_SHOWN: MixKeys = ("model_shown_mixes", "model_shown_mix", "model_shown_amount");
+/// What was mixed into the one it changes from.
+const MIXED_FROM: MixKeys = ("model_from_mixes", "model_from_mix", "model_from_amount");
+
+/// The animations mixed into the one of `h`, and how much of each shows. Together no more than all.
+fn mixes(tree: &SceneTree, h: Handle<Node>, (list, one, amount): MixKeys) -> Vec<(String, f64)> {
+    let mut out: Vec<(String, f64)> = match tree.property(h, list) {
+        Some(Variant::Array(all)) if !all.is_empty() => all
+            .iter()
+            .take(MAX_MIXES)
+            .filter_map(|v| match v {
+                Variant::Array(pair) => match pair.as_slice() {
+                    [Variant::Str(name), Variant::Float(share)] if share.is_finite() => {
+                        Some((name.clone(), share.clamp(0.0, 1.0)))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect(),
+        _ => {
+            let share = number(tree, h, amount, 0.0).clamp(0.0, 1.0);
+            vec![(word(tree, h, one), share)]
+        }
     };
-    if name.is_empty() || !flag(tree, h, "model_playing", true) {
+    out.retain(|(_, share)| *share > 0.0);
+    let all: f64 = out.iter().map(|(_, share)| share).sum();
+    if all > 1.0 {
+        out.iter_mut().for_each(|(_, share)| *share /= all);
+    }
+    out
+}
+
+/// Has what is mixed in at `to` be what is at `from`.
+fn copy_mixes(tree: &mut SceneTree, h: Handle<Node>, from: MixKeys, to: MixKeys) {
+    let list = match tree.property(h, from.0) {
+        Some(Variant::Array(all)) => all.clone(),
+        _ => Vec::new(),
+    };
+    // The list is only there where something uses one.
+    if !list.is_empty() || tree.property(h, to.0).is_some() {
+        let _ = tree.set_property(h, to.0, Variant::Array(list));
+    }
+    let one = word(tree, h, from.1);
+    let amount = number(tree, h, from.2, 0.0);
+    let _ = tree.set_property(h, to.1, Variant::Str(one));
+    let _ = tree.set_property(h, to.2, Variant::Float(amount));
+}
+
+/// How fast the clock of an animation of `length` seconds goes so that it and those mixed into
+/// it, which are shown in step, take a time between those of all of them.
+fn mixed_pace(tree: &SceneTree, h: Handle<Node>, length: Option<f32>, clips: &ClipLengths) -> f64 {
+    let Some(one) = length.map(f64::from).filter(|l| *l > 0.0) else {
+        return 1.0;
+    };
+    let whole = mixes(tree, h, MIXED)
+        .iter()
+        .filter_map(|(name, share)| {
+            let other = f64::from(length_of(tree, h, name, clips)?);
+            (other > 0.0).then_some((other - one) * share)
+        })
+        .fold(one, |whole, more| whole + more);
+    if whole > 0.0 {
+        one / whole
+    } else {
+        1.0
+    }
+}
+
+/// Moves the clock of the animation on top of a model's. Says whether it has just ended, which
+/// takes it off.
+fn play_over(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLengths) -> bool {
+    let name = word(tree, h, "model_over");
+    let shown = word(tree, h, "model_over_shown");
+    if name != shown {
+        let _ = tree.set_property(h, "model_over_shown", Variant::Str(name.clone()));
+        if !shown.is_empty() {
+            let _ = tree.set_property(h, "model_over_time", Variant::Float(0.0));
+        }
+    }
+    if name.is_empty() {
         return false;
     }
-    let length = match tree.property(h, "mesh") {
-        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name.as_str())).copied(),
-        _ => None,
+    let mut time = number(tree, h, "model_over_time", 0.0) + dt;
+    let length = length_of(tree, h, &name, clips);
+    let ended = !flag(tree, h, "model_over_loop", false)
+        && length.is_some_and(|length| time >= f64::from(length));
+    if ended {
+        time = 0.0;
+        for key in ["model_over", "model_over_shown"] {
+            let _ = tree.set_property(h, key, Variant::Str(String::new()));
+        }
+    }
+    let _ = tree.set_property(h, "model_over_time", Variant::Float(time));
+    ended
+}
+
+/// A way gone over the ground: how far in the space of the model as it stood, and how much it
+/// turned around y.
+#[derive(Clone, Copy, Debug, Default)]
+struct Stride {
+    way: Vec3,
+    turn: f32,
+}
+
+impl Stride {
+    fn toward(self, to: Stride, share: f64) -> Stride {
+        let share = share.clamp(0.0, 1.0) as f32;
+        Stride {
+            way: self.way + (to.way - self.way) * share,
+            turn: self.turn + (to.turn - self.turn) * share,
+        }
+    }
+}
+
+/// Most times over a looping animation is followed in one update.
+const MAX_ROUNDS: f64 = 64.0;
+
+/// The way `model_root` goes while the animation `name` goes from one moment to another.
+fn stride(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    clips: &ModelClips,
+    name: &str,
+    (from, to): (f64, f64),
+) -> Option<Stride> {
+    let carrier = clips.carrier.as_ref()?;
+    let Some(Variant::Str(mesh)) = tree.property(h, "mesh") else {
+        return None;
     };
-    let name = name.clone();
-    let speed = number(tree, h, "model_speed", 1.0);
+    let bone = word(tree, h, "model_root");
+    let turns = flag(tree, h, "model_root_turns", false);
+    let carried = |time: f64| carrier(mesh, name, &bone, turns, time as f32);
+    let length = length_of(tree, h, name, &clips.lengths).map_or(0.0, f64::from);
+    let rounds = |t: f64| (t / length).floor();
+    let gone = if length > 0.0 && flag(tree, h, "model_loop", true) {
+        let (first, last) = (rounds(from), rounds(to));
+        let mut gone = carried(from - first * length)?.inverse()?;
+        if first != last {
+            let whole = carried(length)?;
+            let whole = if last > first {
+                whole
+            } else {
+                whole.inverse()?
+            };
+            for _ in 0..(last - first).abs().min(MAX_ROUNDS) as u32 {
+                gone = gone * whole;
+            }
+        }
+        gone * carried(to - last * length)?
+    } else {
+        carried(from)?.inverse()? * carried(to)?
+    };
+    let ahead = gone.transform_vector(Vec3::Z);
+    Some(Stride {
+        way: gone.transform_point(Vec3::ZERO),
+        turn: ahead.x.atan2(ahead.z),
+    })
+    .filter(|s| s.way.is_finite() && s.turn.is_finite())
+}
+
+/// The same for an animation with others mixed into it, all in step.
+fn mixed_stride(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    clips: &ModelClips,
+    (name, mixes): (&str, &[(String, f64)]),
+    (from, to): (f64, f64),
+) -> Stride {
+    let mut gone = stride(tree, h, clips, name, (from, to)).unwrap_or_default();
+    let length = |name: &str| length_of(tree, h, name, &clips.lengths).map(f64::from);
+    let Some(own) = length(name).filter(|l| *l > 0.0) else {
+        return gone;
+    };
+    let there: Vec<(&str, f64, f64)> = mixes
+        .iter()
+        .filter_map(|(name, share)| Some((name.as_str(), length(name)?, *share)))
+        .collect();
+    let mut so_far = 1.0 - there.iter().map(|(_, _, share)| share).sum::<f64>();
+    for (name, length, share) in there {
+        so_far = so_far.max(0.0) + share;
+        let moments = (from / own * length, to / own * length);
+        let other = stride(tree, h, clips, name, moments).unwrap_or_default();
+        gone = gone.toward(other, share / so_far);
+    }
+    gone
+}
+
+/// How far what the model plays carries it in the `dt` seconds that take its clock to `time`, its
+/// clocks having been moved from `before` and, for what it still changes from, by `past`.
+fn whole_stride(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    clips: &ModelClips,
+    name: &str,
+    (before, time, past): (f64, f64, f64),
+) -> Stride {
+    let mixed = mixes(tree, h, MIXED);
+    let now = mixed_stride(tree, h, clips, (name, &mixed), (before, time));
+    let fade = number(tree, h, "model_fade", 1.0);
+    if fade >= 1.0 {
+        return now;
+    }
+    let old = word(tree, h, "model_from");
+    let mixed = mixes(tree, h, MIXED_FROM);
+    let to = number(tree, h, "model_from_time", 0.0);
+    mixed_stride(tree, h, clips, (&old, &mixed), (to - past, to)).toward(now, fade)
+}
+
+/// Moves a model along with its animation, unless it is the script of the body that holds it that
+/// does, and writes how fast it goes.
+fn carry(tree: &mut SceneTree, h: Handle<Node>, dt: f64, gone: Stride) {
+    let world = orbe_collision::space::world_transform(tree, h);
+    let pace = if dt > 0.0 { 1.0 / dt as f32 } else { 0.0 };
+    let velocity = world.transform_vector(gone.way) * pace;
+    if velocity.is_finite() {
+        let _ = tree.set_property(h, "model_velocity", Variant::Vec3(velocity));
+    }
+    let turn = f64::from(gone.turn * pace);
+    let _ = tree.set_property(h, "model_turn", Variant::Float(turn));
+    let parent = tree.node(h).and_then(Node::parent);
+    if parent.is_some_and(|p| tree.node(p).is_some_and(|n| n.kind() == "CharacterBody3D")) {
+        return;
+    }
+    let place = orbe_collision::space::local_transform(tree, h).transform_point(gone.way);
+    if gone.way != Vec3::ZERO && place.is_finite() {
+        let _ = tree.set_property(h, "position", Variant::Vec3(place));
+    }
+    let turned = orbe_collision::space::vector(tree, h, "rotation").unwrap_or(Vec3::ZERO);
+    if let (true, Some(now), Some(more)) = (
+        gone.turn != 0.0,
+        Quat::from_euler(turned),
+        Quat::from_axis_angle(Vec3::Y, gone.turn),
+    ) {
+        let angles = (now * more).to_euler();
+        let _ = tree.set_property(h, "rotation", Variant::Vec3(angles));
+    }
+}
+
+/// Moves the clock of a model's animation; what it looks like then is worked out when drawn,
+/// which also wraps a looping animation. Says whether one that does not loop has just ended.
+fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ModelClips) -> bool {
+    let rooted = clips.carrier.is_some() && !word(tree, h, "model_root").is_empty();
+    let name = word(tree, h, "model_animation");
+    if name.is_empty() || !flag(tree, h, "model_playing", true) {
+        if rooted {
+            carry(tree, h, dt, Stride::default());
+        }
+        return false;
+    }
+    let lengths = &clips.lengths;
+    let length = length_of(tree, h, &name, lengths);
+    let speed = number(tree, h, "model_speed", 1.0) * mixed_pace(tree, h, length, lengths);
     blend_clips(tree, h, &name, dt, speed);
-    let mut time = number(tree, h, "model_time", 0.0) + dt * speed;
+    let before = number(tree, h, "model_time", 0.0);
+    let mut time = before + dt * speed;
     let mut ended = false;
     if let Some(length) = length.filter(|_| !flag(tree, h, "model_loop", true)) {
         let length = f64::from(length);
@@ -127,29 +447,95 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
             let _ = tree.set_property(h, "model_playing", Variant::Bool(false));
         }
     }
-    let _ = tree.set_property(h, "model_time", Variant::Float(time));
+    for key in ["model_time", "model_shown_time"] {
+        let _ = tree.set_property(h, key, Variant::Float(time));
+    }
+    if rooted {
+        let gone = whole_stride(tree, h, clips, &name, (before, time, dt * speed));
+        carry(tree, h, dt, gone);
+    }
     ended
+}
+
+/// What the runtime writes on a model to keep the time of its animations.
+pub const MODEL_CLOCK: [&str; 15] = [
+    "model_time",
+    "model_shown",
+    "model_shown_time",
+    "model_shown_mixes",
+    "model_shown_mix",
+    "model_shown_amount",
+    "model_fade",
+    "model_from",
+    "model_from_time",
+    "model_from_mixes",
+    "model_from_mix",
+    "model_from_amount",
+    "model_over_time",
+    "model_over_shown",
+    "model_playing",
+];
+
+/// Moves the animations of the model `h` alone by `dt` seconds, as a running game does, for a
+/// view of them while a scene is edited. Says whether its animation and the one on top ended.
+pub fn advance_model(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    dt: f64,
+    clips: &ModelClips,
+) -> (bool, bool) {
+    states::step(tree, h, dt, &clips.lengths);
+    let over = play_over(tree, h, dt, &clips.lengths);
+    let children = tree
+        .node(h)
+        .map_or_else(Vec::new, |n| n.children().to_vec());
+    for c in children {
+        swing(tree, c, dt);
+    }
+    (play_model(tree, h, dt, clips), over)
+}
+
+/// The time a `SpringBoneSimulator3D` has been moving, written by the runtime.
+pub const SWING_CLOCK: &str = "spring_time";
+/// The node that lets the bones of a model swing.
+pub const SWING: &str = "SpringBoneSimulator3D";
+
+fn swing(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
+    if tree.node(h).is_some_and(|n| n.kind() == SWING) {
+        let time = number(tree, h, SWING_CLOCK, 0.0) + dt;
+        let _ = tree.set_property(h, SWING_CLOCK, Variant::Float(time));
+    }
 }
 
 /// Notices a newly named animation and, with `model_blend`, lets it take over gradually: the one
 /// before goes on from where it was while `model_fade` goes from `0` to `1`.
 fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed: f64) {
-    let shown = match tree.property(h, "model_shown") {
-        Some(Variant::Str(shown)) => shown.clone(),
-        _ => String::new(),
-    };
+    let shown = word(tree, h, "model_shown");
     let blend = number(tree, h, "model_blend", 0.0);
+    let time = number(tree, h, "model_time", 0.0);
+    // A script may have said where the new one starts.
+    let moved = time != number(tree, h, "model_shown_time", time);
     if shown != name {
         let _ = tree.set_property(h, "model_shown", Variant::Str(name.to_string()));
         if blend > 0.0 && !shown.is_empty() {
-            let time = number(tree, h, "model_time", 0.0);
-            let _ = tree.set_property(h, "model_from", Variant::Str(shown));
-            let _ = tree.set_property(h, "model_from_time", Variant::Float(time));
+            let _ = tree.set_property(h, "model_from", Variant::Str(shown.clone()));
+            let _ = tree.set_property(
+                h,
+                "model_from_time",
+                Variant::Float(number(tree, h, "model_shown_time", time)),
+            );
+            copy_mixes(tree, h, MIXED_SHOWN, MIXED_FROM);
             let _ = tree.set_property(h, "model_fade", Variant::Float(0.0));
-            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
         } else {
             let _ = tree.set_property(h, "model_fade", Variant::Float(1.0));
         }
+        if !shown.is_empty() && !moved {
+            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
+        }
+    }
+    if blend > 0.0 {
+        // What a change that comes next fades from.
+        copy_mixes(tree, h, MIXED, MIXED_SHOWN);
     }
     let fade = number(tree, h, "model_fade", 1.0);
     if fade < 1.0 {
@@ -164,12 +550,15 @@ fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed
     }
 }
 
+/// The seconds a bar with no end takes to go from one side to the other.
+const BUSY_TIME: f64 = 1.4;
+
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
 /// function to call.
 pub(crate) fn step(
     tree: &mut SceneTree,
     dt: f64,
-    clips: &ClipLengths,
+    clips: &ModelClips,
     view: Option<(Vec2, Vec2)>,
     still: &std::collections::HashSet<Handle<Node>>,
 ) -> Vec<(Handle<Node>, &'static str)> {
@@ -184,7 +573,26 @@ pub(crate) fn step(
             Some(SPRITE | SPRITE_3D) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
-            Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
+            Some(MESH) => {
+                if states::step(tree, h, dt, &clips.lengths) {
+                    finished.push((h, "_state_changed"));
+                }
+                if play_over(tree, h, dt, &clips.lengths) {
+                    finished.push((h, "_layer_finished"));
+                }
+                play_model(tree, h, dt, clips).then_some("_animation_finished")
+            }
+            Some(SWING) => {
+                swing(tree, h, dt);
+                None
+            }
+            Some("ProgressBar") => {
+                if flag(tree, h, "indeterminate", false) {
+                    let at = number(tree, h, "busy_at", 0.0) + dt / BUSY_TIME;
+                    let _ = tree.set_property(h, "busy_at", Variant::Float(at.rem_euclid(1.0)));
+                }
+                None
+            }
             Some(CAMERA) => {
                 let half = view.map(|(least, most)| (most - least) * 0.5);
                 smooth(tree, h, dt, half);
@@ -287,11 +695,16 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
     let shifted = number(tree, h, "drag_horizontal_offset", 0.0) != 0.0
         || number(tree, h, "drag_vertical_offset", 0.0) != 0.0;
     // A camera that was moved once keeps following, so it returns when its offset is cleared.
+    let world = orbe_collision::world_transform(tree, h);
+    ease_turn(tree, h, dt, world.angle());
     if !smoothed && !drags && !shifted && point(tree, h, "screen_center").is_none() {
         return;
     }
-    let origin = orbe_collision::world_transform(tree, h).origin;
-    let target = dragged(tree, h, origin, view);
+    let origin = world.origin;
+    let mut target = dragged(tree, h, origin, view);
+    if smoothed && flag(tree, h, "limit_smoothed", false) {
+        target = within_limits(tree, h, target, view);
+    }
     let next = if smoothed {
         let speed = number(tree, h, "position_smoothing_speed", 5.0);
         let part = (speed * dt).clamp(0.0, 1.0) as f32;
@@ -302,6 +715,49 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
         target
     };
     let _ = tree.set_property(h, "screen_center", Variant::Vec2(next));
+}
+
+/// Brings a camera that turns with its node, and does so smoothly, to where it is turned.
+fn ease_turn(tree: &mut SceneTree, h: Handle<Node>, dt: f64, target: f32) {
+    let eased = flag(tree, h, "rotation_smoothing_enabled", false)
+        && !flag(tree, h, "ignore_rotation", true);
+    let before = tree.property(h, "screen_rotation").is_some();
+    if !eased && !before || !target.is_finite() {
+        return;
+    }
+    let target = f64::from(target);
+    let at = number(tree, h, "screen_rotation", target);
+    let next = if eased {
+        let speed = number(tree, h, "rotation_smoothing_speed", 5.0);
+        // The short way round.
+        let left = (target - at + PI).rem_euclid(TAU) - PI;
+        at + left * (speed * dt).clamp(0.0, 1.0)
+    } else {
+        target
+    };
+    let _ = tree.set_property(h, "screen_rotation", Variant::Float(next));
+}
+
+/// The nearest place to `at` where a view of `half` size keeps within the camera's limits.
+fn within_limits(tree: &SceneTree, h: Handle<Node>, at: Vec2, half: Option<Vec2>) -> Vec2 {
+    if !flag(tree, h, "limit_enabled", true) {
+        return at;
+    }
+    let half = half.unwrap_or(Vec2::ZERO);
+    let offset = point(tree, h, "offset").unwrap_or(Vec2::ZERO);
+    let hold = |at: f32, low: &str, high: &str, half: f32, offset: f32| {
+        let low = number(tree, h, low, f64::NEG_INFINITY) as f32 + half - offset;
+        let high = number(tree, h, high, f64::INFINITY) as f32 - half - offset;
+        if low <= high {
+            at.clamp(low, high)
+        } else {
+            (low + high) / 2.0
+        }
+    };
+    Vec2::new(
+        hold(at.x, "limit_left", "limit_right", half.x, offset.x),
+        hold(at.y, "limit_top", "limit_bottom", half.y, offset.y),
+    )
 }
 
 /// Moves a parallax layer with the view: at a `scroll_scale` of 1 it stays with the world, at
@@ -427,35 +883,14 @@ fn noticed_3d(
 ) -> Option<&'static str> {
     let (least, most) = view?;
     let size = most - least;
-    let now = crate::sound::listener(tree).is_some_and(|camera| {
-        let Some(into) = orbe_collision::space::world_transform(tree, camera).inverse() else {
-            return false;
-        };
-        let fov = number(tree, camera, "fov", 70.0);
-        let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
-        let near = number(tree, camera, "near", 0.05).max(0.001) as f32;
-        let far = number(tree, camera, "far", 4000.0) as f32;
-        let tall = ((fov as f32).to_radians() / 2.0).tan();
-        let wide = tall * (size.x / size.y.max(1.0));
+    let now = Eye::of(tree, size.x / size.y.max(1.0)).is_some_and(|eye| {
         let world = orbe_collision::space::world_transform(tree, h);
         let [x, y, z, w, height, d] = noticed_box(tree, h);
         let corners: [Vec3; 8] = std::array::from_fn(|i| {
             let at = |bit: usize, low: f32, long: f32| if i & bit == 0 { low } else { low + long };
-            let corner = Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d));
-            into.transform_point(world.transform_point(corner))
+            world.transform_point(Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d)))
         });
-        // How far past each side a corner is; the camera looks down its own -Z.
-        let sides: [&dyn Fn(Vec3) -> f32; 6] = [
-            &|p| p.z + near,
-            &|p| -p.z - far,
-            &|p| p.x + p.z * wide,
-            &|p| -p.x + p.z * wide,
-            &|p| p.y + p.z * tall,
-            &|p| -p.y + p.z * tall,
-        ];
-        !sides
-            .iter()
-            .any(|past| corners.iter().all(|c| past(*c) > 0.0))
+        !eye.misses(&corners)
     });
     seen_now(tree, h, now)
 }
@@ -682,50 +1117,6 @@ fn run_number(
     }
 }
 
-/// The corners of a `Path3D`, the first again at the end when it is closed.
-fn way_points(tree: &SceneTree, path: Handle<Node>) -> Vec<Vec3> {
-    let Some(Variant::Array(items)) = tree.property(path, "points") else {
-        return Vec::new();
-    };
-    let mut points: Vec<Vec3> = items
-        .iter()
-        .take(MAX_CORNERS)
-        .filter_map(|v| match v {
-            Variant::Vec3(p) if p.is_finite() => Some(*p),
-            _ => None,
-        })
-        .collect();
-    let closed = flag(tree, path, "closed", false);
-    if flag(tree, path, "smooth", false) {
-        points = orbe_math::smooth3(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
-    points
-}
-
-/// The point `along` a line in 3D, and the direction it goes there.
-fn at_3d(points: &[Vec3], along: f64) -> Option<(Vec3, Vec3)> {
-    let mut left = along;
-    let mut last = None;
-    for pair in points.windows(2) {
-        let [a, b] = pair else { continue };
-        let d = *b - *a;
-        let length = f64::from(d.length());
-        if length <= 0.0 || !length.is_finite() {
-            continue;
-        }
-        let way = d * (1.0 / length as f32);
-        if left <= length {
-            return Some((*a + d * (left / length) as f32, way));
-        }
-        left -= length;
-        last = Some((*b, way));
-    }
-    last
-}
-
 /// The turns that point -Z along `way`, keeping upright.
 fn facing(way: Vec3) -> Option<Vec3> {
     let back = -way;
@@ -742,18 +1133,11 @@ fn follow_3d(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     else {
         return false;
     };
-    let points = way_points(tree, path);
-    let length: f64 = points
-        .windows(2)
-        .filter_map(|pair| match pair {
-            [a, b] => Some(f64::from((*b - *a).length())),
-            _ => None,
-        })
-        .sum();
-    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
+    let points = route::whole(tree, path);
+    let Some((now, done)) = advance_progress(tree, h, dt, length3(&points)) else {
         return false;
     };
-    if let Some((point, way)) = at_3d(&points, now) {
+    if let Some((point, way)) = along3(&points, now) {
         let (across, up) = beside(way);
         let shift = across * number(tree, h, "h_offset", 0.0) as f32
             + up * number(tree, h, "v_offset", 0.0) as f32;
@@ -789,40 +1173,35 @@ fn advance_progress(
     if length <= 0.0 || !length.is_finite() {
         return None;
     }
-    let before = number(tree, h, "progress", 0.0);
+    // Whoever wrote `progress_ratio` since the last step says where it is, as a part of the whole.
+    let ratio = tree.property(h, "progress_ratio").cloned();
+    let asked = match &ratio {
+        Some(Variant::Float(v)) if v.is_finite() => Some(*v),
+        Some(Variant::Int(v)) => Some(*v as f64),
+        _ => None,
+    }
+    .filter(|_| tree.property(h, "progress_was") != ratio.as_ref());
+    let before = asked.map_or_else(|| number(tree, h, "progress", 0.0), |part| part * length);
     let speed = number(tree, h, "speed", 0.0);
     let mut now = before + speed * dt;
     let mut done = false;
     if flag(tree, h, "loop", true) {
+        let whole = now;
         now = now.rem_euclid(length);
+        // All the way round is the end, not the start, so a move to it does not jump back.
+        if now == 0.0 && whole > 0.0 {
+            now = length;
+        }
     } else {
         now = now.clamp(0.0, length);
         done = speed > 0.0 && now >= length && before < length
             || speed < 0.0 && now <= 0.0 && before > 0.0;
     }
     let _ = tree.set_property(h, "progress", Variant::Float(now));
-    Some((now, done))
-}
-
-/// The point `along` a line, and the direction it goes there.
-fn at(points: &[Vec2], along: f64) -> Option<(Vec2, f32)> {
-    let mut left = along;
-    let mut last = None;
-    for pair in points.windows(2) {
-        let [a, b] = pair else { continue };
-        let d = *b - *a;
-        let length = f64::from(d.x.hypot(d.y));
-        if length <= 0.0 || !length.is_finite() {
-            continue;
-        }
-        let way = d.y.atan2(d.x);
-        if left <= length {
-            return Some((*a + d * (left / length) as f32, way));
-        }
-        left -= length;
-        last = Some((*b, way));
+    for key in ["progress_ratio", "progress_was"] {
+        let _ = tree.set_property(h, key, Variant::Float(now / length));
     }
-    last
+    Some((now, done))
 }
 
 fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
@@ -833,25 +1212,12 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     else {
         return false;
     };
-    let mut points = orbe_collision::points(tree, path, "points");
-    let closed = flag(tree, path, "closed", false);
-    if flag(tree, path, "smooth", false) {
-        points = orbe_math::smooth2(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
-    let length: f64 = points
-        .windows(2)
-        .filter_map(|pair| match pair {
-            [a, b] => Some(f64::from((b.x - a.x).hypot(b.y - a.y))),
-            _ => None,
-        })
-        .sum();
-    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
+    let points = route::whole(tree, path);
+    let Some((now, done)) = advance_progress(tree, h, dt, length3(&points)) else {
         return false;
     };
-    if let Some((point, way)) = at(&points, now) {
+    if let Some((point, way)) = along3(&points, now) {
+        let (point, way) = (Vec2::new(point.x, point.y), way.y.atan2(way.x));
         let turns = flag(tree, h, "rotates", true);
         let mut shift = Vec2::new(
             number(tree, h, "h_offset", 0.0) as f32,
@@ -873,6 +1239,29 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_bar_without_an_end_goes_round_and_others_stay() {
+        let mut t = SceneTree::new("Root", "Control").unwrap();
+        let root = t.root();
+        let busy = t.add_child(root, "Busy", "ProgressBar").unwrap();
+        let still = t.add_child(root, "Still", "ProgressBar").unwrap();
+        set(&mut t, busy, "indeterminate", Variant::Bool(true));
+        let mut game = crate::Game::new(t, orbe_input::InputMap::new());
+        let mut wrapped = false;
+        let mut last = 0.0;
+        for _ in 0..40 {
+            game.update(0.05);
+            let Some(Variant::Float(at)) = game.tree().property(busy, "busy_at") else {
+                panic!("it has not moved")
+            };
+            assert!((0.0..1.0).contains(at));
+            wrapped |= *at < last;
+            last = *at;
+        }
+        assert!(wrapped);
+        assert_eq!(game.tree().property(still, "busy_at"), None);
+    }
 
     fn set(t: &mut SceneTree, h: Handle<Node>, key: &str, v: Variant) {
         t.set_property(h, key, v).unwrap();
@@ -899,6 +1288,19 @@ mod tests {
     }
 
     #[test]
+    fn hair_has_a_clock_that_goes_on_with_the_game() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let model = t.add_child(t.root(), "M", "MeshInstance3D").unwrap();
+        let hair = t.add_child(model, "Hair", SWING).unwrap();
+        let clock = |t: &SceneTree| number(t, hair, SWING_CLOCK, -1.0);
+        step_with(&mut t, 0.25);
+        assert!((clock(&t) - 0.25).abs() < 1e-9);
+        // An editor moves the hair with its model.
+        advance_model(&mut t, model, 0.25, &ModelClips::default());
+        assert!((clock(&t) - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
     fn a_sprite_goes_through_its_frames_and_ends_once() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
@@ -922,7 +1324,7 @@ mod tests {
     }
 
     fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
-        step(t, dt, &ClipLengths::new(), None, &Default::default())
+        step(t, dt, &ModelClips::default(), None, &Default::default())
     }
 
     #[test]
@@ -938,7 +1340,7 @@ mod tests {
             t.set_property(m, key, value).unwrap();
         }
         let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
-        let clips = ClipLengths::from([(mesh.to_string(), waves)]);
+        let clips = ModelClips::from(ClipLengths::from([(mesh.to_string(), waves)]));
         assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
         assert_eq!(
             step(&mut t, 0.6, &clips, None, &Default::default()),
@@ -948,6 +1350,92 @@ mod tests {
         assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
     }
 
+    fn walker() -> (SceneTree, Handle<Node>, ModelClips) {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let m = t.add_child(t.root(), "M", MESH).unwrap();
+        set(&mut t, m, "mesh", Variant::Str("hero.glb".into()));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        let lengths = [("walk", 1.0), ("run", 0.5), ("wave", 0.75)];
+        let lengths = lengths.map(|(name, length)| (name.to_string(), length));
+        let clips = ModelClips::from(ClipLengths::from([(
+            "hero.glb".to_string(),
+            BTreeMap::from(lengths),
+        )]));
+        (t, m, clips)
+    }
+
+    #[test]
+    fn a_mix_goes_at_a_pace_between_its_animations() {
+        let (mut t, m, clips) = walker();
+        set(&mut t, m, "model_mix", Variant::Str("run".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25, "all walk");
+        set(&mut t, m, "model_mix_amount", Variant::Float(1.0));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.75, "all run");
+        set(&mut t, m, "model_mix_amount", Variant::Float(0.5));
+        set(&mut t, m, "model_time", Variant::Float(0.0));
+        play_model(&mut t, m, 0.75, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 1.0, "a cycle of 0.75 s");
+        // A change that fades starts from the mix that was shown.
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        play_model(&mut t, m, 0.0, &clips);
+        set(&mut t, m, "model_animation", Variant::Str("wave".into()));
+        set(&mut t, m, "model_mix", Variant::Str(String::new()));
+        play_model(&mut t, m, 0.0, &clips);
+        assert_eq!(word(&t, m, "model_from_mix"), "run");
+        assert_eq!(number(&t, m, "model_from_amount", 0.0), 0.5);
+    }
+
+    #[test]
+    fn several_animations_share_the_pace_and_what_is_left_is_the_own() {
+        let (mut t, m, clips) = walker();
+        let share = |name: &str, much: f64| {
+            Variant::Array(vec![Variant::Str(name.into()), Variant::Float(much)])
+        };
+        let list = Variant::Array(vec![share("run", 0.5), share("wave", 0.2)]);
+        set(&mut t, m, "model_mixes", list.clone());
+        // 0.3 of a second, 0.5 of a half and 0.2 of three quarters.
+        play_model(&mut t, m, 0.7, &clips);
+        assert!((number(&t, m, "model_time", 0.0) - 1.0).abs() < 1e-6);
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        play_model(&mut t, m, 0.0, &clips);
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        set(&mut t, m, "model_mixes", Variant::Array(Vec::new()));
+        play_model(&mut t, m, 0.0, &clips);
+        assert_eq!(t.property(m, "model_from_mixes"), Some(&list));
+        assert_eq!(mixes(&t, m, MIXED), []);
+        // More than all of it is all of it, and what cannot be read is left out.
+        let much = vec![share("run", 1.0), share("wave", 1.0), Variant::Int(3)];
+        set(&mut t, m, "model_mixes", Variant::Array(much));
+        let all = mixes(&t, m, MIXED);
+        assert_eq!(all, [("run".to_string(), 0.5), ("wave".to_string(), 0.5)]);
+    }
+
+    #[test]
+    fn an_animation_on_top_plays_once_and_comes_off() {
+        let (mut t, m, clips) = walker();
+        let go = |t: &mut SceneTree| step(t, 0.5, &clips, None, &Default::default());
+        assert!(go(&mut t).is_empty());
+        for _ in 0..2 {
+            set(&mut t, m, "model_over", Variant::Str("wave".into()));
+            assert!(go(&mut t).is_empty());
+            assert_eq!(number(&t, m, "model_over_time", 0.0), 0.5);
+            assert_eq!(go(&mut t), [(m, "_layer_finished")]);
+            assert_eq!(word(&t, m, "model_over"), "");
+        }
+        assert_eq!(number(&t, m, "model_time", 0.0), 2.5, "it walks on");
+        set(&mut t, m, "model_over_loop", Variant::Bool(true));
+        set(&mut t, m, "model_over", Variant::Str("wave".into()));
+        for _ in 0..4 {
+            assert!(go(&mut t).is_empty());
+        }
+        // Another in its place starts from its beginning.
+        set(&mut t, m, "model_over", Variant::Str("run".into()));
+        go(&mut t);
+        assert_eq!(number(&t, m, "model_over_time", 0.0), 0.5);
+    }
+
     #[test]
     fn a_new_animation_takes_over_gradually_when_asked_to() {
         let mut t = SceneTree::new("Root", "Node").unwrap();
@@ -955,7 +1443,7 @@ mod tests {
         let m = t.add_child(root, "M", MESH).unwrap();
         set(&mut t, m, "model_blend", Variant::Float(0.5));
         set(&mut t, m, "model_animation", Variant::Str("walk".into()));
-        let clips = ClipLengths::default();
+        let clips = ModelClips::default();
         play_model(&mut t, m, 1.0, &clips);
         assert_eq!(
             number(&t, m, "model_fade", 0.0),
@@ -969,6 +1457,15 @@ mod tests {
         assert_eq!(number(&t, m, "model_from_time", 0.0), 1.25);
         play_model(&mut t, m, 1.0, &clips);
         assert_eq!(number(&t, m, "model_fade", 0.0), 1.0);
+        // Without a fade a new one starts from its beginning too, or where a script says.
+        set(&mut t, m, "model_blend", Variant::Float(0.0));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25);
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        set(&mut t, m, "model_time", Variant::Float(3.0));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 3.25);
     }
 
     #[test]
@@ -1030,7 +1527,7 @@ mod tests {
         let view = Some((Vec2::new(-100.0, -50.0), Vec2::new(100.0, 50.0)));
         let look = |t: &mut SceneTree, x: f32| {
             set(t, camera, "position", Variant::Vec2(Vec2::new(x, 3.0)));
-            step(t, 0.1, &ClipLengths::new(), view, &Default::default());
+            step(t, 0.1, &ModelClips::default(), view, &Default::default());
             t.property(camera, "screen_center").cloned()
         };
         let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 3.0)));
@@ -1054,7 +1551,13 @@ mod tests {
         set(&mut t, "motion_scale", 0.5, 1.0);
         set(&mut t, "motion_mirroring", 80.0, 0.0);
         let view = Some((Vec2::new(100.0, 0.0), Vec2::new(300.0, 100.0)));
-        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+        step(
+            &mut t,
+            0.1,
+            &ModelClips::default(),
+            view,
+            &Default::default(),
+        );
         // Half of 100 behind, wrapped to start just before the screen.
         assert_eq!(
             t.property(layer, "position"),
@@ -1080,7 +1583,13 @@ mod tests {
         .unwrap();
         let mut look = |least: f32| {
             let view = Some((Vec2::new(least, 0.0), Vec2::new(least + 200.0, 100.0)));
-            step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+            step(
+                &mut t,
+                0.1,
+                &ModelClips::default(),
+                view,
+                &Default::default(),
+            );
             t.property(layer, "position").cloned()
         };
         let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 0.0)));
@@ -1117,7 +1626,7 @@ mod tests {
         );
         let at = |t: &mut SceneTree, x: f32| {
             let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
-            step(t, 0.1, &ClipLengths::new(), view, &Default::default())
+            step(t, 0.1, &ModelClips::default(), view, &Default::default())
         };
         assert!(at(&mut t, 0.0).is_empty());
         assert_eq!(at(&mut t, 100.0), [(seen, "_screen_entered")]);
@@ -1177,6 +1686,92 @@ mod tests {
     }
 
     #[test]
+    fn a_camera_turns_little_by_little_and_the_short_way() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let camera = t.add_child(t.root(), "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "rotation_smoothing_enabled",
+            Variant::Bool(true),
+        );
+        set(&mut t, camera, "rotation", Variant::Float(3.0));
+        step_with(&mut t, 0.1);
+        // One that does not turn with its node has nothing to smooth.
+        assert_eq!(t.property(camera, "screen_rotation"), None);
+        set(&mut t, camera, "ignore_rotation", Variant::Bool(false));
+        step_with(&mut t, 0.1);
+        let turn = |t: &SceneTree| number(t, camera, "screen_rotation", 9.0);
+        assert!((turn(&t) - 3.0).abs() < 1e-4);
+        set(&mut t, camera, "rotation", Variant::Float(-3.0));
+        step_with(&mut t, 0.1);
+        let half = 3.0 + (TAU - 6.0) / 2.0;
+        assert!((turn(&t) - half).abs() < 1e-4, "{}", turn(&t));
+        set(
+            &mut t,
+            camera,
+            "rotation_smoothing_enabled",
+            Variant::Bool(false),
+        );
+        step_with(&mut t, 0.1);
+        assert!((turn(&t) + 3.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_smoothed_camera_may_ease_into_its_limits() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let camera = t.add_child(t.root(), "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "position_smoothing_enabled",
+            Variant::Bool(true),
+        );
+        set(&mut t, camera, "limit_right", Variant::Int(300));
+        set(
+            &mut t,
+            camera,
+            "position",
+            Variant::Vec2(Vec2::new(900.0, 0.0)),
+        );
+        let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
+        let go = |t: &mut SceneTree| {
+            step(t, 1.0, &ModelClips::default(), view, &Default::default());
+            point(t, camera, "screen_center").unwrap().x
+        };
+        assert_eq!(go(&mut t), 900.0);
+        set(&mut t, camera, "limit_smoothed", Variant::Bool(true));
+        assert_eq!(go(&mut t), 200.0);
+    }
+
+    #[test]
+    fn a_follower_goes_by_part_of_the_way_as_well_as_by_distance() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let path = t.add_child(t.root(), "P", "Path2D").unwrap();
+        let line = [Vec2::new(0.0, 0.0), Vec2::new(200.0, 0.0)];
+        let line = line.map(Variant::Vec2).to_vec();
+        set(&mut t, path, "points", Variant::Array(line));
+        let car = t.add_child(path, "Car", FOLLOW).unwrap();
+        set(&mut t, car, "progress_ratio", Variant::Float(0.25));
+        step_with(&mut t, 0.1);
+        let x = |t: &SceneTree| point(t, car, "position").unwrap().x;
+        assert_eq!(x(&t), 50.0);
+        // The one that was written last says where it is.
+        set(&mut t, car, "progress", Variant::Float(100.0));
+        step_with(&mut t, 0.1);
+        assert_eq!(x(&t), 100.0);
+        assert_eq!(number(&t, car, "progress_ratio", 0.0), 0.5);
+        set(&mut t, car, "speed", Variant::Float(100.0));
+        step_with(&mut t, 0.5);
+        assert_eq!(number(&t, car, "progress_ratio", 0.0), 0.75);
+        // All the way is the end even when it loops.
+        set(&mut t, car, "speed", Variant::Float(0.0));
+        set(&mut t, car, "progress_ratio", Variant::Float(1.0));
+        step_with(&mut t, 0.1);
+        assert_eq!(x(&t), 200.0);
+    }
+
+    #[test]
     fn a_follower_and_a_camera_keep_their_offsets() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let path = t.add_child(t.root(), "P", "Path2D").unwrap();
@@ -1202,7 +1797,13 @@ mod tests {
             Variant::Float(-0.5),
         );
         let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
-        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+        step(
+            &mut t,
+            0.1,
+            &ModelClips::default(),
+            view,
+            &Default::default(),
+        );
         assert_eq!(
             point(&t, camera, "screen_center"),
             Some(Vec2::new(-10.0, 0.0))
@@ -1213,7 +1814,13 @@ mod tests {
             "drag_horizontal_offset",
             Variant::Float(0.0),
         );
-        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+        step(
+            &mut t,
+            0.1,
+            &ModelClips::default(),
+            view,
+            &Default::default(),
+        );
         assert_eq!(point(&t, camera, "screen_center"), Some(Vec2::ZERO));
     }
 
@@ -1223,7 +1830,13 @@ mod tests {
         let root = t.root();
         let s = t.add_child(root, "S", SPRITE_3D).unwrap();
         set(&mut t, s, "hframes", Variant::Int(4));
-        step(&mut t, 0.25, &ClipLengths::new(), None, &Default::default());
+        step(
+            &mut t,
+            0.25,
+            &ModelClips::default(),
+            None,
+            &Default::default(),
+        );
         assert_eq!(t.property(s, "frame"), Some(&Variant::Int(2)));
     }
 
@@ -1316,7 +1929,7 @@ mod tests {
         let at = |t: &mut SceneTree, x: f32| {
             let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
             let still = crate::pause::stopped(t, false);
-            step(t, 0.1, &ClipLengths::new(), view, &still)
+            step(t, 0.1, &ModelClips::default(), view, &still)
         };
         let mode = |t: &SceneTree| t.property(enemy, "process_mode").cloned();
         assert!(at(&mut t, 0.0).is_empty());

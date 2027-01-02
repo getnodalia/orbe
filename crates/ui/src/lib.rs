@@ -19,9 +19,11 @@ mod arrange;
 mod choices;
 mod controls;
 mod picker;
+mod pictures;
 mod rich;
 mod text;
 mod theme;
+mod tip;
 mod views;
 
 /// The kind of a node whose descendants are drawn over the screen: the camera neither moves nor
@@ -39,6 +41,48 @@ pub fn layer_transform(tree: &SceneTree, layer: Handle<Node>) -> Transform2D {
     let scale = vec2(tree, layer, "scale").unwrap_or(Vec2::ONE);
     let rotation = num(tree.property(layer, "rotation")).unwrap_or(0.0);
     Transform2D::from_rotation_scale_origin(rotation, scale, offset)
+}
+
+/// A node's own transform: a control's place comes from `layout` when a container gave it, and it is
+/// turned and sized about its `pivot_offset`, further along by `pivot_offset_ratio` of its size.
+pub fn local_transform(tree: &SceneTree, layout: Option<&Layout>, h: Handle<Node>) -> Transform2D {
+    if tree.node(h).is_some_and(|n| is_canvas_layer(n.kind())) {
+        return layer_transform(tree, h);
+    }
+    let placed = layout.and_then(|l| l.get(h));
+    let position = placed
+        .map(|p| p.position)
+        .or_else(|| vec2(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
+    let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
+    let rotation = num(tree.property(h, "rotation")).unwrap_or(0.0);
+    let skew = num(tree.property(h, "skew")).unwrap_or(0.0);
+    let mut own = Transform2D::from_rotation_scale_skew_origin(rotation, scale, skew, position);
+    if let Some(size) = placed.map(|p| p.size) {
+        let fixed = vec2(tree, h, "pivot_offset").unwrap_or(Vec2::ZERO);
+        let ratio = vec2(tree, h, "pivot_offset_ratio").unwrap_or(Vec2::ZERO);
+        let pivot = Vec2::new(fixed.x + ratio.x * size.x, fixed.y + ratio.y * size.y);
+        if pivot != Vec2::ZERO {
+            own.origin = position + pivot - own.apply_vector(pivot);
+        }
+    }
+    own
+}
+
+/// From the space of `h` to the scene's, or to the screen's for what a canvas layer holds.
+pub fn world_transform(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Transform2D {
+    let mut world = Transform2D::IDENTITY;
+    let mut at = Some(h);
+    let mut guard = 0;
+    while let Some(n) = at.filter(|_| guard < 4096) {
+        world = local_transform(tree, Some(layout), n).then(world);
+        if tree.node(n).is_none_or(|n| is_canvas_layer(n.kind())) {
+            break;
+        }
+        at = tree.measured_from(n);
+        guard += 1;
+    }
+    world
 }
 
 /// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
@@ -69,13 +113,15 @@ pub use choices::{
     menus, submenu, unfolded, BarTitle, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
-    bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
-    is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
+    bar_thumb, bar_value, clear_width, dialog_buttons, field_caret, field_first, grabbed_fraction,
+    grabber, is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING,
+    GRABBER,
 };
 pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{link_at, shown_characters, Line, Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
-pub use theme::{font, font_size, theme_color, theme_style, Style};
+pub use theme::{font, font_size, padding, theme_color, theme_style, Shadow, Style};
+pub use tip::{tip, tip_size, Tip, TIP_AT};
 pub use views::{
     current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
     picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
@@ -157,7 +203,12 @@ pub fn layout(tree: &SceneTree) -> Layout {
         } else {
             placed.size.x
         };
-        if (flows || wraps(tree, h)) && length > 0.0 {
+        let length = pictures::across(tree, h).map_or(length, |tall| match tall {
+            true => placed.size.y,
+            false => placed.size.x,
+        });
+        let follows = flows || wraps(tree, h) || pictures::across(tree, h).is_some();
+        if follows && length > 0.0 {
             widths.insert(h, length);
         }
     }
@@ -176,7 +227,7 @@ fn pass(tree: &SceneTree, widths: &Widths) -> Layout {
             continue;
         }
         let min = min_of(tree, h, 0, widths);
-        let own = own_rect(tree, h);
+        let own = anchored_rect(tree, h, screen_of(tree, h, &out), min);
         place(
             tree,
             h,
@@ -194,6 +245,17 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
     tree.node(h)
         .is_some_and(|n| orbe_classes::is_a(n.kind(), "Label"))
         && Wrap::from_value(tree.property(h, "autowrap_mode")) != Wrap::Off
+}
+
+/// Whether a container says where the control `h` goes, so its own place and anchors do not.
+pub fn is_held(tree: &SceneTree, h: Handle<Node>) -> bool {
+    let parent = tree.node(h).and_then(Node::parent);
+    is_control(tree, h)
+        && parent.and_then(|p| tree.node(p)).is_some_and(|n| {
+            orbe_classes::is_a(n.kind(), "Container")
+                && !matches!(n.kind(), "Container" | "SubViewportContainer")
+                || n.kind() == "PopupPanel"
+        })
 }
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
@@ -302,9 +364,14 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         });
         Vec2::new(inner.x + l + r, inner.y + t + b)
     } else if matches!(kind, "PanelContainer" | "PopupPanel" | "CenterContainer") {
-        managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+        let inner = managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
-        })
+        });
+        let [l, t, r, b] = match kind {
+            "CenterContainer" => [0.0; 4],
+            _ => padding(tree, h, "panel").unwrap_or_default(),
+        };
+        Vec2::new(inner.x + l + r, inner.y + t + b)
     } else if kind == "AspectRatioContainer" {
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
@@ -359,8 +426,7 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
                     max2(m, min_of(tree, *c, depth + 1, widths))
                 })
         });
-        let letters = fold_title(tree, h).chars().count() as f32;
-        let title = letters * font_size(tree, h) * 0.75;
+        let title = text_width(tree, h, fold_title(tree, h));
         let tall = if is_folded(tree, h) { 0.0 } else { inner.y };
         Vec2::new(
             inner.x.max(title + FOLD_MARK + FIELD_PADDING * 2.0),
@@ -387,11 +453,12 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         let text = text_size(tree, h, 0.0, 0.0);
         let gap = if text.x > 0.0 { CHECK_GAP } else { 0.0 };
         Vec2::new(mark + gap + text.x, fs * 1.25 + 8.0)
-    } else if kind == "TextureButton" {
-        // Its pictures are not known here.
-        Vec2::ZERO
+    } else if let Some(room) = pictures::min(tree, h, widths.get(&h).copied()) {
+        room
     } else if orbe_classes::is_a(kind, "BaseButton") {
-        choices::button_min(tree, h, text_size(tree, h, 16.0, 8.0))
+        // The room the usual box leaves, or what a theme says.
+        let [l, t, r, b] = padding(tree, h, "normal").unwrap_or([16.0, 8.0, 16.0, 8.0]);
+        choices::button_min(tree, h, text_size(tree, h, (l + r) / 2.0, (t + b) / 2.0))
     } else if kind == "LineEdit" || kind == "SpinBox" {
         let fs = font_size(tree, h);
         let arrows = if kind == "SpinBox" { ARROWS } else { 0.0 };
@@ -441,8 +508,35 @@ fn wrapped_size(tree: &SceneTree, h: Handle<Node>, width: Option<f32>) -> Vec2 {
     };
     let fs = font_size(tree, h);
     let mode = Wrap::from_value(tree.property(h, "autowrap_mode"));
-    let lines = wrap(text, width.unwrap_or(0.0), mode, &|_| fs * 0.75).len();
-    Vec2::new(0.0, lines as f32 * fs * 1.25)
+    let (widths, line) = match tree.measured(font(tree, h).unwrap_or_default(), text) {
+        Some((all, line)) => (text.chars().zip(all).collect(), line),
+        None => (HashMap::new(), 1.25),
+    };
+    let advance = |c: char| widths.get(&c).copied().unwrap_or(0.75) * fs;
+    let lines = wrap(text, width.unwrap_or(0.0), mode, &advance).len();
+    Vec2::new(0.0, lines as f32 * fs * line)
+}
+
+/// How wide the longest line of `text` is in the font of `h`, and how tall a line is for letters
+/// of size 1. Where nobody knows the font, letters are three quarters as wide as they are tall.
+fn text_room(tree: &SceneTree, h: Handle<Node>, text: &str) -> (f32, f32) {
+    let fs = font_size(tree, h);
+    let Some((widths, line)) = tree.measured(font(tree, h).unwrap_or_default(), text) else {
+        let most = text.split('\n').map(|l| l.chars().count()).max();
+        return (most.unwrap_or(0) as f32 * fs * 0.75, 1.25);
+    };
+    let (mut longest, mut wide) = (0.0f32, 0.0f32);
+    for (c, w) in text.chars().zip(widths) {
+        wide = if c == '\n' { 0.0 } else { wide + w };
+        longest = longest.max(wide);
+    }
+    // Up to a whole unit, so that a text never lacks a hair of the room made for it.
+    ((longest * fs - 0.001).ceil().max(0.0), line)
+}
+
+/// How wide `text` is in the font of `h`.
+pub(crate) fn text_width(tree: &SceneTree, h: Handle<Node>, text: &str) -> f32 {
+    text_room(tree, h, text).0
 }
 
 fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 {
@@ -452,15 +546,11 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
     };
     let fs = font_size(tree, h);
     let lines = text.split('\n').count().max(1) as f32;
-    let longest = text
-        .split('\n')
-        .map(|l| l.chars().count())
-        .max()
-        .unwrap_or(0) as f32;
+    let (longest, line) = text_room(tree, h, text);
     let shown = if text.is_empty() { 0.0 } else { 1.0 };
     Vec2::new(
-        longest * fs * 0.75 * shown + pad_x * 2.0,
-        lines * fs * 1.25 * shown + pad_y * 2.0,
+        longest * shown + pad_x * 2.0,
+        lines * fs * line * shown + pad_y * 2.0,
     )
 }
 
@@ -490,6 +580,7 @@ fn managed_children(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
                 .iter()
                 .copied()
                 .filter(|c| is_control(tree, *c) && is_shown(tree, *c))
+                .filter(|c| !tree.is_top_level(*c))
                 .collect()
         })
         .unwrap_or_default()
@@ -566,8 +657,10 @@ fn place(
             );
         }
     } else if kind == "PanelContainer" || kind == "PopupPanel" {
+        let [l, t, r, b] = padding(tree, h, "panel").unwrap_or_default();
+        let room = Vec2::new((size.x - l - r).max(0.0), (size.y - t - b).max(0.0));
         for k in kids {
-            put(k, Vec2::ZERO, size, out);
+            put(k, Vec2::new(l, t), room, out);
         }
     } else if kind == "AspectRatioContainer" {
         for k in kids {
@@ -646,13 +739,14 @@ fn place(
     } else {
         // Not a container: the children keep their own rectangles.
         for k in kids {
-            let own = anchored_rect(tree, k, size);
+            let own = anchored_rect(tree, k, size, min_of(tree, k, depth + 1, widths));
             put(k, own.position, own.size, out);
         }
     }
 }
 
-const ANCHORS: [&str; 8] = [
+/// What else says where a control on its anchors goes: all that `anchors_preset` starts over.
+pub const PLACING: [&str; 9] = [
     "anchor_left",
     "anchor_top",
     "anchor_right",
@@ -661,23 +755,156 @@ const ANCHORS: [&str; 8] = [
     "offset_top",
     "offset_right",
     "offset_bottom",
+    "position",
 ];
 
-/// The rectangle of a control that no container places, inside a parent of `parent` size. A control
-/// that sets any `anchor_*` or `offset_*` is placed from them (each edge is its anchor times the
-/// parent's size plus its offset); otherwise it keeps `position` and `size`.
-fn anchored_rect(tree: &SceneTree, h: Handle<Node>, parent: Vec2) -> Placed {
-    if !ANCHORS.iter().any(|k| tree.property(h, k).is_some()) {
-        return own_rect(tree, h);
+/// The anchors a control has, across and down: where each edge is, from 0 to 1 of its room.
+type Anchors = ([f32; 2], [f32; 2]);
+
+/// The anchors of an `anchors_preset`, in the order the class lists them.
+fn preset(which: i64) -> Option<Anchors> {
+    let (near, middle, far, whole) = ([0.0, 0.0], [0.5, 0.5], [1.0, 1.0], [0.0, 1.0]);
+    Some(match which {
+        0 => (near, near),
+        1 => (far, near),
+        2 => (near, far),
+        3 => (far, far),
+        4 => (near, middle),
+        5 => (middle, near),
+        6 => (far, middle),
+        7 => (middle, far),
+        8 => (middle, middle),
+        9 => (near, whole),
+        10 => (whole, near),
+        11 => (far, whole),
+        12 => (whole, far),
+        13 => (middle, whole),
+        14 => (whole, middle),
+        15 => (whole, whole),
+        _ => return None,
+    })
+}
+
+/// One axis of a control placed by its anchors.
+struct Edges {
+    anchors: [f32; 2],
+    /// How far each edge is from its anchor, when either says.
+    offsets: Option<[f32; 2]>,
+    size: f32,
+    min: f32,
+    /// The side a control too small for what it holds grows to: 0 back, 2 both.
+    grow: i64,
+}
+
+impl Edges {
+    /// Where it starts and how long it is in `room`.
+    fn within(&self, room: f32) -> (f32, f32) {
+        let [near, far] = self.anchors;
+        let (start, end) = match self.offsets {
+            Some([before, after]) => (near * room + before, far * room + after),
+            None if near == far => {
+                // Held by one line: against it at the ends, around it in the middle.
+                let length = self.size.max(self.min);
+                return (near * room - length * near, length);
+            }
+            None => (near * room, far * room),
+        };
+        let length = (end - start).max(0.0);
+        let short = (self.min - length).max(0.0);
+        let back = match self.grow {
+            0 => short,
+            2 => short / 2.0,
+            _ => 0.0,
+        };
+        (start - back, length + short)
     }
-    let get = |k: &str| num(tree.property(h, k)).unwrap_or(0.0);
-    let left = get("anchor_left") * parent.x + get("offset_left");
-    let top = get("anchor_top") * parent.y + get("offset_top");
-    let right = get("anchor_right") * parent.x + get("offset_right");
-    let bottom = get("anchor_bottom") * parent.y + get("offset_bottom");
+}
+
+/// The rectangle of a control that no container places, inside a parent of `room` size, needing
+/// `min`. One with an `anchors_preset`, or any `anchor_*` or `offset_*`, is placed from them: each
+/// edge is its anchor times the room plus its offset. Without offsets, an edge both anchors share
+/// holds the control by its own `size`. Its `position` moves it from there. Any other control is
+/// at its `position`.
+fn anchored_rect(tree: &SceneTree, h: Handle<Node>, room: Vec2, min: Vec2) -> Placed {
+    let own = own_rect(tree, h);
+    let get = |key: &str| tree.property(h, key);
+    let picked = match get("anchors_preset") {
+        Some(Variant::Int(i)) if *i != 0 => preset(*i),
+        _ => None,
+    };
+    let edges = |anchors: [&str; 2], offsets: [&str; 2], from: [f32; 2], grow, size, min| {
+        let [a, b] = anchors.map(get);
+        let [before, after] = offsets.map(get);
+        let set = [a, b, before, after].iter().any(Option::is_some);
+        let or = |v, other| num(v).unwrap_or(other);
+        let edges = Edges {
+            anchors: [or(a, from[0]), or(b, from[1])],
+            offsets: (before.is_some() || after.is_some())
+                .then(|| [or(before, 0.0), or(after, 0.0)]),
+            size,
+            min,
+            grow: match get(grow) {
+                Some(Variant::Int(i)) => *i,
+                _ => 1,
+            },
+        };
+        (set, edges)
+    };
+    let from = picked.unwrap_or_default();
+    let (across_set, across) = edges(
+        ["anchor_left", "anchor_right"],
+        ["offset_left", "offset_right"],
+        from.0,
+        "grow_horizontal",
+        own.size.x,
+        min.x,
+    );
+    let (down_set, down) = edges(
+        ["anchor_top", "anchor_bottom"],
+        ["offset_top", "offset_bottom"],
+        from.1,
+        "grow_vertical",
+        own.size.y,
+        min.y,
+    );
+    if picked.is_none() && !across_set && !down_set {
+        return own;
+    }
+    let ((x, width), (y, height)) = (across.within(room.x), down.within(room.y));
     Placed {
-        position: Vec2::new(left, top),
-        size: Vec2::new((right - left).max(0.0), (bottom - top).max(0.0)),
+        position: Vec2::new(x, y) + own.position,
+        size: Vec2::new(width, height),
+    }
+}
+
+/// The room a control has when no other holds it: the picture of the `SubViewport` it is in, or
+/// the whole screen.
+fn screen_of(tree: &SceneTree, h: Handle<Node>, out: &Layout) -> Vec2 {
+    let mut at = tree.node(h).and_then(Node::parent);
+    while let Some(n) = at {
+        let Some(node) = tree.node(n) else { break };
+        if node.kind() == "SubViewport" {
+            return picture_size(tree, n, out);
+        }
+        at = node.parent();
+    }
+    tree.screen()
+}
+
+/// How big the picture of a `SubViewport` is.
+fn picture_size(tree: &SceneTree, viewport: Handle<Node>, out: &Layout) -> Vec2 {
+    let holder = tree.node(viewport).and_then(Node::parent);
+    let stretched =
+        holder.filter(|c| matches!(tree.property(*c, "stretch"), Some(Variant::Bool(true))));
+    match stretched.and_then(|c| Some((c, out.get(c)?.size))) {
+        Some((c, room)) => {
+            let shrink = match tree.property(c, "stretch_shrink") {
+                Some(Variant::Int(i)) => (*i).clamp(1, 32) as f32,
+                _ => 1.0,
+            };
+            Vec2::new(room.x / shrink, room.y / shrink)
+        }
+        None => vec2(tree, viewport, "size").unwrap_or(Vec2::new(512.0, 512.0)),
     }
 }
 
@@ -794,6 +1021,31 @@ mod tests {
     }
 
     #[test]
+    fn a_control_turns_and_grows_about_its_pivot() {
+        let (mut t, r) = scene("Control", (40.0, 20.0));
+        t.set_property(r, "position", vec(100.0, 50.0)).unwrap();
+        t.set_property(r, "scale", vec(2.0, 2.0)).unwrap();
+        let corner = |t: &SceneTree| local_transform(t, Some(&layout(t)), r).origin;
+        assert_eq!(corner(&t), Vec2::new(100.0, 50.0));
+        t.set_property(r, "pivot_offset", vec(10.0, 0.0)).unwrap();
+        assert_eq!(corner(&t), Vec2::new(90.0, 50.0));
+        // Half its size further along.
+        t.set_property(r, "pivot_offset_ratio", vec(0.5, 0.5))
+            .unwrap();
+        assert_eq!(corner(&t), Vec2::new(70.0, 40.0));
+    }
+
+    #[test]
+    fn a_container_holds_its_controls_and_nothing_else_does() {
+        let (mut t, r) = scene("VBoxContainer", (100.0, 100.0));
+        let inside = t.add_child(r, "Panel", "Panel").unwrap();
+        let deeper = t.add_child(inside, "Text", "Label").unwrap();
+        let sprite = t.add_child(r, "Sprite", "Sprite2D").unwrap();
+        assert!(is_held(&t, inside));
+        assert!(!is_held(&t, r) && !is_held(&t, deeper) && !is_held(&t, sprite));
+    }
+
+    #[test]
     fn anchors_and_offsets_place_a_control_inside_its_parent() {
         let (mut t, r) = scene("Control", (200.0, 100.0));
         let c = t.add_child(r, "Full", "Control").unwrap();
@@ -821,6 +1073,70 @@ mod tests {
         assert_eq!(at(&l, c), (10.0, 5.0, 190.0, 95.0));
         assert_eq!(at(&l, corner), (160.0, 0.0, 40.0, 20.0));
         assert_eq!(at(&l, bad), (0.0, 0.0, 0.0, 0.0));
+    }
+
+    #[test]
+    fn a_preset_holds_a_control_of_its_own_size_to_the_screen() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        t.set_screen(Vec2::new(800.0, 400.0));
+        let r = t.root();
+        let c = t.add_child(r, "C", "Button").unwrap();
+        t.set_property(c, "size", vec(200.0, 100.0)).unwrap();
+        for (which, wanted) in [
+            (0, (0.0, 0.0, 200.0, 100.0)),
+            (1, (600.0, 0.0, 200.0, 100.0)),
+            (3, (600.0, 300.0, 200.0, 100.0)),
+            (4, (0.0, 150.0, 200.0, 100.0)),
+            (7, (300.0, 300.0, 200.0, 100.0)),
+            (8, (300.0, 150.0, 200.0, 100.0)),
+            (11, (600.0, 0.0, 200.0, 400.0)),
+            (12, (0.0, 300.0, 800.0, 100.0)),
+            (13, (300.0, 0.0, 200.0, 400.0)),
+            (15, (0.0, 0.0, 800.0, 400.0)),
+            (99, (0.0, 0.0, 200.0, 100.0)),
+        ] {
+            t.set_property(c, "anchors_preset", Variant::Int(which))
+                .unwrap();
+            assert_eq!(at(&layout(&t), c), wanted, "{which}");
+        }
+        // The position moves it from there, and a bigger screen takes it along.
+        t.set_property(c, "anchors_preset", Variant::Int(3))
+            .unwrap();
+        t.set_property(c, "position", vec(-10.0, -20.0)).unwrap();
+        t.set_screen(Vec2::new(1000.0, 500.0));
+        assert_eq!(at(&layout(&t), c), (790.0, 380.0, 200.0, 100.0));
+    }
+
+    #[test]
+    fn a_control_too_small_for_its_content_grows_the_way_it_says() {
+        let mut t = SceneTree::new("Root", "CanvasLayer").unwrap();
+        t.set_screen(Vec2::new(800.0, 400.0));
+        let r = t.root();
+        let c = child(&mut t, r, "C", (100.0, 40.0));
+        for key in ["anchor_left", "anchor_right"] {
+            t.set_property(c, key, Variant::Float(0.5)).unwrap();
+        }
+        t.set_property(c, "offset_left", Variant::Float(0.0))
+            .unwrap();
+        for (grow, x) in [(0, 300.0), (1, 400.0), (2, 350.0)] {
+            t.set_property(c, "grow_horizontal", Variant::Int(grow))
+                .unwrap();
+            assert_eq!(at(&layout(&t), c), (x, 0.0, 100.0, 40.0));
+        }
+    }
+
+    #[test]
+    fn a_control_in_a_viewport_is_held_to_its_picture() {
+        let (mut t, r) = scene("SubViewportContainer", (600.0, 300.0));
+        let view = t.add_child(r, "View", "SubViewport").unwrap();
+        let c = t.add_child(view, "C", "Control").unwrap();
+        t.set_property(c, "anchors_preset", Variant::Int(15))
+            .unwrap();
+        assert_eq!(at(&layout(&t), c), (0.0, 0.0, 512.0, 512.0));
+        t.set_property(r, "stretch", Variant::Bool(true)).unwrap();
+        t.set_property(r, "stretch_shrink", Variant::Int(2))
+            .unwrap();
+        assert_eq!(at(&layout(&t), c), (0.0, 0.0, 300.0, 150.0));
     }
 
     #[test]

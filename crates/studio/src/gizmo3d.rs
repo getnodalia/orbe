@@ -89,9 +89,21 @@ pub fn arrows(
     node: Handle<Node>,
     camera: &Camera3d,
 ) -> Option<(Vec3, [Vec3; 3])> {
-    let origin = world_transform(tree, node).transform_point(Vec3::ZERO);
+    arrows_at(
+        world_transform(tree, node).transform_point(Vec3::ZERO),
+        camera,
+    )
+}
+
+/// `origin` and the tips of the three arrows around it.
+pub fn arrows_at(origin: Vec3, camera: &Camera3d) -> Option<(Vec3, [Vec3; 3])> {
     let eye = camera.world.transform_point(Vec3::ZERO);
-    let reach = (origin - eye).length() * REACH;
+    // A flat picture shows them as large from anywhere.
+    let away = match camera.tall {
+        Some(tall) => tall / 2.0 / (camera.fov_y / 2.0).tan(),
+        None => (origin - eye).length(),
+    };
+    let reach = away * REACH;
     if !(origin.is_finite() && reach.is_finite() && reach > 0.0) {
         return None;
     }
@@ -99,11 +111,10 @@ pub fn arrows(
     Some((origin, [tip(Axis::X), tip(Axis::Y), tip(Axis::Z)]))
 }
 
-/// A drag in progress.
+/// A handle held by the pointer: how far along or around its axis it has been taken.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Drag {
+pub struct Grab {
     mode: Tool,
-    which: Axis,
     axis: Vec3,
     origin: Vec3,
     /// Where along the axis (moving, scaling) or at which angle around it (turning) the pointer was
@@ -113,6 +124,64 @@ pub struct Drag {
     last: f32,
     /// How far the pointer has turned since the drag began.
     turned: f32,
+}
+
+impl Grab {
+    /// Takes the `axis` handle of something at `origin`. `None` when the ray runs along the axis
+    /// (moving, scaling) or along the plane across it (turning).
+    pub fn begin(origin: Vec3, mode: Tool, axis: Axis, ray: &Ray) -> Option<Grab> {
+        let direction = axis.direction();
+        let start = match mode {
+            Tool::Move => along(origin, direction, ray)?,
+            Tool::Scale => {
+                let d = along(origin, direction, ray)?;
+                if d.abs() < MIN_REACH {
+                    return None;
+                }
+                d
+            }
+            Tool::Rotate => angle_in_plane(origin, direction, across(origin, direction, ray)?)?,
+        };
+        origin.is_finite().then_some(Grab {
+            mode,
+            axis: direction,
+            origin,
+            start,
+            last: start,
+            turned: 0.0,
+        })
+    }
+
+    /// What the handle does.
+    pub fn mode(&self) -> Tool {
+        self.mode
+    }
+
+    /// The distance moved, the ratio stretched or the angle turned since the drag began, with the
+    /// pointer's ray now at `ray`.
+    pub fn update(&mut self, ray: &Ray) -> Option<f32> {
+        match self.mode {
+            Tool::Move => Some(along(self.origin, self.axis, ray)? - self.start),
+            Tool::Scale => {
+                let now = along(self.origin, self.axis, ray)?;
+                Some((now / self.start).clamp(MIN_RATIO, MAX_RATIO))
+            }
+            Tool::Rotate => {
+                let hit = across(self.origin, self.axis, ray)?;
+                let angle = angle_in_plane(self.origin, self.axis, hit)?;
+                self.turned += wrap(angle - self.last);
+                self.last = angle;
+                Some(self.turned)
+            }
+        }
+    }
+}
+
+/// A drag of one node in progress.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Drag {
+    grab: Grab,
+    which: Axis,
     /// The property the drag edits, as it was when the drag began.
     from: Vec3,
     parent_inverse: orbe_math::Mat4,
@@ -120,7 +189,7 @@ pub struct Drag {
 
 /// The point where `ray` meets the plane through `origin` across `axis`; `None` when the ray runs
 /// nearly along the plane.
-fn across(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<Vec3> {
+pub(crate) fn across(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<Vec3> {
     let facing = axis.dot(ray.direction);
     if facing.abs() < MIN_SINE {
         return None;
@@ -150,7 +219,7 @@ fn wrap(value: f32) -> f32 {
 
 /// How far along the line from `origin` in the direction `axis` (a unit vector) lies the point
 /// nearest to `ray`; `None` when they are nearly parallel.
-fn along(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<f32> {
+pub(crate) fn along(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<f32> {
     let b = axis.dot(ray.direction);
     let denominator = 1.0 - b * b;
     if denominator < MIN_SINE * MIN_SINE {
@@ -174,31 +243,14 @@ impl Drag {
     ) -> Option<Drag> {
         let origin = world_transform(tree, node).transform_point(Vec3::ZERO);
         let parent_inverse = parent_transform(tree, node).inverse()?;
-        let direction = axis.direction();
         let from = match tree.property(node, mode.property()) {
             Some(Variant::Vec3(v)) if v.is_finite() => *v,
             _ if mode == Tool::Scale => Vec3::new(1.0, 1.0, 1.0),
             _ => Vec3::ZERO,
         };
-        let start = match mode {
-            Tool::Move => along(origin, direction, ray)?,
-            Tool::Scale => {
-                let d = along(origin, direction, ray)?;
-                if d.abs() < MIN_REACH {
-                    return None;
-                }
-                d
-            }
-            Tool::Rotate => angle_in_plane(origin, direction, across(origin, direction, ray)?)?,
-        };
-        origin.is_finite().then_some(Drag {
-            mode,
+        Some(Drag {
+            grab: Grab::begin(origin, mode, axis, ray)?,
             which: axis,
-            axis: direction,
-            origin,
-            start,
-            last: start,
-            turned: 0.0,
             from,
             parent_inverse,
         })
@@ -207,40 +259,35 @@ impl Drag {
     /// The property and value the node has when the pointer's ray is now `ray`; `None` when that
     /// cannot be worked out (then the node stays as it was).
     pub fn update(&mut self, ray: &Ray) -> Option<(&'static str, Variant)> {
-        let key = self.mode.property();
-        match self.mode {
+        let by = self.grab.update(ray)?;
+        let mut v = self.from;
+        let part = match self.which {
+            Axis::X => &mut v.x,
+            Axis::Y => &mut v.y,
+            Axis::Z => &mut v.z,
+        };
+        match self.grab.mode {
             Tool::Move => {
-                let now = along(self.origin, self.axis, ray)?;
-                let world = self.origin + self.axis * (now - self.start);
-                let local = self.parent_inverse.transform_point(world);
-                local.is_finite().then_some((key, Variant::Vec3(local)))
+                let world = self.grab.origin + self.grab.axis * by;
+                v = self.parent_inverse.transform_point(world);
             }
-            Tool::Scale => {
-                let now = along(self.origin, self.axis, ray)?;
-                let ratio = (now / self.start).clamp(MIN_RATIO, MAX_RATIO);
-                let mut v = self.from;
-                match self.which {
-                    Axis::X => v.x *= ratio,
-                    Axis::Y => v.y *= ratio,
-                    Axis::Z => v.z *= ratio,
-                }
-                v.is_finite().then_some((key, Variant::Vec3(v)))
-            }
-            Tool::Rotate => {
-                let hit = across(self.origin, self.axis, ray)?;
-                let angle = angle_in_plane(self.origin, self.axis, hit)?;
-                self.turned += wrap(angle - self.last);
-                self.last = angle;
-                let mut v = self.from;
-                match self.which {
-                    Axis::X => v.x += self.turned,
-                    Axis::Y => v.y += self.turned,
-                    Axis::Z => v.z += self.turned,
-                }
-                v.is_finite().then_some((key, Variant::Vec3(v)))
-            }
+            Tool::Scale => *part *= by,
+            Tool::Rotate => *part += by,
         }
+        let key = self.grab.mode.property();
+        v.is_finite().then_some((key, Variant::Vec3(v)))
     }
+}
+
+/// What a press on a handle holds.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Held {
+    /// One node.
+    One(Handle<Node>, Drag),
+    /// The shape of one node.
+    Grip(crate::grips3d::Drag),
+    /// All the picked ones.
+    Several(crate::together::Group),
 }
 
 #[cfg(test)]

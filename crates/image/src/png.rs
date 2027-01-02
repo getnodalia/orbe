@@ -229,8 +229,11 @@ fn convert_row(
     Ok(())
 }
 
-/// Decodes a PNG file into 8-bit RGBA.
-pub fn decode_png(bytes: &[u8]) -> Result<Image, ImageError> {
+/// Reads a PNG file, giving each of its rows to `take`.
+fn read(
+    bytes: &[u8],
+    mut take: impl FnMut(Header, &[u8], &Extras) -> Result<(), ImageError>,
+) -> Result<Header, ImageError> {
     if bytes.get(..8) != Some(&SIGNATURE[..]) {
         return Err(ImageError::Corrupt("not a PNG file"));
     }
@@ -297,7 +300,6 @@ pub fn decode_png(bytes: &[u8]) -> Result<Image, ImageError> {
         return Err(ImageError::Corrupt("image data has the wrong length"));
     }
     let bpp = (h.channels() * usize::from(h.depth)).div_ceil(8).max(1);
-    let mut rgba = Vec::with_capacity(h.width as usize * h.height as usize * 4);
     let mut prev = vec![0u8; row_bytes];
     for line in raw.chunks_exact(row_bytes + 1) {
         let Some((&kind, data)) = line.split_first() else {
@@ -305,12 +307,46 @@ pub fn decode_png(bytes: &[u8]) -> Result<Image, ImageError> {
         };
         let mut cur = data.to_vec();
         unfilter(kind, &mut cur, &prev, bpp)?;
-        convert_row(h, &cur, &extras, &mut rgba)?;
+        take(h, &cur, &extras)?;
         prev = cur;
     }
+    Ok(h)
+}
+
+/// Decodes a PNG file into 8-bit RGBA.
+pub fn decode_png(bytes: &[u8]) -> Result<Image, ImageError> {
+    let mut rgba = Vec::new();
+    let h = read(bytes, |h, row, extras| {
+        if rgba.is_empty() {
+            rgba.reserve_exact(h.width as usize * h.height as usize * 4);
+        }
+        convert_row(h, row, extras, &mut rgba)
+    })?;
     Ok(Image {
         width: h.width,
         height: h.height,
         rgba,
     })
+}
+
+/// How light each dot of a PNG file with 16 bits for each colour is, from 0 to 65535. `None` for
+/// those with fewer.
+pub(crate) fn fine_greys(bytes: &[u8]) -> Result<Option<(u32, u32, Vec<u16>)>, ImageError> {
+    // The depth is the ninth byte of the first chunk.
+    if bytes.get(..8) != Some(&SIGNATURE[..]) || bytes.get(24) != Some(&16) {
+        return Ok(None);
+    }
+    let mut out = Vec::new();
+    let h = read(bytes, |h, row, _| {
+        let channels = h.channels();
+        out.extend((0..h.width as usize).map(|x| {
+            let at = |n: usize| u32::from(sample(row, h.depth, x * channels + n));
+            match h.color {
+                0 | 4 => at(0) as u16,
+                _ => ((at(0) * 2126 + at(1) * 7152 + at(2) * 722) / 10_000) as u16,
+            }
+        }));
+        Ok(())
+    })?;
+    Ok(Some((h.width, h.height, out)))
 }

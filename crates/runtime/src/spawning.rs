@@ -12,7 +12,7 @@ use orbe_scene::{
     connections, relative_path, set_connections, Connection, Node, SceneTree, INSTANCE_KEY,
     MAX_CONNECTIONS, PLACEHOLDER_KIND,
 };
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Reads the scene a path names, or says why it cannot.
 pub type SceneLoader = Box<dyn FnMut(&str) -> Result<SceneTree, String>>;
@@ -63,6 +63,10 @@ pub(crate) struct Orders {
     pub(crate) gone: Vec<Handle<Node>>,
     pub(crate) next: Option<SceneTree>,
     pub(crate) mail: Vec<Called>,
+    /// The grids whose cells have changed.
+    pub(crate) grids: HashSet<Handle<Node>>,
+    /// The terrains whose ground has changed.
+    pub(crate) grounds: HashSet<Handle<Node>>,
     /// Makes spawned names different.
     count: u64,
 }

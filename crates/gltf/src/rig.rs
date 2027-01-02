@@ -10,6 +10,11 @@ use crate::GltfError;
 use orbe_math::{Mat4, Quat, Vec3};
 use serde_json::Value;
 
+mod borrow;
+mod reach;
+pub use borrow::Borrowed;
+pub use reach::{Aim, End, Reach};
+
 /// Most channels all the animations of a model may have together.
 const MAX_CHANNELS: usize = 16_384;
 /// Most keys all the channels may have together.
@@ -32,6 +37,43 @@ impl Rest {
                 * Mat4::from_quat(self.rotation)
                 * Mat4::from_scale(self.scale)
         })
+    }
+
+    /// A `share` of the way to another placement.
+    fn toward(&self, to: &Rest, share: f32) -> Rest {
+        Rest {
+            translation: towards(self.translation, to.translation, share),
+            scale: towards(self.scale, to.scale, share),
+            rotation: self.rotation.slerp(to.rotation, share),
+            matrix: self.matrix,
+        }
+    }
+
+    /// Moved, turned and sized a `share` of what it takes to go from one placement to another, all
+    /// of it as its parent sees it.
+    fn with(&self, from: &Rest, to: &Rest, share: f32) -> Rest {
+        let turn = to.rotation * from.rotation.conjugate();
+        let turn = Quat::IDENTITY.slerp(turn, share);
+        let sized = |now: f32, from: f32, to: f32| {
+            let times = to / from;
+            if times.is_finite() {
+                now * (1.0 + (times - 1.0) * share)
+            } else {
+                now
+            }
+        };
+        let (now, a, b) = (self.scale, from.scale, to.scale);
+        let rotation = turn * self.rotation;
+        Rest {
+            translation: self.translation + (to.translation - from.translation) * share,
+            scale: Vec3::new(
+                sized(now.x, a.x, b.x),
+                sized(now.y, a.y, b.y),
+                sized(now.z, a.z, b.z),
+            ),
+            rotation: rotation.normalized().unwrap_or(self.rotation),
+            matrix: self.matrix,
+        }
     }
 }
 
@@ -160,6 +202,145 @@ impl Clip {
             time.clamp(0.0, self.duration.max(0.0))
         }
     }
+
+    /// Takes the nodes `moves` picks `share` of the way from where they are to where the clip has
+    /// them at `time`. What the clip does not move stays.
+    fn apply(&self, posed: &mut [Rest], time: f32, share: f32, moves: impl Fn(usize) -> bool) {
+        for channel in self.channels.iter().filter(|c| moves(c.node)) {
+            let (Some(value), Some(node)) = (channel.sample(time), posed.get_mut(channel.node))
+            else {
+                continue;
+            };
+            let [x, y, z, _] = value;
+            let to = Vec3::new(x, y, z);
+            match channel.path {
+                Path::Translation => node.translation = towards(node.translation, to, share),
+                Path::Scale => node.scale = towards(node.scale, to, share),
+                Path::Rotation if share >= 1.0 => node.rotation = quat(value),
+                Path::Rotation => node.rotation = node.rotation.slerp(quat(value), share),
+            }
+        }
+    }
+}
+
+/// What a model plays: a clip, and perhaps others mixed in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Play<'a> {
+    /// The clip.
+    pub name: &'a str,
+    /// Seconds into it.
+    pub time: f32,
+    /// Whether it starts again after its end.
+    pub looping: bool,
+    /// Other clips and how much of each shows, from `0` to `1`; the first has what they leave. They
+    /// go through their animations together, however long each is, so the feet of a walk and a run
+    /// meet the ground at once.
+    pub with: &'a [(&'a str, f32)],
+}
+
+/// A clip on top of what a model plays, such as a wave of the arm while it walks.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Over<'a> {
+    /// The clip.
+    pub name: &'a str,
+    /// Seconds into it.
+    pub time: f32,
+    /// Whether it starts again after its end.
+    pub looping: bool,
+    /// How much of it shows, from `0` to `1`.
+    pub weight: f32,
+    /// The node it moves, with all that hangs from it; the whole model without one.
+    pub from: Option<&'a str>,
+    /// Counted from here, its movement is added to what the model does, such as a breath or a lean
+    /// that a walk keeps under it. Without one it takes the place of what the model does.
+    pub adds: Option<Since>,
+}
+
+/// Where the movement of a clip that is added to others is counted from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Since {
+    /// How the clip itself begins, for one that moves, such as a breath.
+    Start,
+    /// How the model stands with no animation, for one that holds a pose, such as a lean.
+    Rest,
+}
+
+/// The node whose way over the ground is not shown, as it is what carries the whole model along.
+/// Its ups and downs still show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Root<'a> {
+    /// The node, often a bone called `root` or `hips`.
+    pub name: &'a str,
+    /// Whether the way it turns carries the model too.
+    pub turns: bool,
+}
+
+/// How a model looks at one moment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Look {
+    /// Where every node is.
+    pub worlds: Vec<Mat4>,
+    /// The shape key weights that are set, by node. The others keep those of the file.
+    pub weights: Vec<(usize, Vec<f32>)>,
+}
+
+fn part(share: f32) -> f32 {
+    if share.is_finite() {
+        share.clamp(0.0, 1.0)
+    } else {
+        1.0
+    }
+}
+
+fn towards(from: Vec3, to: Vec3, share: f32) -> Vec3 {
+    if share >= 1.0 {
+        to
+    } else {
+        from + (to - from) * share
+    }
+}
+
+fn between_rests(mut from: Vec<Rest>, to: &[Rest], share: f32) -> Vec<Rest> {
+    for (node, to) in from.iter_mut().zip(to) {
+        *node = node.toward(to, share);
+    }
+    from
+}
+
+type Weights = Vec<(usize, Vec<f32>)>;
+
+/// The weights part way from one set to the other. A node only one of them sets fades with it.
+fn between_weights(from: Weights, to: Weights, share: f32) -> Weights {
+    let mut out: Weights = from
+        .into_iter()
+        .map(|(node, mut keys)| {
+            if !to.iter().any(|(n, _)| *n == node) {
+                keys.iter_mut().for_each(|k| *k *= 1.0 - share);
+            }
+            (node, keys)
+        })
+        .collect();
+    for (node, keys) in &to {
+        lay_weights(&mut out, *node, keys, share);
+    }
+    out
+}
+
+/// Takes the weights of `node` in `all` a `share` of the way to `keys`, from nothing when it has
+/// none there.
+fn lay_weights(all: &mut Weights, node: usize, keys: &[f32], share: f32) {
+    let at = match all.iter().position(|(n, _)| *n == node) {
+        Some(at) => at,
+        None => {
+            all.push((node, vec![0.0; keys.len()]));
+            all.len() - 1
+        }
+    };
+    if let Some((_, now)) = all.get_mut(at) {
+        for (now, to) in now.iter_mut().zip(keys) {
+            *now += (to - *now) * share;
+        }
+    }
 }
 
 impl Channel {
@@ -210,6 +391,11 @@ impl Rig {
         self.names.iter().position(|n| n == name)
     }
 
+    /// The names of its nodes, bones included, as the file gives them.
+    pub fn node_names(&self) -> impl Iterator<Item = &str> {
+        self.names.iter().map(String::as_str)
+    }
+
     /// The animation called `name`.
     pub fn clip(&self, name: &str) -> Option<&Clip> {
         self.clips.iter().find(|c| c.name == name)
@@ -241,53 +427,254 @@ impl Rig {
     /// Where every node is when the clip `name` is at `time` seconds. A looping clip starts again
     /// after its end; another holds its last key. `None` when there is no such clip.
     pub fn worlds_at(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
-        Some(self.worlds(&self.posed(name, time, looping)?))
+        Some(self.worlds(&self.posed(name, time, looping, None)?))
     }
 
-    /// Part way from one clip to another: each node's move, turn and size between what the two
-    /// say, `weight` of `0` being all of the first and `1` all of the second. Each clip is its
-    /// name, the time in it and whether it loops.
-    pub fn worlds_between(
+    /// How the model looks while `now` plays: `before` is what it is still changing from and how
+    /// far the change has got (`0` to `1`), and `over` moves some of it on top of all that.
+    /// With a `root` the model stays where it is while its animations walk. `None` when nothing
+    /// named is in the model.
+    pub fn look(
         &self,
-        from: (&str, f32, bool),
-        to: (&str, f32, bool),
-        weight: f32,
-    ) -> Option<Vec<Mat4>> {
-        let weight = if weight.is_finite() {
-            weight.clamp(0.0, 1.0)
-        } else {
-            1.0
+        now: &Play<'_>,
+        before: Option<(&Play<'_>, f32)>,
+        over: Option<&Over<'_>>,
+        root: Option<&Root<'_>>,
+    ) -> Option<Look> {
+        let root = root.and_then(|r| Some((self.node_named(r.name)?, r.turns)));
+        let over = over.and_then(|o| Some((o, self.clip(o.name)?)));
+        let (mut posed, mut weights) = match self.mixed(now, root) {
+            Some(mixed) => mixed,
+            None => {
+                over?;
+                (self.rest.clone(), Vec::new())
+            }
         };
-        let mut posed = self.posed(to.0, to.1, to.2)?;
-        let Some(before) = self.posed(from.0, from.1, from.2) else {
-            return Some(self.worlds(&posed));
-        };
-        for (node, old) in posed.iter_mut().zip(before) {
-            node.translation = old.translation + (node.translation - old.translation) * weight;
-            node.scale = old.scale + (node.scale - old.scale) * weight;
-            node.rotation = old.rotation.slerp(node.rotation, weight);
+        if let Some((before, share)) = before {
+            if let Some((old, old_weights)) = self.mixed(before, root) {
+                posed = between_rests(old, &posed, part(share));
+                weights = between_weights(old_weights, weights, part(share));
+            }
         }
-        Some(self.worlds(&posed))
+        if let Some((over, clip)) = over {
+            let share = part(over.weight);
+            let time = clip.moment(over.time, over.looping);
+            let moves = self.under(over.from);
+            let moves = |n: usize| moves.get(n).copied().unwrap_or(false);
+            if let Some(since) = over.adds {
+                self.add(&mut posed, &mut weights, over, since, root, moves);
+                return Some(Look {
+                    worlds: self.worlds(&posed),
+                    weights,
+                });
+            }
+            // What carries the model goes to where the clip has it once its own way is taken off.
+            let held = root
+                .map(|(n, _)| n)
+                .filter(|&n| moves(n) && clip.channels.iter().any(|c| c.node == n))
+                .and_then(|n| {
+                    let there = *self
+                        .posed(over.name, over.time, over.looping, root)?
+                        .get(n)?;
+                    Some((n, posed.get(n)?.toward(&there, share)))
+                });
+            clip.apply(&mut posed, time, share, moves);
+            if let Some((n, held)) = held {
+                if let Some(node) = posed.get_mut(n) {
+                    *node = held;
+                }
+            }
+            for shapes in &clip.shapes {
+                if share > 0.0 && moves(shapes.node) {
+                    lay_weights(&mut weights, shapes.node, &shapes.sample(time), share);
+                }
+            }
+        }
+        Some(Look {
+            worlds: self.worlds(&posed),
+            weights,
+        })
     }
 
-    /// Every node's own placement while the clip `name` is at `time`.
-    fn posed(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Rest>> {
+    /// Adds how far the clip of `over` has gone since it began, or from the model at rest, to the
+    /// nodes and shape keys it moves.
+    fn add(
+        &self,
+        posed: &mut [Rest],
+        weights: &mut Weights,
+        over: &Over<'_>,
+        since: Since,
+        root: Option<(usize, bool)>,
+        moves: impl Fn(usize) -> bool,
+    ) {
+        let (Some(clip), share) = (self.clip(over.name), part(over.weight)) else {
+            return;
+        };
+        let Some(now) = self.posed(over.name, over.time, over.looping, root) else {
+            return;
+        };
+        let start = match since {
+            Since::Start => self.posed(over.name, 0.0, false, root),
+            Since::Rest => None,
+        };
+        let start = start.as_ref().unwrap_or(&self.rest);
+        // A node may have a channel for each of its place, turn and size, and is moved once.
+        let mut moved = vec![false; posed.len()];
+        for channel in clip.channels.iter().filter(|c| moves(c.node)) {
+            if let Some(slot) = moved.get_mut(channel.node) {
+                *slot = true;
+            }
+        }
+        let ends = start.iter().zip(&now).zip(moved);
+        for (node, ((from, to), _)) in posed.iter_mut().zip(ends).filter(|(_, (_, m))| *m) {
+            *node = node.with(from, to, share);
+        }
+        let time = clip.moment(over.time, over.looping);
+        for shapes in clip.shapes.iter().filter(|s| moves(s.node)) {
+            let mut keys = shapes.sample(time);
+            if since == Since::Start {
+                for (key, first) in keys.iter_mut().zip(shapes.sample(0.0)) {
+                    *key -= first;
+                }
+            }
+            let set = weights.iter().find(|(n, _)| *n == shapes.node);
+            if let Some((_, set)) = set {
+                for (key, set) in keys.iter_mut().zip(set) {
+                    *key += set;
+                }
+            }
+            if share > 0.0 {
+                lay_weights(weights, shapes.node, &keys, share);
+            }
+        }
+    }
+
+    /// Which nodes hang from the one called `from`, itself included: every one without a name, and
+    /// none when the model has no such node.
+    fn under(&self, from: Option<&str>) -> Vec<bool> {
+        let Some(name) = from.filter(|name| !name.is_empty()) else {
+            return vec![true; self.rest.len()];
+        };
+        let mut out = vec![false; self.rest.len()];
+        let top = self.node_named(name);
+        for &n in &self.order {
+            let parent = self.parent.get(n).copied().flatten();
+            let held = parent.and_then(|p| out.get(p)).copied().unwrap_or(false);
+            if let Some(slot) = out.get_mut(n) {
+                *slot = held || Some(n) == top;
+            }
+        }
+        out
+    }
+
+    /// The nodes and shape keys while `play` plays, all of its clips in step.
+    fn mixed(&self, play: &Play<'_>, root: Option<(usize, bool)>) -> Option<(Vec<Rest>, Weights)> {
+        let clip = self.clip(play.name)?;
+        let mut posed = self.posed(play.name, play.time, play.looping, root)?;
+        let mut weights = self.weights_at(play.name, play.time, play.looping);
+        let others = || {
+            let heard = play.with.iter().map(|(name, share)| (name, part(*share)));
+            heard
+                .filter(|(_, share)| *share > 0.0)
+                .filter_map(|(name, share)| Some((self.clip(name)?, share)))
+        };
+        // Each comes in over all those before it, by its part of what they are together.
+        let mut so_far = (1.0 - others().map(|(_, share)| share).sum::<f32>()).max(0.0);
+        for (other, share) in others() {
+            so_far += share;
+            let share = part(share / so_far);
+            let time = if clip.duration > 0.0 {
+                clip.moment(play.time, play.looping) / clip.duration * other.duration
+            } else {
+                play.time
+            };
+            let there = self.posed(&other.name, time, false, root)?;
+            let there_weights = self.weights_at(&other.name, time, false);
+            posed = between_rests(posed, &there, share);
+            weights = between_weights(weights, there_weights, share);
+        }
+        Some((posed, weights))
+    }
+
+    /// Every node's own placement while the clip `name` is at `time`, without the way the node
+    /// `root` has gone since the clip began, nor how it has turned when that counts too.
+    fn posed(
+        &self,
+        name: &str,
+        time: f32,
+        looping: bool,
+        root: Option<(usize, bool)>,
+    ) -> Option<Vec<Rest>> {
         let clip = self.clip(name)?;
         let time = clip.moment(time, looping);
         let mut posed = self.rest.clone();
-        for channel in &clip.channels {
-            let (Some(value), Some(node)) = (channel.sample(time), posed.get_mut(channel.node))
-            else {
-                continue;
-            };
-            let [x, y, z, _] = value;
-            match channel.path {
-                Path::Translation => node.translation = Vec3::new(x, y, z),
-                Path::Scale => node.scale = Vec3::new(x, y, z),
-                Path::Rotation => node.rotation = quat(value),
-            }
+        clip.apply(&mut posed, time, 1.0, |_| true);
+        if let Some((n, turns)) = root {
+            self.hold(&mut posed, clip, n, turns);
         }
         Some(posed)
+    }
+
+    /// Takes the node `n` of `posed` back to where it was over the ground when `clip` began.
+    fn hold(&self, posed: &mut [Rest], clip: &Clip, n: usize, turns: bool) {
+        let worlds = self.worlds(posed);
+        let carried = self.carried_by(clip, n, turns, &worlds);
+        let parent = self
+            .parent
+            .get(n)
+            .copied()
+            .flatten()
+            .and_then(|p| worlds.get(p).copied())
+            .unwrap_or(Mat4::IDENTITY);
+        let (Some(back), Some(up), Some(node)) = (
+            carried.and_then(|c| c.inverse()),
+            parent.inverse(),
+            posed.get_mut(n),
+        ) else {
+            return;
+        };
+        let place = back.transform_point(parent.transform_point(node.translation));
+        node.translation = up.transform_point(place);
+        let [x, y, ..] = parent.axes();
+        if let (true, Some(under), Some(turn)) = (
+            turns,
+            Quat::from_axes(x, y),
+            Quat::from_axes(back.transform_vector(Vec3::X), Vec3::Y),
+        ) {
+            node.rotation = under.conjugate() * turn * under * node.rotation;
+        }
+    }
+
+    /// How the node `root` has been carried over the ground (along x and z, and around y when it
+    /// turns) from the start of the clip `name` to `time` seconds into it, in the space of the
+    /// model. `None` when either is not in it.
+    pub fn carried(&self, name: &str, root: &Root<'_>, time: f32) -> Option<Mat4> {
+        let (clip, n) = (self.clip(name)?, self.node_named(root.name)?);
+        let now = self.worlds(&self.posed(name, time, false, None)?);
+        self.carried_by(clip, n, root.turns, &now)
+    }
+
+    fn carried_by(&self, clip: &Clip, n: usize, turns: bool, now: &[Mat4]) -> Option<Mat4> {
+        let mut first = self.rest.clone();
+        clip.apply(&mut first, 0.0, 1.0, |_| true);
+        let first = *self.worlds(&first).get(n)?;
+        let now = *now.get(n)?;
+        let ground = |m: &Mat4| {
+            let at = m.transform_point(Vec3::ZERO);
+            Vec3::new(at.x, 0.0, at.z)
+        };
+        let ahead = first
+            .inverse()
+            .filter(|_| turns)
+            .map(|back| (now * back).transform_vector(Vec3::Z));
+        let turn = ahead
+            .and_then(|z| Quat::from_axis_angle(Vec3::Y, z.x.atan2(z.z)))
+            .unwrap_or(Quat::IDENTITY);
+        Some(
+            Mat4::from_translation(ground(&now))
+                * Mat4::from_quat(turn)
+                * Mat4::from_translation(ground(&first) * -1.0),
+        )
     }
 
     /// The shape key weights the clip `name` sets at `time` seconds, by node. Nodes the clip
@@ -571,5 +958,49 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
         parent,
         order,
         clips,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_turn_is_added_about_the_axes_of_the_parent() {
+        let rest = Rest {
+            translation: Vec3::ZERO,
+            rotation: Quat::IDENTITY,
+            scale: Vec3::new(1.0, 1.0, 0.0),
+            matrix: None,
+        };
+        let turned = |axis, by| Quat::from_axis_angle(axis, by).unwrap();
+        let quarter = std::f32::consts::FRAC_PI_2;
+        // Something turned aside leans the same way as one that is not.
+        let aside = Rest {
+            rotation: turned(Vec3::Y, quarter),
+            scale: Vec3::new(2.0, 2.0, 2.0),
+            ..rest
+        };
+        let lean = Rest {
+            rotation: turned(Vec3::X, quarter),
+            scale: Vec3::new(3.0, 1.0, 1.0),
+            ..rest
+        };
+        let both = aside.with(&rest, &lean, 1.0);
+        let same = |a: Vec3, b: Vec3| assert!((a - b).length() < 1e-5, "{a:?} {b:?}");
+        same(both.rotation.rotate(Vec3::Z), Vec3::X);
+        same(both.rotation.rotate(Vec3::Y), Vec3::Z);
+        // What had no size keeps the one it has instead of growing without end.
+        same(both.scale, Vec3::new(6.0, 2.0, 2.0));
+        let half = aside.with(&rest, &lean, 0.5);
+        same(half.scale, Vec3::new(4.0, 2.0, 2.0));
+        let eighth = std::f32::consts::FRAC_1_SQRT_2;
+        same(
+            half.rotation.rotate(Vec3::Y),
+            Vec3::new(0.0, eighth, eighth),
+        );
+        let none = aside.with(&rest, &lean, 0.0);
+        same(none.rotation.rotate(Vec3::Z), Vec3::X);
+        assert_eq!(none.scale, aside.scale);
     }
 }

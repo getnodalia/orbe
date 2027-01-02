@@ -8,9 +8,10 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use orbe_input::{Event, Input};
+use orbe_input::{Event, Input, Vibration};
 
 use crate::map::{translate, Layout};
+use crate::motor::Motor;
 use crate::share::Shared;
 
 /// `O_NONBLOCK`, the same on every processor Orbe is built for.
@@ -30,6 +31,8 @@ struct Device {
     /// What it holds down and the axes it has moved, to let go of when it is taken away.
     held: BTreeSet<Input>,
     moved: BTreeSet<u8>,
+    /// What turns its motors, looked for the first time it is asked to vibrate.
+    motor: Option<Option<Motor>>,
 }
 
 impl Device {
@@ -52,7 +55,7 @@ impl Device {
                             Event::Axis { axis, .. } => {
                                 self.moved.insert(axis);
                             }
-                            Event::MousePosition(_) => {}
+                            Event::MousePosition(_) | Event::MouseMoved(_) => {}
                         }
                         events.push(event);
                     }
@@ -130,8 +133,24 @@ impl Devices {
                     layout: Layout::of_maker(vendor),
                     held: BTreeSet::new(),
                     moved: BTreeSet::new(),
+                    motor: None,
                 },
             );
+        }
+    }
+
+    pub(crate) fn vibrate(&mut self, asked: Vibration) {
+        for (n, device) in &mut self.open {
+            if asked.pad.is_some_and(|pad| pad != n + 1) {
+                continue;
+            }
+            let motor = device.motor.get_or_insert_with(|| {
+                let about = self.about.join(format!("js{n}/device"));
+                Motor::find(&about, &self.folder)
+            });
+            if let Some(motor) = motor {
+                motor.turn(asked);
+            }
         }
     }
 
@@ -192,6 +211,8 @@ mod tests {
             ]
         );
         assert!(devices.open.is_empty());
+        // With no pad there is nothing to shake.
+        devices.vibrate(Vibration::new(None, 1.0, 1.0, 1.0).unwrap());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

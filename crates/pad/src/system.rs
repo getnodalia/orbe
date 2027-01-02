@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
 //! The gamepad support of Windows and macOS, read without waiting.
 
+use std::collections::BTreeMap;
+
+use gilrs::ff::{BaseEffect, BaseEffectType, Effect, EffectBuilder, Repeat, Replay, Ticks};
 use gilrs::{Axis, Button, EventType, Gilrs};
-use orbe_input::Event;
+use orbe_input::{Event, Vibration};
 
 use crate::other::{Board, Key, Move, Report};
 
@@ -14,9 +17,53 @@ pub(crate) struct Devices {
     /// Opened at the first look; stays empty when the system refuses.
     system: Option<Option<Gilrs>>,
     board: Board,
+    /// What each pad is doing with its motors; letting go of it stops them.
+    shaking: BTreeMap<usize, Effect>,
 }
 
+/// The shortest shake the library tells from none, in thousandths of a second.
+const SHORTEST: u32 = 50;
+
 impl Devices {
+    pub(crate) fn vibrate(&mut self, asked: Vibration) {
+        let Some(Some(system)) = &mut self.system else {
+            return;
+        };
+        for id in self.board.of_pad(asked.pad) {
+            self.shaking.remove(&id);
+            if asked.is_still() {
+                continue;
+            }
+            let found = system
+                .gamepads()
+                .find(|(g, pad)| usize::from(*g) == id && pad.is_ff_supported())
+                .map(|(g, _)| g);
+            let Some(pad) = found else { continue };
+            let lasts = Ticks::from_ms(u32::from(asked.millis()).max(SHORTEST));
+            let (strong, weak) = asked.magnitudes();
+            let part = |kind| BaseEffect {
+                kind,
+                scheduling: Replay {
+                    play_for: lasts,
+                    ..Default::default()
+                },
+                envelope: Default::default(),
+            };
+            let effect = EffectBuilder::new()
+                .add_effect(part(BaseEffectType::Strong { magnitude: strong }))
+                .add_effect(part(BaseEffectType::Weak { magnitude: weak }))
+                .repeat(Repeat::For(lasts))
+                .gamepads(&[pad])
+                .finish(system);
+            // A pad that refuses stays still.
+            if let Ok(effect) = effect {
+                if effect.play().is_ok() {
+                    self.shaking.insert(id, effect);
+                }
+            }
+        }
+    }
+
     pub(crate) fn events(&mut self) -> Vec<Event> {
         let mut out = Vec::new();
         let Some(system) = self.system.get_or_insert_with(|| Gilrs::new().ok()) else {
@@ -39,6 +86,7 @@ impl Devices {
                 EventType::AxisChanged(a, v, _) => axis(a).map(|m| Report::Move(m, v)),
                 EventType::Disconnected => {
                     self.board.remove(id, &mut out);
+                    self.shaking.remove(&id);
                     None
                 }
                 _ => None,

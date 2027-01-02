@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
+use crate::lens::Lens;
+use crate::projector::Slide;
 use crate::scene::Material;
+use crate::spring::Memory;
+use crate::words::Words;
 use crate::{mesh::Mesh, MeshError};
-use orbe_math::{Color, Vec3};
-use orbe_render::Texture;
+use orbe_core::{Handle, Variant};
+use orbe_gltf::{Borrowed, Root};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_paint::{Paint, MAX_PICTURES};
+use orbe_render::{Coat, Texture, Textures};
+use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
@@ -24,6 +32,30 @@ pub enum Blend {
     Mix,
     /// It adds its light to what is behind it: fire, sparks, rays.
     Add,
+}
+
+/// The property that lists the model files whose animations a mesh does too.
+pub const LENDERS: &str = "model_clips";
+/// Most models one takes animations from.
+const MAX_LENDERS: usize = 64;
+
+/// The model the mesh `h` shows and those it takes animations from.
+pub(crate) fn lenders(tree: &SceneTree, h: Handle<Node>) -> Option<(&str, Vec<&str>)> {
+    if tree.node(h)?.kind() != "MeshInstance3D" {
+        return None;
+    }
+    let value = match tree.property(h, "mesh")? {
+        Variant::Str(s) if is_model_path(s) => s,
+        _ => return None,
+    };
+    let Some(Variant::Array(list)) = tree.property(h, LENDERS) else {
+        return None;
+    };
+    let list = list.iter().filter_map(|v| match v {
+        Variant::Str(s) if is_model_path(s) => Some(s.as_str()),
+        _ => None,
+    });
+    Some((value, list.collect()))
 }
 
 /// The least alpha with which a see-through surface throws a shadow.
@@ -46,12 +78,32 @@ pub struct Skin {
     pub double_sided: bool,
     /// How it goes over what is behind it.
     pub blend: Blend,
+    /// How far in front of what is solid a see-through surface begins to fade, to vanish where
+    /// they touch. With 0 it is cut there.
+    pub soft: f32,
+    /// The paint over all that.
+    pub coat: Option<Arc<Coat>>,
+    /// It is seen over everything, even what is in front of it.
+    pub over: bool,
+    /// Among see-through things, those with a higher one are drawn later, wherever they are.
+    pub turn: i16,
+    /// It comes and goes with the camera, so what probes keep of the scene does not wait for it.
+    pub passing: bool,
 }
 
 impl Skin {
     /// Whether what is behind it shows through.
     pub fn see_through(&self) -> bool {
         self.blend != Blend::Opaque
+    }
+
+    /// The part of a see-through surface at `depth` that is left so near the solid thing behind
+    /// it, whose depth is `solid`, for a camera that sees from `near` to `far`.
+    pub(crate) fn softened(&self, depth: f32, solid: f32, lens: &Lens) -> f32 {
+        if self.over || !(self.soft > 0.0 && self.see_through() && solid < 1.0) {
+            return 1.0;
+        }
+        ((lens.away(solid) - lens.away(depth)) / self.soft).clamp(0.0, 1.0)
     }
 
     /// The least alpha that stops the light. A surface that adds light never does.
@@ -110,8 +162,13 @@ pub struct Model3d {
     pub rig: orbe_gltf::Rig,
     /// What was left out, in plain words.
     pub warnings: Vec<String>,
+    /// What it does to a surface, when its file is a paint and not a model.
+    pub coat: Option<Arc<Coat>>,
     /// The picture of a picture model read as numbers, once something asks for it.
     data: OnceLock<Arc<Texture>>,
+    /// That picture as a light throws it, once one does.
+    slide: OnceLock<Arc<Slide>>,
+    numbers: OnceLock<Arc<Slide>>,
 }
 
 /// Whether the bytes begin like a PNG, JPEG or SVG picture.
@@ -146,6 +203,65 @@ impl Model3d {
         Some(Arc::clone(self.data.get_or_init(|| made)))
     }
 
+    /// Those numbers as a decal lays them.
+    pub(crate) fn picture_numbers(&self) -> Option<Arc<Slide>> {
+        let picture = self.picture_data()?;
+        let made = self
+            .numbers
+            .get_or_init(|| Arc::new(Slide::numbers(&picture)));
+        Some(Arc::clone(made))
+    }
+
+    /// That picture as a light throws it.
+    pub(crate) fn picture_slide(&self) -> Option<Arc<Slide>> {
+        let picture = self.picture_texture()?;
+        let made = self.slide.get_or_init(|| Arc::new(Slide::new(picture)));
+        Some(Arc::clone(made))
+    }
+
+    /// Gives what flat nodes may wear of it, a paint or a picture for one, to those that draw
+    /// them. `file` is how the scene names it. Says whether there was anything to give.
+    pub fn lend_flat(&self, file: &str, textures: &mut Textures) -> bool {
+        match (&self.coat, self.picture_texture()) {
+            (Some(coat), _) => textures.insert_coat(file, Arc::clone(coat)),
+            (None, Some(picture)) => textures.insert_coat_picture(file, Arc::clone(picture)),
+            (None, None) => false,
+        }
+    }
+
+    /// The file of a paint, with the pictures it names.
+    fn painted(
+        bytes: &[u8],
+        open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
+    ) -> Result<Model3d, String> {
+        let source = std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_string())?;
+        let paint = Paint::parse(source).map_err(|e| e.to_string())?;
+        let mut warnings = Vec::new();
+        let mut pictures: [Option<Arc<Texture>>; MAX_PICTURES] = Default::default();
+        for (picture, to) in paint.pictures().iter().zip(&mut pictures) {
+            if picture.file.is_empty() {
+                continue;
+            }
+            let read = open(&picture.file).and_then(|bytes| {
+                let texture = if picture.numbers {
+                    Texture::from_image_data(&bytes)
+                } else {
+                    Texture::from_image(&bytes)
+                };
+                texture.map_err(|e| e.to_string())
+            });
+            match read {
+                Ok(texture) => *to = Some(Arc::new(texture)),
+                Err(e) => warnings.push(format!("{}: {e}", picture.file)),
+            }
+        }
+        Ok(Model3d {
+            warnings,
+            coat: Some(Arc::new(Coat::new(paint, pictures))),
+            ..Model3d::default()
+        })
+    }
+
     /// A flat, unlit picture as a model: one rectangle as many units wide and high as the picture
     /// has pixels, centred on the origin and facing +Z. A `Sprite3D` scales it by its
     /// `pixel_size`.
@@ -172,6 +288,8 @@ impl Model3d {
                     cutoff: Some(0.5),
                     double_sided: true,
                     blend: Blend::Opaque,
+                    soft: 0.0,
+                    ..Skin::default()
                 },
             }],
             ..Model3d::default()
@@ -186,6 +304,9 @@ impl Model3d {
     ) -> Result<Model3d, String> {
         if is_picture(bytes) {
             return Model3d::picture(bytes);
+        }
+        if Paint::is_paint(bytes) {
+            return Model3d::painted(bytes, open);
         }
         let gltf = bytes.starts_with(b"glTF")
             || bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{');
@@ -244,6 +365,7 @@ impl Model3d {
                     cutoff: s.cutoff,
                     double_sided: s.double_sided,
                     blend: if s.blend { Blend::Mix } else { Blend::Opaque },
+                    soft: 0.0,
                     glow: s
                         .emissive_image
                         .and_then(|i| textures.get(i).cloned().flatten()),
@@ -251,6 +373,8 @@ impl Model3d {
                     normal: s
                         .normal_image
                         .and_then(|i| numbers(i).map(|m| (m, s.normal_scale))),
+                    coat: None,
+                    ..Skin::default()
                 },
             });
         }
@@ -258,25 +382,115 @@ impl Model3d {
             parts,
             rig: model.rig,
             warnings,
+            coat: None,
             data: OnceLock::new(),
+            slide: OnceLock::new(),
+            numbers: OnceLock::new(),
         })
     }
 }
 
 /// The models of a scene, by the value its `mesh` properties give.
+///
+/// A model may do the animations of others too, once [`Models::lend`] has fitted them to its bones.
 #[derive(Clone, Debug, Default)]
-pub struct Models(BTreeMap<String, Arc<Model3d>>);
+pub struct Models {
+    /// As their files have them.
+    own: BTreeMap<String, Arc<Model3d>>,
+    /// Those that have taken animations from others.
+    taught: BTreeMap<String, Taught>,
+    /// How the bones that swing go.
+    pub(crate) swings: Memory,
+    /// What writes the words in space.
+    pub(crate) words: Words,
+}
+
+/// A model with the animations of others.
+#[derive(Clone, Debug)]
+struct Taught {
+    model: Arc<Model3d>,
+    /// The models they are from, in order, and what came of each.
+    from: Vec<(String, Borrowed)>,
+}
 
 impl Models {
+    /// Gives the words in space their letters: those of [`orbe_render::Textures::fonts`]. Without
+    /// them they are drawn with the letters made of square pixels.
+    pub fn set_fonts(&mut self, fonts: &orbe_render::Fonts) {
+        self.words.set_fonts(fonts);
+    }
+
     /// Keeps `model` under `value`.
     pub fn insert(&mut self, value: &str, model: Model3d) {
-        self.0.insert(value.to_string(), Arc::new(model));
+        // What was fitted to it or taken from it no longer holds.
+        self.taught
+            .retain(|name, t| name != value && t.from.iter().all(|(from, _)| from != value));
+        self.own.insert(value.to_string(), Arc::new(model));
+    }
+
+    /// Gives every model the animations of those its meshes in `trees` name in `model_clips`, as
+    /// far as all have been read. Whether anything changed.
+    pub fn lend<'a>(&mut self, trees: impl IntoIterator<Item = &'a SceneTree>) -> bool {
+        let mut wanted: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for tree in trees {
+            for h in tree.subtree(tree.root()) {
+                let Some((value, lent)) = lenders(tree, h) else {
+                    continue;
+                };
+                let all = wanted.entry(value).or_default();
+                for from in lent {
+                    let known = self.own.contains_key(from) && from != value;
+                    if known && all.len() < MAX_LENDERS && !all.contains(&from) {
+                        all.push(from);
+                    }
+                }
+            }
+        }
+        wanted.retain(|value, from| self.own.contains_key(*value) && !from.is_empty());
+        let before = self.taught.len();
+        self.taught
+            .retain(|value, _| wanted.contains_key(value.as_str()));
+        let mut changed = before != self.taught.len();
+        for (value, from) in wanted {
+            let has = self.taught.get(value);
+            if has.is_some_and(|t| t.from.iter().map(|(from, _)| from).eq(from.iter())) {
+                continue;
+            }
+            let Some(model) = self.own.get(value) else {
+                continue;
+            };
+            let mut model = Model3d::clone(model);
+            let from = from.into_iter().filter_map(|value| {
+                let file = value.rsplit(['/', '\\']).next().unwrap_or(value);
+                let stem = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
+                let did = model.rig.borrow(&self.own.get(value)?.rig, stem);
+                Some((value.to_string(), did))
+            });
+            let from = from.collect();
+            let model = Arc::new(model);
+            self.taught
+                .insert(value.to_string(), Taught { model, from });
+            changed = true;
+        }
+        changed
+    }
+
+    /// The models that `value` takes animations from, and what came of each.
+    pub fn lent(&self, value: &str) -> &[(String, Borrowed)] {
+        self.taught.get(value).map_or(&[], |t| &t.from)
+    }
+
+    /// Every model, with all the animations it can do.
+    fn all(&self) -> impl Iterator<Item = (&String, &Arc<Model3d>)> {
+        self.own.iter().map(|(value, model)| {
+            let taught = self.taught.get(value);
+            (value, taught.map_or(model, |t| &t.model))
+        })
     }
 
     /// How long every animation of every model lasts, in seconds, by model and then by name.
     pub fn clip_lengths(&self) -> BTreeMap<String, BTreeMap<String, f32>> {
-        self.0
-            .iter()
+        self.all()
             .map(|(value, model)| {
                 let clips = model.rig.clips.iter();
                 let lengths = clips.map(|c| (c.name.clone(), c.duration)).collect();
@@ -285,8 +499,23 @@ impl Models {
             .collect()
     }
 
+    /// What tells how the animations of these models carry them along: the value of the model, the
+    /// animation, the bone that carries, whether its turning counts and the moment, as
+    /// [`orbe_gltf::Rig::carried`] works it out.
+    pub fn carrier(&self) -> impl Fn(&str, &str, &str, bool, f32) -> Option<Mat4> {
+        let models: BTreeMap<String, Arc<Model3d>> = self
+            .all()
+            .map(|(value, model)| (value.clone(), Arc::clone(model)))
+            .collect();
+        move |value, clip, name, turns, time| {
+            let model = models.get(value)?;
+            model.rig.carried(clip, &Root { name, turns }, time)
+        }
+    }
+
     /// The model `value` names, once it has been read.
     pub fn get(&self, value: &str) -> Option<&Model3d> {
-        self.0.get(value).map(Arc::as_ref)
+        let taught = self.taught.get(value).map(|t| &t.model);
+        taught.or_else(|| self.own.get(value)).map(Arc::as_ref)
     }
 }

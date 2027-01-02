@@ -2,11 +2,12 @@
 //! What a `SubViewport` shows in the `SubViewportContainer` that holds it: its own part of the
 //! scene, seen by its own `Camera2D`, such as a map in a corner or a second view.
 
-use crate::draw::{camera, local_transform_in, vec2};
+use crate::draw::{camera, vec2};
 use orbe_core::Handle;
 use orbe_core::Variant;
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
+use orbe_ui::local_transform;
 use orbe_ui::Layout;
 
 /// What shows behind a viewport that is not transparent: a mid grey, given in linear light.
@@ -29,20 +30,29 @@ pub(crate) struct Shown {
 }
 
 /// The first `Camera2D` that is on under `viewport`, with where it is in the viewport's world.
-fn eye(tree: &SceneTree, layout: &Layout, viewport: Handle<Node>) -> Option<(Handle<Node>, Vec2)> {
+fn eye(
+    tree: &SceneTree,
+    layout: &Layout,
+    viewport: Handle<Node>,
+) -> Option<(Handle<Node>, Transform2D)> {
     let mut stack = vec![(viewport, Transform2D::IDENTITY)];
     while let Some((h, world)) = stack.pop() {
         let node = tree.node(h)?;
         if node.kind() == "Camera2D"
             && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false)))
         {
-            return Some((h, world.origin));
+            return Some((h, world));
         }
         for &child in node.children().iter().rev() {
             // A viewport inside has cameras of its own.
             if tree.node(child).is_some_and(|c| c.kind() != "SubViewport") {
-                let local = local_transform_in(tree, Some(layout), child);
-                stack.push((child, world.then(local)));
+                let local = local_transform(tree, Some(layout), child);
+                let from = if tree.is_top_level(child) {
+                    Transform2D::IDENTITY
+                } else {
+                    world
+                };
+                stack.push((child, from.then(local)));
             }
         }
     }
@@ -73,15 +83,9 @@ pub(crate) fn shown(tree: &SceneTree, layout: &Layout, viewport: Handle<Node>) -
         return None;
     }
     let view = eye(tree, layout, viewport).map_or(Transform2D::IDENTITY, |(node, at)| {
-        let zoom = vec2(tree, node, "zoom")
-            .filter(|z| z.x > 0.0 && z.y > 0.0)
-            .unwrap_or(Vec2::ONE);
-        let centre = camera(tree, node, at, zoom).eye(size.x as u32, size.y as u32);
-        let origin = Vec2::new(
-            size.x / 2.0 - centre.x * zoom.x,
-            size.y / 2.0 - centre.y * zoom.y,
-        );
-        Transform2D::from_rotation_scale_origin(0.0, zoom, origin)
+        camera(tree, node, at)
+            .view(size.x as u32, size.y as u32)
+            .transform()
     });
     Some(Shown {
         size,

@@ -18,6 +18,7 @@
 
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Connection, FormatError, Node, SceneError, SceneTree};
+use orbe_tiles::grid;
 use std::fmt;
 use std::path::Path;
 
@@ -83,12 +84,18 @@ pub const NODE_KINDS: &[&str] = &[
     "GrooveJoint2D",
     "Node3D",
     "MeshInstance3D",
+    "SoftBody3D",
     "MultiMeshInstance3D",
     "GridMap",
+    "Terrain3D",
+    "Scatter3D",
+    "Water3D",
     "Camera3D",
     "DirectionalLight3D",
     "OmniLight3D",
     "SpotLight3D",
+    "AreaLight3D",
+    "ReflectionProbe",
     "CPUParticles3D",
     "GPUParticles2D",
     "GPUParticles3D",
@@ -102,6 +109,13 @@ pub const NODE_KINDS: &[&str] = &[
     "WorldEnvironment",
     "RemoteTransform3D",
     "SpringArm3D",
+    "BoneAttachment3D",
+    "TwoBoneIK3D",
+    "LookAtModifier3D",
+    "SpringBoneSimulator3D",
+    "SpringBoneCollisionSphere3D",
+    "SpringBoneCollisionCapsule3D",
+    "SpringBoneCollisionPlane3D",
     "RigidBody3D",
     "VehicleBody3D",
     "VehicleWheel3D",
@@ -211,6 +225,48 @@ impl Editor {
     /// The scene.
     pub fn tree(&self) -> &SceneTree {
         &self.tree
+    }
+
+    /// Says who measures the letters, for the controls that are as big as their text. It is not
+    /// part of the scene either.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        let same = match (self.tree.letters(), &letters) {
+            (Some(a), Some(b)) => a.same(b),
+            (a, b) => a.is_none() && b.is_none(),
+        };
+        if !same {
+            self.tree.set_letters(letters);
+            self.shown_anew();
+        }
+    }
+
+    /// Says what is in the theme files of the project. The scene only names them.
+    pub fn set_themes(&mut self, themes: &std::sync::Arc<orbe_scene::Themes>) {
+        if !std::sync::Arc::ptr_eq(self.tree.themes(), themes) {
+            let others = self.tree.themes() != themes;
+            self.tree.set_themes(std::sync::Arc::clone(themes));
+            if others {
+                self.shown_anew();
+            }
+        }
+    }
+
+    /// Says how big the screen of the game is, for the controls that hold on to its edges.
+    /// It is not part of the scene: there is nothing to save or undo.
+    pub fn set_screen(&mut self, screen: orbe_math::Vec2) {
+        if self.tree.screen() != screen {
+            self.tree.set_screen(screen);
+            self.shown_anew();
+        }
+    }
+
+    /// The scene looks different with nothing in it changed: there is nothing to save.
+    fn shown_anew(&mut self) {
+        let modified = self.is_modified();
+        self.revision += 1;
+        if !modified {
+            self.saved = self.revision;
+        }
     }
 
     /// The selected node, if it still exists.
@@ -360,6 +416,70 @@ impl Editor {
         self.edit(Last::Property(node, key.to_string()), |t| {
             for h in all {
                 t.set_property(h, key, value.clone())?;
+            }
+            Ok(())
+        })
+    }
+
+    /// The nodes picked besides the selected one.
+    pub fn also_picked(&self) -> Vec<Handle<Node>> {
+        let there = |h: &Handle<Node>| self.tree.node(*h).is_some();
+        self.marked.iter().copied().filter(there).collect()
+    }
+
+    /// Sets properties of several nodes as one step. Consecutive sets of the same properties of
+    /// the same nodes share an undo step.
+    pub fn set_each(
+        &mut self,
+        values: Vec<(Handle<Node>, &str, Variant)>,
+    ) -> Result<(), EditError> {
+        let Some(&(first, _, _)) = values.first() else {
+            return Ok(());
+        };
+        let mut keys: Vec<&str> = values.iter().map(|(_, k, _)| *k).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        let key = format!("{} of {}", keys.join("\n"), values.len());
+        self.edit(Last::Property(first, key), |t| {
+            for (node, key, value) in values {
+                t.set_property(node, key, value)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Sets properties of several nodes and takes others from `nodes`, as one step.
+    pub fn set_and_clear(
+        &mut self,
+        values: Vec<(Handle<Node>, &str, Variant)>,
+        nodes: &[Handle<Node>],
+        without: &[&str],
+    ) -> Result<(), EditError> {
+        self.edit(Last::Other, |t| {
+            for (node, key, value) in values {
+                t.set_property(node, key, value)?;
+            }
+            for node in nodes {
+                for key in without {
+                    t.remove_property(*node, key);
+                }
+            }
+            Ok(())
+        })
+    }
+
+    /// Takes a property from every picked node that has it, as one step.
+    pub fn remove_picked_property(&mut self, key: &str) -> Result<(), EditError> {
+        let node = self.selection().ok_or(EditError::NoSelection)?;
+        let mut nodes = self.also_picked();
+        nodes.push(node);
+        nodes.retain(|h| self.tree.property(*h, key).is_some());
+        if nodes.is_empty() {
+            return Ok(());
+        }
+        self.edit(Last::Other, |t| {
+            for h in nodes {
+                t.remove_property(h, key);
             }
             Ok(())
         })
@@ -551,10 +671,20 @@ impl Editor {
         Ok(())
     }
 
-    /// Renames a node.
+    /// Renames a node. The cells of a grid that hold a piece go on holding it.
     pub fn rename(&mut self, node: Handle<Node>, name: &str) -> Result<(), EditError> {
         self.edit(Last::Other, |t| {
-            orbe_scene::keeping_connections(t, |t| t.rename(node, name))
+            let piece = grid::is_piece(t, node).then(|| t.node(node));
+            let place = piece
+                .flatten()
+                .and_then(|n| Some((n.parent()?, n.name().to_string())));
+            orbe_scene::keeping_connections(t, |t| t.rename(node, name))?;
+            if let Some((map, old)) = place {
+                if let Some(cells) = grid::renamed(&grid::cells(t, map), &old, name) {
+                    t.set_property(map, orbe_tiles::CELLS, grid::encode(&cells))?;
+                }
+            }
+            Ok(())
         })
     }
 
@@ -797,21 +927,32 @@ impl Editor {
         let Some(root) = clip.node(clip.root()).filter(|n| n.name() == CLIPBOARD) else {
             return Ok(false);
         };
-        let held = root.children().to_vec();
-        if held.is_empty() {
+        if root.children().is_empty() {
             return Ok(false);
         }
+        self.add_branches(parent, &clip)?;
+        Ok(true)
+    }
+
+    /// Puts what hangs from the root of `clip` inside `parent`, as one step, and picks it.
+    pub fn add_branches(
+        &mut self,
+        parent: Handle<Node>,
+        clip: &SceneTree,
+    ) -> Result<(), EditError> {
+        let root = clip.node(clip.root()).ok_or(SceneError::UnknownNode)?;
+        let held = root.children().to_vec();
         let mut copies = Vec::new();
         self.edit(Last::Other, |t| {
             for &node in &held {
                 let base = clip.node(node).map(Node::name).unwrap_or_default();
                 let name = free_name(t, parent, base);
-                copies.push(copy_subtree(&clip, node, t, parent, &name)?);
+                copies.push(copy_subtree(clip, node, t, parent, &name)?);
             }
             Ok(())
         })?;
         self.select_all_of(&copies);
-        Ok(true)
+        Ok(())
     }
 
     /// Replaces the scene with one read from `.orb` text. History starts over.

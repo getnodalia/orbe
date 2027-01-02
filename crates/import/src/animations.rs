@@ -512,7 +512,7 @@ fn target(
     let light = there.is_some_and(|n| {
         matches!(
             n.kind(),
-            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D"
         )
     });
     let own = match *names.as_slice() {

@@ -8,20 +8,21 @@
 //! Anything else a scene stores on a node is listed apart as plain text.
 
 use crate::app::Action;
+use crate::colors;
 use crate::curves;
 use crate::emitters;
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::physical;
+use crate::pickers::{self, Project, Sort};
 use egui::{
-    pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
-    UiBuilder,
+    pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, Ui, UiBuilder,
 };
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
-use orbe_render3d::is_model_path;
+use orbe_render3d::{is_model_path, LENDERS, PAINT, PAINT_VALUES};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 
@@ -51,6 +52,10 @@ pub enum Field {
     Euler,
     Color,
     Text,
+    /// A file of the project.
+    File(Sort),
+    /// One of a few shapes, as in `Pick`, or a model file of the project.
+    Model(&'static [(&'static str, &'static str)]),
     /// One of a few values: the stored text and the English name shown.
     Choice(&'static [(&'static str, &'static str)]),
     /// One of a few values stored as a number: its digits and the English name shown.
@@ -61,8 +66,20 @@ pub enum Field {
     Enum(&'static str),
     /// The path to a body of the scene.
     Body,
+    /// The path to another emitter of the scene, or none.
+    Emitter,
+    /// The path to a node of the scene with a shape for particles to be born over, or none.
+    Shape,
+    /// The path to any other 3D node of the scene, or none.
+    Place,
+    /// The model files whose animations the node's own does too.
+    Motions,
     /// One of the animations of the node's model file, or none.
     Clip,
+    /// One of the bones or other nodes of the model file, or none.
+    Bone,
+    /// One of the project's sound buses, empty for the master one.
+    Bus,
     /// A rectangle: its corner on one line and its size on the next.
     Rect,
     /// The named runs of frames of an animated sprite.
@@ -167,6 +184,11 @@ pub struct Section {
 
 const FIRST: f64 = 0.0;
 
+/// No name.
+fn none() -> Variant {
+    Variant::Str(String::new())
+}
+
 pub(crate) fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) -> Spec {
     Spec {
         key,
@@ -187,6 +209,11 @@ const WHITE: Color = Color {
     a: 1.0,
 };
 
+/// A set of layers, one bit each.
+pub(crate) fn layer_set(key: &'static str, label: &'static str, usual: u32) -> Spec {
+    spec(key, label, Field::Layers, Variant::Int(i64::from(usual)))
+}
+
 /// What a light node shines like.
 fn light_section(kind: &str) -> Section {
     let mut specs = vec![
@@ -196,6 +223,12 @@ fn light_section(kind: &str) -> Section {
             "Energy",
             between(0.0, 1.0e3, 0.02),
             Variant::Float(1.0),
+        ),
+        spec(
+            "light_temperature",
+            "Warmth (K)",
+            between(1000.0, 15000.0, 20.0),
+            Variant::Float(6500.0),
         ),
     ];
     let number = |key, label, low, high, speed, value| {
@@ -212,19 +245,397 @@ fn light_section(kind: &str) -> Section {
             number("spot_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
             number("spot_angle_attenuation", "Edge fade", 0.01, 8.0, 0.01, 1.0),
         ]),
+        "AreaLight3D" => specs.extend([
+            spec(
+                "area_size",
+                "Size",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(1.0, 1.0)),
+            ),
+            number("area_range", "Range", 0.01, 1.0e5, 0.05, 5.0),
+            number("area_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
+            spec(
+                "area_normalize_energy",
+                "Spreads light",
+                Field::Bool,
+                Variant::Bool(true),
+            ),
+        ]),
         _ => {}
     }
+    if matches!(kind, "OmniLight3D" | "SpotLight3D") {
+        specs.push(spec(
+            "light_projector",
+            "Projects",
+            Field::File(Sort::Image),
+            Variant::Str(String::new()),
+        ));
+    }
+    specs.push(number("light_specular", "Highlights", 0.0, 16.0, 0.01, 1.0));
+    specs.push(number(
+        "light_volumetric_fog_energy",
+        "In the fog",
+        0.0,
+        16.0,
+        0.01,
+        1.0,
+    ));
+    specs.push(spec(
+        "light_negative",
+        "Takes light away",
+        Field::Bool,
+        Variant::Bool(false),
+    ));
     specs.push(spec(
         "shadow_enabled",
         "Shadows",
         Field::Bool,
         Variant::Bool(false),
     ));
+    specs.push(number(
+        "shadow_opacity",
+        "Shadow strength",
+        0.0,
+        1.0,
+        0.01,
+        1.0,
+    ));
     specs.push(number("shadow_blur", "Shadow softness", 0.0, 4.0, 1.0, 1.0));
+    specs.push(layer_set("light_cull_mask", "Lights layers", u32::MAX));
+    specs.push(layer_set("shadow_caster_mask", "Shades layers", u32::MAX));
     Section {
         title: "Lighting",
         specs,
     }
+}
+
+/// How a light or a decal is left out far from the camera.
+fn faraway_section(light: bool) -> Section {
+    let meters =
+        |key, label, value| spec(key, label, between(0.0, 1.0e6, 0.1), Variant::Float(value));
+    let mut specs = vec![
+        spec(
+            "distance_fade_enabled",
+            "Fades",
+            Field::Bool,
+            Variant::Bool(false),
+        ),
+        meters("distance_fade_begin", "Fades from", 40.0),
+        meters("distance_fade_length", "Gone in", 10.0),
+    ];
+    if light {
+        specs.push(meters("distance_fade_shadow", "Shadow up to", 50.0));
+    }
+    Section {
+        title: "Distance",
+        specs,
+    }
+}
+
+/// What a polygon shows: its colours, and the picture on it.
+fn polygon_section() -> Section {
+    Section {
+        title: "Polygon",
+        specs: vec![
+            spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "vertex_colors",
+                "Corner colours",
+                Field::List(Item::Color),
+                Variant::Array(Vec::new()),
+            ),
+            spec(
+                "texture",
+                "Texture",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "texture_offset",
+                "Offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ZERO),
+            ),
+            spec(
+                "texture_rotation",
+                "Turned (°)",
+                Field::Angle,
+                Variant::Float(0.0),
+            ),
+            spec(
+                "texture_scale",
+                "Scale",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ONE),
+            ),
+            spec(
+                "texture_repeat",
+                "Repeat",
+                Field::IntChoice(&[("0", "Off"), ("2", "On")]),
+                Variant::Int(0),
+            ),
+            picture_filter(),
+        ],
+    }
+}
+
+/// How the texels of a flat picture are sampled.
+fn picture_filter() -> Spec {
+    spec(
+        "texture_filter",
+        "Filter",
+        Field::Choice(&[("nearest", "Pixels"), ("linear", "Smooth")]),
+        Variant::Str("nearest".into()),
+    )
+}
+
+/// What a line looks like along its way, at its corners and at its ends.
+fn line_section() -> Section {
+    const ENDS: &[(&str, &str)] = &[("0", "Flat"), ("1", "Square"), ("2", "Round")];
+    Section {
+        title: "Line",
+        specs: vec![
+            spec(
+                "width",
+                "Width",
+                between(0.0, 1000.0, 0.5),
+                Variant::Float(10.0),
+            ),
+            spec(
+                "width_curve",
+                "Width curve",
+                Field::Curve,
+                Variant::Array(Vec::new()),
+            ),
+            spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "gradient",
+                "Gradient",
+                Field::Ramp,
+                Variant::Array(Vec::new()),
+            ),
+            spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+            spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
+            spec(
+                "joint_mode",
+                "Corners",
+                Field::IntChoice(&[("0", "Sharp"), ("1", "Bevel"), ("2", "Round")]),
+                Variant::Int(2),
+            ),
+            spec(
+                "sharp_limit",
+                "Sharp up to",
+                between(1.0, 100.0, 0.1),
+                Variant::Float(2.0),
+            ),
+            spec(
+                "begin_cap_mode",
+                "Start",
+                Field::IntChoice(ENDS),
+                Variant::Int(0),
+            ),
+            spec(
+                "end_cap_mode",
+                "End",
+                Field::IntChoice(ENDS),
+                Variant::Int(0),
+            ),
+            spec("round_precision", "Roundness", Field::Int, Variant::Int(8)),
+            spec(
+                "texture",
+                "Texture",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "texture_mode",
+                "Fit",
+                Field::IntChoice(&[("0", "Left edge"), ("1", "Repeat"), ("2", "Stretch")]),
+                Variant::Int(0),
+            ),
+            picture_filter(),
+        ],
+    }
+}
+
+/// What a decal lays on the surfaces inside its box.
+fn decal_section() -> Section {
+    let image = |key, label| {
+        spec(
+            key,
+            label,
+            Field::File(Sort::Image),
+            Variant::Str(String::new()),
+        )
+    };
+    let number =
+        |key, label, high, value| spec(key, label, between(0.0, high, 0.01), Variant::Float(value));
+    Section {
+        title: "Decal",
+        specs: vec![
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
+            ),
+            image("texture_albedo", "Image"),
+            image("texture_normal", "Relief map"),
+            image("texture_orm", "Surface map"),
+            image("texture_emission", "Glow map"),
+            spec("modulate", "Tint", Field::Color, Variant::Color(WHITE)),
+            number("albedo_mix", "Covers colour", 1.0, 1.0),
+            number("emission_energy", "Glow", 16.0, 1.0),
+            number("upper_fade", "Fades upwards", 16.0, 0.3),
+            number("lower_fade", "Fades downwards", 16.0, 0.3),
+            number("normal_fade", "Only facing", 0.999, 0.0),
+            layer_set("cull_mask", "Lies on layers", orbe_render3d::ALL_LAYERS),
+        ],
+    }
+}
+
+/// The cloud of a `FogVolume`.
+fn cloud_section() -> Section {
+    let number = |key, label, range: [f64; 3], value| {
+        let [low, high, step] = range;
+        spec(key, label, between(low, high, step), Variant::Float(value))
+    };
+    let black = Color::new(0.0, 0.0, 0.0, 1.0);
+    Section {
+        title: "Cloud",
+        specs: vec![
+            spec(
+                "shape",
+                "Shape",
+                Field::IntChoice(&[
+                    ("3", "Box"),
+                    ("0", "Ellipsoid"),
+                    ("1", "Cone"),
+                    ("2", "Cylinder"),
+                    ("4", "Everywhere"),
+                ]),
+                Variant::Int(3),
+            ),
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
+            ),
+            number("density", "Density", [-8.0, 8.0, 0.01], 1.0),
+            spec("albedo", "Color", Field::Color, Variant::Color(WHITE)),
+            spec("emission", "Glow", Field::Color, Variant::Color(black)),
+            number("height_falloff", "Thins upwards", [0.0, 32.0, 0.01], 0.0),
+            number("edge_fade", "Soft edges", [0.0, 1.0, 0.005], 0.1),
+        ],
+    }
+}
+
+/// What a probe shows of what is around it, and the light it gives back.
+fn probe_sections() -> Vec<Section> {
+    let number =
+        |key, label, high, value| spec(key, label, between(0.0, high, 0.02), Variant::Float(value));
+    let tick = |key, label, on| spec(key, label, Field::Bool, Variant::Bool(on));
+    vec![
+        Section {
+            title: "Reflections",
+            specs: vec![
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::new(20.0, 20.0, 20.0)),
+                ),
+                spec(
+                    "origin_offset",
+                    "Looks from",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::ZERO),
+                ),
+                spec(
+                    "update_mode",
+                    "Looks",
+                    Field::IntChoice(&[("0", "Once"), ("1", "Always")]),
+                    Variant::Int(0),
+                ),
+                number("intensity", "Intensity", 16.0, 1.0),
+                number("blend_distance", "Soft edges", 1.0e4, 1.0),
+                number("max_distance", "Sees up to", 1.0e5, 0.0),
+                tick("box_projection", "Fits the walls", false),
+                layer_set("cull_mask", "Sees layers", orbe_render3d::ALL_LAYERS),
+                tick("interior", "Without sky", false),
+                tick("enable_shadows", "Shadows", true),
+            ],
+        },
+        Section {
+            title: "Bounced light",
+            specs: vec![
+                spec(
+                    "ambient_mode",
+                    "Light kind",
+                    Field::IntChoice(&[("0", "None"), ("1", "Around"), ("2", "Colour")]),
+                    Variant::Int(1),
+                ),
+                spec(
+                    "ambient_color",
+                    "Colour",
+                    Field::Color,
+                    Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+                ),
+                number("ambient_color_energy", "Energy", 16.0, 1.0),
+            ],
+        },
+    ]
+}
+
+/// The paint over what a node draws.
+fn paint_section() -> Section {
+    Section {
+        title: "Custom material",
+        specs: vec![spec(PAINT, "File", Field::File(Sort::Paint), none())],
+    }
+}
+
+/// Whether nodes of `kind` draw something, flat or in space, that a paint can go over.
+pub(crate) fn takes_paint(kind: &str) -> bool {
+    matches!(
+        kind,
+        "CSGBox3D"
+            | "CSGSphere3D"
+            | "CSGCylinder3D"
+            | "CSGTorus3D"
+            | "CSGPolygon3D"
+            | "CSGMesh3D"
+            | "GridMap"
+            | "Terrain3D"
+            | "Scatter3D"
+            | "Water3D"
+            | "MeshInstance3D"
+            | "SoftBody3D"
+            | "Sprite3D"
+            | "AnimatedSprite3D"
+            | "GPUParticles3D"
+            | "CPUParticles3D"
+            | "Sprite2D"
+            | "AnimatedSprite2D"
+            | "Polygon2D"
+            | "Line2D"
+            | "MultiMeshInstance2D"
+            | "CPUParticles2D"
+            | "GPUParticles2D"
+            | "TileMapLayer"
+            | "ColorRect"
+            | "TextureRect"
+            | "NinePatchRect"
+            | "Panel"
+            | "PanelContainer"
+            | "Label"
+            | "RichTextLabel"
+            | "Button"
+            | "TextureButton"
+            | "ProgressBar"
+            | "TextureProgressBar"
+    )
 }
 
 /// The settings of a picture standing in space.
@@ -232,7 +643,12 @@ fn sprite_3d() -> Section {
     Section {
         title: "Sprite",
         specs: vec![
-            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "texture",
+                "Image",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
             spec(
                 "pixel_size",
                 "Pixel size",
@@ -244,11 +660,134 @@ fn sprite_3d() -> Section {
             spec("vframes", "Rows", Field::Int, Variant::Int(1)),
             spec("frame", "Frame", Field::Int, Variant::Int(0)),
             spec(
+                "offset",
+                "Offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(0.0, 0.0)),
+            ),
+            spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
+            spec(
+                "flip_h",
+                "Flip horizontally",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "flip_v",
+                "Flip vertically",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec("axis", "Front axis", Field::Enum("X,Y,Z"), Variant::Int(2)),
+        ],
+    }
+}
+
+/// How a picture or some words standing in space are drawn.
+fn standing() -> Section {
+    Section {
+        title: "Drawing",
+        specs: vec![
+            spec(
                 "billboard",
                 "Faces the camera",
                 Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
                 Variant::Int(0),
             ),
+            spec(
+                "fixed_size",
+                "Same size far",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "no_depth_test",
+                "Through walls",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec("shaded", "Takes light", Field::Bool, Variant::Bool(false)),
+            spec(
+                "double_sided",
+                "Both sides",
+                Field::Bool,
+                Variant::Bool(true),
+            ),
+            spec("render_priority", "Draw order", Field::Int, Variant::Int(0)),
+        ],
+    }
+}
+
+/// The words of a `Label3D`.
+fn label_3d() -> Section {
+    let shifted = Variant::Vec2(Vec2::new(0.0, 0.0));
+    Section {
+        title: "Text",
+        specs: vec![
+            spec("text", "Text", Field::Text, Variant::Str(String::new())),
+            spec(
+                "font",
+                "Font",
+                Field::File(Sort::Font),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "font_size",
+                "Letter size",
+                between(1.0, 512.0, 0.5),
+                Variant::Float(8.0),
+            ),
+            spec(
+                "pixel_size",
+                "Pixel size",
+                between(0.001, 10.0, 0.001),
+                Variant::Float(0.05),
+            ),
+            spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec(
+                "outline_size",
+                "Outline width",
+                between(0.0, 256.0, 0.25),
+                Variant::Float(0.0),
+            ),
+            spec(
+                "outline_modulate",
+                "Outline colour",
+                Field::Color,
+                Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+            ),
+            spec(
+                "horizontal_alignment",
+                "Align",
+                Field::IntChoice(&[("0", "Left"), ("1", "Center"), ("2", "Right")]),
+                Variant::Int(1),
+            ),
+            spec(
+                "vertical_alignment",
+                "Vertical",
+                Field::IntChoice(&[("0", "Top"), ("1", "Middle"), ("2", "Bottom")]),
+                Variant::Int(1),
+            ),
+            spec(
+                "autowrap_mode",
+                "Wrap",
+                Field::IntChoice(&[("0", "Off"), ("2", "Words"), ("3", "Smart")]),
+                Variant::Int(0),
+            ),
+            spec(
+                "width",
+                "Width limit",
+                between(1.0, 100_000.0, 1.0),
+                Variant::Float(500.0),
+            ),
+            spec(
+                "line_spacing",
+                "Line spacing",
+                between(-512.0, 512.0, 0.25),
+                Variant::Float(0.0),
+            ),
+            spec("uppercase", "Uppercase", Field::Bool, Variant::Bool(false)),
+            spec("offset", "Offset", Field::Vec2, shifted),
         ],
     }
 }
@@ -257,7 +796,8 @@ fn sprite_3d() -> Section {
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
     let flat = kind.ends_with("2D") || kind == "ColorRect" || kind == "Label";
-    let space = kind.ends_with("3D");
+    let space = kind.ends_with("3D")
+        || matches!(kind, "GridMap" | "ReflectionProbe" | "Decal" | "FogVolume");
     let mut out = Vec::new();
     if flat {
         out.push(Section {
@@ -276,6 +816,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Vec2,
                     Variant::Vec2(Vec2::new(1.0, 1.0)),
                 ),
+                spec("skew", "Skew", Field::Angle, Variant::Float(0.0)),
             ],
         });
         out.push(Section {
@@ -284,6 +825,28 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("visible", "Visible", Field::Bool, Variant::Bool(true)),
                 spec("z_index", "Layer", Field::Int, Variant::Int(0)),
                 spec("modulate", "Tint", Field::Color, Variant::Color(WHITE)),
+            ],
+        });
+    }
+    if ["Control", "Window"]
+        .iter()
+        .any(|base| orbe_classes::is_a(kind, base))
+    {
+        out.push(Section {
+            title: "Theme",
+            specs: vec![
+                spec(
+                    "theme",
+                    "Theme",
+                    Field::File(Sort::Theme),
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "theme_type_variation",
+                    "Variation",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
             ],
         });
     }
@@ -317,6 +880,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         });
     }
     out.extend(physical::sections(kind));
+    out.extend(physical::pointing(kind));
     out.extend(emitters::sections(kind));
     match kind {
         "TouchScreenButton" => out.push(Section {
@@ -355,7 +919,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "texture",
                     "Texture",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
                 spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
@@ -389,7 +953,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "AnimatedSprite3D" => out.push(sprite_3d()),
+        "AnimatedSprite3D" => out.extend([sprite_3d(), standing()]),
         _ => {}
     }
     match kind {
@@ -420,26 +984,8 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Sprite3D" => out.push(sprite_3d()),
-        "Label3D" => out.push(Section {
-            title: "Text",
-            specs: vec![
-                spec("text", "Text", Field::Text, Variant::Str(String::new())),
-                spec(
-                    "pixel_size",
-                    "Pixel size",
-                    between(0.001, 10.0, 0.001),
-                    Variant::Float(0.05),
-                ),
-                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec(
-                    "billboard",
-                    "Faces the camera",
-                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
-                    Variant::Int(0),
-                ),
-            ],
-        }),
+        "Sprite3D" => out.extend([sprite_3d(), standing()]),
+        "Label3D" => out.extend([label_3d(), standing()]),
         "Parallax2D" => out.push(Section {
             title: "Parallax",
             specs: vec![
@@ -479,6 +1025,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.0),
                 ),
                 spec(
+                    "progress_ratio",
+                    "Part of the way",
+                    between(0.0, 1.0, 0.005),
+                    Variant::Float(0.0),
+                ),
+                spec(
                     "speed",
                     "Speed",
                     between(-10_000.0, 10_000.0, 1.0),
@@ -490,6 +1042,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Turns with the path",
                     Field::Bool,
                     Variant::Bool(true),
+                ),
+                spec(
+                    "h_offset",
+                    "Ahead",
+                    between(-10_000.0, 10_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Beside",
+                    between(-10_000.0, 10_000.0, 1.0),
+                    Variant::Float(0.0),
                 ),
             ],
         }),
@@ -516,6 +1080,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.0),
                 ),
                 spec(
+                    "progress_ratio",
+                    "Part of the way",
+                    between(0.0, 1.0, 0.005),
+                    Variant::Float(0.0),
+                ),
+                spec(
                     "speed",
                     "Speed",
                     between(-10_000.0, 10_000.0, 0.1),
@@ -527,6 +1097,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Turns with the path",
                     Field::Bool,
                     Variant::Bool(true),
+                ),
+                spec(
+                    "h_offset",
+                    "To the right",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Up",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
                 ),
             ],
         }),
@@ -543,7 +1125,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "texture",
                     "Texture",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
                 spec(
@@ -568,15 +1150,17 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),
-        "Polygon2D" => out.push(Section {
-            title: "Polygon",
-            specs: vec![spec("color", "Colour", Field::Color, Variant::Color(WHITE))],
-        }),
+        "Polygon2D" => out.push(polygon_section()),
         "Label" => out.push(Section {
             title: "Text",
             specs: vec![
                 spec("text", "Text", Field::Text, Variant::Str(String::new())),
-                spec("font", "Font", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "font",
+                    "Font",
+                    Field::File(Sort::Font),
+                    Variant::Str(String::new()),
+                ),
                 spec(
                     "font_size",
                     "Size",
@@ -604,20 +1188,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Line2D" => out.push(Section {
-            title: "Line",
-            specs: vec![
-                spec(
-                    "width",
-                    "Width",
-                    between(0.0, 1000.0, 0.5),
-                    Variant::Float(10.0),
-                ),
-                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
-                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
-                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
-            ],
-        }),
+        "Line2D" => out.push(line_section()),
         "CanvasLayer" => out.push(Section {
             title: "Layer",
             specs: vec![
@@ -639,6 +1210,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     between(0.01, 100.0, 0.01),
                     Variant::Float(1.0),
                 ),
+                spec(
+                    "anchor_mode",
+                    "Its place is",
+                    Field::IntChoice(&[("1", "Middle"), ("0", "Corner")]),
+                    Variant::Int(1),
+                ),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
                 spec(
                     "offset",
@@ -655,6 +1232,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "position_smoothing_speed",
                     "Speed",
+                    between(0.1, 100.0, 0.1),
+                    Variant::Float(5.0),
+                ),
+                spec(
+                    "ignore_rotation",
+                    "Stays upright",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+                spec(
+                    "rotation_smoothing_enabled",
+                    "Turns smoothly",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "rotation_smoothing_speed",
+                    "Turning speed",
                     between(0.1, 100.0, 0.1),
                     Variant::Float(5.0),
                 ),
@@ -695,6 +1290,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.2),
                 ),
                 spec(
+                    "limit_enabled",
+                    "Keeps in edges",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+                spec(
+                    "limit_smoothed",
+                    "Eases at edges",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
                     "limit_left",
                     "Left edge",
                     Field::Int,
@@ -721,57 +1328,43 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
+        "ReflectionProbe" => out.extend(probe_sections()),
+        "FogVolume" => out.push(cloud_section()),
+        "Decal" => out.extend([decal_section(), faraway_section(false)]),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
             out.push(material_3d());
         }
-        "MeshInstance3D" => {
+        "GridMap" => {
             out.push(Section {
-                title: "Mesh",
+                title: "Grid",
                 specs: vec![
                     spec(
-                        "mesh",
-                        "Shape",
-                        Field::Pick(&[
-                            ("cube", "Cube"),
-                            ("sphere", "Sphere"),
-                            ("plane", "Plane"),
-                            ("quad", "Rectangle"),
-                            ("capsule", "Capsule"),
-                            ("cylinder", "Cylinder"),
-                        ]),
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "size",
-                        "Size",
+                        "cell_size",
+                        "Cell size",
                         Field::Vec3,
-                        Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
+                        Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
                     ),
-                    spec(
-                        "radius",
-                        "Radius",
-                        between(0.001, 1.0e6, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "top_radius",
-                        "Top radius",
-                        between(0.0, 1.0e6, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "height",
-                        "Height",
-                        between(0.001, 1.0e6, 0.01),
-                        Variant::Float(2.0),
-                    ),
-                    spec(
-                        "shape_weights",
-                        "Shape keys",
-                        Field::List(Item::Float),
-                        Variant::Array(Vec::new()),
-                    ),
+                    spec("use_collision", "Solid", Field::Bool, Variant::Bool(true)),
+                ],
+            });
+            out.push(material_3d());
+        }
+        "Terrain3D" => out.extend(terrain_sections()),
+        orbe_land::SCATTER => out.extend(crate::plants::sections()),
+        orbe_land::WATER => out.extend(crate::water::sections()),
+        "MeshInstance3D" => {
+            let mut mesh = mesh_3d();
+            mesh.specs.push(spec(
+                "shape_weights",
+                "Shape keys",
+                Field::List(Item::Float),
+                Variant::Array(Vec::new()),
+            ));
+            out.push(mesh);
+            out.push(Section {
+                title: "Animation",
+                specs: vec![
                     spec(
                         "model_animation",
                         "Animation",
@@ -798,18 +1391,119 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 1.0e6, 0.01),
                         Variant::Float(0.0),
                     ),
+                    spec("model_mix", "Mixed with", Field::Clip, none()),
+                    spec(
+                        "model_mix_amount",
+                        "How much of it",
+                        between(0.0, 1.0, 0.005),
+                        Variant::Float(0.0),
+                    ),
+                    spec("model_root", "Carried by", Field::Bone, none()),
+                    spec(
+                        "model_root_turns",
+                        "Turns it too",
+                        Field::Bool,
+                        Variant::Bool(false),
+                    ),
+                    spec("model_over", "On top", Field::Clip, none()),
+                    spec("model_over_from", "From the bone", Field::Bone, none()),
+                    spec(
+                        "model_over_adds",
+                        "On those below",
+                        Field::Choice(&[
+                            ("", "Takes their place"),
+                            ("start", "Adds how it moves"),
+                            ("rest", "Adds its pose"),
+                        ]),
+                        none(),
+                    ),
+                    spec(
+                        "model_over_amount",
+                        "Strength",
+                        between(0.0, 1.0, 0.005),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "model_over_fade",
+                        "Fade in and out",
+                        between(0.0, 10.0, 0.01),
+                        Variant::Float(0.15),
+                    ),
+                    spec(
+                        "model_over_loop",
+                        "Repeats",
+                        Field::Bool,
+                        Variant::Bool(false),
+                    ),
+                    spec(
+                        "model_over_time",
+                        "Moment (s)",
+                        between(0.0, 1.0e6, 0.01),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
+                        LENDERS,
+                        "Also from",
+                        Field::Motions,
+                        Variant::Array(Vec::new()),
+                    ),
                 ],
             });
             out.push(material_3d());
         }
+        "SoftBody3D" => {
+            out.push(mesh_3d());
+            out.extend(crate::solid::soft());
+            out.push(material_3d());
+        }
+        "BoneAttachment3D" => out.push(Section {
+            title: "Bone",
+            specs: vec![spec("bone_name", "Follows", Field::Bone, none())],
+        }),
         "Camera3D" => out.push(Section {
             title: "Camera",
             specs: vec![
+                spec(
+                    "projection",
+                    "Picture",
+                    Field::IntChoice(&[("0", "Perspective"), ("1", "Flat"), ("2", "Off centre")]),
+                    Variant::Int(0),
+                ),
+                spec(
+                    "size",
+                    "Height seen",
+                    between(0.001, 1.0e6, 0.05),
+                    Variant::Float(f64::from(orbe_render3d::TALL)),
+                ),
                 spec(
                     "fov",
                     "Field of view",
                     between(2.0, 178.0, 0.25),
                     Variant::Float(70.0),
+                ),
+                spec(
+                    "frustum_offset",
+                    "Picture shift",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::ZERO),
+                ),
+                spec(
+                    "keep_aspect",
+                    "Measured by",
+                    Field::IntChoice(&[("1", "Vertical"), ("0", "Horizontal")]),
+                    Variant::Int(1),
+                ),
+                spec(
+                    "h_offset",
+                    "To the right",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "v_offset",
+                    "Up",
+                    between(-10_000.0, 10_000.0, 0.05),
+                    Variant::Float(0.0),
                 ),
                 spec(
                     "near",
@@ -823,6 +1517,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     between(0.01, 1.0e7, 1.0),
                     Variant::Float(4000.0),
                 ),
+                layer_set("cull_mask", "Sees layers", orbe_render3d::ALL_LAYERS),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
@@ -856,13 +1551,23 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 Variant::Bool(false),
             )],
         }),
-        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D" => {
+            out.push(light_section(kind));
+            if kind != "DirectionalLight3D" {
+                out.push(faraway_section(true));
+            }
+        }
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
         "AudioStreamPlayer" | "AudioStreamPlayer2D" | "AudioStreamPlayer3D" => out.push(Section {
             title: "Sound",
             specs: [
                 vec![
-                    spec("stream", "Stream", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "stream",
+                        "Stream",
+                        Field::File(Sort::Sound),
+                        Variant::Str(String::new()),
+                    ),
                     spec(
                         "volume",
                         "Volume",
@@ -875,9 +1580,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.01, 16.0, 0.01),
                         Variant::Float(1.0),
                     ),
-                    spec("bus", "Bus", Field::Text, Variant::Str(String::new())),
+                    spec("bus", "Bus", Field::Bus, Variant::Str(String::new())),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
+                    spec("stream_paused", "Paused", Field::Bool, Variant::Bool(false)),
+                    spec("max_polyphony", "Most at once", Field::Int, Variant::Int(0)),
                 ],
                 if kind == "AudioStreamPlayer2D" {
                     vec![
@@ -908,9 +1615,44 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             between(0.0, 1.0e6, 1.0),
                             Variant::Float(0.0),
                         ),
+                        spec(
+                            "attenuation_model",
+                            "Fades",
+                            Field::IntChoice(&[
+                                ("0", "As in life"),
+                                ("1", "Quickly"),
+                                ("2", "Slowly"),
+                                ("3", "Not at all"),
+                            ]),
+                            Variant::Int(0),
+                        ),
+                        spec(
+                            "doppler",
+                            "Doppler",
+                            between(0.0, 8.0, 0.05),
+                            Variant::Float(0.0),
+                        ),
                     ]
                 } else {
                     Vec::new()
+                },
+                if kind == "AudioStreamPlayer" {
+                    Vec::new()
+                } else {
+                    vec![
+                        spec(
+                            "panning_strength",
+                            "To the sides",
+                            between(0.0, 1.0, 0.01),
+                            Variant::Float(1.0),
+                        ),
+                        spec(
+                            "occlusion",
+                            "Behind walls",
+                            between(0.0, 1.0, 0.01),
+                            Variant::Float(0.0),
+                        ),
+                    ]
                 },
             ]
             .concat(),
@@ -928,7 +1670,41 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("autostart", "Autostart", Field::Bool, Variant::Bool(false)),
             ],
         }),
-        _ => {}
+        _ => out.extend(crate::reach::section(kind)),
+    }
+    if orbe_classes::chain(kind)
+        .iter()
+        .any(|class| class.name == "GeometryInstance3D")
+    {
+        out.push(Section {
+            title: "Layers",
+            specs: vec![
+                layer_set("layers", "In layers", 1),
+                spec(
+                    "cast_shadow",
+                    "Shadows",
+                    Field::Enum("Off,On,Double-Sided,Shadows Only"),
+                    // Words throw none until they are told to.
+                    Variant::Int(i64::from(kind != "Label3D")),
+                ),
+            ],
+        });
+        let meters = |key, label| spec(key, label, between(0.0, 1.0e6, 0.1), Variant::Float(0.0));
+        out.push(Section {
+            title: "Distance",
+            specs: vec![
+                meters("visibility_range_begin", "Seen from"),
+                meters("visibility_range_end", "Seen up to"),
+                spec(
+                    "visibility_range_fade_mode",
+                    "Changes",
+                    Field::IntChoice(&[("0", "At once"), ("1", "Little by little")]),
+                    Variant::Int(0),
+                ),
+                meters("visibility_range_begin_margin", "Margin near"),
+                meters("visibility_range_end_margin", "Margin far"),
+            ],
+        });
     }
     if root && space {
         out.push(Section {
@@ -953,11 +1729,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             )],
         });
     }
+    if takes_paint(kind) {
+        // Before what it takes the place of.
+        let material = out.iter().position(|s| s.title == "Material");
+        let sprite = out.iter().position(|s| s.title == "Sprite");
+        let at = material.or(sprite.map(|i| i + 1)).unwrap_or(out.len());
+        out.insert(at, paint_section());
+    }
     out
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 5] {
+fn environment_sections() -> [Section; 7] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -987,6 +1770,24 @@ fn environment_sections() -> [Section; 5] {
             ],
         },
         Section {
+            title: "Reflections",
+            specs: vec![
+                flag("ssr_enabled", "Mirror the scene"),
+                spec(
+                    "ssr_max_distance",
+                    "Reach",
+                    between(0.01, 10_000.0, 0.1),
+                    Variant::Float(40.0),
+                ),
+                spec(
+                    "ssr_depth_tolerance",
+                    "Thickness",
+                    between(0.001, 1000.0, 0.01),
+                    Variant::Float(0.2),
+                ),
+            ],
+        },
+        Section {
             title: "Sky",
             specs: vec![
                 flag("sky_enabled", "Show sky"),
@@ -997,7 +1798,7 @@ fn environment_sections() -> [Section; 5] {
                 spec(
                     "sky_panorama",
                     "Panorama",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
             ],
@@ -1068,6 +1869,44 @@ fn environment_sections() -> [Section; 5] {
                 ),
             ],
         },
+        Section {
+            title: "Volumetric fog",
+            specs: vec![
+                flag("volumetric_fog_enabled", "Fills the air"),
+                spec(
+                    "volumetric_fog_density",
+                    "Density",
+                    between(0.0, 1.0, 0.001),
+                    Variant::Float(0.05),
+                ),
+                tint("volumetric_fog_albedo", "Color", 1.0, 1.0, 1.0),
+                spec(
+                    "volumetric_fog_anisotropy",
+                    "Towards lights",
+                    between(-0.9, 0.9, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
+                    "volumetric_fog_length",
+                    "Reach",
+                    between(0.1, 1024.0, 0.5),
+                    Variant::Float(64.0),
+                ),
+                spec(
+                    "volumetric_fog_ambient_inject",
+                    "Ambient light",
+                    between(0.0, 16.0, 0.01),
+                    Variant::Float(0.0),
+                ),
+                tint("volumetric_fog_emission", "Glow", 0.0, 0.0, 0.0),
+                spec(
+                    "volumetric_fog_emission_energy",
+                    "Glow strength",
+                    between(0.0, 64.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+            ],
+        },
     ]
 }
 
@@ -1108,7 +1947,168 @@ pub(crate) fn alpha_cutoff() -> Spec {
     )
 }
 
+/// Where a see-through surface fades instead of being cut by what it touches.
+pub(crate) fn soft_distance() -> Spec {
+    spec(
+        "soft_distance",
+        "Soft contact",
+        between(0.0, 1000.0, 0.01),
+        Variant::Float(0.0),
+    )
+}
+
 /// The surface of a shape in space.
+/// The mesh a node draws: one of the usual shapes with its measures, or a model file.
+fn mesh_3d() -> Section {
+    Section {
+        title: "Mesh",
+        specs: vec![
+            spec(
+                "mesh",
+                "Shape",
+                Field::Model(&[
+                    ("cube", "Cube"),
+                    ("sphere", "Sphere"),
+                    ("plane", "Plane"),
+                    ("quad", "Rectangle"),
+                    ("capsule", "Capsule"),
+                    ("cylinder", "Cylinder"),
+                    ("cone", "Cone"),
+                    ("ring", "Ring"),
+                    ("prism", "Prism"),
+                ]),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
+            ),
+            spec(
+                "radius",
+                "Radius",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "top_radius",
+                "Top radius",
+                between(0.0, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "height",
+                "Height",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(2.0),
+            ),
+            spec(
+                "inner_radius",
+                "Inner radius",
+                between(0.0, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "outer_radius",
+                "Outer radius",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(1.0),
+            ),
+            spec(
+                "ridge",
+                "Ridge",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.5),
+            ),
+        ],
+    }
+}
+
+/// What a terrain is made of; its ground is shaped in the view.
+fn terrain_sections() -> Vec<Section> {
+    let layer = |title, [tint, picture, size]: [&'static str; 3], n: usize| {
+        let (usual, across) = orbe_render3d::GROUNDS
+            .get(n)
+            .copied()
+            .unwrap_or((WHITE, 4.0));
+        Section {
+            title,
+            specs: vec![
+                spec(tint, "Colour", Field::Color, Variant::Color(usual)),
+                spec(picture, "Image", Field::File(Sort::Image), none()),
+                spec(
+                    size,
+                    "Image size",
+                    between(0.01, 10_000.0, 0.05),
+                    Variant::Float(f64::from(across)),
+                ),
+            ],
+        }
+    };
+    let float = |key, label, field, usual| spec(key, label, field, Variant::Float(usual));
+    vec![
+        Section {
+            title: "Terrain",
+            specs: vec![
+                float(
+                    "side",
+                    "Side",
+                    between(1.0, 100_000.0, 1.0),
+                    f64::from(orbe_land::SIDE),
+                ),
+                spec(
+                    "detail",
+                    "Detail",
+                    Field::IntChoice(&[
+                        ("64", "64 × 64"),
+                        ("128", "128 × 128"),
+                        ("256", "256 × 256"),
+                        ("512", "512 × 512"),
+                    ]),
+                    Variant::Int(orbe_land::DETAIL as i64),
+                ),
+                float(
+                    "rock_angle",
+                    "Rock from",
+                    between(0.0, 90.0, 0.5),
+                    f64::from(orbe_render3d::ROCKY),
+                ),
+                float("ground_variety", "Variety", between(0.0, 2.0, 0.01), 1.0),
+                float("roughness", "Roughness", between(0.0, 1.0, 0.01), 0.95),
+            ],
+        },
+        layer(
+            "Layer 1",
+            ["ground1_color", "ground1_texture", "ground1_size"],
+            0,
+        ),
+        layer(
+            "Layer 2",
+            ["ground2_color", "ground2_texture", "ground2_size"],
+            1,
+        ),
+        layer(
+            "Layer 3",
+            ["ground3_color", "ground3_texture", "ground3_size"],
+            2,
+        ),
+        layer(
+            "Rock",
+            ["ground4_color", "ground4_texture", "ground4_size"],
+            3,
+        ),
+        Section {
+            title: "Collision",
+            specs: vec![
+                spec("use_collision", "Solid", Field::Bool, Variant::Bool(true)),
+                layer_set("collision_layer", "Is on", 1),
+                layer_set("collision_mask", "Looks at", 1),
+            ],
+        },
+    ]
+}
+
 fn material_3d() -> Section {
     Section {
         title: "Material",
@@ -1119,13 +2119,19 @@ fn material_3d() -> Section {
                 Field::Color,
                 Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
             ),
-            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "texture",
+                "Image",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
             alpha_mode(),
             alpha_cutoff(),
+            soft_distance(),
             spec(
                 "normal_map",
                 "Relief map",
-                Field::Text,
+                Field::File(Sort::Image),
                 Variant::Str(String::new()),
             ),
             spec(
@@ -1189,6 +2195,12 @@ fn light_2d_section(kind: &str) -> Section {
             between(0.0, 16.0, 0.02),
             Variant::Float(1.0),
         ),
+        spec(
+            "blend_mode",
+            "Blending",
+            Field::IntChoice(&[("0", "Adds"), ("1", "Takes away")]),
+            Variant::Int(0),
+        ),
         spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
     ];
     if kind == "PointLight2D" {
@@ -1196,7 +2208,7 @@ fn light_2d_section(kind: &str) -> Section {
             spec(
                 "texture",
                 "Texture",
-                Field::Text,
+                Field::File(Sort::Image),
                 Variant::Str(String::new()),
             ),
             spec(
@@ -1220,6 +2232,53 @@ fn light_2d_section(kind: &str) -> Section {
     }
 }
 
+/// Every section of a node of `kind` in the order it shows them, and whether it starts open. What
+/// the kind is for comes first in a control: its words before its theme.
+fn arranged(kind: &str, root: bool) -> Vec<(Section, bool)> {
+    let control = orbe_classes::is_a(kind, "Control");
+    let classes: Vec<&str> = orbe_classes::chain(kind).iter().map(|c| c.name).collect();
+    let mut all: Vec<(Section, bool)> = Vec::new();
+    for section in sections(kind, root) {
+        let open = !(control && wears(&section));
+        all.push((section, open));
+    }
+    // The rest of its class is for later when it has sections made for it.
+    let mut own = !all.iter().any(|(section, _)| {
+        let shared = ["Transform", "Appearance"].contains(&section.title);
+        !shared && !wears(section)
+    });
+    for section in generic_sections(kind, root) {
+        // One heading for what is said in two places.
+        if let Some((same, _)) = all.iter_mut().find(|(s, _)| s.title == section.title) {
+            same.specs.extend(section.specs);
+            continue;
+        }
+        // The nearest class is what the node is.
+        let nearest = classes.contains(&section.title) && std::mem::take(&mut own);
+        let open = nearest || (control && ["Layout", "Range"].contains(&section.title));
+        all.push((section, open));
+    }
+    if control {
+        all.sort_by_key(|(section, open)| match section.title {
+            "Transform" | "Layout" => 1,
+            "Appearance" => 2,
+            title if *open || classes.contains(&title) => 0,
+            _ if section.title == crate::named::IDLE => 4,
+            _ if wears(section) => 3,
+            _ => 2,
+        });
+    }
+    all
+}
+
+/// Whether a section says what something wears: its theme or its paint.
+fn wears(section: &Section) -> bool {
+    let what = |s: &Spec| s.key == PAINT || s.key == "theme";
+    section.specs.iter().any(what)
+}
+
+/// The sections of the properties the class table has and [`sections`] does not: a named one for
+/// what every node of the screen has, one for each class, and last what nothing reads yet.
 fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
     use orbe_classes::PropKind;
     let taken: Vec<&str> = sections(kind, root)
@@ -1232,13 +2291,21 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
         seen.extend(["light_color", "light_energy"]);
     }
     let mut out = Vec::new();
+    let mut common: Vec<(usize, &'static str, Spec)> = Vec::new();
+    let mut idle = Vec::new();
     for class in orbe_classes::chain(kind) {
         let mut specs = Vec::new();
         for p in class.props.iter().chain(orbe_classes::extras(class.name)) {
             if seen.contains(&p.name) {
                 continue;
             }
+            let choices = crate::named::choices(p.name);
             let (field, default) = match p.kind {
+                PropKind::Int if choices.is_some() => (
+                    Field::Enum(choices.map_or("", |c| c.0)),
+                    choices.map(|c| Variant::Int(c.1)),
+                ),
+                PropKind::Float if p.name == "rotation" => (Field::Angle, p.default_value()),
                 PropKind::Bool => (Field::Bool, p.default_value()),
                 PropKind::Int if !p.options.is_empty() => {
                     (Field::Enum(p.options), p.default_value())
@@ -1259,7 +2326,10 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Text,
                     p.default_value().or(Some(Variant::Str(String::new()))),
                 ),
-                PropKind::Resource => (Field::Text, Some(Variant::Str(String::new()))),
+                PropKind::Resource => (
+                    Sort::of(p.name).map_or(Field::Text, Field::File),
+                    Some(Variant::Str(String::new())),
+                ),
                 PropKind::Other if p.default.starts_with("Rect2(") => {
                     (Field::Rect, Some(Variant::rect([0.0; 4])))
                 }
@@ -1270,7 +2340,16 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
             };
             let Some(default) = default else { continue };
             seen.push(p.name);
-            specs.push(spec(p.name, p.name, field, default));
+            let made = spec(p.name, crate::named::label(p.name), field, default);
+            if orbe_classes::is_idle(class.name, p.name)
+                || crate::named::ELSEWHERE.contains(&p.name)
+            {
+                idle.push(made);
+            } else if let Some((title, place)) = crate::named::section(class.name, p.name) {
+                common.push((place, title, made));
+            } else {
+                specs.push(made);
+            }
         }
         if !specs.is_empty() {
             out.push(Section {
@@ -1278,6 +2357,22 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                 specs,
             });
         }
+    }
+    common.sort_by_key(|(place, _, _)| *place);
+    for (_, title, spec) in common {
+        match out.last_mut() {
+            Some(Section { title: last, specs }) if *last == title => specs.push(spec),
+            _ => out.push(Section {
+                title,
+                specs: vec![spec],
+            }),
+        }
+    }
+    if !idle.is_empty() {
+        out.push(Section {
+            title: crate::named::IDLE,
+            specs: idle,
+        });
     }
     out
 }
@@ -1288,10 +2383,16 @@ pub fn known(kind: &str, root: bool) -> Vec<&'static str> {
         .iter()
         .chain(generic_sections(kind, root).iter())
         .flat_map(|s| s.specs.iter().flat_map(Spec::keys))
+        // What is set of a paint is edited under it.
+        .flat_map(|key| {
+            [key]
+                .into_iter()
+                .chain((key == PAINT).then_some(PAINT_VALUES))
+        })
         .collect()
 }
 
-fn number(v: &Variant) -> Option<f64> {
+pub(crate) fn number(v: &Variant) -> Option<f64> {
     match v {
         Variant::Float(f) if f.is_finite() => Some(*f),
         Variant::Int(i) => Some(*i as f64),
@@ -1317,7 +2418,7 @@ fn triple(v: &Variant) -> Option<[f64; 3]> {
 /// How many rows the graph of a curve takes.
 const CURVE_ROWS: f32 = 4.0;
 
-fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
+pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     let fits = match field {
         Field::Bool => matches!(value, Variant::Bool(_)),
         Field::Int | Field::Enum(_) => matches!(value, Variant::Int(_)),
@@ -1325,12 +2426,26 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
-        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body | Field::Clip => {
+        Field::Text
+        | Field::File(_)
+        | Field::Model(_)
+        | Field::Choice(_)
+        | Field::Pick(_)
+        | Field::Body
+        | Field::Emitter
+        | Field::Shape
+        | Field::Place
+        | Field::Clip
+        | Field::Bone
+        | Field::Bus => {
             matches!(value, Variant::Str(_))
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
-        Field::List(_) | Field::Ramp | Field::Curve => matches!(value, Variant::Array(_)),
+        Field::List(_) | Field::Curve | Field::Motions => {
+            matches!(value, Variant::Array(_))
+        }
+        Field::Ramp => matches!(value, Variant::Array(_) | Variant::Dict(_)),
         Field::Runs => matches!(value, Variant::Dict(_)),
     };
     if fits {
@@ -1340,13 +2455,143 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     }
 }
 
-/// What a drag changed: the new stored value, or nothing.
-type Edit = Option<Variant>;
+impl Field {
+    /// Whether it edits plain numbers, which show a dash where the picked nodes differ.
+    fn is_numbers(self) -> bool {
+        matches!(
+            self,
+            Field::Int
+                | Field::Float { .. }
+                | Field::Span { .. }
+                | Field::Angle
+                | Field::Vec2
+                | Field::Vec3
+                | Field::Euler
+                | Field::Rect
+        )
+    }
 
-const LABEL_WIDTH: f32 = 106.0;
-const ROW_HEIGHT: f32 = 28.0;
-const FIELD_HEIGHT: f32 = 26.0;
-const RESET_WIDTH: f32 = 22.0;
+    /// Whether a value of one can be given to the other: numbers with other limits can, and
+    /// choices only when they are the same ones.
+    pub(crate) fn alike(self, other: Field) -> bool {
+        use Field::{Float, Span};
+        let loose = |f| matches!(f, Float { .. } | Span { .. });
+        self == other || loose(self) && loose(other)
+    }
+}
+
+/// What a drag changed: the new stored value, or nothing.
+pub(crate) type Edit = Option<Variant>;
+
+pub(crate) const LABEL_WIDTH: f32 = 106.0;
+pub(crate) const ROW_HEIGHT: f32 = 28.0;
+pub(crate) const FIELD_HEIGHT: f32 = 26.0;
+pub(crate) const RESET_WIDTH: f32 = 22.0;
+
+/// The field and default of the property `key` of a node of class `kind`.
+pub(crate) fn field_of(kind: &str, root: bool, key: &str) -> Option<(Field, Variant)> {
+    let all = sections(kind, root)
+        .into_iter()
+        .chain(generic_sections(kind, root));
+    let mut specs = all.flat_map(|s| s.specs);
+    let spec = specs.find(|s| s.keys().any(|k| k == key))?;
+    Some((spec.field, spec.default))
+}
+
+/// Most of the other picked nodes that are looked at to tell whether a value is the same in all.
+const MOST_COMPARED: usize = 256;
+
+/// The fields of a class by key, with their defaults.
+type Fields = std::rc::Rc<BTreeMap<&'static str, (Field, Variant)>>;
+
+/// The other picked nodes and what each can hold.
+struct Others(Vec<(Handle<Node>, Fields)>);
+
+impl Others {
+    fn of(tree: &SceneTree, nodes: &[Handle<Node>]) -> Others {
+        let mut kinds: BTreeMap<(String, bool), Fields> = BTreeMap::new();
+        let mut out = Vec::new();
+        for &h in nodes.iter().take(MOST_COMPARED) {
+            let Some(node) = tree.node(h) else { continue };
+            let (kind, root) = (node.kind().to_string(), h == tree.root());
+            let fields = kinds
+                .entry((kind, root))
+                .or_insert_with_key(|(kind, root)| {
+                    let all = sections(kind, *root).into_iter();
+                    let mut fields = BTreeMap::new();
+                    for spec in all
+                        .chain(generic_sections(kind, *root))
+                        .flat_map(|s| s.specs)
+                    {
+                        for key in spec.keys() {
+                            let held = (spec.field, spec.default.clone());
+                            fields.entry(key).or_insert(held);
+                        }
+                    }
+                    std::rc::Rc::new(fields)
+                });
+            out.push((h, std::rc::Rc::clone(fields)));
+        }
+        Others(out)
+    }
+
+    /// Which parts of `value` some of them hold otherwise.
+    fn unlike(&self, tree: &SceneTree, spec: &Spec, value: &Variant) -> u8 {
+        self.0.iter().fold(0, |all, (h, fields)| {
+            let Some((field, default)) = fields.get(spec.key).filter(|f| f.0.alike(spec.field))
+            else {
+                return all;
+            };
+            let theirs = shown(
+                *field,
+                tree.property(*h, spec.key).unwrap_or(default),
+                default,
+            );
+            all | crate::together::unlike(spec.field, value, &theirs)
+        })
+    }
+}
+
+/// How a value is written: in full ink when the scene sets it, and as a dash when the picked nodes
+/// hold different ones.
+#[derive(Clone, Copy)]
+pub(crate) struct Says {
+    set: bool,
+    /// A bit for each part of the value.
+    mixed: u8,
+}
+
+impl From<bool> for Says {
+    fn from(set: bool) -> Says {
+        Says { set, mixed: 0 }
+    }
+}
+
+impl Says {
+    /// Of the part `i` alone.
+    fn part(self, i: usize) -> Says {
+        let mixed = self.mixed.checked_shr(i as u32).unwrap_or(0) & 1;
+        Says { mixed, ..self }
+    }
+}
+
+/// What the model file of a node, or of the node it hangs from, calls its parts, and the nodes
+/// picked with it.
+#[derive(Default)]
+pub struct Names<'a> {
+    /// Its animations.
+    pub clips: Vec<&'a str>,
+    /// Its bones and other nodes.
+    pub bones: Vec<&'a str>,
+    /// The files it takes animations from in which none is for a body like its own.
+    pub strange: Vec<&'a str>,
+    /// The other picked nodes, which get the changes too.
+    pub others: Vec<Handle<Node>>,
+    /// The paint it wears.
+    pub paint: Option<&'a orbe_paint::Paint>,
+    /// The project's files, once the scene is in one.
+    pub project: Option<Project<'a>>,
+}
 
 /// Draws the typed sections of the node `h` and pushes what the person changes.
 pub fn show(
@@ -1355,22 +2600,44 @@ pub fn show(
     (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     kind: &str,
-    clips: &[&str],
+    names: &Names<'_>,
     actions: &mut Vec<Action>,
 ) {
     let salt = ui.make_persistent_id(format!("{h:?}"));
     let root = h == tree.root();
-    let hand_made = sections(kind, root).into_iter().map(|s| (s, true));
-    let from_table = generic_sections(kind, root).into_iter().map(|s| (s, false));
-    for (section, start_open) in hand_made.chain(from_table) {
+    let others = Others::of(tree, &names.others);
+    for (section, start_open) in arranged(kind, root) {
         let specs: Vec<&Spec> = section
             .specs
             .iter()
             .filter(|s| relevant(kind, s.key, tree, h))
+            // Only what the scene brings of what does nothing.
+            .filter(|s| {
+                section.title != crate::named::IDLE
+                    || s.keys().any(|key| tree.property(h, key).is_some())
+            })
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
-                property(ui, look, (own, tree), h, spec, (salt, clips), actions);
+                property(
+                    ui,
+                    look,
+                    (own, tree),
+                    h,
+                    spec,
+                    (salt, names, &others),
+                    actions,
+                );
+                if spec.key == "theme" {
+                    let file = match own.property(h, "theme") {
+                        Some(Variant::Str(file)) if !file.is_empty() => Some(file.as_str()),
+                        _ => None,
+                    };
+                    crate::app::themes::buttons(ui, look, file, actions);
+                }
+            }
+            if section.specs.iter().any(|s| s.key == PAINT) {
+                crate::coats::show(ui, look, (own, tree), h, names, salt, actions);
             }
             ui.add_space(4.0);
         }
@@ -1384,40 +2651,197 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         Some(Variant::Str(s)) => s.clone(),
         _ => String::new(),
     };
+    // A soft body draws a mesh too.
+    let kind = if kind == "SoftBody3D" {
+        "MeshInstance3D"
+    } else {
+        kind
+    };
     match (kind, key) {
+        ("Label3D", "outline_modulate") => {
+            matches!(tree.property(h, "outline_size"), Some(Variant::Float(f)) if *f > 0.0)
+                || matches!(tree.property(h, "outline_size"), Some(Variant::Int(1..)))
+        }
+        ("Label3D", "width") => {
+            matches!(tree.property(h, "autowrap_mode"), Some(Variant::Int(1..)))
+        }
+        // A flat camera shows a size, the others an angle; one whose picture is off its centre
+        // may be given either.
+        ("Camera3D", "size" | "fov" | "frustum_offset") => {
+            let way = match tree.property(h, "projection") {
+                Some(Variant::Int(n)) => *n,
+                _ => 0,
+            };
+            let sized = way == 1 || way == 2 && tree.property(h, "size").is_some();
+            match key {
+                "size" => sized,
+                "fov" => !sized,
+                _ => way == 2,
+            }
+        }
+        // How far a camera lets what it follows go, when it does.
+        ("Camera2D", "drag_left_margin" | "drag_right_margin") => {
+            matches!(
+                tree.property(h, "drag_horizontal_enabled"),
+                Some(Variant::Bool(true))
+            )
+        }
+        ("Camera2D", "drag_top_margin" | "drag_bottom_margin") => {
+            matches!(
+                tree.property(h, "drag_vertical_enabled"),
+                Some(Variant::Bool(true))
+            )
+        }
+        // What a shadow is like, of a light that casts one.
+        (
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D",
+            "shadow_opacity" | "shadow_blur" | "shadow_caster_mask",
+        ) => matches!(
+            tree.property(h, "shadow_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        // The states of a model say what it plays.
+        (
+            "MeshInstance3D",
+            "model_animation" | "model_playing" | "model_loop" | "model_blend" | "model_speed"
+            | "model_time" | "model_mix" | "model_mix_amount",
+        ) if orbe_runtime::States::of(tree, h).is_some() => false,
         // A model file brings its own shape and materials, and may bring animations.
         (
             "MeshInstance3D",
             "size" | "albedo" | "texture" | "normal_map" | "uv_scale" | "uv_offset" | "metallic"
             | "roughness" | "emission" | "emission_energy" | "alpha_mode" | "alpha_cutoff"
-            | "unlit" | "double_sided",
+            | "soft_distance" | "unlit" | "double_sided",
         ) if is_model_path(&text("mesh")) => false,
+        ("Camera2D", "position_smoothing_speed" | "limit_smoothed") => matches!(
+            tree.property(h, "position_smoothing_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        ("Camera2D", "rotation_smoothing_enabled") => matches!(
+            tree.property(h, "ignore_rotation"),
+            Some(Variant::Bool(false))
+        ),
+        ("Camera2D", "rotation_smoothing_speed") => {
+            relevant(kind, "rotation_smoothing_enabled", tree, h)
+                && matches!(
+                    tree.property(h, "rotation_smoothing_enabled"),
+                    Some(Variant::Bool(true))
+                )
+        }
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
         }
+        // A container says where what it holds goes, and anything else leaves it to its anchors.
+        (_, "size_flags_horizontal" | "size_flags_vertical" | "size_flags_stretch_ratio") => {
+            orbe_ui::is_held(tree, h)
+        }
+        (
+            _,
+            "anchors_preset" | "anchor_left" | "anchor_top" | "anchor_right" | "anchor_bottom"
+            | "offset_left" | "offset_top" | "offset_right" | "offset_bottom" | "grow_horizontal"
+            | "grow_vertical",
+        ) => !orbe_ui::is_held(tree, h),
+        ("ReflectionProbe", "ambient_color" | "ambient_color_energy") => {
+            matches!(tree.property(h, "ambient_mode"), Some(Variant::Int(2)))
+        }
+        (_, "distance_fade_begin" | "distance_fade_length" | "distance_fade_shadow") => matches!(
+            tree.property(h, "distance_fade_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        (_, "visibility_range_begin_margin" | "visibility_range_end_margin") => matches!(
+            tree.property(h, "visibility_range_fade_mode"),
+            Some(Variant::Int(1 | 2))
+        ),
         ("WorldEnvironment", "background_color") => {
             !matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
         }
         ("WorldEnvironment", "fog_light_color" | "fog_density") => {
             matches!(tree.property(h, "fog_enabled"), Some(Variant::Bool(true)))
         }
+        (
+            "WorldEnvironment",
+            "volumetric_fog_density"
+            | "volumetric_fog_albedo"
+            | "volumetric_fog_anisotropy"
+            | "volumetric_fog_length"
+            | "volumetric_fog_ambient_inject"
+            | "volumetric_fog_emission"
+            | "volumetric_fog_emission_energy",
+        ) => matches!(
+            tree.property(h, "volumetric_fog_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        // One that is everywhere has no size and no edges.
+        ("FogVolume", "size" | "edge_fade") => {
+            !matches!(tree.property(h, "shape"), Some(Variant::Int(4)))
+        }
+        // A gradient takes the place of the colour.
+        ("Line2D", "color") => orbe_core::Ramp::read(tree.property(h, "gradient")).is_empty(),
+        ("Line2D", "sharp_limit") => {
+            matches!(tree.property(h, "joint_mode"), Some(Variant::Int(0)))
+        }
+        ("Line2D", "round_precision") => {
+            !matches!(tree.property(h, "joint_mode"), Some(Variant::Int(0 | 1)))
+                || ["begin_cap_mode", "end_cap_mode"]
+                    .iter()
+                    .any(|k| matches!(tree.property(h, k), Some(Variant::Int(2))))
+        }
+        (
+            "Line2D" | "Polygon2D",
+            "texture_mode" | "texture_filter" | "texture_offset" | "texture_rotation"
+            | "texture_scale" | "texture_repeat",
+        ) => !text("texture").is_empty(),
         (_, "region_rect") => matches!(
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
+        (_, "soft_distance") => !matches!(text("alpha_mode").as_str(), "opaque" | "cut"),
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
-        ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
+        (crate::reach::LIMB, _) => crate::reach::relevant(key, tree, h),
+        // The cells of a grid are painted in the view.
+        ("GridMap", "cells") => false,
+        (orbe_land::SCATTER, _) => crate::plants::relevant(key, tree, h),
+        (orbe_land::WATER, _) => crate::water::relevant(key, tree, h),
+        // The ground is shaped in the view.
+        ("Terrain3D", "land") => false,
+        ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {
+            is_model_path(&text("mesh"))
+        }
         (
             "MeshInstance3D",
-            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time",
+            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time"
+            | "model_mix" | "model_root",
         ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
-        ("MeshInstance3D", "size") => {
-            !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
+        ("MeshInstance3D", "model_root_turns") => {
+            is_model_path(&text("mesh"))
+                && !text("model_animation").is_empty()
+                && !text("model_root").is_empty()
         }
+        ("MeshInstance3D", "model_mix_amount") => {
+            is_model_path(&text("mesh"))
+                && !text("model_animation").is_empty()
+                && !text("model_mix").is_empty()
+        }
+        (
+            "MeshInstance3D",
+            "model_over_from" | "model_over_adds" | "model_over_amount" | "model_over_fade"
+            | "model_over_loop" | "model_over_time",
+        ) => is_model_path(&text("mesh")) && !text("model_over").is_empty(),
+        ("MeshInstance3D", "size") => !matches!(
+            text("mesh").as_str(),
+            "sphere" | "capsule" | "cylinder" | "cone" | "ring"
+        ),
         ("MeshInstance3D", "radius") => {
-            matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
+            matches!(
+                text("mesh").as_str(),
+                "sphere" | "capsule" | "cylinder" | "cone"
+            )
         }
-        ("MeshInstance3D", "height") => matches!(text("mesh").as_str(), "capsule" | "cylinder"),
+        ("MeshInstance3D", "height") => {
+            matches!(text("mesh").as_str(), "capsule" | "cylinder" | "cone")
+        }
+        ("MeshInstance3D", "inner_radius" | "outer_radius") => text("mesh") == "ring",
+        ("MeshInstance3D", "ridge") => text("mesh") == "prism",
         ("MeshInstance3D", "top_radius") => text("mesh") == "cylinder",
         _ => emitters::relevant(kind, key, tree, h) && physical::relevant(key, tree, h),
     }
@@ -1477,7 +2901,7 @@ fn property(
     (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     spec: &Spec,
-    (salt, clips): (Id, &[&str]),
+    (salt, names, others): (Id, &Names<'_>, &Others),
     actions: &mut Vec<Action>,
 ) {
     let p = &look.palette;
@@ -1485,14 +2909,22 @@ fn property(
     // A value a held scene brings is shown, and is not one this scene set.
     let set = spec.keys().any(|key| own.property(h, key).is_some());
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
+    let says = Says {
+        set,
+        mixed: others.unlike(tree, spec, &value),
+    };
     let lines = match spec.field {
         Field::Rect => 2.0,
         Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
         Field::Curve => CURVE_ROWS,
+        // A row for each, and one to add another.
+        Field::Motions => match &value {
+            Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 1.0,
+            _ => 1.0,
+        },
         // The length, a row for each, and the one that adds.
-        Field::List(_) | Field::Ramp
-            if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) =>
-        {
+        Field::Ramp => colors::rows(&value),
+        Field::List(_) if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => {
             match &value {
                 Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 2.0,
                 _ => 1.0,
@@ -1521,13 +2953,23 @@ fn property(
     // A long name ends in dots before the field, and is read whole under the pointer.
     name.wrap = egui::text::TextWrapping::truncate_at_width(LABEL_WIDTH - 10.0);
     let galley = ui.painter().layout_job(name);
-    if galley.elided {
+    if galley.elided || says.mixed != 0 {
         let words = Rect::from_min_size(row.min, vec2(LABEL_WIDTH - 6.0, row.height()));
+        let mut told = Vec::new();
+        if galley.elided {
+            told.push(tr(spec.label));
+        }
+        if says.mixed != 0 {
+            told.push(tr("The picked nodes differ here"));
+        }
         ui.interact(words, salt.with(("name", spec.key)), Sense::hover())
-            .on_hover_text(tr(spec.label));
+            .on_hover_text(told.join("\n"));
     }
     // The open layer boxes are named beside their first line.
-    let middle = if matches!(spec.field, Field::Layers | Field::List(_) | Field::Runs) {
+    let middle = if matches!(
+        spec.field,
+        Field::Layers | Field::List(_) | Field::Ramp | Field::Runs | Field::Motions
+    ) {
         row.top() + ROW_HEIGHT / 2.0
     } else {
         row.center().y
@@ -1556,6 +2998,13 @@ fn property(
     } = spec.field
     {
         let least = number(&value).unwrap_or(0.0);
+        let highest =
+            Variant::Float(number(tree.property(h, high).unwrap_or(&value)).unwrap_or(0.0));
+        let top = Spec {
+            key: high,
+            ..spec.clone()
+        };
+        let most_mixed = others.unlike(tree, &top, &highest);
         let most = tree.property(h, high).and_then(number);
         let was = [least, most.or(number(&spec.default)).unwrap_or(0.0)];
         let mut now = was;
@@ -1572,7 +3021,10 @@ fn property(
                 (min, max),
                 cell,
                 None,
-                set,
+                Says {
+                    mixed: if i == 0 { says.mixed } else { most_mixed },
+                    ..says
+                },
                 "",
                 false,
             );
@@ -1594,29 +3046,79 @@ fn property(
             }
         }
         (None, ended)
-    } else if spec.field == Field::Body {
-        let bodies = physical::bodies(tree, h);
+    } else if matches!(
+        spec.field,
+        Field::Body | Field::Emitter | Field::Shape | Field::Place
+    ) {
+        let (none, others) = match spec.field {
+            Field::Body => ("The scene", physical::bodies(tree, h)),
+            Field::Shape => ("None", physical::shaped(tree, h)),
+            Field::Place => ("None", physical::placed(tree, h)),
+            _ => ("Itself", physical::emitters(tree, h)),
+        };
         let named = match &value {
             Variant::Str(path) => path.as_str(),
             _ => "",
         };
-        let mut rows = vec![(String::new(), tr("The scene"))];
-        rows.extend(bodies);
+        let mut rows = vec![(String::new(), tr(none))];
+        rows.extend(others);
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
-    } else if spec.field == Field::Clip {
+    } else if matches!(spec.field, Field::Clip | Field::Bone) {
         let named = match &value {
             Variant::Str(name) => name.as_str(),
             _ => "",
         };
         let mut rows = vec![(String::new(), tr("None"))];
-        rows.extend(clips.iter().map(|c| (c.to_string(), c.to_string())));
+        let of = if spec.field == Field::Clip {
+            &names.clips
+        } else {
+            &names.bones
+        };
+        rows.extend(of.iter().map(|c| (c.to_string(), c.to_string())));
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
+    } else if let (Field::Motions, Some(project)) = (spec.field, &names.project) {
+        let mut place = aside(ui, "files");
+        if says.mixed != 0 {
+            place.multiply_opacity(0.45);
+        }
+        let now = motions(&mut place, look, &value, (names, project), (field, id));
+        let changed = now.is_some();
+        (now, changed)
+    } else if let (Field::File(_) | Field::Model(_), Some(project)) = (spec.field, &names.project) {
+        let (sort, fixed) = match spec.field {
+            Field::Model(shapes) => {
+                let shapes = shapes.iter().map(|(key, name)| (key.to_string(), tr(name)));
+                (Sort::Model, shapes.collect())
+            }
+            Field::File(sort) => (sort, vec![(String::new(), tr("Nothing"))]),
+            _ => (Sort::Image, Vec::new()),
+        };
+        let named = match &value {
+            Variant::Str(path) => path.as_str(),
+            _ => "",
+        };
+        let mut place = aside(ui, "file");
+        if says.mixed != 0 {
+            place.multiply_opacity(0.45);
+        }
+        let of = (sort, fixed.as_slice());
+        let did = pickers::field(&mut place, look, of, named, project, (field, id));
+        if did.listen {
+            actions.push(Action::Listen(named.to_string()));
+        }
+        let changed = did.chose.is_some();
+        (did.chose.map(Variant::Str), changed)
+    } else if says.mixed != 0 && !spec.field.is_numbers() {
+        // What is not a number is shown faint: it is what only one of them has.
+        let mut faint = aside(ui, "mixed");
+        faint.multiply_opacity(0.45);
+        editor(&mut faint, look, spec, &value, says, field, id)
     } else {
-        editor(ui, look, spec, &value, set, field, id)
+        editor(ui, look, spec, &value, says, field, id)
     };
     if set {
         let reset = Rect::from_center_size(
@@ -1648,17 +3150,81 @@ fn property(
     }
 }
 
+/// The model files `value` lists, one under the other, and an empty field to add one more.
+fn motions(
+    ui: &mut Ui,
+    look: &Look,
+    value: &Variant,
+    (names, project): (&Names<'_>, &Project<'_>),
+    (rect, id): (Rect, Id),
+) -> Edit {
+    let Variant::Array(items) = value else {
+        return None;
+    };
+    let mut edit = None;
+    let none = [(String::new(), tr("Nothing"))];
+    for i in 0..=items.len().min(MAX_ROWS) {
+        let named = match items.get(i) {
+            Some(Variant::Str(path)) => path.as_str(),
+            _ => "",
+        };
+        let top = rect.top() + ROW_HEIGHT * i as f32;
+        let mut row = Rect::from_min_size(pos2(rect.left(), top), vec2(rect.width(), FIELD_HEIGHT));
+        if names.strange.contains(&named) {
+            let mark =
+                Rect::from_center_size(pos2(row.right() - 8.0, row.center().y), vec2(16.0, 16.0));
+            row.max.x -= 22.0;
+            glyph::paint(ui, mark, "warning", color(look.palette.status_warning_fg));
+            ui.interact(mark, id.with(("strange", i)), Sense::hover())
+                .on_hover_text(tr("None of its animations fit this model’s bones"));
+        }
+        let of = (Sort::Model, none.as_slice());
+        let did = pickers::field(ui, look, of, named, project, (row, id.with(i)));
+        if let Some(chose) = did.chose {
+            edit = Some(Variant::Array(relisted(items, i, chose)));
+        }
+    }
+    edit
+}
+
+/// `items` with `chose` in the place `i`, or after them all: none leaves the list, and what is in
+/// it already is not in it twice.
+fn relisted(items: &[Variant], i: usize, chose: String) -> Vec<Variant> {
+    let mut all = items.to_vec();
+    let empty = chose.is_empty();
+    let chose = Variant::Str(chose);
+    let useless = empty || all.contains(&chose);
+    match all.get_mut(i) {
+        Some(_) if useless => {
+            all.remove(i);
+        }
+        Some(at) => *at = chose,
+        None if useless => {}
+        None => all.push(chose),
+    }
+    all
+}
+
+/// Whether the opacity of a colour does something: that of a light does not.
+fn lets_through(key: &str) -> bool {
+    !matches!(
+        key,
+        "ambient" | "ambient_color" | "emission" | "fog_light_color" | "light_color"
+    )
+}
+
 /// The widget of a field, drawn in `rect`. Returns the edit and whether a drag or a typed entry
 /// just ended.
-fn editor(
+pub(crate) fn editor(
     ui: &mut Ui,
     look: &Look,
     spec: &Spec,
     value: &Variant,
-    set: bool,
+    says: Says,
     rect: Rect,
     id: Id,
 ) -> (Edit, bool) {
+    let set = says.set;
     match spec.field {
         Field::Bool => {
             let mut on = matches!(value, Variant::Bool(true));
@@ -1668,7 +3234,7 @@ fn editor(
         Field::Int => {
             let mut n = number(value).unwrap_or(0.0);
             let range = (i64::MIN as f64, i64::MAX as f64);
-            let (changed, ended) = drag(ui, look, &mut n, 0.1, range, rect, None, set, "", true);
+            let (changed, ended) = drag(ui, look, &mut n, 0.1, range, rect, None, says, "", true);
             (changed.then_some(Variant::Int(n.round() as i64)), ended)
         }
         Field::Float { min, max, speed } => {
@@ -1681,7 +3247,7 @@ fn editor(
                 (min, max),
                 rect,
                 None,
-                set,
+                says,
                 "",
                 false,
             );
@@ -1691,12 +3257,12 @@ fn editor(
             let mut deg = number(value).unwrap_or(0.0).to_degrees();
             let range = (-1.0e5, 1.0e5);
             let (changed, ended) =
-                drag(ui, look, &mut deg, 0.5, range, rect, None, set, "°", false);
+                drag(ui, look, &mut deg, 0.5, range, rect, None, says, "°", false);
             (changed.then_some(Variant::Float(deg.to_radians())), ended)
         }
         Field::Vec2 => {
             let mut v = pair(value).unwrap_or([0.0; 2]);
-            let (changed, ended) = axes(ui, look, &mut v, rect, set, false);
+            let (changed, ended) = axes(ui, look, &mut v, rect, says, false);
             (
                 changed.then(|| Variant::Vec2(Vec2::new(v[0] as f32, v[1] as f32))),
                 ended,
@@ -1708,7 +3274,7 @@ fn editor(
             if euler {
                 v = v.map(f64::to_degrees);
             }
-            let (changed, ended) = axes(ui, look, &mut v, rect, set, euler);
+            let (changed, ended) = axes(ui, look, &mut v, rect, says, euler);
             if euler {
                 v = v.map(f64::to_radians);
             }
@@ -1731,7 +3297,7 @@ fn editor(
                 look,
                 &mut corner,
                 line(0.0),
-                set,
+                says,
                 false,
             );
             let low = labelled_axes(
@@ -1740,7 +3306,10 @@ fn editor(
                 &mut size,
                 ["W", "H"],
                 line(1.0),
-                set,
+                Says {
+                    mixed: says.mixed >> 2,
+                    ..says
+                },
                 false,
             );
             let changed = top.0 || low.0;
@@ -1752,11 +3321,13 @@ fn editor(
                 Variant::Color(c) => *c,
                 _ => WHITE,
             };
-            let mut rgba = on_screen(c);
-            let changed = swatch(ui, look, &mut rgba, rect, id);
-            (changed.then(|| Variant::Color(stored(rgba))), changed)
+            let mut rgba = colors::on_screen(c);
+            let clear = lets_through(spec.key);
+            let (changed, ended) = colors::swatch(ui, look, &mut rgba, clear, rect, id);
+            (changed.then(|| Variant::Color(colors::stored(rgba))), ended)
         }
-        Field::Text => text(ui, look, value, set, rect, id),
+        // Files are picked by `property` once the scene is in a project.
+        Field::Text | Field::File(_) => text(ui, look, value, set, rect, id),
         Field::Choice(options) => {
             let current = match value {
                 Variant::Str(s) => s.as_str(),
@@ -1766,7 +3337,7 @@ fn editor(
             let changed = picked.is_some();
             (picked.map(|s| Variant::Str(s.to_string())), changed)
         }
-        Field::Pick(options) => {
+        Field::Pick(options) | Field::Model(options) => {
             let current = match value {
                 Variant::Str(s) => s.as_str(),
                 _ => "",
@@ -1775,6 +3346,18 @@ fn editor(
                 .iter()
                 .map(|(key, name)| (key.to_string(), tr(name)))
                 .collect();
+            let picked = pick_one(ui, look, &rows, current, rect, id);
+            let changed = picked.is_some();
+            (picked.map(Variant::Str), changed)
+        }
+        Field::Bus => {
+            let current = match value {
+                Variant::Str(s) if s != orbe_speaker::MASTER => s.as_str(),
+                _ => "",
+            };
+            let mut rows = vec![(String::new(), orbe_speaker::MASTER.to_string())];
+            let names = crate::app::mixer::names(ui.ctx());
+            rows.extend(names.into_iter().map(|name| (name.clone(), name)));
             let picked = pick_one(ui, look, &rows, current, rect, id);
             let changed = picked.is_some();
             (picked.map(Variant::Str), changed)
@@ -1792,20 +3375,20 @@ fn editor(
             )
         }
         // Drawn by `property`, which knows the scene and the model.
-        Field::Body | Field::Clip | Field::Span { .. } => (None, false),
+        Field::Body
+        | Field::Emitter
+        | Field::Shape
+        | Field::Place
+        | Field::Clip
+        | Field::Bone
+        | Field::Span { .. } => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
         },
-        Field::Ramp => match value {
-            Variant::Array(items) => {
-                let out = list(ui, look, Item::Color, items, set, rect, id);
-                let bar = Rect::from_min_size(rect.min, vec2(rect.width(), 5.0));
-                curves::strip(ui, items, bar);
-                out
-            }
-            _ => (None, false),
-        },
+        Field::Ramp => colors::gradient(ui, look, value, rect, id),
+        // Drawn by `property` too.
+        Field::Motions => (None, false),
         Field::Curve => match value {
             Variant::Array(items) => {
                 let height = ROW_HEIGHT * CURVE_ROWS - (ROW_HEIGHT - FIELD_HEIGHT);
@@ -1823,7 +3406,7 @@ fn editor(
                 Variant::Int(i) => *i,
                 _ => 0,
             };
-            let flipped = layers(ui, look, bits, rect, id);
+            let flipped = layers(ui, look, bits, spec.key == "grounds", rect, id);
             let changed = flipped.is_some();
             (flipped.map(Variant::Int), changed)
         }
@@ -1871,7 +3454,7 @@ fn numbered(options: &str) -> Vec<(String, String)> {
 }
 
 /// A rounded field box at `rect`; `inside` draws in the space right of the optional `tag`.
-fn field_box(
+pub(crate) fn field_box(
     ui: &mut Ui,
     look: &Look,
     rect: Rect,
@@ -1918,7 +3501,7 @@ fn field_box(
 /// A number dragged or typed into a field box. Returns whether it changed and whether the
 /// drag or the entry ended.
 #[allow(clippy::too_many_arguments)]
-fn drag(
+pub(crate) fn drag(
     ui: &mut Ui,
     look: &Look,
     value: &mut f64,
@@ -1926,12 +3509,13 @@ fn drag(
     range: (f64, f64),
     rect: Rect,
     tag: Option<(&str, Color32)>,
-    set: bool,
+    says: impl Into<Says>,
     suffix: &str,
     whole: bool,
 ) -> (bool, bool) {
     let p = &look.palette;
-    let ink = if set {
+    let says = says.into();
+    let ink = if says.set {
         color(p.text_primary)
     } else {
         color(p.text_tertiary)
@@ -1956,10 +3540,14 @@ fn drag(
             .range(range.0..=range.1)
             .max_decimals(match (whole, suffix.is_empty()) {
                 (true, _) => 0,
+                // A step this fine would not show in two.
+                (false, true) if speed < 0.005 => 3,
                 (false, true) => 2,
                 (false, false) => 1,
             });
-        if !suffix.is_empty() {
+        if says.mixed & 1 != 0 {
+            widget = widget.custom_formatter(|_, _| "—".into());
+        } else if !suffix.is_empty() {
             widget = widget.suffix(suffix);
         }
         let r = ui.add(widget);
@@ -1976,20 +3564,20 @@ fn axes<const N: usize>(
     look: &Look,
     values: &mut [f64; N],
     rect: Rect,
-    set: bool,
+    says: Says,
     degrees: bool,
 ) -> (bool, bool) {
-    labelled_axes(ui, look, values, ["X", "Y", "Z"], rect, set, degrees)
+    labelled_axes(ui, look, values, ["X", "Y", "Z"], rect, says, degrees)
 }
 
 /// Number boxes side by side, each with its letter.
-fn labelled_axes<const N: usize, const L: usize>(
+pub(crate) fn labelled_axes<const N: usize, const L: usize>(
     ui: &mut Ui,
     look: &Look,
     values: &mut [f64; N],
     names: [&str; L],
     rect: Rect,
-    set: bool,
+    says: Says,
     degrees: bool,
 ) -> (bool, bool) {
     let p = &look.palette;
@@ -2013,7 +3601,7 @@ fn labelled_axes<const N: usize, const L: usize>(
             (-1.0e7, 1.0e7),
             cell,
             tint.map(|t| (name, t)),
-            set,
+            says.part(i),
             if degrees { "°" } else { "" },
             false,
         );
@@ -2056,82 +3644,15 @@ pub(crate) fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id
     changed
 }
 
-/// A scene's colour (linear light) as the screen shows it, which is what a picker edits.
-fn on_screen(c: Color) -> [f32; 4] {
-    let part = |v: f32| f32::from(orbe_render::srgb_byte(v)) / 255.0;
-    [part(c.r), part(c.g), part(c.b), c.a]
-}
-
-/// What the scene stores for a colour picked on screen.
-fn stored([r, g, b, a]: [f32; 4]) -> Color {
-    Color::new(r, g, b, a).to_linear()
-}
-
-/// A colour swatch that opens the picker.
-fn swatch(ui: &mut Ui, look: &Look, rgba: &mut [f32; 4], rect: Rect, id: Id) -> bool {
-    let p = &look.palette;
-    let response = ui.interact(rect, id, Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "colour"));
-    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
-    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-    let fill = Color32::from_rgb(byte(rgba[0]), byte(rgba[1]), byte(rgba[2]));
-    ui.painter().rect_filled(rect, rounding, fill);
-    ui.painter().rect_stroke(
-        rect,
-        rounding,
-        egui::Stroke::new(
-            1.0,
-            if response.hovered() {
-                color(p.border_strong)
-            } else {
-                color(p.border_subtle)
-            },
-        ),
-        StrokeKind::Inside,
-    );
-    let hex = format!(
-        "#{:02X}{:02X}{:02X}",
-        byte(rgba[0]),
-        byte(rgba[1]),
-        byte(rgba[2])
-    );
-    let luma = 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2];
-    let ink = if luma > 0.55 {
-        Color32::from_rgb(20, 22, 26)
-    } else {
-        Color32::from_rgb(244, 245, 247)
-    };
-    let galley = ui
-        .painter()
-        .layout_no_wrap(hex, FontId::new(11.5, look.medium.clone()), ink);
-    ui.painter().galley(
-        pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0),
-        galley,
-        ink,
-    );
-    let mut changed = false;
-    egui::Popup::menu(&response).show(|ui| {
-        let mut picked = fill;
-        if egui::color_picker::color_picker_color32(
-            ui,
-            &mut picked,
-            egui::color_picker::Alpha::Opaque,
-        ) {
-            let [r, g, b, _] = picked.to_array();
-            *rgba = [
-                f32::from(r) / 255.0,
-                f32::from(g) / 255.0,
-                f32::from(b) / 255.0,
-                rgba[3],
-            ];
-            changed = true;
-        }
-    });
-    changed
-}
-
 /// A text field that commits when it loses focus.
-fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id) -> (Edit, bool) {
+pub(crate) fn text(
+    ui: &mut Ui,
+    look: &Look,
+    value: &Variant,
+    set: bool,
+    rect: Rect,
+    id: Id,
+) -> (Edit, bool) {
     let p = &look.palette;
     let stored = match value {
         Variant::Str(s) => s.clone(),
@@ -2169,7 +3690,19 @@ fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id
     (edit, ended)
 }
 
-/// A few choices side by side, the current one filled. Returns the one just picked.
+/// Whether every one of `names` can be read whole in `each` points, in the letters of a choice.
+fn side_by_side(ui: &Ui, look: &Look, names: &[String], each: f32) -> bool {
+    let font = FontId::new(12.0, look.strong.clone());
+    names.iter().all(|name| {
+        let line = ui
+            .painter()
+            .layout_no_wrap(name.clone(), font.clone(), Color32::WHITE);
+        line.size().x + 8.0 <= each
+    })
+}
+
+/// A few choices side by side, the current one filled, or a menu of them where the words of the
+/// language do not fit. Returns the one just picked.
 fn segments(
     ui: &mut Ui,
     look: &Look,
@@ -2179,11 +3712,21 @@ fn segments(
     id: Id,
 ) -> Option<&'static str> {
     let p = &look.palette;
+    let count = options.len().max(1) as f32;
+    let each = (rect.width() - 4.0) / count;
+    let names: Vec<String> = options.iter().map(|(_, name)| tr(name)).collect();
+    if !side_by_side(ui, look, &names, each) {
+        let keys = options.iter().map(|(key, _)| key.to_string());
+        let rows: Vec<(String, String)> = keys.zip(names).collect();
+        let picked = pick_one(ui, look, &rows, current, rect, id)?;
+        return options
+            .iter()
+            .map(|(key, _)| *key)
+            .find(|key| *key == picked);
+    }
     let rounding = CornerRadius::same(layout::FIELD_RADIUS);
     ui.painter()
         .rect_filled(rect, rounding, color(field_fill(p)));
-    let count = options.len().max(1) as f32;
-    let each = (rect.width() - 4.0) / count;
     let inner_round = CornerRadius::same(layout::FIELD_RADIUS.saturating_sub(2));
     let mut picked = None;
     for (i, (value, name)) in options.iter().enumerate() {
@@ -2284,7 +3827,7 @@ pub(crate) fn pick_one(
 }
 
 /// A row of a field's menu, with a check on the one in force.
-fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
+pub(crate) fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
     if response.hovered() || response.has_focus() {
@@ -2435,7 +3978,7 @@ fn runs(
                 look,
                 &one,
                 &value,
-                set,
+                set.into(),
                 at,
                 id.with((i, key)),
             );
@@ -2516,7 +4059,7 @@ fn list(
             look,
             &one,
             &value,
-            set,
+            set.into(),
             field,
             id.with(i),
         );
@@ -2559,7 +4102,7 @@ fn list(
 }
 
 /// A button filling a field's place.
-fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool {
+pub(crate) fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool {
     let p = &look.palette;
     let response = ui.interact(rect, id, Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
@@ -2581,13 +4124,19 @@ fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool
 }
 
 /// The layer boxes: eight to a row, one row until the arrow at the end opens all 32.
-fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64> {
+/// The boxes of a set of layers; with `few`, only the four of a terrain.
+fn layers(ui: &mut Ui, look: &Look, bits: i64, few: bool, rect: Rect, id: Id) -> Option<i64> {
     let p = &look.palette;
     let open = ui.data(|d| d.get_temp(id)) == Some(true);
     let arrow_width = 18.0;
     let each = (rect.width() - arrow_width) / 8.0;
     let mut out = None;
-    for i in 0..if open { 32_u8 } else { 8 } {
+    let many = match (few, open) {
+        (true, _) => 4,
+        (_, true) => 32_u8,
+        _ => 8,
+    };
+    for i in 0..many {
         let on = bits & (1_i64 << i) != 0;
         let number = (i + 1).to_string();
         let left = rect.left() + each * f32::from(i % 8);
@@ -2618,6 +4167,9 @@ fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64
         if response.clicked() {
             out = Some(bits ^ (1_i64 << i));
         }
+    }
+    if few {
+        return out;
     }
     let arrow = Rect::from_min_size(
         pos2(rect.right() - arrow_width, rect.top() + 2.0),
@@ -2682,9 +4234,9 @@ mod tests {
     #[test]
     fn a_colour_is_picked_as_the_screen_shows_it() {
         let screen = [51.0 / 255.0, 140.0 / 255.0, 230.0 / 255.0, 0.5];
-        let linear = stored(screen);
+        let linear = colors::stored(screen);
         assert!(linear.g < 0.3, "stored in linear light: {linear:?}");
-        assert_eq!(on_screen(linear), screen);
+        assert_eq!(colors::on_screen(linear), screen);
     }
 
     #[test]
@@ -2711,15 +4263,22 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
-                            Field::List(_) | Field::Ramp | Field::Curve => {
+                            Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
                                 matches!(s.default, Variant::Array(_))
                             }
                             Field::Runs => matches!(s.default, Variant::Dict(_)),
                             Field::Text
+                            | Field::File(_)
+                            | Field::Model(_)
                             | Field::Choice(_)
                             | Field::Pick(_)
                             | Field::Body
-                            | Field::Clip => {
+                            | Field::Emitter
+                            | Field::Shape
+                            | Field::Place
+                            | Field::Clip
+                            | Field::Bone
+                            | Field::Bus => {
                                 matches!(s.default, Variant::Str(_))
                             }
                         };
@@ -2735,16 +4294,34 @@ mod tests {
     }
 
     #[test]
+    fn a_model_lends_its_animations_once() {
+        let list =
+            |files: &[&str]| -> Vec<Variant> { files.iter().map(|f| Variant::from(*f)).collect() };
+        let now = list(&["a.glb", "b.glb"]);
+        for (i, chose, then) in [
+            (2, "c.glb", &["a.glb", "b.glb", "c.glb"][..]),
+            (0, "c.glb", &["c.glb", "b.glb"]),
+            (0, "", &["b.glb"]),
+            (0, "b.glb", &["b.glb"]),
+            (2, "a.glb", &["a.glb", "b.glb"]),
+            (2, "", &["a.glb", "b.glb"]),
+        ] {
+            assert_eq!(relisted(&now, i, chose.into()), list(then), "{i} {chose}");
+        }
+    }
+
+    #[test]
     fn lists_say_what_they_hold() {
         assert_eq!(Item::of("PackedVector2Array()"), Some(Item::Vec2));
         assert_eq!(Item::of("Array[int]([])"), Some(Item::Int));
         assert_eq!(Item::of("PackedStringArray()"), Some(Item::Text));
         assert_eq!(Item::of("Array[Texture2D]([])"), None);
         assert_eq!(Item::of("Transform2D(1, 0, 0, 1, 0, 0)"), None);
-        let listed = generic_sections("Polygon2D", false)
+        assert_eq!(Item::of("PackedColorArray()"), Some(Item::Color));
+        let listed = polygon_section()
+            .specs
             .iter()
-            .flat_map(|s| &s.specs)
-            .any(|s| s.field == Field::List(Item::Color));
+            .any(|s| s.key == "vertex_colors" && s.field == Field::List(Item::Color));
         assert!(listed, "vertex colours");
     }
 
@@ -2765,12 +4342,35 @@ mod tests {
 
     #[test]
     fn a_button_shows_what_its_ancestors_declare_after_what_it_adds() {
+        let first = arranged("Button", false);
+        let first: Vec<(&str, bool)> = first.iter().map(|(s, open)| (s.title, *open)).collect();
+        assert_eq!(
+            first.get(..3),
+            Some(&[("Button", true), ("BaseButton", false), ("Layout", true)][..])
+        );
+        assert!(first.contains(&("Theme", false)));
         let titles: Vec<&str> = generic_sections("Button", false)
             .iter()
             .map(|s| s.title)
             .collect();
         assert_eq!(titles.first(), Some(&"Button"));
-        assert!(titles.contains(&"Control") && titles.contains(&"BaseButton"));
+        assert_eq!(
+            titles.get(1..),
+            Some(
+                &[
+                    "BaseButton",
+                    "Layout",
+                    "Anchors",
+                    "Offsets",
+                    "In its container",
+                    "Mouse",
+                    "Keyboard focus",
+                    "Appearance",
+                    "Behaviour",
+                    crate::named::IDLE,
+                ][..]
+            )
+        );
         let keys = known("Button", false);
         assert!(keys.contains(&"text") && keys.contains(&"custom_minimum_size"));
     }
@@ -2791,14 +4391,21 @@ mod tests {
                         Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                         Field::Color => matches!(s.default, Variant::Color(_)),
                         Field::Text
+                        | Field::File(_)
+                        | Field::Model(_)
                         | Field::Choice(_)
                         | Field::Pick(_)
                         | Field::Body
-                        | Field::Clip => {
+                        | Field::Emitter
+                        | Field::Shape
+                        | Field::Place
+                        | Field::Clip
+                        | Field::Bone
+                        | Field::Bus => {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
-                        Field::List(_) | Field::Ramp | Field::Curve => {
+                        Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
                             matches!(s.default, Variant::Array(_))
                         }
                         Field::Runs => matches!(s.default, Variant::Dict(_)),
@@ -2832,7 +4439,9 @@ mod tests {
                     | Field::Pick(options) = s.field
                     {
                         for (_, name) in options {
-                            assert!(i18n::is_translated(name), "{name}");
+                            // A size in figures reads the same in every language.
+                            let said = name.contains(char::is_alphabetic);
+                            assert!(!said || i18n::is_translated(name), "{name}");
                         }
                     }
                 }
@@ -2861,6 +4470,21 @@ mod tests {
     }
 
     #[test]
+    fn a_soft_body_shows_the_measures_of_its_mesh_and_what_it_is_like() {
+        let all = known("SoftBody3D", false);
+        for key in ["mesh", "pins", "wind", "friction", "albedo"] {
+            assert!(all.contains(&key), "{key}");
+        }
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let h = t.add_child(t.root(), "Ball", "SoftBody3D").unwrap();
+        t.set_property(h, "mesh", Variant::Str("sphere".into()))
+            .unwrap();
+        assert!(relevant("SoftBody3D", "radius", &t, h));
+        assert!(!relevant("SoftBody3D", "size", &t, h));
+        assert!(relevant("SoftBody3D", "friction", &t, h));
+    }
+
+    #[test]
     fn scene_settings_belong_to_the_root_only() {
         assert!(known("Node3D", true).contains(&"ambient"));
         assert!(!known("Node3D", false).contains(&"ambient"));
@@ -2886,11 +4510,22 @@ mod tests {
 
     #[test]
     fn every_light_has_shadows_and_only_one_name_for_its_colour() {
-        for kind in ["DirectionalLight3D", "OmniLight3D", "SpotLight3D"] {
+        for kind in [
+            "DirectionalLight3D",
+            "OmniLight3D",
+            "SpotLight3D",
+            "AreaLight3D",
+        ] {
             let keys = known(kind, false);
             assert!(keys.contains(&"shadow_enabled") && keys.contains(&"energy"));
             assert!(!keys.contains(&"light_color") && !keys.contains(&"light_energy"));
         }
         assert!(known("SpotLight3D", false).contains(&"spot_angle"));
+        let throws = |kind| {
+            let specs = light_section(kind).specs;
+            specs.iter().any(|s| s.key == "light_projector")
+        };
+        assert!(throws("SpotLight3D") && throws("OmniLight3D"));
+        assert!(!throws("DirectionalLight3D") && !throws("AreaLight3D"));
     }
 }

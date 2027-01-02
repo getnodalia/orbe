@@ -1,0 +1,16 @@
+[package]
+name = "orbe-land"
+description = "Orbe's terrains: their heights and layers, how they are shaped and how they are kept in a scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-scene = { path = "../scene" }
+
+[lints]
+workspace = true

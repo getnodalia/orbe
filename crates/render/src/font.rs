@@ -9,7 +9,8 @@ use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
 use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::{FontRef, MetadataProvider};
-use std::sync::Arc;
+use std::collections::{BTreeSet, HashMap};
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// Largest font file that is accepted, in bytes.
 pub const MAX_FONT_BYTES: usize = 64 * 1024 * 1024;
@@ -21,7 +22,12 @@ pub const MAX_FONT_PIXELS: f32 = 1024.0;
 #[derive(Clone, Debug)]
 pub struct Font {
     data: Arc<Vec<u8>>,
+    /// The letters measured so far and how tall a line is, for letters of size 1.
+    known: Arc<Mutex<(HashMap<char, f32>, f32)>>,
 }
+
+/// Most letters a font remembers the width of.
+const MAX_KNOWN: usize = 20_000;
 
 /// Coverage of a block of text: one byte per pixel, rows from the top, `255` fully covered.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,6 +38,104 @@ pub struct TextBitmap {
     pub height: u32,
     /// `width * height` coverage bytes.
     pub alpha: Vec<u8>,
+}
+
+/// How lines of text are laid out in one picture.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Block {
+    /// Where a line that is not the widest goes: 0 to the left, 0.5 in the middle, 1 to the right.
+    pub align: f32,
+    /// Pixels more from a line to the next.
+    pub gap: f32,
+    /// Empty pixels all around.
+    pub margin: f32,
+}
+
+impl TextBitmap {
+    /// The same letters made thicker by `by` pixels on every side.
+    pub fn grown(&self, by: f32) -> TextBitmap {
+        if !(by > 0.0 && by.is_finite()) {
+            return self.clone();
+        }
+        let (w, h) = (self.width as usize, self.height as usize);
+        // How far each dot is from the letters, squared: first along its row, then across rows.
+        let mut away: Vec<f32> = self
+            .alpha
+            .iter()
+            .map(|&a| {
+                let out = 1.0 - f32::from(a) / 255.0;
+                if a == 0 {
+                    FAR
+                } else {
+                    out * out
+                }
+            })
+            .collect();
+        let mut line = Vec::new();
+        for row in away.chunks_mut(w.max(1)) {
+            line.clear();
+            line.extend_from_slice(row);
+            nearest(&line, |x, d| {
+                if let Some(to) = row.get_mut(x) {
+                    *to = d;
+                }
+            });
+        }
+        for x in 0..w {
+            line.clear();
+            line.extend((0..h).map(|y| away.get(y * w + x).copied().unwrap_or(FAR)));
+            nearest(&line, |y, d| {
+                if let Some(to) = away.get_mut(y * w + x) {
+                    *to = d;
+                }
+            });
+        }
+        let alpha = away.iter().map(|d| {
+            let part = (by + 1.0 - d.sqrt()).clamp(0.0, 1.0);
+            (part * 255.0 + 0.5) as u8
+        });
+        TextBitmap {
+            alpha: alpha.collect(),
+            ..*self
+        }
+    }
+}
+
+/// Farther than any dot of a picture, squared.
+const FAR: f32 = 1e12;
+
+/// For each place of a line, the least of `line[i] + (place - i)²`, in a single pass over the
+/// parabolas that make it (Felzenszwalb and Huttenlocher, 2012).
+fn nearest(line: &[f32], mut each: impl FnMut(usize, f32)) {
+    // The parabolas of the lower envelope: where each stands, its height and where it begins.
+    let mut low: Vec<(f32, f32, f32)> = Vec::new();
+    for (i, &high) in line.iter().enumerate() {
+        if high >= FAR {
+            continue;
+        }
+        let at = i as f32;
+        let mut from = f32::NEG_INFINITY;
+        while let Some(&(other, under, begins)) = low.last() {
+            from = ((high + at * at) - (under + other * other)) / (2.0 * (at - other));
+            if from > begins {
+                break;
+            }
+            low.pop();
+            from = f32::NEG_INFINITY;
+        }
+        low.push((at, high, from));
+    }
+    let mut now = 0;
+    for i in 0..line.len() {
+        let at = i as f32;
+        while low.get(now + 1).is_some_and(|(_, _, begins)| *begins <= at) {
+            now += 1;
+        }
+        let d = low.get(now).map_or(FAR, |(stands, high, _)| {
+            high + (at - stands) * (at - stands)
+        });
+        each(i, d);
+    }
 }
 
 impl Font {
@@ -47,7 +151,35 @@ impl Font {
         }
         Ok(Font {
             data: Arc::new(bytes),
+            known: Arc::default(),
         })
+    }
+
+    /// How far the pen moves after each of `text`'s characters and how tall a line is, for letters
+    /// of size 1. What was measured once is remembered.
+    pub(crate) fn letters(&self, text: &str) -> Option<(Vec<f32>, f32)> {
+        const AT: f32 = 1000.0;
+        let mut known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+        // An eviction also makes the previously cached letters in this line unknown.
+        if known.0.len() > MAX_KNOWN {
+            known.0.clear();
+        }
+        let new: BTreeSet<char> = text.chars().filter(|c| !known.0.contains_key(c)).collect();
+        if !new.is_empty() {
+            let new: Vec<char> = new.into_iter().collect();
+            for some in new.chunks(crate::MAX_LABEL_CHARS) {
+                let some: String = some.iter().collect();
+                let (widths, line) = self.metrics(&some, AT)?;
+                known.0.extend(widths.into_iter().map(|(c, w)| (c, w / AT)));
+                known.1 = line / AT;
+            }
+        }
+        if known.1 == 0.0 {
+            known.1 = self.metrics("", AT)?.1 / AT;
+        }
+        let all = &known.0;
+        let widths = text.chars().map(|c| all.get(&c).copied().unwrap_or(0.75));
+        Some((widths.collect(), known.1))
     }
 
     /// How far the pen moves after each of `text`'s characters and from line to line, at `px`
@@ -84,7 +216,34 @@ impl Font {
         if !px.is_finite() || px <= 0.0 {
             return None;
         }
+        let lines: Vec<&str> = text.split('\n').collect();
+        self.block(
+            &lines,
+            px,
+            &Block {
+                margin: 1.0,
+                ..Block::default()
+            },
+        )
+    }
+
+    /// Draws `lines` one under the other with an em of `px` pixels, laid out as `block` says.
+    /// `None` as for [`Font::render`].
+    pub fn block(&self, lines: &[&str], px: f32, block: &Block) -> Option<TextBitmap> {
+        if !px.is_finite() || px <= 0.0 {
+            return None;
+        }
         let px = px.min(MAX_FONT_PIXELS);
+        let gap = if block.gap.is_finite() {
+            block.gap
+        } else {
+            0.0
+        };
+        let margin = if block.margin.is_finite() {
+            block.margin.max(0.0)
+        } else {
+            0.0
+        };
         let font = FontRef::from_index(&self.data, 0).ok()?;
         let size = Size::new(px);
         let loc = LocationRef::default();
@@ -94,26 +253,36 @@ impl Font {
         let glyph_metrics = font.glyph_metrics(size, loc);
         let outlines = font.outline_glyphs();
 
-        // Lay out: the pen position of every glyph.
+        // Lay out: the pen position of every glyph, each line from its own left.
         let mut placed: Vec<(skrifa::GlyphId, f32, f32)> = Vec::new();
-        let (mut pen_x, mut line) = (0.0f32, 0usize);
-        let mut widest = 0.0f32;
-        for c in text.chars().take(crate::MAX_LABEL_CHARS) {
-            if c == '\n' {
-                widest = widest.max(pen_x);
-                pen_x = 0.0;
-                line += 1;
-                continue;
+        let mut ends = Vec::with_capacity(lines.len());
+        let mut left = crate::MAX_LABEL_CHARS;
+        let pitch = (line_height + gap).max(0.0);
+        for (line, text) in lines.iter().enumerate() {
+            let mut pen = 0.0f32;
+            let first = placed.len();
+            for c in text.chars().take(left) {
+                let Some(gid) = charmap.map(c) else {
+                    continue;
+                };
+                placed.push((gid, pen, line as f32 * pitch + metrics.ascent));
+                pen += glyph_metrics.advance_width(gid).unwrap_or(0.0);
             }
-            let Some(gid) = charmap.map(c) else {
-                continue;
-            };
-            placed.push((gid, pen_x, line as f32 * line_height + metrics.ascent));
-            pen_x += glyph_metrics.advance_width(gid).unwrap_or(0.0);
+            left = left.saturating_sub(text.chars().count());
+            ends.push((first, pen));
         }
-        widest = widest.max(pen_x);
-        let width = (widest.ceil() + 2.0).max(1.0);
-        let height = ((line + 1) as f32 * line_height).ceil() + 2.0;
+        let widest = ends.iter().fold(0.0f32, |all, (_, pen)| all.max(*pen));
+        let mut last = placed.len();
+        for &(first, pen) in ends.iter().rev() {
+            let free = (widest - pen) * block.align;
+            for (_, x, _) in placed.get_mut(first..last).unwrap_or(&mut []) {
+                *x += free;
+            }
+            last = first;
+        }
+        let width = (widest.ceil() + 2.0 * margin).max(1.0);
+        let rows = lines.len().max(1) as f32;
+        let height = ((rows - 1.0) * pitch + line_height).ceil() + 2.0 * margin;
         if width > MAX_DIMENSION as f32
             || height > MAX_DIMENSION as f32
             || width * height > MAX_PIXELS as f32
@@ -129,9 +298,8 @@ impl Font {
             };
             let mut pen = Flatten {
                 acc: &mut acc,
-                // One pixel of margin so antialiasing at the left edge is kept.
-                dx: x + 1.0,
-                dy: baseline + 1.0,
+                dx: x + margin,
+                dy: baseline + margin,
                 start: (0.0, 0.0),
                 at: (0.0, 0.0),
             };
@@ -367,6 +535,30 @@ mod tests {
     }
 
     #[test]
+    fn letters_grow_evenly_all_around() {
+        let mut alpha = vec![0u8; 11 * 11];
+        alpha[5 * 11 + 5] = 255;
+        let dot = TextBitmap {
+            width: 11,
+            height: 11,
+            alpha,
+        };
+        let big = dot.grown(3.0);
+        let at = |x: usize, y: usize| big.alpha[y * 11 + x];
+        assert_eq!((at(5, 5), at(8, 5), at(5, 2)), (255, 255, 255));
+        assert_eq!((at(9, 5), at(8, 8), at(0, 0)), (0, 0, 0));
+        assert!(at(7, 8) > 0 && at(7, 8) < 255, "round, with smooth edges");
+        assert_eq!(dot.grown(0.0), dot);
+        assert_eq!(dot.grown(f32::NAN), dot);
+        let none = TextBitmap {
+            width: 4,
+            height: 2,
+            alpha: vec![0; 8],
+        };
+        assert_eq!(none.grown(2.0), none);
+    }
+
+    #[test]
     fn hostile_edges_do_not_panic() {
         let mut acc = Accumulator::new(4, 4);
         acc.line((f32::NAN, 0.0), (1.0, 1.0));
@@ -397,5 +589,15 @@ mod tests {
         assert!(font.render("", 32.0).is_none());
         assert!(font.render("x", f32::NAN).is_none());
         assert!(font.render("x", -1.0).is_none());
+
+        let widths = font.letters("iW").unwrap();
+        {
+            let mut cache = font.known.lock().unwrap();
+            for c in (0x1000..).filter_map(char::from_u32).take(MAX_KNOWN) {
+                cache.0.insert(c, 0.5);
+            }
+            cache.0.remove(&'W');
+        }
+        assert_eq!(font.letters("iW").unwrap(), widths);
     }
 }

@@ -154,6 +154,15 @@ impl Pack {
         Ok(out)
     }
 
+    /// Reads the pack file at `path`.
+    pub fn load(path: &Path) -> Result<Pack, ExportError> {
+        let io = |e: std::io::Error| ExportError::new(format!("{}: {e}", path.display()));
+        if std::fs::metadata(path).map_err(io)?.len() > MAX_PACK_BYTES {
+            return Err(ExportError::new(format!("{}: too large", path.display())));
+        }
+        Pack::from_bytes(&std::fs::read(path).map_err(io)?)
+    }
+
     /// Reads a pack, refusing anything damaged or hostile.
     pub fn from_bytes(data: &[u8]) -> Result<Pack, ExportError> {
         let mut r = Reader { data, at: 0 };

@@ -270,7 +270,6 @@ pub fn tab_tops(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> (f32, f32) {
 /// page's name.
 /// Tabs that do not fit share the width.
 pub fn tabs(tree: &SceneTree, h: Handle<Node>, width: f32) -> Vec<Tab> {
-    let letter = font_size(tree, h) * 0.75;
     let pages = pages(tree, h);
     let count = tab_count(tree, h);
     let most = width / count.max(1) as f32;
@@ -284,7 +283,7 @@ pub fn tabs(tree: &SceneTree, h: Handle<Node>, width: f32) -> Vec<Tab> {
                 .map(|n| n.name().to_string())
                 .unwrap_or_default(),
         };
-        let natural = title.chars().count() as f32 * letter + TAB_PADDING * 2.0;
+        let natural = crate::text_width(tree, h, &title) + TAB_PADDING * 2.0;
         out.push(Tab {
             title,
             left: 0.0,

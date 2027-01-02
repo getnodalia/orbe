@@ -1,0 +1,45 @@
+orbe_paint 1
+
+# The ground of a terrain: four layers, the last of which shows by itself where it is steep.
+param tint1 = color("#5f7237")
+param tint2 = color("#7a5c3e")
+param tint3 = color("#d2ba8b")
+param tint4 = color("#7d7972")
+param sizes = vec4(4, 4, 4, 6)
+param steep = 0.77
+param variety = 1
+param rough = 0.95
+picture ground1 = "1"
+picture ground2 = "2"
+picture ground3 = "3"
+picture ground4 = "4"
+
+let flat = vec2(world.x, world.z)
+let broad = noise(world * 0.045)
+let patches = noise(world * 0.31 + 7)
+let fine = noise(world * 2.3)
+
+let much = drawn(uv)
+let first = clamp(1 - much.x - much.y - much.z)
+let a = ground1(flat / sizes.x).xyz * tint1.xyz
+let b = ground2(flat / sizes.y).xyz * tint2.xyz
+let c = ground3(flat / sizes.z).xyz * tint3.xyz
+
+# What is steep is looked at from the side too, so its picture is not stretched.
+let ways = pow(abs(normal), vec3(4, 4, 4))
+let sides = ways / (ways.x + ways.y + ways.z)
+let d = (ground4(vec2(world.z, -world.y) / sizes.w).xyz * sides.x
+    + ground4(flat / sizes.w).xyz * sides.y
+    + ground4(vec2(world.x, -world.y) / sizes.w).xyz * sides.z) * tint4.xyz
+
+# Rock lies in beds, one over another.
+let beds = noise(vec3(world.x * 0.07, world.y * 0.8 + patches * 1.5, world.z * 0.07))
+
+let bare = 1 - smooth(steep - 0.07, steep + 0.07, normal.y + (patches + fine - 1) * 0.12)
+let soil = a * first + b * much.x + c * much.y
+let rock = d * mix(1, 0.72 + beds * 0.56, variety)
+let tone = mix(1, (0.62 + broad * 0.76) * (0.8 + patches * 0.4) * (0.86 + fine * 0.28), variety)
+
+color = mix(soil + rock * much.z, rock, bare) * tone
+roughness = rough
+metallic = 0

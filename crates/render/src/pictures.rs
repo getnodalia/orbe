@@ -28,6 +28,18 @@ pub fn picture_paths(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
         _ => None,
     };
     let mut out: Vec<&str> = PICTURE_KEYS.iter().filter_map(|k| named(k)).collect();
+    // The boxes of its own theme and those that are its own.
+    if let Some(Variant::Dict(theme)) = tree.property(h, "theme") {
+        out.extend(orbe_scene::theme_pictures(theme));
+    }
+    if let Some(node) = tree.node(h) {
+        const STYLES: &str = "theme_override_styles/";
+        let own = node.properties().range(STYLES.to_string()..);
+        out.extend(
+            own.take_while(|(key, _)| key.starts_with(STYLES))
+                .filter_map(|(_, style)| orbe_scene::style_picture(style)),
+        );
+    }
     out.extend(shot_pictures(tree, h));
     out.extend(
         (0..orbe_ui::row_count(tree, h)).filter_map(|row| named(&format!("item_{row}/icon"))),

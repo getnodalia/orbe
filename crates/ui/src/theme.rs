@@ -8,11 +8,18 @@
 //! `colors`, `constants`, `font_sizes`, `fonts` and `styles`. The nearest theme that has an answer
 //! wins, and inside a theme the control's own class goes before the classes it extends. A control
 //! with a `theme_type_variation` is looked up under that name first. A parent that is not a control
-//! ends the search.
+//! ends the search. `theme` can also be the `res://` path of a theme file ([`orbe_scene::Themes`]),
+//! and the project's own theme answers when nothing nearer does.
+//!
+//! A box is a dictionary: `bg_color`, `draw_center`, `border_color`, `border_width`,
+//! `corner_radius` (one, or those of the top left, top right, bottom right and bottom left),
+//! `padding` (one, or left, top, right and bottom: the room between the box and what it holds),
+//! `shadow_color`, `shadow_size`, `shadow_offset`, and `picture` with `picture_margins` (the parts
+//! of the picture that keep their size, as `padding`) and `picture_color`.
 
 use crate::{is_control, num, LIMIT};
 use orbe_core::{Handle, Variant};
-use orbe_math::Color;
+use orbe_math::{Color, Vec2};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 
@@ -27,11 +34,14 @@ fn themes(tree: &SceneTree, h: Handle<Node>) -> Vec<&BTreeMap<String, Variant>> 
         let Some(node) = at.filter(|n| is_control(tree, *n)) else {
             break;
         };
-        if let Some(Variant::Dict(theme)) = tree.property(node, "theme") {
-            found.push(theme);
+        match tree.property(node, "theme") {
+            Some(Variant::Dict(theme)) => found.push(theme),
+            Some(Variant::Str(path)) => found.extend(tree.themes().get(path)),
+            _ => {}
         }
         at = tree.node(node).and_then(Node::parent);
     }
+    found.extend(tree.themes().common());
     found
 }
 
@@ -49,6 +59,10 @@ fn names<'a>(tree: &'a SceneTree, h: Handle<Node>, part: Option<&'a str>) -> Vec
     }
     let kind = tree.node(h).map_or("", Node::kind);
     names.extend(orbe_classes::chain(kind).into_iter().map(|c| c.name));
+    // A number is typed in a text field, and looks like one until a theme says otherwise.
+    if let Some(i) = names.iter().position(|n| *n == "SpinBox") {
+        names.insert(i + 1, "LineEdit");
+    }
     names
 }
 
@@ -120,6 +134,18 @@ pub fn font_size(tree: &SceneTree, h: Handle<Node>) -> f32 {
         .min(1000.0)
 }
 
+/// The height a theme gives to the letters of a `part` of `h`.
+pub(crate) fn part_font_size(tree: &SceneTree, h: Handle<Node>, part: &str) -> Option<f32> {
+    let size = |v: Option<&Variant>| num(v).filter(|f| *f > 0.0).map(|f| f.min(1000.0));
+    find(tree, h, Some(part), ["font_sizes", "font_size"], |v| {
+        size(Some(v))
+    })
+    .or_else(|| {
+        let mut themes = themes(tree, h).into_iter();
+        themes.find_map(|t| size(t.get("default_font_size")))
+    })
+}
+
 /// The font file a control's text is drawn with: its override, its `font`, or its themes'. `None`
 /// means the built-in letters.
 pub fn font(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
@@ -141,25 +167,84 @@ pub fn font(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 
 /// A box a control is painted on.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Style {
+pub struct Style<'a> {
     /// The inside. `None` leaves it empty.
     pub face: Option<Color>,
     /// The line around it.
     pub edge: Color,
     /// Thickness of that line.
     pub edge_width: f32,
-    /// Radius of the corners.
-    pub radius: f32,
+    /// Radius of the corners: top left, top right, bottom right and bottom left.
+    pub radii: [f32; 4],
+    /// The shadow behind it.
+    pub shadow: Option<Shadow>,
+    /// The picture it is made of, over its inside.
+    pub picture: Option<&'a str>,
+    /// The parts of the picture that keep their size: left, top, right and bottom.
+    pub picture_margins: [f32; 4],
+    /// What the picture is multiplied by.
+    pub picture_color: Color,
 }
 
-/// The box called `name` for `h`, or for one `part` of it: a dictionary with `bg_color`,
-/// `border_color`, `border_width`, `corner_radius` and `draw_center`.
-pub fn theme_style(
-    tree: &SceneTree,
+/// The shadow of a box.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shadow {
+    /// Its colour where it is darkest.
+    pub color: Color,
+    /// How far it goes on beyond the box, fading.
+    pub size: f32,
+    /// How far from the box it is.
+    pub offset: Vec2,
+}
+
+impl Style<'_> {
+    /// A line and nothing inside.
+    pub fn outline(edge: Color, edge_width: f32, radii: [f32; 4]) -> Style<'static> {
+        Style {
+            face: None,
+            edge,
+            edge_width,
+            radii,
+            shadow: None,
+            picture: None,
+            picture_margins: [0.0; 4],
+            picture_color: Color::new(1.0, 1.0, 1.0, 1.0),
+        }
+    }
+}
+
+/// One length for the four sides or corners, or one for each.
+fn four(v: Option<&Variant>) -> Option<[f32; 4]> {
+    let length = |v: &Variant| num(Some(v)).map(|x| x.clamp(0.0, LIMIT));
+    match v {
+        Some(Variant::Array(list)) => {
+            let mut out = [0.0; 4];
+            for (to, from) in out.iter_mut().zip(list) {
+                *to = length(from)?;
+            }
+            Some(out)
+        }
+        Some(v) => length(v).map(|x| [x; 4]),
+        None => None,
+    }
+}
+
+/// The room between the box called `name` and what it holds (left, top, right and bottom), when
+/// its box says so.
+pub fn padding(tree: &SceneTree, h: Handle<Node>, name: &str) -> Option<[f32; 4]> {
+    find(tree, h, None, ["styles", name], |v| match v {
+        Variant::Dict(d) => Some(four(d.get("padding"))),
+        _ => None,
+    })?
+}
+
+/// The box called `name` for `h`, or for one `part` of it, as its dictionary says.
+pub fn theme_style<'a>(
+    tree: &'a SceneTree,
     h: Handle<Node>,
-    part: Option<&str>,
+    part: Option<&'a str>,
     name: &str,
-) -> Option<Style> {
+) -> Option<Style<'a>> {
     find(tree, h, part, ["styles", name], |v| {
         let Variant::Dict(d) = v else {
             return None;
@@ -168,11 +253,29 @@ pub fn theme_style(
         let empty = matches!(d.get("draw_center"), Some(Variant::Bool(false)));
         let face = d.get("bg_color").and_then(as_color);
         let edge = d.get("border_color").and_then(as_color);
+        let shadow = d
+            .get("shadow_color")
+            .and_then(as_color)
+            .map(|color| Shadow {
+                color,
+                size: length("shadow_size"),
+                offset: match d.get("shadow_offset") {
+                    Some(Variant::Vec2(v)) if v.is_finite() => *v,
+                    _ => Vec2::ZERO,
+                },
+            });
         Some(Style {
             face: face.filter(|_| !empty),
             edge: edge.unwrap_or(Color::new(0.0, 0.0, 0.0, 1.0)),
             edge_width: length("border_width"),
-            radius: length("corner_radius"),
+            radii: four(d.get("corner_radius")).unwrap_or_default(),
+            shadow: shadow.filter(|s| s.color.a > 0.0),
+            picture: orbe_scene::style_picture(v),
+            picture_margins: four(d.get("picture_margins")).unwrap_or_default(),
+            picture_color: d
+                .get("picture_color")
+                .and_then(as_color)
+                .unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
         })
     })
 }
@@ -279,6 +382,63 @@ mod tests {
     }
 
     #[test]
+    fn a_theme_file_is_shared_and_the_project_has_one_for_the_rest() {
+        let (mut t, [root, _, button]) = scene();
+        let named = |color: Color| {
+            BTreeMap::from([(
+                "Button/colors/font_color".to_string(),
+                Variant::Color(color),
+            )])
+        };
+        let files = BTreeMap::from([
+            ("res://night.theme".to_string(), named(RED)),
+            ("res://day.theme".to_string(), named(BLUE)),
+        ]);
+        let themes = orbe_scene::Themes::new(files, Some("res://day.theme".into()));
+        t.set_themes(std::sync::Arc::new(themes));
+        let ink = |t: &SceneTree| theme_color(t, button, None, "font_color");
+        assert_eq!(ink(&t), Some(BLUE));
+        t.set_property(root, "theme", Variant::from("res://night.theme"))
+            .unwrap();
+        assert_eq!(ink(&t), Some(RED));
+        // One that is not there says nothing.
+        t.set_property(root, "theme", Variant::from("res://lost.theme"))
+            .unwrap();
+        assert_eq!(ink(&t), Some(BLUE));
+    }
+
+    #[test]
+    fn what_a_box_holds_keeps_its_distance() {
+        let (mut t, [root, list, button]) = scene();
+        t.set_property(root, "size", Variant::Vec2(Vec2::new(300.0, 200.0)))
+            .unwrap();
+        t.set_property(button, "text", Variant::from("Play"))
+            .unwrap();
+        let bare = crate::min_size(&t, button, 0);
+        let list_of = |v: [i64; 4]| Variant::Array(v.map(Variant::Int).to_vec());
+        let all = theme(&[
+            (
+                "PanelContainer/styles/panel",
+                theme(&[("padding", list_of([10, 20, 30, 40]))]),
+            ),
+            (
+                "Button/styles/normal",
+                theme(&[("padding", Variant::Int(20))]),
+            ),
+        ]);
+        t.set_property(root, "theme", all).unwrap();
+        assert_eq!(padding(&t, root, "panel"), Some([10.0, 20.0, 30.0, 40.0]));
+        let big = crate::min_size(&t, button, 0);
+        assert!(big.x > bare.x && big.y > bare.y);
+        let least = crate::min_size(&t, root, 0);
+        assert_eq!((least.x - big.x, least.y - big.y), (40.0, 60.0));
+        let layout = crate::layout(&t);
+        let at = layout.get(list).unwrap();
+        assert_eq!((at.position.x, at.position.y), (10.0, 20.0));
+        assert_eq!((at.size.x, at.size.y), (260.0, 140.0));
+    }
+
+    #[test]
     fn a_style_is_read_from_its_dictionary_whatever_it_holds() {
         let (mut t, [root, _, button]) = scene();
         let style = theme(&[
@@ -289,7 +449,7 @@ mod tests {
         t.set_property(root, "theme", theme(&[("Button/styles/normal", style)]))
             .unwrap();
         let s = theme_style(&t, button, None, "normal").unwrap();
-        assert_eq!((s.face, s.edge_width, s.radius), (Some(RED), 0.0, 0.0));
+        assert_eq!((s.face, s.edge_width, s.radii), (Some(RED), 0.0, [0.0; 4]));
         assert_eq!(theme_style(&t, button, None, "hover"), None);
         let hollow = theme(&[
             ("bg_color", Variant::Color(RED)),

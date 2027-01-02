@@ -45,6 +45,16 @@ pub(crate) fn rounded(key: &str, value: Variant) -> Variant {
     }
 }
 
+/// How far several nodes are taken together, rounded to its step.
+pub(crate) fn snapped(mode: crate::gizmo3d::Tool, by: f32) -> f32 {
+    use crate::gizmo3d::Tool;
+    match mode {
+        Tool::Move => near(by, UNITS),
+        Tool::Rotate => near(by, std::f32::consts::PI / 12.0),
+        Tool::Scale => near(by, 0.1).max(0.1),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

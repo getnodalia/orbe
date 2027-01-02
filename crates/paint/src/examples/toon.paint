@@ -1,0 +1,15 @@
+orbe_paint 1
+
+# Two flat tones and a clear rim, as in a drawing.
+param light = color("#f2b35e")
+param shade = color("#8a3f52")
+param rim = color("#fff3d6")
+param sun = vec3(0.5, 0.8, 0.4)
+param edge = 0.1 from -1 to 1
+
+let lit = smooth(edge - 0.02, edge + 0.02, dot(normal, normalize(sun)))
+let border = smooth(0.62, 0.66, fresnel(2))
+color = vec3(0, 0, 0)
+roughness = 1
+metallic = 0
+glow = mix(mix(shade, light, lit), rim, border * lit)

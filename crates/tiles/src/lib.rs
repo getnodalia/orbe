@@ -9,9 +9,14 @@
 //! - `cells`: an array of integers, four per tile: cell column, cell row, sheet column, sheet row.
 //!   A later entry for the same cell replaces an earlier one. The sheet column may carry
 //!   [`FLIP_H`], [`FLIP_V`] and [`TRANSPOSE`];
-//! - `solid`: when true every tile blocks physics bodies.
+//! - `solid`: when true its tiles block physics bodies;
+//! - `tile_rules`: what single tiles of the sheet do, such as how much of them blocks, how they
+//!   move and which land they are part of (see [`rules`]).
 //!
 //! Cell `(0, 0)` has its top-left corner at the layer's origin.
+
+pub mod grid;
+pub mod rules;
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
@@ -109,6 +114,27 @@ pub fn tile_size(tree: &SceneTree, node: Handle<Node>) -> Vec2 {
     }
 }
 
+/// Whether `h` is a tile layer that blocks bodies.
+pub fn is_solid(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h).is_some_and(|n| is_layer(n.kind()))
+        && matches!(tree.property(h, "solid"), Some(Variant::Bool(true)))
+}
+
+/// Where a solid layer is in the scene's space: the sum of `position` up the tree.
+pub fn origin(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+    let mut at = Some(h);
+    let mut sum = Vec2::ZERO;
+    for _ in 0..1024 {
+        let Some(n) = at else { break };
+        match tree.property(n, "position") {
+            Some(Variant::Vec2(p)) if p.is_finite() => sum = sum + *p,
+            _ => {}
+        }
+        at = tree.node(n).and_then(Node::parent);
+    }
+    sum
+}
+
 /// The cell that holds `point`, given in the layer's own space.
 pub fn cell_at(point: Vec2, size: Vec2) -> Option<(i32, i32)> {
     let x = (point.x / size.x).floor();
@@ -135,6 +161,11 @@ pub struct Block {
 /// Covers the filled cells with few rectangles: runs along each row, joined with the row below
 /// when it has the same run. Bodies sliding over a floor then meet no seams between tiles.
 pub fn blocks(map: &Cells) -> Vec<Block> {
+    joined(map, true, true)
+}
+
+/// [`blocks`] that only join cells side by side when `across`, and rows when `down`.
+pub(crate) fn joined(map: &Cells, across: bool, down: bool) -> Vec<Block> {
     let mut rows: BTreeMap<i32, Vec<i32>> = BTreeMap::new();
     for &(x, y) in map.keys() {
         rows.entry(y).or_default().push(x);
@@ -147,14 +178,16 @@ pub fn blocks(map: &Cells) -> Vec<Block> {
         let mut runs: Vec<(i32, u32)> = Vec::new();
         for x in xs {
             match runs.last_mut() {
-                Some((start, w)) if i64::from(*start) + i64::from(*w) == i64::from(x) => *w += 1,
+                Some((start, w)) if across && i64::from(*start) + i64::from(*w) == i64::from(x) => {
+                    *w += 1;
+                }
                 _ => runs.push((x, 1)),
             }
         }
         let mut next: BTreeMap<(i32, u32), Block> = BTreeMap::new();
         for (x, w) in runs {
             let block = match open.remove(&(x, w)) {
-                Some(mut b) if i64::from(b.y) + i64::from(b.h) == i64::from(y) => {
+                Some(mut b) if down && i64::from(b.y) + i64::from(b.h) == i64::from(y) => {
                     b.h += 1;
                     b
                 }

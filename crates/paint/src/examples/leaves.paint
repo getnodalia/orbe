@@ -1,0 +1,17 @@
+orbe_paint 1
+
+# Grass or leaves in the wind: what is higher in the mesh moves more.
+param wind = vec3(1, 0, 0.4)
+param strength = 0.15 from 0 to 2
+param speed = 1.2 from 0 to 10
+param low = color("#2c5a1f")
+param high = color("#a5cf5b")
+
+let tall = max(place.y + 0.5, 0)
+let gust = clouds(world * 0.4 - wind * time * speed * 0.4)
+let tremble = sin(time * speed * 6 + (world.x + world.z) * 5) * 0.15
+move = wind * (gust - 0.3 + tremble) * strength * tall * tall
+
+color = color * mix(low, high, clamp(tall))
+roughness = 0.8
+metallic = 0

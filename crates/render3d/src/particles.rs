@@ -6,11 +6,15 @@ use std::sync::Arc;
 use orbe_collision::space::{vector, world_transform};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Quat, Vec3};
-use orbe_particles::{Particle, Surroundings};
+use orbe_particles::{Particle, Patch, Source, Surroundings};
+use orbe_render::Filter;
 use orbe_scene::{Node, SceneTree};
 
+use crate::csg_scene;
+use crate::land::Land;
 use crate::scene::{
-    alpha_of, color, facing, finite, float, is_on, mesh_of, named, string_of, surface_of,
+    alpha_of, color, drawn, facing, finite, float, is_on, mesh_of, named, pictures, soft_of,
+    string_of, surface_of,
 };
 use crate::shape::Shape;
 use crate::{Facing, Material, Mesh, Model3d, Models, Object, Skin};
@@ -50,6 +54,7 @@ impl Look {
             skin: self.skin.clone(),
             source: Some(self.source),
             facing,
+            showing: crate::Showing::default(),
         }
     }
 
@@ -98,6 +103,63 @@ impl Look {
             })
             .collect()
     }
+}
+
+/// Most triangles of a model particles are born over.
+const MAX_FACES: usize = 20_000;
+
+/// What the node `h` draws, cut for particles to be born all over it: each triangle with the way out
+/// of it and its colour in the middle.
+fn skin_of(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Source> {
+    let kind = tree.node(h)?.kind();
+    let objects = if csg_scene::is_csg(kind) {
+        let part = |p: csg_scene::Part| Object {
+            mesh: p.mesh,
+            world: Mat4::IDENTITY,
+            material: surface_of(tree, p.wears),
+            skin: pictures(tree, p.wears, models),
+            source: None,
+            facing: None,
+            showing: crate::Showing::default(),
+        };
+        let parts = csg_scene::parts(tree, h, models);
+        parts.into_iter().map(part).collect()
+    } else {
+        drawn(tree, h, Mat4::IDENTITY, models, &Land::default())
+    };
+    // A heavy model is covered by a part of its triangles, taken evenly all over it.
+    let all: usize = objects.iter().map(|o| o.mesh.indices().len() / 3).sum();
+    let every = all.div_ceil(MAX_FACES).max(1);
+    let patches = objects.iter().flat_map(|o| {
+        let (mesh, albedo) = (&o.mesh, o.material.albedo);
+        mesh.indices()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .step_by(every)
+            .filter_map(move |t| {
+                let corner = |i: u32| {
+                    let p = mesh.positions().get(i as usize)?;
+                    Some(o.world.transform_point(*p))
+                };
+                let [a, b, c] = *t;
+                let corners = [corner(a)?, corner(b)?, corner(c)?];
+                let [p, q, r] = corners;
+                let texel = o.skin.texture.as_ref().and_then(|picture| {
+                    let uv = |i: u32| mesh.uvs().get(i as usize);
+                    let ([ax, ay], [bx, by], [cx, cy]) = (uv(a)?, uv(b)?, uv(c)?);
+                    let (u, v) = ((ax + bx + cx) / 3.0, (ay + by + cy) / 3.0);
+                    Some(picture.sample(u.rem_euclid(1.0), v.rem_euclid(1.0), Filter::Nearest))
+                });
+                let [r_, g, b_, _] = texel.unwrap_or([1.0; 4]);
+                Some(Patch {
+                    out: (q - p).cross(r - p).normalized().unwrap_or(Vec3::ZERO),
+                    color: Color::new(albedo.r * r_, albedo.g * g, albedo.b * b_, 1.0),
+                    ..Patch::triangle(corners)
+                })
+            })
+    });
+    Source::new(patches)
 }
 
 impl Emitters {
@@ -160,10 +222,12 @@ impl Emitters {
         let base = color(tree, h, "albedo").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
         // The particles are where the tree says; `outer` is what moves their emitter besides that.
         let place = world_transform(tree, h);
-        let around = self
-            .around
-            .get_or_insert_with(|| Surroundings::read(tree, |n| world_transform(tree, n)));
-        let live = orbe_particles::live(tree, h, &place, around);
+        let around = self.around.get_or_insert_with(|| {
+            let place = |n| world_transform(tree, n);
+            let around = Surroundings::read(tree, place).on_land(crate::land::of(tree, models));
+            around.with_shapes(tree, place, |n| skin_of(tree, n, models))
+        });
+        let live = orbe_particles::live_in(tree, h, &|n| world_transform(tree, n), around);
         let outer = place.inverse().map_or(Mat4::IDENTITY, |back| world * back);
         let clear = picture.is_some() || base.a < 1.0 || live.iter().any(|q| q.color.a < 1.0);
         let (blend, cutoff) = alpha_of(tree, h, clear);
@@ -189,6 +253,7 @@ impl Emitters {
                 double_sided: flat || is_on(tree, h, "double_sided"),
                 blend,
                 cutoff,
+                soft: soft_of(tree, h),
                 ..Skin::default()
             },
         };

@@ -94,7 +94,7 @@ impl Region {
 }
 
 /// The bounds of a box after moving each point with `to`.
-fn carried(b: Bounds, to: impl Fn(Vec3) -> Vec3) -> Bounds {
+pub(crate) fn carried(b: Bounds, to: impl Fn(Vec3) -> Vec3) -> Bounds {
     let (xs, ys, zs) = ([b.0.x, b.1.x], [b.0.y, b.1.y], [b.0.z, b.1.z]);
     around(
         xs.into_iter()
@@ -146,7 +146,7 @@ pub enum Shape {
 
 /// What a shape is for the tests between shapes.
 #[derive(Clone, Debug, PartialEq)]
-enum Core {
+pub(crate) enum Core {
     /// Everything within a radius of a hull.
     Round(Arc<Hull>, f32),
     Floor(Vec3, f32),
@@ -227,6 +227,10 @@ impl Piece {
     /// How the shape is turned on the body.
     pub fn rotation(&self) -> Quat {
         self.rotation
+    }
+
+    pub(crate) fn core(&self) -> &Core {
+        &self.core
     }
 
     /// Whether a body that forces move can be made of it.

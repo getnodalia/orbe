@@ -2,18 +2,20 @@
 //! What the 3D view draws for the nodes that have no picture of their own: the shapes of bodies
 //! and areas, rays, and the places of joints, cameras and lights.
 
-use orbe_collision::flag;
 use orbe_collision::space::{
     figure, has_shapes, is_shape, sources, vector, world_transform, Figure,
 };
+use orbe_collision::{flag, route};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Vec3};
-use orbe_render3d::Camera3d;
+use orbe_render3d::{Camera3d, Models};
 use orbe_scene::{Node, SceneTree};
 
 /// Most nodes that get a guide, and most lines all of them have together.
 const MAX_GUIDES: usize = 4096;
 const MAX_LINES: usize = 60_000;
+/// How many times as wide as high the picture of a camera is taken to be.
+const WIDE: f32 = 16.0 / 9.0;
 /// How near, in points, a click must be to a line and to the middle of a sign to take it.
 const NEAR: f32 = 6.0;
 pub const SIGN: f32 = 12.0;
@@ -53,32 +55,18 @@ fn placed(figure: &Figure, by: Mat4) -> Vec<(Vec3, Vec3)> {
 
 /// The line a `Path3D` draws, with a small cross on each of its points.
 fn way(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec3, Vec3)> {
-    let Some(Variant::Array(items)) = tree.property(h, "points") else {
-        return Vec::new();
-    };
     let world = world_transform(tree, h);
-    let mut points: Vec<Vec3> = items
-        .iter()
-        .take(MAX_GUIDES)
-        .filter_map(|v| match v {
-            Variant::Vec3(p) => Some(world.transform_point(*p)),
-            _ => None,
-        })
-        .filter(|p| p.is_finite())
-        .collect();
+    let there = |points: Vec<Vec3>| -> Vec<Vec3> {
+        let points = points.into_iter().map(|p| world.transform_point(p));
+        points.filter(|p| p.is_finite()).take(MAX_GUIDES).collect()
+    };
     let mut lines = Vec::new();
-    for p in &points {
+    for p in there(route::places(tree, h, "points")) {
         for side in [Vec3::X, Vec3::Y, Vec3::Z] {
-            lines.push((*p - side * 0.08, *p + side * 0.08));
+            lines.push((p - side * 0.08, p + side * 0.08));
         }
     }
-    let closed = flag(tree, h, "closed", false);
-    if flag(tree, h, "smooth", false) {
-        points = orbe_math::smooth3(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
+    let points = there(route::whole(tree, h));
     lines.extend(points.windows(2).filter_map(|pair| match pair {
         [a, b] => Some((*a, *b)),
         _ => None,
@@ -106,7 +94,9 @@ fn around(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Option<Figure> {
 }
 
 fn has_sign(kind: &str) -> bool {
-    kind == "Camera3D" || kind.ends_with("Light3D") || kind.ends_with("Joint3D")
+    matches!(kind, "Camera3D" | "ReflectionProbe" | "Decal" | "FogVolume")
+        || kind.ends_with("Light3D")
+        || kind.ends_with("Joint3D")
 }
 
 /// How far a light reaches and which way it shines.
@@ -148,6 +138,117 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
                 lines.push((at, centre + side * radius));
             }
         }
+        // Its sides, and how far ahead of each corner it reaches.
+        "AreaLight3D" => {
+            let range = number("area_range", 5.0).max(0.0);
+            let size = match tree.property(h, "area_size") {
+                Some(Variant::Vec2(v)) => *v,
+                _ => orbe_math::Vec2::new(1.0, 1.0),
+            };
+            let corner = |a: f32, b: f32| {
+                world.transform_point(Vec3::new(size.x * a, size.y * b, 0.0) * 0.5)
+            };
+            let corners = [
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ];
+            for (&a, &b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+                lines.push((a, b));
+                lines.push((a + ahead * range, b + ahead * range));
+                lines.push((a, a + ahead * range));
+            }
+        }
+        // The room it is for, and a cross where it looks from when that is not the middle.
+        "ReflectionProbe" => {
+            let half = vector(tree, h, "size").unwrap_or(Vec3::new(20.0, 20.0, 20.0)) * 0.5;
+            lines.extend(placed(&Figure::Box { half }, world));
+            let from = vector(tree, h, "origin_offset").unwrap_or(Vec3::ZERO);
+            if from != Vec3::ZERO {
+                let from = world.transform_point(from);
+                for side in [Vec3::X, Vec3::Y, Vec3::Z] {
+                    lines.push((from - side * 0.2, from + side * 0.2));
+                }
+            }
+        }
+        // Its box, and the way it is thrown.
+        "Decal" => {
+            let half = vector(tree, h, "size").unwrap_or(Vec3::new(2.0, 2.0, 2.0)) * 0.5;
+            lines.extend(placed(&Figure::Box { half }, world));
+            let point = |x: f32, y: f32| world.transform_point(Vec3::new(x, y * half.y, 0.0));
+            let (wing, tip) = (half.x * 0.15, point(0.0, -1.0));
+            lines.push((point(0.0, 1.0), tip));
+            lines.push((point(wing, -0.7), tip));
+            lines.push((point(-wing, -0.7), tip));
+        }
+        // The room its cloud takes, which has no end when it is everywhere.
+        "FogVolume" => {
+            let size = vector(tree, h, "size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
+            let half = size * 0.5;
+            match tree.property(h, "shape") {
+                Some(Variant::Int(4)) => {}
+                Some(Variant::Int(0)) => {
+                    let steps = (0..=32_u8).map(|i| f32::from(i) / 32.0 * std::f32::consts::TAU);
+                    let points: Vec<(f32, f32)> = steps.map(|t| (t.cos(), t.sin())).collect();
+                    let rings: [fn(f32, f32) -> Vec3; 3] = [
+                        |c, s| Vec3::new(c, s, 0.0),
+                        |c, s| Vec3::new(0.0, c, s),
+                        |c, s| Vec3::new(c, 0.0, s),
+                    ];
+                    for ring in rings {
+                        let place = |&(c, s): &(f32, f32)| {
+                            let p = ring(c, s);
+                            world.transform_point(Vec3::new(
+                                p.x * half.x,
+                                p.y * half.y,
+                                p.z * half.z,
+                            ))
+                        };
+                        let next = points.iter().skip(1);
+                        lines.extend(points.iter().zip(next).map(|(a, b)| (place(a), place(b))));
+                    }
+                }
+                _ => lines.extend(placed(&Figure::Box { half }, world)),
+            }
+        }
+        // What it sees, as far as the first few units of it.
+        "Camera3D" => {
+            let camera = orbe_render3d::camera_of(tree, h, world);
+            let at = camera.world.transform_point(Vec3::ZERO);
+            let tall = camera.tall_on(WIDE);
+            let far = number("far", 4000.0).clamp(0.01, 3.0);
+            let half = tall.map_or(far * camera.high(WIDE), |tall| tall / 2.0);
+            // The middle of its picture, which may not be straight ahead.
+            let [aside, above] = camera.shift;
+            let ahead = if tall.is_some() {
+                ahead
+            } else {
+                ahead + x * aside + y * above
+            };
+            let corner = |a: f32, b: f32| x * (half * WIDE * a) + y * (half * b);
+            let corners = [
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ];
+            for (&a, &b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+                let end = at + ahead * far;
+                lines.push((end + a, end + b));
+                if tall.is_some() {
+                    lines.push((at + a, at + b));
+                    lines.push((at + a, end + a));
+                } else {
+                    lines.push((at, end + a));
+                }
+            }
+            // Which way is up.
+            let top = at + ahead * far + y * half;
+            let tip = top + y * (half * 0.3);
+            lines.push((top - x * (half * 0.3), tip));
+            lines.push((top + x * (half * 0.3), tip));
+        }
         "DirectionalLight3D" => {
             let tip = at + ahead * 1.5;
             lines.push((at, tip));
@@ -159,6 +260,15 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
     }
     lines.retain(|(a, b)| a.is_finite() && b.is_finite());
     lines
+}
+
+/// Whether `h` is the body the game gives a grid or a CSG solid. The solid itself is seen, and its
+/// faces may be thousands.
+fn made_for_a_solid(tree: &SceneTree, h: Handle<Node>) -> bool {
+    let parent = tree.node(h).and_then(Node::parent);
+    let kind = parent.and_then(|p| tree.node(p)).map_or("", Node::kind);
+    (kind == orbe_tiles::grid::KIND || kind.starts_with("CSG"))
+        && matches!(tree.property(h, "shape"), Some(Variant::Str(s)) if s == "concave")
 }
 
 /// The guides of every node that is shown.
@@ -184,6 +294,8 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
                 active: parent.is_some() && !flag(tree, h, "disabled", false),
             }
+        } else if made_for_a_solid(tree, h) {
+            continue;
         } else if has_shapes(kind) && sources(tree, h).first() == Some(&h) {
             Looks::Lines {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
@@ -194,10 +306,25 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
                 lines: placed(&figure, world_transform(tree, h)),
                 active: true,
             }
+        } else if kind == orbe_land::WATER {
+            // All the room it takes, from its surface down.
+            let water = orbe_land::Water::of(tree, h);
+            let half = Vec3::new(water.size.x, water.depth, water.size.y) * 0.5;
+            let down = Mat4::from_translation(Vec3::new(0.0, -half.y, 0.0));
+            Looks::Lines {
+                lines: placed(&Figure::Box { half }, world_transform(tree, h) * down),
+                active: true,
+            }
         } else if kind == "Path3D" {
             Looks::Lines {
                 lines: way(tree, h),
                 active: true,
+            }
+        } else if kind == crate::vehicle::WHEEL {
+            let parent = node.parent().and_then(|p| tree.node(p)).map(Node::kind);
+            Looks::Lines {
+                lines: crate::vehicle::lines(tree, h),
+                active: parent == Some(crate::vehicle::BODY),
             }
         } else if matches!(kind, "RayCast3D" | "ShapeCast3D") {
             let world = world_transform(tree, h);
@@ -244,6 +371,39 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
     out
 }
 
+/// The guides of what keeps hair and tails out of the bodies, drawn where the bones are.
+pub fn guards(tree: &SceneTree, models: &Models) -> Vec<Guide> {
+    let guard = |(h, world): (Handle<Node>, Mat4)| {
+        let kind = tree.node(h)?.kind();
+        let number = |key: &str, or: f32| match tree.property(h, key) {
+            Some(Variant::Float(v)) => *v as f32,
+            Some(Variant::Int(v)) => *v as f32,
+            _ => or,
+        };
+        let radius = number("radius", 0.1).max(0.0);
+        let figure = if kind.contains("Sphere") {
+            Figure::Sphere { radius }
+        } else if kind.contains("Capsule") {
+            let half = (number("height", 0.5) / 2.0 - radius).max(0.0);
+            Figure::Capsule { radius, half }
+        } else {
+            let half = Vec3::new(0.3, 0.0, 0.3);
+            Figure::Box { half }
+        };
+        Some(Guide {
+            node: h,
+            owner: h,
+            look: Looks::Sign {
+                at: world.transform_point(Vec3::ZERO),
+                kind: kind.to_string(),
+                reach: placed(&figure, world),
+            },
+        })
+    };
+    let all = orbe_render3d::guards(tree, models);
+    all.into_iter().filter_map(guard).take(MAX_GUIDES).collect()
+}
+
 /// The ends of all the lines of `guides`, to put the camera where they are seen.
 pub fn points(guides: &[Guide]) -> Vec<Vec3> {
     let lines = guides.iter().filter_map(|g| match &g.look {
@@ -258,7 +418,25 @@ pub fn points(guides: &[Guide]) -> Vec<Vec3> {
 pub fn bare(tree: &SceneTree) -> Vec<Guide> {
     let drawn = |h: Handle<Node>| {
         let mut all = tree.subtree(h).into_iter();
-        all.any(|n| tree.node(n).is_some_and(|n| n.kind() == "MeshInstance3D"))
+        all.any(|n| {
+            tree.node(n).is_some_and(|n| {
+                let kind = n.kind();
+                kind.starts_with("CSG")
+                    || matches!(
+                        kind,
+                        "MeshInstance3D"
+                            | "SoftBody3D"
+                            | "MultiMeshInstance3D"
+                            | "GridMap"
+                            | "Terrain3D"
+                            | "Scatter3D"
+                            | "Water3D"
+                            | "Sprite3D"
+                            | "AnimatedSprite3D"
+                            | "Label3D"
+                    )
+            })
+        })
     };
     let mut all = guides(tree);
     all.retain(|g| {
@@ -323,9 +501,57 @@ pub fn taken<'a>(
     best(signs).or_else(|| best(near))
 }
 
+/// The nodes whose sign is inside `area`, a rectangle of the picture whose sides go from 0 to 1,
+/// and the bodies and shapes whose lines are mostly in it.
+pub fn inside(
+    guides: &[Guide],
+    camera: &Camera3d,
+    area: egui::Rect,
+    aspect: f32,
+) -> Vec<Handle<Node>> {
+    let Some(view) = camera.view(aspect) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for g in guides {
+        let (node, taken) = match &g.look {
+            Looks::Sign { at, .. } => {
+                let at = view.point(*at);
+                (g.node, at.is_some_and(|p| area.contains(p.into())))
+            }
+            Looks::Lines { lines, .. } => {
+                let ends = lines.iter().flat_map(|(a, b)| [*a, *b]);
+                let points: Option<Vec<_>> = ends.map(|p| view.point(p)).collect();
+                let taken = points.is_some_and(|all| crate::view3d::mostly_in(area, all));
+                (g.owner, taken)
+            }
+        };
+        if taken && !found.contains(&node) {
+            found.push(node);
+        }
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_body_of_a_grid_is_not_drawn_over_it() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let grid = t.add_child(t.root(), "Map", "GridMap").unwrap();
+        let body = t.add_child(grid, "CSGSolid", "StaticBody3D").unwrap();
+        let faces = [Vec3::X, Vec3::Y, Vec3::Z].map(Variant::Vec3).to_vec();
+        t.set_property(body, "shape", Variant::Str("concave".into()))
+            .unwrap();
+        t.set_property(body, "faces", Variant::Array(faces))
+            .unwrap();
+        assert!(guides(&t).is_empty());
+        assert!(bare(&t).is_empty());
+        t.reparent(body, t.root()).unwrap();
+        assert_eq!(bare(&t).len(), 1);
+    }
 
     fn scene() -> (SceneTree, [Handle<Node>; 5]) {
         let mut t = SceneTree::new("World", "Node3D").unwrap();
@@ -403,6 +629,20 @@ mod tests {
     }
 
     #[test]
+    fn a_probe_shows_its_room_and_where_it_looks_from() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let probe = t.add_child(root, "Probe", "ReflectionProbe").unwrap();
+        let lines = reach(&t, probe, "ReflectionProbe");
+        assert_eq!(lines.len(), 12);
+        assert!(lines.iter().all(|(a, _)| (a.x.abs() - 10.0).abs() < 1e-4));
+        let up = Variant::Vec3(Vec3::Y * 2.0);
+        t.set_property(probe, "origin_offset", up).unwrap();
+        assert_eq!(reach(&t, probe, "ReflectionProbe").len(), 15);
+        assert!(matches!(&guides(&t)[0].look, Looks::Sign { .. }));
+    }
+
+    #[test]
     fn a_light_shows_how_far_it_reaches() {
         let mut t = SceneTree::new("World", "Node3D").unwrap();
         let root = t.root();
@@ -417,6 +657,10 @@ mod tests {
         let lines = reach(&t, spot, "SpotLight3D");
         assert_eq!(lines.len(), 36);
         assert!(lines.iter().all(|(_, b)| b.length() <= 5.0 + 1e-4));
+        let panel = t.add_child(root, "Panel", "AreaLight3D").unwrap();
+        let lines = reach(&t, panel, "AreaLight3D");
+        assert_eq!(lines.len(), 12);
+        assert!(lines.iter().all(|(a, _)| a.x.abs() == 0.5 && a.z <= 0.0));
     }
 
     #[test]

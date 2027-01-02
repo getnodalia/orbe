@@ -1,0 +1,11 @@
+[package]
+name = "orbe-paint"
+description = "Orbe's paints: how a surface looks and moves, written in a few lines and drawn alike by the processor and the graphics card"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

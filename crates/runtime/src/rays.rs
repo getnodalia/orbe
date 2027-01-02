@@ -14,7 +14,8 @@
 //!
 //! A shape cast moves a shape instead of a point; its shape is in its own properties, as for a
 //! collision shape. Areas are looked for too when `collide_with_areas` is `true`, and bodies are
-//! left out when `collide_with_bodies` is `false`. A ray does not see what it starts inside of.
+//! left out when `collide_with_bodies` is `false`. A ray does not see what it starts inside of,
+//! unless `hit_from_inside` is on: it is met right there, with no way out of it (a normal of zero).
 
 use crate::bodies::{bits, Bodies};
 use crate::space::{kind_in, Found, Motion, Space};

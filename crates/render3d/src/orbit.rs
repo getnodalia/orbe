@@ -2,7 +2,8 @@
 //! A camera that orbits a point and the scene drawn through it: what the editor looks at a 3D
 //! scene with, and what a game falls back to when its scene has no camera of its own.
 
-use crate::{build_scene3d_with, Camera3d, Light, Models, Scene3d};
+use crate::scatter::{grow, Seen};
+use crate::{by_distance, Camera3d, Light, Models, Scene3d};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::SceneTree;
 
@@ -29,7 +30,64 @@ pub struct Orbit {
     yaw: f32,
     pitch: f32,
     distance: f32,
+    flat: bool,
+    /// Whether it was flat before it took one of its straight looks, while it has it.
+    straight: Option<bool>,
     stamp: u64,
+}
+
+/// A side of the scene to look at straight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    /// From `+Z`.
+    Front,
+    /// From `-Z`.
+    Back,
+    /// From `-X`.
+    Left,
+    /// From `+X`.
+    Right,
+    /// From `+Y`.
+    Top,
+    /// From `-Y`.
+    Bottom,
+}
+
+impl Side {
+    /// Every side, each next to the one it faces.
+    pub const ALL: [Side; 6] = [
+        Side::Right,
+        Side::Left,
+        Side::Top,
+        Side::Bottom,
+        Side::Front,
+        Side::Back,
+    ];
+
+    /// The unit vector from the scene to who looks at this side.
+    pub fn outward(self) -> Vec3 {
+        match self {
+            Side::Front => Vec3::Z,
+            Side::Back => -Vec3::Z,
+            Side::Left => -Vec3::X,
+            Side::Right => Vec3::X,
+            Side::Top => Vec3::Y,
+            Side::Bottom => -Vec3::Y,
+        }
+    }
+
+    /// The turn and the tilt of a camera that looks at it.
+    fn angles(self) -> (f32, f32) {
+        use std::f32::consts::{FRAC_PI_2, PI};
+        match self {
+            Side::Front => (0.0, 0.0),
+            Side::Back => (PI, 0.0),
+            Side::Left => (-FRAC_PI_2, 0.0),
+            Side::Right => (FRAC_PI_2, 0.0),
+            Side::Top => (0.0, -FRAC_PI_2),
+            Side::Bottom => (0.0, FRAC_PI_2),
+        }
+    }
 }
 
 impl Default for Orbit {
@@ -39,6 +97,8 @@ impl Default for Orbit {
             yaw: 0.6,
             pitch: -0.45,
             distance: 8.0,
+            flat: false,
+            straight: None,
             stamp: 0,
         }
     }
@@ -66,23 +126,72 @@ impl Orbit {
         self.stamp
     }
 
-    /// The camera, looking at the target from `distance` away.
+    /// Whether it shows things as large wherever they stand.
+    pub fn is_flat(&self) -> bool {
+        self.flat
+    }
+
+    /// Shows things as large wherever they stand, or smaller the farther they are. What it looks
+    /// at stays as large.
+    pub fn set_flat(&mut self, flat: bool) {
+        self.flat = flat;
+        self.straight = None;
+        self.stamp += 1;
+    }
+
+    /// Looks at a side of the scene straight and flat, as on a plan, until it is turned.
+    pub fn look_at_side(&mut self, side: Side) {
+        (self.yaw, self.pitch) = side.angles();
+        self.straight = self.straight.or(Some(self.flat));
+        self.flat = true;
+        self.stamp += 1;
+    }
+
+    /// The side it looks at straight.
+    pub fn side(&self) -> Option<Side> {
+        self.straight?;
+        let now = (self.yaw, self.pitch);
+        Side::ALL.into_iter().find(|s| s.angles() == now)
+    }
+
+    /// The camera, looking at the target from `distance` away. A flat one stands well behind, so
+    /// that nothing in front of the target is cut, and shows as much around it.
     pub fn camera(&self) -> Camera3d {
+        let usual = Camera3d::default();
+        if self.flat {
+            let back = (self.distance * 20.0).max(500.0);
+            return Camera3d {
+                world: self.behind(back),
+                tall: Some(2.0 * self.distance * (usual.fov_y / 2.0).tan()),
+                drawn_back: back - self.distance,
+                near: back * 1.0e-4,
+                far: back * 2.0 + self.distance * 100.0,
+                ..usual
+            };
+        }
         Camera3d {
-            world: Mat4::from_translation(self.target)
-                * turn(Vec3::Y, self.yaw)
-                * turn(Vec3::X, self.pitch)
-                * Mat4::from_translation(Vec3::new(0.0, 0.0, self.distance)),
+            world: self.behind(self.distance),
             near: (self.distance * 0.01).clamp(0.01, 1.0),
             far: (self.distance * 100.0).max(100.0) + 1000.0,
-            ..Camera3d::default()
+            ..usual
         }
     }
 
-    /// Turns the camera around its target by a drag of `dx`, `dy` pixels.
+    /// Where it stands when it is `back` from its target.
+    fn behind(&self, back: f32) -> Mat4 {
+        Mat4::from_translation(self.target)
+            * turn(Vec3::Y, self.yaw)
+            * turn(Vec3::X, self.pitch)
+            * Mat4::from_translation(Vec3::new(0.0, 0.0, back))
+    }
+
+    /// Turns the camera around its target by a drag of `dx`, `dy` pixels. A straight look ends.
     pub fn orbit(&mut self, dx: f32, dy: f32) {
         if !(dx.is_finite() && dy.is_finite()) {
             return;
+        }
+        if let Some(flat) = self.straight.take() {
+            self.flat = flat;
         }
         self.yaw -= dx * TURN_PER_PIXEL;
         self.pitch = (self.pitch - dy * TURN_PER_PIXEL).clamp(-MAX_PITCH, MAX_PITCH);
@@ -133,13 +242,21 @@ impl Orbit {
         if ahead.x.hypot(ahead.z) > 1e-4 {
             self.yaw = (-ahead.x).atan2(-ahead.z);
         }
-        self.distance = reach.clamp(MIN_DISTANCE, MAX_DISTANCE);
+        let reach = reach.clamp(MIN_DISTANCE, MAX_DISTANCE);
+        // A flat camera shows as much from anywhere.
+        self.distance = match camera.tall {
+            Some(tall) => tall / 2.0 / (Camera3d::default().fov_y / 2.0).tan(),
+            None => reach,
+        }
+        .clamp(MIN_DISTANCE, MAX_DISTANCE);
+        self.flat = camera.tall.is_some();
+        self.straight = None;
         let (sin, cos) = self.pitch.sin_cos();
-        let flat = self.distance * cos;
+        let level = reach * cos;
         self.target = Vec3::new(
-            eye.x - self.yaw.sin() * flat,
-            eye.y + sin * self.distance,
-            eye.z - self.yaw.cos() * flat,
+            eye.x - self.yaw.sin() * level,
+            eye.y + sin * reach,
+            eye.z - self.yaw.cos() * level,
         );
         self.stamp += 1;
     }
@@ -172,11 +289,20 @@ impl Orbit {
             let points = object.mesh.positions().iter();
             points.map(|p| object.world.transform_point(*p))
         });
-        let points = meshes.chain(more);
+        if !self.look_over(meshes.chain(more)) {
+            self.target = Vec3::ZERO;
+            self.distance = 8.0;
+            self.stamp += 1;
+        }
+    }
+
+    /// Looks at `points` from far enough to see them all, from the side it already looks from.
+    /// Nothing changes, and it says so, when there are none.
+    pub fn look_over(&mut self, points: impl IntoIterator<Item = Vec3>) -> bool {
         let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
         let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
         let mut any = false;
-        for w in points.filter(|w| w.is_finite()) {
+        for w in points.into_iter().filter(|w| w.is_finite()) {
             any = true;
             low = Vec3::new(low.x.min(w.x), low.y.min(w.y), low.z.min(w.z));
             high = Vec3::new(high.x.max(w.x), high.y.max(w.y), high.z.max(w.z));
@@ -186,11 +312,9 @@ impl Orbit {
             let radius = Vec3::new(high.x - low.x, high.y - low.y, high.z - low.z).length() * 0.5;
             self.target = middle;
             self.distance = (radius * 1.9).clamp(MIN_DISTANCE, MAX_DISTANCE);
-        } else {
-            self.target = Vec3::ZERO;
-            self.distance = 8.0;
+            self.stamp += 1;
         }
-        self.stamp += 1;
+        any
     }
 }
 
@@ -202,7 +326,7 @@ pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
 
 /// [`prepare`] with the model files the scene's meshes name.
 pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool) -> Scene3d {
-    let mut scene = build_scene3d_with(tree, models);
+    let (mut scene, fields) = crate::scene::read(tree, models);
     if scene.lights.is_empty() {
         let direction = Vec3::new(-0.4, -1.0, -0.6).normalized().unwrap_or(Vec3::Y);
         scene.lights.push(Light::directional(
@@ -214,6 +338,22 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
     if free || scene.camera.is_none() {
         scene.camera = Some(orbit.camera());
     }
+    crate::terrain::thin(tree, &mut scene);
+    crate::water::lay_out(tree, &mut scene);
+    if let Some(eye) = scene
+        .camera
+        .map(|c| c.stand())
+        .filter(|_| !fields.is_empty())
+    {
+        // Whoever edits a scene looks at it from afar, and wants the plants where they look.
+        let around = [eye, if free { orbit.target() } else { eye }];
+        let seen = Seen {
+            eye,
+            around: &around,
+        };
+        grow(tree, models, &fields, &seen, &mut scene);
+    }
+    by_distance(tree, &mut scene);
     if let Some(camera) = scene.camera {
         face_camera(&mut scene, &camera);
     }
@@ -224,9 +364,30 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
 /// or only about the vertical. Calling it again with another camera turns them anew.
 pub fn face_camera(scene: &mut Scene3d, camera: &Camera3d) {
     for object in &mut scene.objects {
-        let Some(facing) = object.facing else {
+        let Some(mut facing) = object.facing else {
             continue;
         };
+        if facing.same > 0.0 {
+            // As large as it is seen from one metre away.
+            let from = object.world.transform_point(Vec3::ZERO) - camera.stand();
+            let ahead = camera.world.transform_vector(-Vec3::Z).normalized();
+            let away = match camera.tall {
+                Some(tall) => tall * 0.5,
+                None => ahead.map_or(1.0, |way| from.dot(way)),
+            };
+            let now = if away.is_finite() {
+                away.max(1e-3)
+            } else {
+                1.0
+            };
+            let more = now / facing.same;
+            object.world = object.world * Mat4::from_scale(Vec3::new(more, more, more));
+            facing.same = now;
+            object.facing = Some(facing);
+        }
+        if facing.still {
+            continue;
+        }
         let back = camera.world.transform_vector(Vec3::Z);
         let turned = if facing.along {
             let up = object.world.transform_vector(Vec3::Y);
@@ -313,6 +474,68 @@ mod tests {
         };
         open.stand_at(&broken, 2.0);
         assert_eq!(open, before, "a camera that is nowhere changes nothing");
+    }
+
+    #[test]
+    fn a_straight_look_is_flat_until_it_is_turned() {
+        let mut o = Orbit::default();
+        o.look_over([Vec3::new(3.0, 1.0, 2.0), Vec3::new(5.0, 3.0, 4.0)]);
+        for side in Side::ALL {
+            o.look_at_side(side);
+            assert_eq!(o.side(), Some(side));
+            let camera = o.camera();
+            let ahead = camera.world.transform_vector(-Vec3::Z);
+            assert!(
+                (ahead + side.outward()).length() < 1e-5,
+                "{side:?} {ahead:?}"
+            );
+            let (u, v) = camera.project(o.target(), 1.5).unwrap();
+            assert!((u - 0.5).abs() < 1e-3 && (v - 0.5).abs() < 1e-3);
+            // What stands towards whoever looks is as large and is not cut.
+            let near = o.target() + side.outward() * (o.distance() * 3.0);
+            let (a, b) = camera.project(near, 1.5).unwrap();
+            assert!((a - u).abs() < 1e-3 && (b - v).abs() < 1e-3);
+        }
+        o.orbit(10.0, 10.0);
+        assert!(!o.is_flat() && o.side().is_none());
+        o.set_flat(true);
+        o.look_at_side(Side::Top);
+        o.orbit(10.0, 10.0);
+        assert!(o.is_flat(), "it was flat before");
+    }
+
+    #[test]
+    fn what_it_looks_at_is_as_large_with_and_without_perspective() {
+        let mut o = Orbit::default();
+        let side = |o: &Orbit| {
+            let camera = o.camera();
+            let right = camera.world.transform_vector(Vec3::X);
+            let at = |k: f32| camera.project(o.target() + right * k, 1.0).unwrap().0;
+            at(1.0) - at(-1.0)
+        };
+        let deep = side(&o);
+        o.set_flat(true);
+        assert!((side(&o) - deep).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_scene_opens_flat_when_its_camera_is() {
+        let mut t = cube_scene();
+        let c = t.add_child(t.root(), "Eye", "Camera3D").unwrap();
+        t.set_property(c, "position", Variant::Vec3(Vec3::new(4.0, 3.0, 9.0)))
+            .unwrap();
+        t.set_property(c, "projection", Variant::Int(1)).unwrap();
+        t.set_property(c, "size", Variant::Float(6.0)).unwrap();
+        let scene = build_scene3d(&t);
+        let mut o = Orbit::default();
+        o.open(&scene, []);
+        let (ours, theirs) = (o.camera(), scene.camera.unwrap());
+        assert!((ours.tall.unwrap() - 6.0).abs() < 1e-3);
+        for point in [Vec3::ZERO, Vec3::new(5.0, 2.0, -3.0)] {
+            let (a, b) = (ours.project(point, 1.5), theirs.project(point, 1.5));
+            let (a, b) = (a.unwrap(), b.unwrap());
+            assert!((a.0 - b.0).hypot(a.1 - b.1) < 1e-3, "{a:?} {b:?}");
+        }
     }
 
     #[test]

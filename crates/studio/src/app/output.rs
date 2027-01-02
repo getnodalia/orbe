@@ -8,7 +8,7 @@ const SHOWN: f64 = 4.0;
 
 impl Studio {
     /// The output panel: the last status message, and the game's printed lines when open.
-    pub(super) fn output(&mut self, ui: &mut Ui, look: &Look) {
+    pub(super) fn output(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         let lines = match &self.play {
             Some(play) => play.log(),
@@ -33,6 +33,9 @@ impl Studio {
                 format!("{} ({})", tr("Output"), lines.len())
             };
             toggle = glyph::button(ui, look, chevron, &title, "", true, false).clicked();
+            if glyph::button(ui, look, "slider", &tr("Mixer"), "", true, false).clicked() {
+                actions.push(Action::Dock(Dock::Mixer));
+            }
             // A success fades after a few seconds; a problem stays until the next action.
             if let Some((message, is_error)) = &self.status {
                 let since = self.status_seen.as_ref().map_or(now, |(_, t)| *t);

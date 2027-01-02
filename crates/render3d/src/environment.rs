@@ -6,6 +6,7 @@ use orbe_core::Handle;
 use orbe_math::{Color, Vec3};
 use orbe_scene::{Node, SceneTree};
 
+use crate::mist::Mist;
 use crate::scene::{color, float};
 use orbe_core::Variant;
 
@@ -73,6 +74,9 @@ pub struct Glow {
     pub threshold: f32,
 }
 
+/// What Hable's curve makes of the light that is to be white.
+const FILMIC_WHITE: f32 = 0.725129;
+
 /// How light brighter than white is brought into the picture (`tonemap_mode`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tonemap {
@@ -113,6 +117,25 @@ impl Tonemap {
             Tonemap::Aces => (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14),
         }
     }
+
+    /// The light that the picture shows as `y`: the other way of `apply`.
+    pub fn invert(self, y: f32) -> f32 {
+        let y = y.clamp(0.0, 1.0);
+        // The root above zero of `a x² + b x - c`.
+        let root = |a: f32, b: f32, c: f32| ((b * b + 4.0 * a * c).max(0.0).sqrt() - b) / (2.0 * a);
+        match self {
+            Tonemap::Linear => y,
+            Tonemap::Reinhard => {
+                let y = y.min(0.999);
+                y / (1.0 - y)
+            }
+            Tonemap::Filmic => {
+                let y = y * FILMIC_WHITE + 0.02 / 0.3;
+                root(0.15 - 0.15 * y, 0.05 - 0.5 * y, 0.06 * y - 0.004).max(0.0) * 0.5
+            }
+            Tonemap::Aces => root(2.51 - 2.43 * y, 0.03 - 0.59 * y, 0.14 * y).max(0.0),
+        }
+    }
 }
 
 /// What a `WorldEnvironment` adds to a scene.
@@ -129,8 +152,12 @@ pub struct Environment {
     pub sky_energy: f32,
     /// The dark where things meet, if it is to be drawn.
     pub contact: Option<ContactShadow>,
+    /// What smooth surfaces show of the scene itself.
+    pub reflections: Option<Reflections>,
     /// The fog.
     pub fog: Option<Fog>,
+    /// The fog with a body, which the lights show in.
+    pub mist: Option<Mist>,
     /// What the light on surfaces is multiplied by.
     pub exposure: f32,
     /// How bright light on surfaces is brought into the picture.
@@ -147,7 +174,9 @@ impl Default for Environment {
             sky_light: 1.0,
             sky_energy: 1.0,
             contact: None,
+            reflections: None,
             fog: None,
+            mist: None,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
             glow: None,
@@ -175,6 +204,15 @@ pub struct ContactShadow {
     pub radius: f32,
     /// How dark it is: 0 is not at all.
     pub strength: f32,
+}
+
+/// Reflections of what the picture shows on what is smooth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reflections {
+    /// How far from a surface things are still reflected.
+    pub reach: f32,
+    /// How thick things are taken to be, as the picture shows only their front.
+    pub thickness: f32,
 }
 
 /// Reads the `WorldEnvironment` node `h`: the environment, and the ambient light if it says one.
@@ -207,7 +245,12 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
             radius: at_least_zero("ssao_radius", 1.0).clamp(0.001, 1.0e3),
             strength: at_least_zero("ssao_intensity", 2.0).min(16.0),
         }),
+        reflections: on(tree, h, "ssr_enabled").then(|| Reflections {
+            reach: at_least_zero("ssr_max_distance", 40.0).clamp(0.01, 1.0e4),
+            thickness: at_least_zero("ssr_depth_tolerance", 0.2).clamp(0.001, 1.0e3),
+        }),
         fog,
+        mist: Mist::of(tree, h),
         exposure: at_least_zero("tonemap_exposure", 1.0),
         tonemap: match tree.property(h, "tonemap_mode") {
             Some(Variant::Int(1)) => Tonemap::Reinhard,
@@ -232,5 +275,21 @@ mod tests {
             assert!(curve.apply(1.0) < 1.0, "{curve:?}");
         }
         assert_eq!(Tonemap::Linear.apply(2.0), 2.0);
+    }
+
+    #[test]
+    fn a_tone_curve_can_be_undone() {
+        for curve in [
+            Tonemap::Linear,
+            Tonemap::Reinhard,
+            Tonemap::Filmic,
+            Tonemap::Aces,
+        ] {
+            for x in [0.0, 0.02, 0.2, 0.5, 0.9] {
+                let back = curve.invert(curve.apply(x));
+                assert!((back - x).abs() < 0.002, "{curve:?} {x} {back}");
+            }
+            assert!(curve.invert(1.0).is_finite());
+        }
     }
 }

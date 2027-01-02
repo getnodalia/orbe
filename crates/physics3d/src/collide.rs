@@ -48,6 +48,11 @@ impl Manifold {
         })
     }
 
+    /// Two shapes that just reach each other at `point`.
+    pub(crate) fn reached(normal: Vec3, point: Vec3) -> Option<Manifold> {
+        Manifold::new(normal, &[Contact { point, depth: 0.0 }])
+    }
+
     /// The contact points.
     pub fn contacts(&self) -> &[Contact] {
         self.points.get(..self.count).unwrap_or(&[])

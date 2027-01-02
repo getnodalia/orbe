@@ -2,9 +2,11 @@
 //! The physics world and its solver.
 
 use crate::collide::{touch, Manifold};
+use crate::fast::Met;
 use crate::hull::across;
 use crate::joint::{Joint, JointDef, JointId, Motor, Ties};
 use crate::matrix::Mat3;
+use crate::rest::Rest;
 use crate::shape::{joined, meet, Bounds, Piece, Placed, Region, MAX_EXTENT, MAX_PIECES, NOWHERE};
 use orbe_core::{Arena, Handle};
 use orbe_math::{Quat, Vec3};
@@ -70,6 +72,8 @@ pub struct Traits {
     pub force: Vec3,
     /// A torque that always turns it.
     pub torque: Vec3,
+    /// Whether it may fall asleep once it is at rest.
+    pub sleeps: bool,
     /// The layers it is on, one per bit.
     pub layer: u32,
     /// The layers whose bodies stop it.
@@ -86,6 +90,7 @@ impl Default for Traits {
             angular_damp: 0.0,
             force: Vec3::ZERO,
             torque: Vec3::ZERO,
+            sleeps: true,
             layer: 1,
             mask: 1,
         }
@@ -130,6 +135,8 @@ pub struct BodyDef {
     pub density: f32,
     /// Its whole mass, instead of what `density` gives.
     pub mass: Option<f32>,
+    /// Where its centre of mass is, from its origin, instead of where its shapes put it.
+    pub middle: Option<Vec3>,
     /// What it never does.
     pub locks: Locks,
     /// Starting linear velocity.
@@ -151,6 +158,7 @@ impl BodyDef {
             rotation: Quat::IDENTITY,
             density: 1.0,
             mass: None,
+            middle: None,
             locks: Locks::default(),
             linear_velocity: Vec3::ZERO,
             angular_velocity: Vec3::ZERO,
@@ -210,7 +218,8 @@ pub struct Body {
     inv_mass: Vec3,
     turns: Mat3,
     /// The smallest it is across, to notice when it moves further than that in one step.
-    slim: f32,
+    pub(crate) slim: f32,
+    pub(crate) rest: Rest,
 }
 
 fn product(a: Vec3, b: Vec3) -> Vec3 {
@@ -276,6 +285,23 @@ impl Body {
         }
     }
 
+    /// Moves it a little further.
+    pub(crate) fn go_on(&mut self, by: Vec3) {
+        if finite_vec(self.centre + by) {
+            self.centre = self.centre + by;
+        }
+    }
+
+    /// Takes an impulse at `point` in the world, when it is one that forces move.
+    pub(crate) fn take(&mut self, impulse: Vec3, point: Vec3) {
+        let twist = (point - self.centre).cross(impulse);
+        let v = self.linear_velocity + product(impulse, self.inv_mass);
+        let w = self.angular_velocity + self.turns.times(twist);
+        if self.kind == BodyKind::Dynamic && v.is_finite() && w.is_finite() {
+            (self.linear_velocity, self.angular_velocity) = (clamp_speed(v), clamp_speed(w));
+        }
+    }
+
     /// The parts of it that `within` comes across, where they stand.
     pub(crate) fn placed(&self, within: &Region) -> Vec<Placed> {
         let (at, mut out) = (self.position(), Vec::new());
@@ -296,6 +322,38 @@ impl Body {
         self.pieces
             .iter()
             .fold(NOWHERE, |b, p| joined(b, p.bounds(at, self.rotation)))
+    }
+
+    /// How far it goes in `dt` seconds if nothing stops it.
+    pub(crate) fn way(&self, dt: f32) -> Vec3 {
+        if self.awake() {
+            self.linear_velocity * dt
+        } else {
+            Vec3::ZERO
+        }
+    }
+
+    /// The bounds of where it is and where it may be `dt` seconds later.
+    fn reach(&self, dt: f32) -> Bounds {
+        let (own, way) = (self.bounds(), self.way(dt));
+        joined(own, (own.0 + way, own.1 + way))
+    }
+
+    /// How fast it moves and how fast it turns.
+    pub(crate) fn pace(&self) -> (f32, f32) {
+        (
+            self.linear_velocity.length(),
+            self.angular_velocity.length(),
+        )
+    }
+
+    pub(crate) fn stopped(&self) -> bool {
+        self.linear_velocity == Vec3::ZERO && self.angular_velocity == Vec3::ZERO
+    }
+
+    pub(crate) fn stop(&mut self) {
+        self.linear_velocity = Vec3::ZERO;
+        self.angular_velocity = Vec3::ZERO;
     }
 
     pub(crate) fn place(&mut self, position: Vec3, rotation: Quat) {
@@ -426,9 +484,9 @@ type Kept = (Vec3, Vec3);
 #[derive(Debug)]
 pub struct World {
     pub(crate) bodies: Arena<Body>,
-    joints: Arena<Joint>,
+    pub(crate) joints: Arena<Joint>,
     gravity: Vec3,
-    contacts: Vec<(BodyId, BodyId, Manifold)>,
+    pub(crate) contacts: Vec<(BodyId, BodyId, Manifold)>,
     /// What held each contact of the last step, to start the next one from.
     kept: HashMap<(BodyId, BodyId), Vec<Kept>>,
 }
@@ -484,6 +542,7 @@ fn build(def: BodyDef) -> Result<Body, PhysicsError> {
             .iter()
             .map(Piece::slim)
             .fold(f32::INFINITY, f32::min),
+        rest: Rest::default(),
         pieces: Arc::from([]),
     };
     if def.kind == BodyKind::Dynamic {
@@ -507,10 +566,39 @@ impl Body {
         let t = self.traits;
         let pull = gravity * t.gravity_scale + t.force * (1.0 / self.mass);
         let v = self.linear_velocity + pull * dt;
-        let w = self.angular_velocity + self.turns.times(t.torque) * dt;
+        let w = self.wobbled(dt) + self.turns.times(t.torque) * dt;
         self.linear_velocity = clamp_speed(v / (1.0 + t.linear_damp * dt));
         self.angular_velocity = clamp_speed(w / (1.0 + t.angular_damp * dt));
         self.hold();
+    }
+
+    /// How it turns after `dt` seconds left to itself. Something longer one way than another does
+    /// not keep turning around the same line: a plate wobbles and a thrown racket turns over.
+    fn wobbled(&self, dt: f32) -> Vec3 {
+        let was = self.angular_velocity;
+        if self.mass <= 0.0 || self.locks.angular != [false; 3] || was == Vec3::ZERO {
+            return was;
+        }
+        // One step of Newton's method for the speed at the end of the step, in the body's own
+        // space, where its inertia stays as it is. It never gains speed out of nothing.
+        let w = self.rotation.conjugate().rotate(was);
+        let held = self.inertia.times(w);
+        let off = w.cross(held) * dt;
+        let slope = self
+            .inertia
+            .crossed(w)
+            .plus(
+                Mat3::diagonal(Vec3::new(1.0, 1.0, 1.0))
+                    .crossed(held)
+                    .scaled(-1.0),
+            )
+            .scaled(dt)
+            .plus(self.inertia);
+        slope
+            .inverse()
+            .map(|m| self.rotation.rotate(w - m.times(off)))
+            .filter(|w| w.is_finite())
+            .unwrap_or(was)
     }
 
     /// Moves and turns it. Returns whether where that leads is in range; otherwise it stays.
@@ -540,7 +628,8 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec3, Mat3)> {
     if def.pieces.is_empty() {
         let mass = def.mass.unwrap_or(def.density);
         let ok = mass.is_finite() && mass > 0.0;
-        return ok.then_some((mass, Vec3::ZERO, one.scaled(mass)));
+        let middle = def.middle.unwrap_or(Vec3::ZERO);
+        return (ok && finite_vec(middle)).then(|| (mass, middle, one.scaled(mass)));
     }
     let mut bulks = Vec::with_capacity(def.pieces.len());
     let (mut volume, mut centre) = (0.0, Vec3::ZERO);
@@ -552,13 +641,13 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec3, Mat3)> {
         centre = centre + b.centre * b.volume;
         bulks.push(b);
     }
-    let centre = centre / volume;
+    let centre = def.middle.unwrap_or(centre / volume);
     let mass = def.mass.unwrap_or(def.density * volume);
     let round = bulks.iter().fold(Mat3::ZERO, |sum, b| {
         let own = b.inertia.shifted(b.centre - centre);
         sum.plus(own.scaled(b.volume / volume))
     });
-    let ok = mass.is_finite() && mass > 0.0 && centre.is_finite() && round.trace() > 0.0;
+    let ok = mass.is_finite() && mass > 0.0 && finite_vec(centre) && round.trace() > 0.0;
     ok.then(|| (mass, centre, round.scaled(mass)))
 }
 
@@ -606,8 +695,9 @@ impl World {
 
     /// Sets the gravity; a non-finite vector is ignored.
     pub fn set_gravity(&mut self, gravity: Vec3) {
-        if gravity.is_finite() {
+        if gravity.is_finite() && gravity != self.gravity {
             self.gravity = gravity;
+            self.wake_all();
         }
     }
 
@@ -623,7 +713,8 @@ impl World {
 
     /// Adds a body.
     pub fn add_body(&mut self, def: BodyDef) -> Result<BodyId, PhysicsError> {
-        let body = build(def)?;
+        let mut body = build(def)?;
+        body.rouse();
         if self.bodies.len() >= MAX_BODIES {
             return Err(PhysicsError::TooManyBodies);
         }
@@ -633,7 +724,8 @@ impl World {
     /// Makes a body anew from `def`, as another kind or of other pieces, keeping its joints where
     /// they hold it. It stays as it was when `def` is not valid.
     pub fn remake(&mut self, id: BodyId, def: BodyDef) -> Result<(), PhysicsError> {
-        let body = build(def)?;
+        let mut body = build(def)?;
+        body.rouse();
         let old = self.bodies.get_mut(id).ok_or(PhysicsError::InvalidBody)?;
         let shift = old.middle - body.middle;
         *old = body;
@@ -643,11 +735,13 @@ impl World {
                 j.recentre(id, shift);
             }
         }
+        self.disturb(id);
         Ok(())
     }
 
     /// Removes a body and the joints that held it. Returns whether it existed.
     pub fn remove_body(&mut self, id: BodyId) -> bool {
+        self.disturb(id);
         let loose: Vec<JointId> = self
             .joints
             .iter()
@@ -655,7 +749,7 @@ impl World {
             .map(|(h, _)| h)
             .collect();
         for h in loose {
-            self.joints.remove(h);
+            self.remove_joint(h);
         }
         self.bodies.remove(id).is_some()
     }
@@ -676,6 +770,9 @@ impl World {
         }
         let body = |id: Option<BodyId>| id.and_then(|id| self.bodies.get(id));
         let joint = Joint::new(&def, body(def.a), body(def.b)).ok_or(PhysicsError::InvalidJoint)?;
+        for id in [def.a, def.b].into_iter().flatten() {
+            self.wake(id);
+        }
         self.joints.insert(joint).ok_or(PhysicsError::TooManyJoints)
     }
 
@@ -687,62 +784,104 @@ impl World {
     /// Sets the motor on one of a joint's six axes, or takes it off: 0 to 2 are along x, y and z
     /// and 3 to 5 around them. Returns whether it was applied.
     pub fn drive(&mut self, id: JointId, axis: usize, motor: Option<Motor>) -> bool {
-        self.joints
+        let before = self.joints.get(id).cloned();
+        let done = self
+            .joints
             .get_mut(id)
-            .is_some_and(|j| j.drive(axis, motor))
+            .is_some_and(|j| j.drive(axis, motor));
+        if self.joints.get(id) != before.as_ref() {
+            self.wake_tied(id);
+        }
+        done
+    }
+
+    /// Wakes the bodies a joint ties.
+    fn wake_tied(&mut self, id: JointId) {
+        let ends = self.joints.get(id).map(|j| [j.a, j.b]);
+        for id in ends.into_iter().flatten().flatten() {
+            self.wake(id);
+        }
     }
 
     /// Takes a joint away. Returns whether it existed.
     pub fn remove_joint(&mut self, id: JointId) -> bool {
+        self.wake_tied(id);
         self.joints.remove(id).is_some()
+    }
+
+    /// Changes a body with `how`, and wakes it and what touches it when that made a difference.
+    /// Returns whether the body was there and `how` applied.
+    fn alter(&mut self, id: BodyId, how: impl FnOnce(&mut Body) -> bool) -> bool {
+        let Some(b) = self.bodies.get_mut(id) else {
+            return false;
+        };
+        let before = b.clone();
+        let done = how(b);
+        let changed = *b != before;
+        if changed && b.kind == BodyKind::Dynamic {
+            b.rouse();
+        } else if changed {
+            self.disturb(id);
+        }
+        done
     }
 
     /// Sets a dynamic body's linear velocity, or how fast a static one carries things along.
     /// Returns whether it was applied.
     pub fn set_linear_velocity(&mut self, id: BodyId, v: Vec3) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if b.kind != BodyKind::Kinematic && v.is_finite() => {
+        self.alter(id, |b| {
+            let ok = b.kind != BodyKind::Kinematic && v.is_finite();
+            if ok {
                 b.linear_velocity = clamp_speed(v);
                 b.hold();
-                true
             }
-            _ => false,
-        }
+            ok
+        })
     }
 
     /// Sets how fast a dynamic body turns, or how fast a static one turns things around it.
     /// Returns whether it was applied.
     pub fn set_angular_velocity(&mut self, id: BodyId, w: Vec3) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if b.kind != BodyKind::Kinematic && w.is_finite() => {
+        self.alter(id, |b| {
+            let ok = b.kind != BodyKind::Kinematic && w.is_finite();
+            if ok {
                 b.angular_velocity = clamp_speed(w);
                 b.hold();
-                true
             }
-            _ => false,
-        }
+            ok
+        })
     }
 
     /// Changes a body's traits. Returns whether they were applied.
     pub fn set_traits(&mut self, id: BodyId, traits: Traits) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if traits.valid() => {
+        self.alter(id, |b| {
+            if traits.valid() {
                 b.traits = traits;
-                true
             }
-            _ => false,
-        }
+            traits.valid()
+        })
     }
 
     /// Puts a body somewhere else at once, keeping its speed. Returns whether it was applied.
     pub fn place(&mut self, id: BodyId, position: Vec3, rotation: Quat) -> bool {
-        match (self.bodies.get_mut(id), rotation.normalized()) {
-            (Some(b), Some(rotation)) if finite_vec(position) => {
-                b.place(position, rotation);
-                true
-            }
-            _ => false,
+        let Some(rotation) = rotation.normalized() else {
+            return false;
+        };
+        let ok = finite_vec(position);
+        let moves = self
+            .bodies
+            .get(id)
+            .is_some_and(|b| b.position() != position || b.rotation != rotation);
+        if ok && moves {
+            // What leaned on it does so no longer.
+            self.disturb(id);
         }
+        self.alter(id, |b| {
+            if ok {
+                b.place(position, rotation);
+            }
+            ok
+        })
     }
 
     /// Moves a kinematic body to where it has to be after `dt` seconds, so that it pushes and
@@ -813,7 +952,11 @@ impl World {
                         Vec3::ZERO
                     }
                 };
-                (b.linear_velocity, b.angular_velocity) = (usable(v), usable(w));
+                let next = (usable(v), usable(w));
+                if next != (b.linear_velocity, b.angular_velocity) {
+                    (b.linear_velocity, b.angular_velocity) = next;
+                    b.rouse();
+                }
                 true
             }
             _ => false,
@@ -847,22 +990,29 @@ impl World {
         }
         let dt = dt.min(MAX_STEP);
         let handles: Vec<BodyId> = self.bodies.iter().map(|(h, _)| h).collect();
-        let mut work: Vec<Body> = handles
-            .iter()
-            .filter_map(|&h| self.bodies.get(h).cloned())
-            .collect();
-        if work.len() != handles.len() {
-            return;
-        }
         let places: HashMap<BodyId, usize> =
             handles.iter().enumerate().map(|(i, &h)| (h, i)).collect();
+        self.wake_reached();
+        let (mut work, mut constraints) = loop {
+            let work: Vec<Body> = handles
+                .iter()
+                .filter_map(|&h| self.bodies.get(h).cloned())
+                .collect();
+            if work.len() != handles.len() {
+                return;
+            }
 
-        let mut constraints = self.find_contacts(&work, &handles, &places);
+            let found = self.find_contacts(&work, &handles, &places, dt);
+            // What was asleep and is touched now takes part in this step too.
+            if !self.wake_reached() {
+                break (work, found);
+            }
+        };
         let part = dt / PARTS as f32;
         // How far each body has gone since the contacts were found.
         let mut gone = vec![Motion::default(); work.len()];
         for n in 0..PARTS {
-            for b in work.iter_mut().filter(|b| b.kind == BodyKind::Dynamic) {
+            for b in work.iter_mut().filter(|b| b.awake()) {
                 b.pull(self.gravity, part);
             }
             let mut speeds: Vec<Motion> = work
@@ -878,6 +1028,9 @@ impl World {
                 let at = |id: Option<BodyId>| id.and_then(|id| places.get(&id)).copied();
                 let (a, b) = (at(j.a), at(j.b));
                 let body = |i: Option<usize>| i.and_then(|i| work.get(i));
+                if !(body(a).is_some_and(Body::awake) || body(b).is_some_and(Body::awake)) {
+                    continue;
+                }
                 ties.push(Ties::new(h, j.rows(body(a), body(b), part), a, b));
             }
             // Everything starts from what held it last time, so that chains and stacks stay up.
@@ -909,7 +1062,7 @@ impl World {
                 }
             }
             for (b, speed) in work.iter_mut().zip(&speeds) {
-                if b.kind == BodyKind::Dynamic {
+                if b.awake() {
                     b.linear_velocity = clamp_speed(speed.linear);
                     b.angular_velocity = clamp_speed(speed.angular);
                 }
@@ -921,7 +1074,9 @@ impl World {
             }
         }
 
-        self.kept.clear();
+        let bodies = &self.bodies;
+        let idle = |id: &BodyId| bodies.get(*id).is_some_and(|b| !b.active());
+        self.kept.retain(|(a, b), _| idle(a) && idle(b));
         for c in &constraints {
             let [t, u] = c.slide.map(|l| l.dir);
             let [jt, ju] = c.jt;
@@ -936,6 +1091,7 @@ impl World {
                 *slot = b;
             }
         }
+        self.settle(&handles, &places, dt);
     }
 
     /// Moves the bodies on by their speeds for `dt` seconds.
@@ -955,7 +1111,7 @@ impl World {
                 angular: clamp_speed(speed.angular) * dt,
                 halted: false,
             };
-            if b.kind == BodyKind::Dynamic {
+            if b.awake() {
                 // Something fast stops where it would have gone through a thing that stays put.
                 // Contacts are looked for once a step, so what counts is how far it goes in all
                 // of it, and once stopped it waits for the next one.
@@ -986,6 +1142,7 @@ impl World {
         work: &[Body],
         handles: &[BodyId],
         places: &HashMap<BodyId, usize>,
+        dt: f32,
     ) -> Vec<Constraint> {
         let apart: HashSet<(usize, usize)> = self
             .joints
@@ -996,13 +1153,14 @@ impl World {
                 Some((a.min(b), a.max(b)))
             })
             .collect();
-        let bounds: Vec<Bounds> = work.iter().map(Body::bounds).collect();
+        let bounds: Vec<Bounds> = work.iter().map(|b| b.reach(dt)).collect();
         // Bodies that forces move are whole in many pairs; of the others only what is near counts.
-        let whole: Vec<Option<Vec<Placed>>> = work
-            .iter()
-            .map(|b| (b.kind == BodyKind::Dynamic).then(|| b.whole()))
-            .collect();
-        self.contacts.clear();
+        let whole: Vec<Option<Vec<Placed>>> =
+            work.iter().map(|b| b.awake().then(|| b.whole())).collect();
+        // What rests on what stays as it was found.
+        let bodies = &self.bodies;
+        let idle = |id: &BodyId| bodies.get(*id).is_some_and(|b| !b.active());
+        self.contacts.retain(|(a, b, _)| idle(a) && idle(b));
         let mut constraints: Vec<Constraint> = Vec::new();
         for (i, j) in broadphase(work, &bounds) {
             let (Some(a), Some(b)) = (work.get(i), work.get(j)) else {
@@ -1029,49 +1187,60 @@ impl World {
             let yb = if b_stops { b.yields() } else { still };
             let mut kept = self.kept.get(&(ha, hb)).cloned().unwrap_or_default();
             let close = (a.slim.min(b.slim) * 0.1).clamp(0.01, 1.0);
+            let mut met: Vec<Met> = Vec::new();
             for p in &pa {
                 for q in &pb {
-                    if self.contacts.len() >= MAX_CONTACTS {
+                    if self.contacts.len() + met.len() >= MAX_CONTACTS {
                         return constraints;
                     }
-                    if !meet(p.bounds(), q.bounds()) {
-                        continue;
-                    }
-                    let Some(m) = touch(p, q) else { continue };
-                    self.contacts.push((ha, hb, m));
-                    for c in m.contacts() {
-                        let line = |dir: Vec3| {
-                            let (ra, rb) = (c.point - a.centre, c.point - b.centre);
-                            Line::new(dir, ra.cross(dir), rb.cross(dir), ya, yb)
-                        };
-                        let (t, u) = across(m.normal);
-                        let (normal, slide) = (line(m.normal), [line(t), line(u)]);
-                        if normal.weight() <= 0.0 {
-                            continue;
-                        }
-                        let vn = (b.velocity_at(c.point) - a.velocity_at(c.point)).dot(m.normal);
-                        let e = a.traits.restitution.max(b.traits.restitution);
-                        let at = a.rotation.conjugate().rotate(c.point - a.centre);
-                        let friction = (a.traits.friction * b.traits.friction).sqrt();
-                        let was = recall(&mut kept, at, close);
-                        let (jn, most) = (was.dot(m.normal).max(0.0), friction);
-                        constraints.push(Constraint {
-                            a: i,
-                            b: j,
-                            ids: (ha, hb),
-                            at,
-                            normal,
-                            slide,
-                            bounce: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
-                            apart: 0.0,
-                            friction,
-                            jn,
-                            deep: c.depth,
-                            hardest: 0.0,
-                            jt: within([was.dot(t), was.dot(u)], jn * most),
-                        });
+                    if meet(p.bounds(), q.bounds()) {
+                        met.extend(touch(p, q).map(Met::now));
                     }
                 }
+            }
+            if met.is_empty() {
+                met.extend(Met::ahead((a, &pa), (b, &pb), dt));
+            }
+            for Met { manifold: m, .. } in &met {
+                self.contacts.push((ha, hb, *m));
+            }
+            let each = met
+                .iter()
+                .flat_map(|m| m.manifold.contacts().iter().map(move |c| (m, c)));
+            for (m, c) in each {
+                let normal = m.manifold.normal;
+                let (ra, rb) = (
+                    c.point - (a.centre + m.gone.0),
+                    c.point - (b.centre + m.gone.1),
+                );
+                let line = |dir: Vec3| Line::new(dir, ra.cross(dir), rb.cross(dir), ya, yb);
+                let (t, u) = across(normal);
+                let (push, slide) = (line(normal), [line(t), line(u)]);
+                if push.weight() <= 0.0 {
+                    continue;
+                }
+                let speed = |b: &Body, r: Vec3| b.linear_velocity + b.angular_velocity.cross(r);
+                let vn = (speed(b, rb) - speed(a, ra)).dot(normal);
+                let e = a.traits.restitution.max(b.traits.restitution);
+                let at = a.rotation.conjugate().rotate(ra);
+                let friction = (a.traits.friction * b.traits.friction).sqrt();
+                let was = recall(&mut kept, at, close);
+                let jn = was.dot(normal).max(0.0);
+                constraints.push(Constraint {
+                    a: i,
+                    b: j,
+                    ids: (ha, hb),
+                    at,
+                    normal: push,
+                    slide,
+                    bounce: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
+                    apart: 0.0,
+                    friction,
+                    jn,
+                    deep: c.depth - m.away,
+                    hardest: 0.0,
+                    jt: within([was.dot(t), was.dot(u)], jn * friction),
+                });
             }
         }
         constraints
@@ -1100,23 +1269,31 @@ fn within([x, y]: [f32; 2], most: f32) -> [f32; 2] {
     }
 }
 
-/// Candidate pairs by sweeping along the x axis; two bodies that forces do not move never pair.
+/// Whether what happens between two bodies has to be looked at: forces move one of them, and one is
+/// not at rest.
+fn pairs_up(a: &Body, b: &Body) -> bool {
+    let moves = |b: &Body| b.kind == BodyKind::Dynamic;
+    (moves(a) || moves(b)) && (a.active() || b.active())
+}
+
+/// Candidate pairs by sweeping along the x axis; two bodies that are at rest or that forces do
+/// not move never pair.
 fn broadphase(bodies: &[Body], bounds: &[Bounds]) -> Vec<(usize, usize)> {
-    let mut order: Vec<(usize, bool, Bounds)> = bodies
+    let mut order: Vec<(usize, &Body, Bounds)> = bodies
         .iter()
         .zip(bounds)
         .enumerate()
         .filter(|(_, (_, b))| b.0.x <= b.1.x)
-        .map(|(i, (body, b))| (i, body.kind == BodyKind::Dynamic, *b))
+        .map(|(i, (body, b))| (i, body, *b))
         .collect();
     order.sort_by(|a, b| a.2 .0.x.total_cmp(&b.2 .0.x).then(a.0.cmp(&b.0)));
     let mut pairs = Vec::new();
-    for (n, &(i, moves, own)) in order.iter().enumerate() {
-        for &(j, other_moves, other) in order.iter().skip(n + 1) {
+    for (n, &(i, body, own)) in order.iter().enumerate() {
+        for &(j, beside, other) in order.iter().skip(n + 1) {
             if other.0.x > own.1.x {
                 break;
             }
-            if (moves || other_moves) && meet(own, other) {
+            if pairs_up(body, beside) && meet(own, other) {
                 pairs.push((i.min(j), i.max(j)));
             }
         }
