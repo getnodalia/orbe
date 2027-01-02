@@ -191,11 +191,28 @@ fn ask(request: &Request) -> Result<Reply, ureq::Error> {
     })
 }
 
+/// Check the decoded chunk before copying it into the reply.
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) fn fits(used: usize, chunk: u32, limit: u64) -> bool {
+    limit
+        .checked_sub(used as u64)
+        .is_some_and(|room| u64::from(chunk) <= room)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn decoded_chunks_must_fit_the_remaining_space() {
+        assert!(fits(5, 3, 8));
+        assert!(fits(8, 0, 8));
+        assert!(!fits(8, 1, 8));
+        assert!(!fits(0, u32::MAX, MAX_BODY));
+        assert!(!fits(9, 0, 8));
+    }
 
     /// Answers one request with `answer` and hands back what was asked.
     fn server(answer: &'static str) -> (String, std::thread::JoinHandle<String>) {

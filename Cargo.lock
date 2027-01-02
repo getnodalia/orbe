@@ -2988,6 +2988,8 @@ dependencies = [
  "orbe-render3d",
  "orbe-scene",
  "pollster 0.4.0",
+ "wasm-bindgen-futures",
+ "web-sys",
  "wgpu",
 ]
 

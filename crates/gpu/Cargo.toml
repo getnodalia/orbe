@@ -15,6 +15,10 @@ orbe-render3d = { path = "../render3d" }
 wgpu = "30"
 pollster = "0.4"
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["console"] }
+
 [dev-dependencies]
 orbe-core = { path = "../core" }
 orbe-scene = { path = "../scene" }

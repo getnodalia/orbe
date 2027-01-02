@@ -96,12 +96,21 @@ fn verdict(told: impl std::future::Future<Output = Option<wgpu::Error>>) -> Opti
 /// A page cannot wait. WebGL answers at once; WebGPU answers after the frame, too late to draw it
 /// another way, so its complaint goes to the browser's console and the frame counts as drawn.
 #[cfg(target_arch = "wasm32")]
-fn verdict(told: impl std::future::Future<Output = Option<wgpu::Error>>) -> Option<wgpu::Error> {
-    let mut told = std::pin::pin!(told);
+fn verdict(
+    told: impl std::future::Future<Output = Option<wgpu::Error>> + 'static,
+) -> Option<wgpu::Error> {
+    let mut told = Box::pin(told);
     let mut nobody = std::task::Context::from_waker(std::task::Waker::noop());
     match told.as_mut().poll(&mut nobody) {
         std::task::Poll::Ready(error) => error,
-        std::task::Poll::Pending => None,
+        std::task::Poll::Pending => {
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Some(error) = told.await {
+                    web_sys::console::error_1(&error.to_string().into());
+                }
+            });
+            None
+        }
     }
 }
 

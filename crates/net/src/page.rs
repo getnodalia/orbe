@@ -46,12 +46,16 @@ async fn ask(request: &Request) -> Result<Reply, JsValue> {
     }
     let stop = AbortController::new()?;
     options.set_signal(Some(&stop.signal()));
-    let late = Closure::once_into_js(move || stop.abort());
+    let late_stop = stop.clone();
+    let late = Closure::once(move || late_stop.abort());
     let wait = i32::try_from(request.patience().as_millis()).unwrap_or(i32::MAX);
-    let timer =
-        window.set_timeout_with_callback_and_timeout_and_arguments_0(late.unchecked_ref(), wait)?;
+    let callback = late.as_ref().unchecked_ref();
+    let timer = window.set_timeout_with_callback_and_timeout_and_arguments_0(callback, wait)?;
     let reply = read(&window, request, &options).await;
     window.clear_timeout_with_handle(timer);
+    if reply.is_err() {
+        stop.abort();
+    }
     reply
 }
 
@@ -71,13 +75,29 @@ async fn read(
     {
         return Err(too_large());
     }
-    let bytes = js_sys::Uint8Array::new(&JsFuture::from(response.array_buffer()?).await?);
-    if u64::from(bytes.length()) > most {
-        return Err(too_large());
+    // The browser decodes compressed streams. A header alone cannot bound the decoded bytes.
+    let mut bytes = Vec::new();
+    if let Some(stream) = response.body() {
+        let reader = stream
+            .get_reader()
+            .dyn_into::<web_sys::ReadableStreamDefaultReader>()?;
+        loop {
+            let item = JsFuture::from(reader.read()).await?;
+            if js_sys::Reflect::get(&item, &"done".into())?.is_truthy() {
+                break;
+            }
+            let value = js_sys::Reflect::get(&item, &"value".into())?;
+            let chunk = value.dyn_into::<js_sys::Uint8Array>()?;
+            if !crate::http::fits(bytes.len(), chunk.length(), most) {
+                return Err(too_large());
+            }
+            bytes.extend_from_slice(&chunk.to_vec());
+        }
+        reader.release_lock();
     }
     Ok(Reply {
         ok: true,
         code: response.status(),
-        body: String::from_utf8_lossy(&bytes.to_vec()).into_owned(),
+        body: String::from_utf8_lossy(&bytes).into_owned(),
     })
 }
