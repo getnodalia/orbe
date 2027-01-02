@@ -31,6 +31,7 @@ mod glyph;
 mod grips;
 mod grips3d;
 mod guides3d;
+mod history;
 mod i18n;
 mod inspector;
 mod instances;
@@ -121,6 +122,8 @@ fn main() -> ExitCode {
                 studio.enable_assistant();
                 if let Some(path) = &open {
                     studio.open_path(path);
+                } else {
+                    studio.at_home = true;
                 }
                 studio
             }))
@@ -151,7 +154,9 @@ fn app_icon() -> nodalia_app_icon::Chooser {
 struct Window(Result<app::Studio, orbe_editor::EditError>);
 
 impl eframe::App for Window {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let row = egui::Rangef::new(0.0, app::BAR_HEIGHT);
+        frame.set_traffic_lights_position(ui.ctx(), row, 14.0);
         match &mut self.0 {
             Ok(studio) => studio.show(ui),
             Err(e) => {

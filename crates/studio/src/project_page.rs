@@ -123,12 +123,14 @@ impl Studio {
         let files = &mut self.files;
         let mut mixer = false;
         // The button stays in sight: what is above it scrolls when the window is short.
-        let most = (ui.ctx().content_rect().height() - 170.0).max(200.0);
+        let most = (ui.ctx().content_rect().height() - 190.0).clamp(100.0, 440.0);
         let room = ui.available_width();
         ui.set_max_width(room + 14.0);
         egui::ScrollArea::vertical()
             .id_salt("project")
             .max_height(most)
+            .min_scrolled_height(most)
+            .auto_shrink([false, false])
             .show(ui, |ui| {
                 // The bar goes in the margin, beside the fields.
                 ui.set_max_width(room);

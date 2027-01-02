@@ -49,6 +49,7 @@ pub(crate) mod debug;
 pub(crate) mod files;
 pub(crate) mod ground;
 mod groups;
+mod home;
 mod marks;
 mod menus;
 pub(crate) mod mixer;
@@ -351,6 +352,9 @@ pub enum Dialog {
 
 /// The editor.
 pub struct Studio {
+    pub(crate) at_home: bool,
+    history: crate::history::History,
+    pub(crate) preferences_page: usize,
     pub(crate) editor: Editor,
     pub(crate) path_text: String,
     /// The file the scene in the editor came from or was last saved to.
@@ -490,7 +494,7 @@ pub struct Studio {
 }
 
 /// Height of the top bar.
-const BAR_HEIGHT: f32 = 48.0;
+pub(crate) const BAR_HEIGHT: f32 = 48.0;
 
 /// Height of the menu bar, when the window draws its own menus.
 const MENU_BAR_HEIGHT: f32 = 30.0;
@@ -526,6 +530,9 @@ impl Studio {
         let mut editor = Editor::new()?;
         editor.set_letters(assets.textures().letters());
         Ok(Studio {
+            at_home: false,
+            history: crate::history::History::default(),
+            preferences_page: 0,
             editor,
             path_text: String::new(),
             opened: String::new(),
@@ -643,6 +650,7 @@ impl Studio {
         self.docks_swapped = settings.docks_swapped;
         self.performance = settings.performance;
         self.settings_path = path;
+        self.history = crate::history::History::load(self.settings_folder());
     }
 
     /// The choices as they stand now.
@@ -720,6 +728,10 @@ impl Studio {
                     actions.push(Action::Heights(path));
                     return;
                 }
+                if kind == Browse::Open && self.at_home {
+                    actions.push(Action::OpenFile(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
@@ -786,6 +798,14 @@ impl Studio {
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
         self.poll_export();
+        self.tick_assistant(ctx);
+        if self.at_home {
+            self.home_frame(ui, &look, &mut actions);
+            for action in actions {
+                self.apply(action);
+            }
+            return;
+        }
         // Models dropped on the window go into the scene.
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         actions.extend(
@@ -809,7 +829,6 @@ impl Studio {
         self.follow_marks();
         self.run_play(ctx);
         self.land();
-        self.tick_assistant(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
@@ -829,7 +848,7 @@ impl Studio {
         }
         self.center_panel(ui, &look, &mut actions);
         self.dialogs(ctx, &look, &mut actions);
-        if self.ndl_controls {
+        if self.ndl_controls || nodalia_caption::WANTED {
             chrome::resize_edges(ui, ui.max_rect());
         }
         for action in actions {
@@ -1561,8 +1580,9 @@ impl Studio {
             }
             Action::SetNdlControls(on) => {
                 self.ndl_controls = on && chrome::NDL_CONTROLS_POSSIBLE;
+                let decorated = !(self.ndl_controls || nodalia_caption::WANTED);
                 self.ctx
-                    .send_viewport_cmd(egui::ViewportCommand::Decorations(!self.ndl_controls));
+                    .send_viewport_cmd(egui::ViewportCommand::Decorations(decorated));
                 self.persist()
             }
             Action::SetLoadingBanner(on) => {
@@ -1736,6 +1756,8 @@ impl Studio {
     }
 
     fn set_scene_file(&mut self, path: &Path) {
+        self.at_home = false;
+        self.history.remember(path);
         self.opened = self.path_text.clone();
         self.assets.set_scene(Some(path));
         let loaded = assets::project_root(path)
@@ -2111,7 +2133,9 @@ impl Studio {
                 }
                 let controls_left = ndl && chrome::side() == nodalia_theme::titlebar::Side::Left;
                 let gap = 12.0;
-                let right = if ndl && !controls_left {
+                let right = if nodalia_caption::WANTED {
+                    nodalia_caption::WIDTH + gap
+                } else if ndl && !controls_left {
                     chrome::CONTROLS_WIDTH
                 } else {
                     gap
@@ -2131,7 +2155,9 @@ impl Studio {
                         .layout(Layout::left_to_right(Align::Center)),
                     |ui| self.bar_row(ui, look, actions),
                 );
-                if ndl {
+                if nodalia_caption::WANTED {
+                    chrome::caption(ui, bar);
+                } else if ndl {
                     chrome::controls(ui, bar, p, mode);
                 }
             });
@@ -2207,7 +2233,14 @@ impl Studio {
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
+        if self.at_home {
+            return;
+        }
         let idle = self.waiting.is_none();
+        let can_leave = idle && self.play.is_none();
+        if glyph::button(ui, look, "home", "", &tr("Home"), can_leave, false).clicked() {
+            self.at_home = true;
+        }
         if glyph::button(ui, look, "open", "", &tr("Open"), idle, false).clicked() {
             actions.push(Action::Browse(Browse::Open));
         }
