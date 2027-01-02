@@ -36,9 +36,13 @@ impl History {
     fn restore(&mut self, bytes: &[u8]) {
         if let Ok((list, paths)) = serde_json::from_slice::<(bool, Vec<PathBuf>)>(bytes) {
             self.list = list;
-            for path in paths.into_iter().filter(|p| p.is_absolute()).take(LIMIT) {
+            self.paths.clear();
+            for path in paths.into_iter().filter(|p| p.is_absolute()) {
                 if !self.paths.contains(&path) {
                     self.paths.push(path);
+                    if self.paths.len() == LIMIT {
+                        break;
+                    }
                 }
             }
         }
@@ -116,6 +120,19 @@ impl History {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duplicate_paths_do_not_crowd_out_recent_files() -> std::io::Result<()> {
+        let root = std::env::current_dir()?;
+        let mut paths = vec![root.join("first"); LIMIT];
+        paths.push(PathBuf::from("relative"));
+        paths.push(root.join("second"));
+        let mut history = History::default();
+        history.restore(&serde_json::to_vec(&(true, paths))?);
+        assert!(history.list);
+        assert_eq!(history.paths, [root.join("first"), root.join("second")]);
+        Ok(())
+    }
 
     #[test]
     fn history_is_bounded_and_removal_only_forgets_the_entry() {
