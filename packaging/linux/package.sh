@@ -50,9 +50,9 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player &&
     cargo run --locked -p orbe-page -- "$PAGE")
 fi
-test -x "$BIN" || { echo "error: $BIN is missing" >&2; exit 1; }
-test -x "$PLAYER" || { echo "error: $PLAYER is missing" >&2; exit 1; }
-test -s "$PAGE" || { echo "error: $PAGE is missing" >&2; exit 1; }
+[[ -x "$BIN" ]] || { echo "error: $BIN is missing" >&2; exit 1; }
+[[ -x "$PLAYER" ]] || { echo "error: $PLAYER is missing" >&2; exit 1; }
+[[ -s "$PAGE" ]] || { echo "error: $PAGE is missing" >&2; exit 1; }
 
 WORK="$ROOT/dist-work/linux-package"
 STAGE="$WORK/root"

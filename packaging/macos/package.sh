@@ -47,7 +47,7 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
   for a in "${ARCHES[@]}"; do "$HERE/build.sh" "$a"; done
   (cd "$ROOT" && cargo run --locked -p orbe-page -- "$PAGE")
 fi
-test -s "$PAGE" || { echo "error: $PAGE is missing" >&2; exit 1; }
+[[ -s "$PAGE" ]] || { echo "error: $PAGE is missing" >&2; exit 1; }
 rm -rf "$WORK"
 mkdir -p "$WORK"
 # One universal binary each for the editor (Orbe) and the player exported games carry.
@@ -59,7 +59,7 @@ for pair in orbe-studio:Orbe orbe-player:orbe-player; do
     triple=x86_64-apple-darwin
     [[ "$a" = arm64 ]] && triple=aarch64-apple-darwin
     bin="$ROOT/target/$triple/release/$from"
-    test -f "$bin" || { echo "error: $bin is missing" >&2; exit 1; }
+    [[ -f "$bin" ]] || { echo "error: $bin is missing" >&2; exit 1; }
     inputs+=("$bin")
   done
   lipo -create -output "$WORK/$to" "${inputs[@]}"

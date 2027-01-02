@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -42,6 +42,7 @@
     status.textContent = what;
   };
   const spanish = navigator.language.startsWith("es");
+  document.documentElement.lang = spanish ? "es" : "en";
   // A game that stops says so instead of standing still.
   addEventListener("error", (e) => { if (e.error instanceof WebAssembly.RuntimeError) say((spanish ? "El juego se ha parado: " : "The game stopped: ") + e.message); });
   try {
