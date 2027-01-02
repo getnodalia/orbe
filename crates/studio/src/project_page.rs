@@ -125,15 +125,13 @@ impl Studio {
         // The button stays in sight: what is above it scrolls when the window is short.
         let most = (ui.ctx().content_rect().height() - 190.0).clamp(100.0, 440.0);
         let room = ui.available_width();
-        ui.set_max_width(room + 14.0);
-        egui::ScrollArea::vertical()
+        egui::ScrollArea::both()
             .id_salt("project")
             .max_height(most)
-            .min_scrolled_height(most)
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                // The bar goes in the margin, beside the fields.
-                ui.set_max_width(room);
+                // Keep the save action outside the viewport even with wide paths.
+                ui.set_width((room - 14.0).max(510.0));
                 section_title(ui, look, &tr("Project"));
                 row(ui, look, &tr("Project name"), |ui| {
                     ui.add(
