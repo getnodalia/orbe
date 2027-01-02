@@ -75,7 +75,10 @@ impl History {
             .paths
             .iter()
             .map(|path| Recent {
-                name: path.file_stem().and_then(|s| s.to_str()).unwrap_or_default(),
+                name: path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or_default(),
                 folder: path
                     .parent()
                     .and_then(Path::file_name)
@@ -123,7 +126,10 @@ mod tests {
         }
         history.remember(Path::new("scene-1"));
         assert_eq!(history.paths.len(), LIMIT);
-        assert!(history.paths.first().is_some_and(|p| p.ends_with("scene-1")));
+        assert!(history
+            .paths
+            .first()
+            .is_some_and(|p| p.ends_with("scene-1")));
         history.show(|_, _| Some(RecentPick::Remove(0)));
         assert_eq!(history.paths.len(), LIMIT - 1);
         history.show(|_, _| Some(RecentPick::Clear));
