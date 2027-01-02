@@ -209,9 +209,8 @@ impl Studio {
         ];
         let choices = [System, Light, Dark];
         let index = choices.iter().position(|v| *v == current).unwrap_or(0);
-        if let Some(i) = cx.cards(ui, &tr("Theme"), "", &cards, index)
-            && let Some(&theme) = choices.get(i)
-        {
+        let selected = cx.cards(ui, &tr("Theme"), "", &cards, index);
+        if let Some(&theme) = selected.and_then(|i| choices.get(i)) {
             actions.push(Action::SetTheme(theme));
         }
         if chrome::NDL_CONTROLS_POSSIBLE {
