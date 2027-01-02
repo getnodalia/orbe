@@ -32,21 +32,29 @@ jobs:
               with urllib.request.urlopen(url, timeout=15) as result:
                   return json.load(result)
 
-          tree = read("measures/component_tree", component="getnodalia_orbe",
-                      metricKeys="new_duplicated_lines", qualifiers="FIL",
-                      s="metric", metricSort="new_duplicated_lines",
-                      metricSortFilter="withMeasuresOnly", metricPeriod=1, asc="false", ps=100)
           files = []
-          for f in tree["components"]:
-              m = f["measures"][0]
-              p = m.get("period", {}) or (m.get("periods") or [{}])[0]
-              count = int(float(p.get("value", m.get("value", 0))))
-              if count:
-                  files.append((count, f["key"]))
-          for count, key in sorted(files, reverse=True)[:12]:
+          for page in range(1, 6):
+              tree = read("measures/component_tree", component="getnodalia_orbe",
+                          metricKeys="new_duplicated_lines,new_lines,new_duplicated_lines_density",
+                          strategy="leaves", ps=500, p=page)
+              print(tree["paging"], tree["components"][:1])
+              for f in tree["components"]:
+                  for m in f.get("measures", []):
+                      if m["metric"] != "new_duplicated_lines":
+                          continue
+                      period = m.get("period", {}) or (m.get("periods") or [{}])[0]
+                      count = int(float(period.get("value", m.get("value", 0))))
+                      if count:
+                          files.append((count, f["key"]))
+              if tree["paging"]["total"] <= 500 * page:
+                  break
+          print("Duplicates", sorted(files, reverse=True)[:40])
+          for count, key in sorted(files, reverse=True)[:16]:
               print(json.dumps([key, count]))
               try:
                   d = read("duplications/show", key=key)
+                  if key == max(files)[1]:
+                      print(str(d)[:1200])
                   for block in d["duplications"][:15]:
                       print(json.dumps([[d["files"][str(b["_ref"])]["key"], b["from"], b["size"]]
                                         for b in block["blocks"][:12]]))
