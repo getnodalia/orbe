@@ -354,7 +354,7 @@ pub enum Dialog {
 pub struct Studio {
     pub(crate) at_home: bool,
     history: crate::history::History,
-    pub(crate) preferences_page: usize,
+    pub(crate) preference_state: nodalia_theme::engineering::preferences::State,
     pub(crate) editor: Editor,
     pub(crate) path_text: String,
     /// The file the scene in the editor came from or was last saved to.
@@ -510,7 +510,7 @@ fn mode_of(ctx: &Context) -> Mode {
 /// The interface's fonts: Nodalia Arco (Arco Mono for code), with egui's own behind them for the
 /// signs they lack.
 pub fn fonts() -> egui::FontDefinitions {
-    let mut fonts = egui::FontDefinitions::default();
+    let mut fonts = nodalia_theme::engineering::font_definitions();
     nodalia_arco::install!(egui, fonts, UI);
     fonts
 }
@@ -532,7 +532,7 @@ impl Studio {
         Ok(Studio {
             at_home: false,
             history: crate::history::History::default(),
-            preferences_page: 0,
+            preference_state: Default::default(),
             editor,
             path_text: String::new(),
             opened: String::new(),

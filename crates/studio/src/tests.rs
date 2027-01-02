@@ -56,8 +56,8 @@ fn preference_pages_keep_the_same_frame() {
     for size in [small, egui::vec2(1440.0, 900.0)] {
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
         let mut initial = None;
-        for page in [0, 1, 2, 0] {
-            app.preferences_page = page;
+        for page in ["look", "banner", "assistant", "look"] {
+            app.preference_state.page = page.to_owned();
             for tick in 0..3 {
                 let input = egui::RawInput {
                     screen_rect: Some(screen),

@@ -16,7 +16,7 @@ path = "src/main.rs"
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 orbe-anim = { path = "../anim" }
 # The AI assistant's chat, providers and MCP door, shared by the Nodalia apps.
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "ed224f04bd3eabfc3a04abb9c817df4b5d9c450c", features = ["egui"] }
 png = "0.18"
 # The players of other systems, brought from the release (players.rs).
 ureq = "3"
@@ -54,8 +54,8 @@ eframe = { version = "0.37", default-features = false, features = ["default_font
 egui = "0.37"
 rfd = "0.17"
 # Nodalia's own typefaces: the interface is drawn in Nodalia Arco.
-nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b", features = ["color-emoji"] }
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "creator"] }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "ed224f04bd3eabfc3a04abb9c817df4b5d9c450c", features = ["color-emoji"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "ed224f04bd3eabfc3a04abb9c817df4b5d9c450c", features = ["egui", "creator", "engineering"] }
 # Orbe's icon in its three drawings, the choice between them and showing it in the dock.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
 # The loading banner (NDL), shared by the Engineering and Creator apps: nodalia-design#181.

@@ -1007,6 +1007,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("No end", "Sin final"),
     ("No errors", "Sin errores"),
     ("No node matches", "Ningún nodo coincide"),
+    ("No setting matches", "Ningún ajuste coincide"),
     ("No variables here", "Aquí no hay variables"),
     ("Nodalia", "Nodalia"),
     ("Node", "Nodo"),
