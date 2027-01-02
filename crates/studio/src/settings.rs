@@ -9,11 +9,15 @@ use std::path::{Path, PathBuf};
 /// Largest settings file read, in bytes.
 const MAX_BYTES: u64 = 16 * 1024;
 
+/// Percentages relative to the operating system's display scale.
+pub const SCALES: [u16; 5] = [90, 100, 110, 125, 150];
+
 /// What the person chose in Preferences.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
     /// Light, dark or follow the system.
     pub theme: ThemePreference,
+    pub scale: u16,
     /// Whether Orbe draws its own window controls (Linux only).
     pub ndl_controls: bool,
     /// Whether the loading banner shows while the editor gets ready.
@@ -34,6 +38,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             theme: ThemePreference::System,
+            scale: 100,
             ndl_controls: true,
             loading_banner: true,
             banner_stay: 0,
@@ -75,6 +80,13 @@ impl Settings {
                     "off" => settings.loading_banner = false,
                     _ => {}
                 },
+                "interface_scale" => {
+                    settings.scale = value
+                        .parse()
+                        .ok()
+                        .filter(|n| SCALES.contains(n))
+                        .unwrap_or(100);
+                }
                 "scene_dock" => settings.scene_dock = value != "off",
                 "inspector" => settings.inspector = value != "off",
                 "docks" => settings.docks_swapped = value == "swapped",
@@ -114,8 +126,8 @@ impl Settings {
         };
         let performance = shown(self.performance);
         format!(
-            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\nscene_dock = {scene}\ninspector = {inspector}\ndocks = {docks}\nperformance = {performance}\n",
-            self.banner_stay
+            "# Orbe editor settings\ntheme = {theme}\ninterface_scale = {}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\nscene_dock = {scene}\ninspector = {inspector}\ndocks = {docks}\nperformance = {performance}\n",
+            self.scale, self.banner_stay
         )
     }
 
@@ -184,6 +196,7 @@ mod tests {
                     for banner_stay in STAYS {
                         let s = Settings {
                             theme,
+                            scale: 125,
                             ndl_controls,
                             loading_banner,
                             banner_stay,
@@ -203,6 +216,7 @@ mod tests {
     fn odd_text_means_the_defaults() {
         let d = Settings::default();
         assert_eq!(Settings::parse(""), d);
+        assert_eq!(Settings::parse("interface_scale = 0"), d);
         assert_eq!(
             Settings::parse("\u{0}\u{1}= = ==\ntheme\ntheme = purple\n"),
             d

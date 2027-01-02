@@ -160,10 +160,12 @@ impl Studio {
 
     fn preferences_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let appearance = tr("Appearance");
+        let layout = tr("Layout");
         let banner = tr("Loading banner");
         let assistant = crate::assistant::name();
         let mut pages = vec![
             Page::new("look", &appearance, "Orbe").icon("palette"),
+            Page::new("layout", &layout, "Orbe").icon("layout"),
             Page::new("banner", &banner, "Orbe").icon("window"),
         ];
         if self.assistant_rt.assistant.is_some() {
@@ -183,6 +185,7 @@ impl Studio {
                 &mut state,
                 &labels,
                 |ui, cx, page| match page {
+                    "layout" => self.layout_page(ui, cx, actions),
                     "banner" => self.banner_page(ui, cx, look, actions),
                     "assistant" => cx.block(ui, &assistant, |ui| {
                         self.assistant_preferences(ui, look);
@@ -192,6 +195,23 @@ impl Studio {
             );
         });
         self.preference_state = state;
+    }
+
+    fn layout_page(&self, ui: &mut Ui, cx: &Cx, actions: &mut Vec<Action>) {
+        use crate::app::Dock;
+        let s = self.settings();
+        for (name, value, dock) in [
+            ("Scene dock", s.scene_dock, Dock::Scene),
+            ("Inspector", s.inspector, Dock::Inspector),
+            ("Swap the docks", s.docks_swapped, Dock::Swap),
+            ("Performance", s.performance, Dock::Performance),
+        ] {
+            let mut shown = value;
+            cx.switch(ui, &tr(name), "", &mut shown);
+            if value != shown {
+                actions.push(Action::Dock(dock));
+            }
+        }
     }
 
     fn appearance_page(&self, ui: &mut Ui, cx: &Cx, actions: &mut Vec<Action>) {
@@ -212,6 +232,20 @@ impl Studio {
         let selected = cx.cards(ui, &tr("Theme"), "", &cards, index);
         if let Some(&theme) = selected.and_then(|i| choices.get(i)) {
             actions.push(Action::SetTheme(theme));
+        }
+        let sizes = crate::settings::SCALES;
+        let captions = sizes.map(|n| format!("{n} %"));
+        let samples = sizes.map(|n| pictures::interface_size(f32::from(n) / 100.0));
+        let cards: Vec<_> = captions
+            .iter()
+            .zip(&samples)
+            .map(|(name, sample)| Card::new(name, sample))
+            .collect();
+        let scale = self.settings().scale;
+        let selected = sizes.iter().position(|n| *n == scale).unwrap_or(1);
+        let pick = cx.cards(ui, &tr("Interface size"), "", &cards, selected);
+        if let Some(&n) = pick.and_then(|i| sizes.get(i)) {
+            actions.push(Action::SetInterfaceScale(n));
         }
         if chrome::NDL_CONTROLS_POSSIBLE {
             let names = [tr("Nodalia"), tr("Desktop")];

@@ -780,6 +780,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Integer", "Entero"),
     ("Intensity", "Intensidad"),
     ("Interface", "Interfaz"),
+    ("Interface size", "Tamaño de la interfaz"),
     ("Internal Buffer", "Búfer interno"),
     ("Intersection", "Intersección"),
     ("Inverse", "Inversa"),

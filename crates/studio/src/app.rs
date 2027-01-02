@@ -273,6 +273,7 @@ pub enum Action {
     /// Selects a node a held scene brings, giving it a place in this one.
     Override(Handle<Node>),
     SetTheme(egui::ThemePreference),
+    SetInterfaceScale(u16),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
     SetBannerStay(u64),
@@ -412,6 +413,7 @@ pub struct Studio {
     pub(crate) dialog: Option<Dialog>,
     /// Whether Orbe draws the window's frame and controls itself (Linux only).
     pub(crate) ndl_controls: bool,
+    interface_scale: u16,
     /// Whether the next start shows the loading banner.
     pub(crate) loading_banner: bool,
     /// How many seconds the banner stays at least.
@@ -567,6 +569,7 @@ impl Studio {
             new_value: String::new(),
             dialog: None,
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
+            interface_scale: 100,
             loading_banner: true,
             banner_stay: 0,
             scene_dock: true,
@@ -642,6 +645,7 @@ impl Studio {
     /// Takes the saved choices and keeps saving later ones to `path` (none: they are not kept).
     pub fn configure(&mut self, settings: Settings, path: Option<PathBuf>) {
         self.ctx.set_theme(settings.theme);
+        self.set_interface_scale(settings.scale);
         self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
         self.loading_banner = settings.loading_banner;
         self.banner_stay = settings.banner_stay;
@@ -658,12 +662,20 @@ impl Studio {
         Settings {
             theme: self.ctx.options(|o| o.theme_preference),
             ndl_controls: self.ndl_controls,
+            scale: self.interface_scale,
             loading_banner: self.loading_banner,
             banner_stay: self.banner_stay,
             scene_dock: self.scene_dock,
             inspector: self.inspector_dock,
             docks_swapped: self.docks_swapped,
             performance: self.performance,
+        }
+    }
+
+    fn set_interface_scale(&mut self, percent: u16) {
+        if crate::settings::SCALES.contains(&percent) {
+            self.interface_scale = percent;
+            self.ctx.set_zoom_factor(f32::from(percent) / 100.0);
         }
     }
 
@@ -1576,6 +1588,10 @@ impl Studio {
             }
             Action::SetTheme(preference) => {
                 self.ctx.set_theme(preference);
+                self.persist()
+            }
+            Action::SetInterfaceScale(percent) => {
+                self.set_interface_scale(percent);
                 self.persist()
             }
             Action::SetNdlControls(on) => {

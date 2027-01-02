@@ -37,3 +37,4 @@ and that path is tested. A game that depends on what the rows above list as miss
 with it yet.
 
 The loading banner has illustrated on and off choices, with its duration kept in place.
+The layout page uses the View actions for the scene dock, inspector, dock sides and performance display. Five interface sizes from 90% to 150% are kept in the editor settings.
