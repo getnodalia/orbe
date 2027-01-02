@@ -25,6 +25,22 @@ fn studio() -> (Context, Studio) {
 }
 
 #[test]
+fn returning_home_keeps_the_edited_scene() {
+    let (ctx, mut s) = studio();
+    s.at_home = true;
+    frame(&ctx, &mut s);
+    s.at_home = false;
+    s.apply(Action::Add("Node2D"));
+    s.at_home = true;
+    frame(&ctx, &mut s);
+    s.apply(Action::OpenFile("missing.orb".into()));
+    assert!(s.at_home);
+    assert!(s.editor.is_modified());
+    assert_eq!(s.editor.tree().len(), 2);
+    assert!(s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
 fn a_frame_draws_without_a_window() {
     let (ctx, mut s) = studio();
     frame(&ctx, &mut s);

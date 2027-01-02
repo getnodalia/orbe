@@ -31,6 +31,7 @@ mod glyph;
 mod grips;
 mod grips3d;
 mod guides3d;
+mod history;
 mod i18n;
 mod inspector;
 mod instances;
@@ -121,6 +122,8 @@ fn main() -> ExitCode {
                 studio.enable_assistant();
                 if let Some(path) = &open {
                     studio.open_path(path);
+                } else {
+                    studio.at_home = true;
                 }
                 studio
             }))
