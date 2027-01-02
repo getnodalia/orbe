@@ -35,3 +35,5 @@ kept as the reference; counts were measured on 2026-12-23.
 What is true today: a small 2D or 3D game can be built, played, saved and exported in the editor,
 and that path is tested. A game that depends on what the rows above list as missing cannot be made
 with it yet.
+
+The loading banner has illustrated on and off choices, with its duration kept in place.

@@ -183,7 +183,7 @@ impl Studio {
                 &mut state,
                 &labels,
                 |ui, cx, page| match page {
-                    "banner" => cx.block(ui, &banner, |ui| self.banner_page(ui, look, actions)),
+                    "banner" => self.banner_page(ui, cx, look, actions),
                     "assistant" => cx.block(ui, &assistant, |ui| {
                         self.assistant_preferences(ui, look);
                     }),
@@ -234,28 +234,37 @@ impl Studio {
         }
     }
 
-    fn banner_page(&self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        row(ui, look, &tr("Loading banner"), |ui| {
-            for (on, label) in [(true, "Show"), (false, "Hide")] {
-                if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
-                    actions.push(Action::SetLoadingBanner(on));
-                }
-            }
-        });
-        if self.loading_banner {
-            row(ui, look, &tr("Keep the banner on screen"), |ui| {
-                for seconds in nodalia_splash::preference::STAYS {
-                    let label = if seconds == 0 {
-                        tr("Until ready")
-                    } else {
-                        format!("{seconds} s")
-                    };
-                    if cr::tab(ui, look, &label, self.banner_stay == seconds).clicked() {
-                        actions.push(Action::SetBannerStay(seconds));
-                    }
-                }
-            });
+    fn banner_page(&self, ui: &mut Ui, cx: &Cx, look: &Look, actions: &mut Vec<Action>) {
+        let show = |s: &pictures::Sheet| {
+            s.rect(14.0, 7.0, 92.0, 50.0, 5.0, s.soft());
+            s.rect(25.0, 14.0, 70.0, 36.0, 4.0, s.accent());
+            s.text(60.0, 28.0, 12.0, "Orbe", egui::Color32::WHITE);
+            s.rect(41.0, 40.0, 38.0, 2.0, 1.0, egui::Color32::WHITE);
+        };
+        let hide = pictures::theme_system(Accent::Orbe);
+        let names = [tr("Show"), tr("Hide")];
+        let cards = [Card::new(&names[0], &show), Card::new(&names[1], &hide)];
+        let current = usize::from(!self.loading_banner);
+        if let Some(i) = cx.cards(ui, &tr("Loading banner"), "", &cards, current) {
+            actions.push(Action::SetLoadingBanner(i == 0));
         }
+        let title = tr("Keep the banner on screen");
+        cx.block(ui, &title, |ui| {
+            ui.add_enabled_ui(self.loading_banner, |ui| {
+                row(ui, look, &tr("Keep the banner on screen"), |ui| {
+                    for seconds in nodalia_splash::preference::STAYS {
+                        let label = if seconds == 0 {
+                            tr("Until ready")
+                        } else {
+                            format!("{seconds} s")
+                        };
+                        if cr::tab(ui, look, &label, self.banner_stay == seconds).clicked() {
+                            actions.push(Action::SetBannerStay(seconds));
+                        }
+                    }
+                });
+            });
+        });
     }
 }
 
