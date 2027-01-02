@@ -56,8 +56,8 @@ fn preference_pages_keep_the_same_frame() {
     for size in [small, egui::vec2(1440.0, 900.0)] {
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
         let mut initial = None;
-        for page in [0, 1, 2, 0] {
-            app.preferences_page = page;
+        for page in ["look", "layout", "banner", "assistant", "look"] {
+            app.preference_state.page = page.to_owned();
             for tick in 0..3 {
                 let input = egui::RawInput {
                     screen_rect: Some(screen),
@@ -203,6 +203,7 @@ fn the_choices_are_kept_between_runs() {
     s.configure(crate::settings::Settings::default(), Some(path.clone()));
     s.apply(Action::SetTheme(egui::ThemePreference::Light));
     s.apply(Action::SetNdlControls(false));
+    s.apply(Action::SetInterfaceScale(125));
     frame(&ctx, &mut s);
     assert!(s.status().is_none());
     let (ctx2, mut again) = studio();
@@ -210,6 +211,7 @@ fn the_choices_are_kept_between_runs() {
     frame(&ctx2, &mut again);
     assert_eq!(again.settings().theme, egui::ThemePreference::Light);
     assert!(!again.settings().ndl_controls);
+    assert_eq!(again.settings().scale, 125);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

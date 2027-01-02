@@ -7,7 +7,9 @@ use crate::i18n::{tr, tr_with};
 use egui::{Context, Margin, RichText, Ui};
 use nodalia_theme::about::{self, Info, Link};
 use nodalia_theme::creator::{self as cr, layout, Look};
+use nodalia_theme::engineering::preferences::{self, pictures, Card, Cx, Labels, Page};
 use nodalia_theme::for_egui::color;
+use nodalia_theme::{engineering, Accent, Mode};
 
 /// Where the project lives on the web.
 pub const WEBSITE: &str = "https://getnodalia.com/orbe";
@@ -53,6 +55,29 @@ pub fn shortcuts() -> [(&'static str, &'static str); 33] {
     ]
 }
 
+/// Measure the outer frame before any page runs. In small windows the minimum
+/// layout scrolls as a unit and never displaces the title or the close button.
+fn preference_view(ui: &mut Ui, draw: impl FnOnce(&mut Ui)) {
+    let height = (ui.ctx().content_rect().height() - 150.0).clamp(72.0, 550.0);
+    let extent = egui::vec2(ui.available_width(), height);
+    let (rect, _) = ui.allocate_exact_size(extent, egui::Sense::hover());
+    let mut body = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+    body.shrink_clip_rect(rect);
+    body.spacing_mut().scroll.floating_allocated_width = 12.0;
+    if extent.x < 560.0 || extent.y < 240.0 {
+        egui::ScrollArea::both()
+            .id_salt("compact-preferences")
+            .auto_shrink([false, false])
+            .show(&mut body, |ui| {
+                ui.set_width(extent.x.max(560.0));
+                ui.set_height(extent.y.max(240.0));
+                draw(ui);
+            });
+    } else {
+        draw(&mut body);
+    }
+}
+
 impl Studio {
     /// Draws the open window, if any, over the editor.
     pub(crate) fn dialogs(&mut self, ctx: &Context, look: &Look, actions: &mut Vec<Action>) {
@@ -63,7 +88,7 @@ impl Studio {
         let id = egui::Id::unique(("orbe-dialog", std::mem::discriminant(&dialog)));
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
             let width = match dialog {
-                Dialog::Preferences => 780.0,
+                Dialog::Preferences => 860.0,
                 Dialog::Export | Dialog::Project | Dialog::Shortcuts => WIDE,
                 Dialog::About => about::measures::WIDTH,
             };
@@ -88,6 +113,9 @@ impl Studio {
             closed
         });
         if response.inner || response.should_close() {
+            if matches!(dialog, Dialog::Preferences) {
+                self.preference_state.query.clear();
+            }
             actions.push(Action::ShowDialog(None));
         }
     }
@@ -131,102 +159,146 @@ impl Studio {
     }
 
     fn preferences_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        let height = body_height(ui);
-        let assistant = self.assistant_rt.assistant.is_some();
-        let pages = [
-            ("palette", tr("Appearance")),
-            ("window", tr("Loading banner")),
-            ("sparkle", crate::assistant::name()),
+        let appearance = tr("Appearance");
+        let layout = tr("Layout");
+        let banner = tr("Loading banner");
+        let assistant = crate::assistant::name();
+        let mut pages = vec![
+            Page::new("look", &appearance, "Orbe").icon("palette"),
+            Page::new("layout", &layout, "Orbe").icon("layout"),
+            Page::new("banner", &banner, "Orbe").icon("window"),
         ];
-        ui.horizontal_top(|ui| {
-            ui.vertical(|ui| {
-                ui.set_width(184.0);
-                for (i, (icon, name)) in pages.iter().enumerate() {
-                    if i == 2 && !assistant {
-                        continue;
-                    }
-                    if cr::home_row(ui, look, icon, name, self.preferences_page == i).clicked() {
-                        self.preferences_page = i;
-                    }
-                }
-            });
-            ui.add_space(12.0);
-            let page = self.preferences_page;
-            ui.vertical(|ui| {
-                ui.set_width(ui.available_width());
-                ui.set_height(height);
-                egui::ScrollArea::both()
-                    .id_salt(("orbe_preferences", page))
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        ui.set_width((ui.available_width() - 16.0).max(500.0));
-                        match page {
-                            1 => self.banner_page(ui, look, actions),
-                            2 if assistant => {
-                                section_title(ui, look, &crate::assistant::name());
-                                self.assistant_preferences(ui, look);
-                            }
-                            _ => self.appearance_page(ui, look, actions),
-                        }
-                    });
-            });
+        if self.assistant_rt.assistant.is_some() {
+            pages.push(Page::new("assistant", &assistant, "Orbe").icon("sparkle"));
+        }
+        let labels = Labels {
+            search: &tr("Search"),
+            no_match: &tr("No setting matches"),
+        };
+        let mut state = std::mem::take(&mut self.preference_state);
+        let style = engineering::Look::new(look.palette);
+        preference_view(ui, |ui| {
+            preferences::show(
+                ui,
+                &style,
+                &pages,
+                &mut state,
+                &labels,
+                |ui, cx, page| match page {
+                    "layout" => self.layout_page(ui, cx, actions),
+                    "banner" => self.banner_page(ui, cx, look, actions),
+                    "assistant" => cx.block(ui, &assistant, |ui| {
+                        self.assistant_preferences(ui, look);
+                    }),
+                    _ => self.appearance_page(ui, cx, actions),
+                },
+            );
         });
+        self.preference_state = state;
     }
 
-    fn appearance_page(&self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        section_title(ui, look, &tr("Appearance"));
-        let current = ui.ctx().options(|o| o.theme_preference);
-        row(ui, look, &tr("Theme"), |ui| {
-            for (preference, label) in [
-                (egui::ThemePreference::System, "System"),
-                (egui::ThemePreference::Light, "Light"),
-                (egui::ThemePreference::Dark, "Dark"),
-            ] {
-                if cr::tab(ui, look, &tr(label), current == preference).clicked() {
-                    actions.push(Action::SetTheme(preference));
-                }
+    fn layout_page(&self, ui: &mut Ui, cx: &Cx, actions: &mut Vec<Action>) {
+        use crate::app::Dock;
+        let s = self.settings();
+        for (name, value, dock) in [
+            ("Scene dock", s.scene_dock, Dock::Scene),
+            ("Inspector", s.inspector, Dock::Inspector),
+            ("Swap the docks", s.docks_swapped, Dock::Swap),
+            ("Performance", s.performance, Dock::Performance),
+        ] {
+            let mut shown = value;
+            cx.switch(ui, &tr(name), "", &mut shown);
+            if value != shown {
+                actions.push(Action::Dock(dock));
             }
-        });
+        }
+    }
+
+    fn appearance_page(&self, ui: &mut Ui, cx: &Cx, actions: &mut Vec<Action>) {
+        use egui::ThemePreference::{Dark, Light, System};
+
+        let current = ui.ctx().options(|o| o.theme_preference);
+        let system = pictures::theme_system(Accent::Orbe);
+        let light = pictures::theme(Mode::Light, Accent::Orbe);
+        let dark = pictures::theme(Mode::Dark, Accent::Orbe);
+        let names = ["System", "Light", "Dark"].map(tr);
+        let cards = [
+            Card::new(&names[0], &system),
+            Card::new(&names[1], &light),
+            Card::new(&names[2], &dark),
+        ];
+        let choices = [System, Light, Dark];
+        let index = choices.iter().position(|v| *v == current).unwrap_or(0);
+        let selected = cx.cards(ui, &tr("Theme"), "", &cards, index);
+        if let Some(&theme) = selected.and_then(|i| choices.get(i)) {
+            actions.push(Action::SetTheme(theme));
+        }
+        let sizes = crate::settings::SCALES;
+        let captions = sizes.map(|n| format!("{n} %"));
+        let samples = sizes.map(|n| pictures::interface_size(f32::from(n) / 100.0));
+        let cards: Vec<_> = captions
+            .iter()
+            .zip(&samples)
+            .map(|(name, sample)| Card::new(name, sample))
+            .collect();
+        let scale = self.settings().scale;
+        let selected = sizes.iter().position(|n| *n == scale).unwrap_or(1);
+        let pick = cx.cards(ui, &tr("Interface size"), "", &cards, selected);
+        if let Some(&n) = pick.and_then(|i| sizes.get(i)) {
+            actions.push(Action::SetInterfaceScale(n));
+        }
         if chrome::NDL_CONTROLS_POSSIBLE {
-            row(ui, look, &tr("Window controls"), |ui| {
-                for (ndl, label) in [(true, "Nodalia"), (false, "Desktop")] {
-                    if cr::tab(ui, look, &tr(label), self.ndl_controls == ndl).clicked() {
-                        actions.push(Action::SetNdlControls(ndl));
-                    }
-                }
-            });
+            let names = [tr("Nodalia"), tr("Desktop")];
+            let own = pictures::window_buttons(true);
+            let native = pictures::window_buttons(false);
+            let cards = [Card::new(&names[0], &own), Card::new(&names[1], &native)];
+            let index = usize::from(!self.ndl_controls);
+            if let Some(i) = cx.cards(ui, &tr("Window controls"), "", &cards, index) {
+                actions.push(Action::SetNdlControls(i == 0));
+            }
         }
         if nodalia_app_icon::installed(ui.ctx()) {
             let language = crate::i18n::language();
-            row(ui, look, nodalia_app_icon::texts(language).title, |ui| {
-                ui.vertical(|ui| nodalia_app_icon::preferences(ui, language));
+            let title = nodalia_app_icon::texts(language).title;
+            cx.section(ui, title, |ui| {
+                cx.block(ui, title, |ui| {
+                    nodalia_app_icon::preferences(ui, language);
+                });
             });
         }
     }
 
-    fn banner_page(&self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        section_title(ui, look, &tr("Loading banner"));
-        row(ui, look, &tr("Loading banner"), |ui| {
-            for (on, label) in [(true, "Show"), (false, "Hide")] {
-                if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
-                    actions.push(Action::SetLoadingBanner(on));
-                }
-            }
-        });
-        if self.loading_banner {
-            row(ui, look, &tr("Keep the banner on screen"), |ui| {
-                for seconds in nodalia_splash::preference::STAYS {
-                    let label = if seconds == 0 {
-                        tr("Until ready")
-                    } else {
-                        format!("{seconds} s")
-                    };
-                    if cr::tab(ui, look, &label, self.banner_stay == seconds).clicked() {
-                        actions.push(Action::SetBannerStay(seconds));
-                    }
-                }
-            });
+    fn banner_page(&self, ui: &mut Ui, cx: &Cx, look: &Look, actions: &mut Vec<Action>) {
+        let show = |s: &pictures::Sheet| {
+            s.rect(14.0, 7.0, 92.0, 50.0, 5.0, s.soft());
+            s.rect(25.0, 14.0, 70.0, 36.0, 4.0, s.accent());
+            s.text(60.0, 28.0, 12.0, "Orbe", egui::Color32::WHITE);
+            s.rect(41.0, 40.0, 38.0, 2.0, 1.0, egui::Color32::WHITE);
+        };
+        let hide = pictures::theme_system(Accent::Orbe);
+        let names = [tr("Show"), tr("Hide")];
+        let cards = [Card::new(&names[0], &show), Card::new(&names[1], &hide)];
+        let current = usize::from(!self.loading_banner);
+        if let Some(i) = cx.cards(ui, &tr("Loading banner"), "", &cards, current) {
+            actions.push(Action::SetLoadingBanner(i == 0));
         }
+        let title = tr("Keep the banner on screen");
+        cx.block(ui, &title, |ui| {
+            ui.add_enabled_ui(self.loading_banner, |ui| {
+                row(ui, look, &tr("Keep the banner on screen"), |ui| {
+                    for seconds in nodalia_splash::preference::STAYS {
+                        let label = if seconds == 0 {
+                            tr("Until ready")
+                        } else {
+                            format!("{seconds} s")
+                        };
+                        if cr::tab(ui, look, &label, self.banner_stay == seconds).clicked() {
+                            actions.push(Action::SetBannerStay(seconds));
+                        }
+                    }
+                });
+            });
+        });
     }
 }
 
@@ -293,9 +365,8 @@ fn body_height(ui: &Ui) -> f32 {
 /// Content and progress messages scroll inside a stable viewport.
 fn scrolling(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     let room = body_height(ui);
-    egui::ScrollArea::vertical()
+    egui::ScrollArea::both()
         .max_height(room)
-        .min_scrolled_height(room)
         .auto_shrink([false, false])
         .show(ui, add);
 }
