@@ -182,6 +182,12 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
         .parent()
         .and_then(|p| p.strip_prefix(root).ok())
         .ok_or_else(outside)?;
+    // Moving a paint or its picture can turn a local name into a project path.
+    if model.extension().and_then(|e| e.to_str()) == Some(orbe_paint::EXTENSION)
+        && name.starts_with("res://")
+    {
+        return locate(root, root, name);
+    }
     if name.contains("://") || name.starts_with('/') {
         return Err(outside());
     }
@@ -551,6 +557,19 @@ mod tests {
         );
         // A plain path stays inside the scene's folder; `res://` reaches the rest.
         assert!(locate(root, scene, "../a.png").is_err());
+    }
+
+    #[test]
+    fn paints_resolve_project_images_but_models_only_use_local_names() {
+        let root = Path::new("/p");
+        let coat = root.join("art/coat.paint");
+        let image = "res://images/hero.png";
+        let picture = |name| beside(root, &coat, name).unwrap();
+        assert_eq!(picture(image), root.join("images/hero.png"));
+        assert_eq!(picture("a.png"), root.join("art/a.png"));
+        assert!(beside(root, &coat, "res://../hero.png").is_err());
+        assert!(beside(root, &coat, "res://a.orb").is_err());
+        assert!(beside(root, &root.join("a.gltf"), image).is_err());
     }
 
     #[test]

@@ -160,11 +160,12 @@ impl Font {
     pub(crate) fn letters(&self, text: &str) -> Option<(Vec<f32>, f32)> {
         const AT: f32 = 1000.0;
         let mut known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+        // An eviction also makes the previously cached letters in this line unknown.
+        if known.0.len() > MAX_KNOWN {
+            known.0.clear();
+        }
         let new: BTreeSet<char> = text.chars().filter(|c| !known.0.contains_key(c)).collect();
-        if !new.is_empty() || known.1 == 0.0 {
-            if known.0.len() > MAX_KNOWN {
-                known.0.clear();
-            }
+        if !new.is_empty() {
             let new: Vec<char> = new.into_iter().collect();
             for some in new.chunks(crate::MAX_LABEL_CHARS) {
                 let some: String = some.iter().collect();
@@ -588,5 +589,15 @@ mod tests {
         assert!(font.render("", 32.0).is_none());
         assert!(font.render("x", f32::NAN).is_none());
         assert!(font.render("x", -1.0).is_none());
+
+        let widths = font.letters("iW").unwrap();
+        {
+            let mut cache = font.known.lock().unwrap();
+            for c in (0x1000..).filter_map(char::from_u32).take(MAX_KNOWN) {
+                cache.0.insert(c, 0.5);
+            }
+            cache.0.remove(&'W');
+        }
+        assert_eq!(font.letters("iW").unwrap(), widths);
     }
 }

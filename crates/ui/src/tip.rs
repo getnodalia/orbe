@@ -56,7 +56,7 @@ fn made(tree: &SceneTree, h: Handle<Node>, at: Vec2) -> Option<Tip> {
     let mut known = std::collections::BTreeMap::new();
     known.extend(widths);
     let advance = |c: char| known.get(&c).copied().unwrap_or(0.75) * letters;
-    let lines = wrap(text, WIDEST, Wrap::Word, &advance);
+    let lines = wrap(text, WIDEST, Wrap::WordSmart, &advance);
     let wide = lines
         .iter()
         .map(|l| l.chars().map(advance).sum::<f32>())
@@ -112,5 +112,12 @@ mod tests {
         assert!(many.lines.len() > 1);
         assert!(many.size.x <= WIDEST + PADDING.x * 2.0 + 1.0);
         assert!(many.size.y > one.size.y);
+
+        let url = format!("https://example.org/{}", "a".repeat(90));
+        t.set_property(root, "tooltip_text", Variant::Str(url.clone()))
+            .unwrap();
+        let link = tip(&t, root).unwrap();
+        assert_eq!(link.lines.concat(), url);
+        assert!(link.size.x <= WIDEST + PADDING.x * 2.0 + 1.0);
     }
 }

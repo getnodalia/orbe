@@ -41,6 +41,16 @@ fn below(root: &Path, path: &Path) -> Option<String> {
     Some(parts?.join("/"))
 }
 
+/// Files that can name other resources relative to their own folder.
+fn tracks_references(path: &Path) -> bool {
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return false;
+    };
+    orbe_scene::is_scene_extension(ext)
+        || ext == orbe_scene::THEME_EXTENSION
+        || ext == orbe_paint::EXTENSION
+}
+
 /// The scene and project files of the project, the hidden ones left out.
 fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
     let Ok(read) = std::fs::read_dir(folder) else {
@@ -59,13 +69,7 @@ fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
         let path = entry.path();
         if kind.is_dir() && depth < MAX_DEPTH {
             scenes(&path, depth + 1, found);
-        } else if kind.is_file()
-            && path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
-                orbe_scene::is_scene_extension(e)
-                    || e == orbe_paint::EXTENSION
-                    || e == orbe_scene::THEME_EXTENSION
-            })
-        {
+        } else if kind.is_file() && tracks_references(&path) {
             found.push(path);
         }
     }
@@ -195,11 +199,7 @@ fn relocate(root: &Path, from: &Path, to: &Path, old: &str) -> Result<Renamed, S
     scenes(root, 0, &mut found);
     let mut updated = 0;
     let mut failed = Vec::new();
-    let is_scene = to
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| orbe_scene::is_scene_extension(e) || e == orbe_scene::THEME_EXTENSION);
-    if moved && !is_folder && is_scene {
+    if moved && !is_folder && tracks_references(&to) {
         match keep_neighbours(root, &to, folder) {
             Ok(true) => updated += 1,
             Ok(false) => {}
@@ -312,6 +312,20 @@ mod tests {
         let all = folders(&root);
         assert_eq!(all[0], root);
         assert!(all.contains(&levels.join("deep")), "{all:?}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn moving_a_paint_or_its_image_keeps_the_link() {
+        let root = project("move-paint");
+        let art = root.join("art");
+        let paint = art.join("coat.paint");
+        std::fs::write(&paint, "picture = \"hero.png\"\n").unwrap();
+        let moved = move_into(&root, &paint, &root).unwrap().to;
+        let read = || std::fs::read_to_string(&moved).unwrap();
+        assert_eq!(read(), "picture = \"res://art/hero.png\"\n");
+        move_into(&root, &art.join("hero.png"), &root).unwrap();
+        assert_eq!(read(), "picture = \"res://hero.png\"\n");
         let _ = std::fs::remove_dir_all(&root);
     }
 
